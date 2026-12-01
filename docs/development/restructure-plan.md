@@ -24,8 +24,8 @@ src/grandpa/
 
 ## Where things stand
 
-- 708 Python files under `src/grandpa/`.
-- 204 of them are inherited (listed in `NOTICE`).
+- 670 Python files under `src/grandpa/` (2026-12-01, after A2).
+- 153 of them are still inherited and need a rewrite or removal.
   Some are heavily rewritten (`cli/chat_cmd.py`), some are untouched inherited platform
   code (`mcp/`, `server/`, `sdk.py`, `workflow/`, `learning/`, `telemetry/`).
 - The chat path still imports `mcp`, `agents`, `engine`, `security` and
@@ -40,10 +40,11 @@ pytest`), `grandpa`, `grandpa chat`, `grandpa orb`, `grandpa app` and
 | Phase | What | Status |
 | --- | --- | --- |
 | A1 | Remove `rust/` and `_rust_bridge.py` (never built, nothing calls it) | Done |
-| A2 | Remove platform-only commands nothing else uses: `serve`, `server`, `start/stop/restart/status`, `registry`, `tool`, `operators`, `vault`, `quickstart`, `self-update`, `scan`, `telemetry`, `sdk.py` | Planned |
-| A3 | Untangle the chat path from `mcp`, `agents`, `learning`, `system`, `traces`, then remove what is left unused | Planned |
+| A2 | Own local API (`serve`, `server`, phones, approvals) replaces the inherited one; SDK, system builder, operators, task scheduler, telemetry, traces, sessions and their commands removed | Done |
+| A3 | Untangle the chat path from `mcp`, `agents`, `learning`, then remove what is left unused | Next |
+| A4 | Top level, docs, README, GitHub files: own versions only | Done |
 | B  | Move the remaining folders into the six groups above; update imports and tests | Done |
-| C  | Rewrite the remaining inherited files that are kept (`core/config.py`, `core/registry.py`, `core/events.py`, `engine/`, `security/`) as Grandpa's own | Planned |
+| C  | Rewrite the remaining inherited files that are kept (`platform/core/`, `brain/engine/`, `platform/security/`, `actions/tools/`, `interface/cli/` commands, `interface/speech/`) as Grandpa's own | Planned |
 | D  | When no inherited file is left: update `NOTICE` and `LICENSE` (check with a lawyer first) | Planned |
 | E  | Grandpa's own skills: one format that Grandpa runs and that also guides development work | Planned |
 
