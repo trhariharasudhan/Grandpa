@@ -66,19 +66,40 @@ close chrome            (asks first)
 ## How it is built
 
 ```mermaid
-flowchart LR
-  In["Chat, orb, app, voice, phone"] --> Brain["Brain<br/>local model via Ollama"]
-  In --> Quick["Quick routes"]
-  Brain --> Layer["Action layer<br/>risk level per action"]
-  Quick --> Layer
-  Layer -->|risky| Ask["Plain yes/no"]
-  Ask --> PC["Windows, browser, files,<br/>reminders, Gmail, Calendar"]
-  Layer -->|safe| PC
+flowchart TD
+  You(["You"]) --> Ways["Terminal chat - Orb - Desktop app - Voice - Phone"]
+  Ways --> Brain["Brain: understands you, answers with a local model (Ollama)"]
+  Brain --> Actions["Action list: every PC action with its risk level"]
+  Actions -->|risky| Ask["Asks you yes / no first"]
+  Ask --> Do["Does it: Windows, apps, browser, files, reminders, Gmail, Calendar"]
+  Actions -->|safe| Do
+  Brain <--> Memory["Memory and notes (on this PC only)"]
+  Routines["Routines (YAML) and skills"] --> Actions
 ```
 
-The code is organised by job: `frontend/` (what you see and talk to),
-`ai/` (understanding and answering), `backend/` (doing things on the PC),
-`database/`, `core/` (settings, security, local API) and `skills/`.
+Main parts and where they live (all under `src/grandpa/`):
+
+| Part | What it does | Where |
+| --- | --- | --- |
+| Terminal chat | `grandpa`, `grandpa chat` | `frontend/tui/`, `frontend/cli/chat_cmd.py` |
+| Orb | Ring on the desktop, hold Ctrl+Win to talk | `frontend/ui/`, `frontend/cli/avatar_cmd.py` |
+| Desktop app | Chat window | `frontend/app/` |
+| Voice | Wake word, speech in and out | `frontend/voice/`, `frontend/speech/` |
+| Phone | Phone page and paired devices | `frontend/app/phone.py`, `core/server/` |
+| Brain | Understands, plans, answers | `ai/core_ai_brain.py`, `frontend/cli/_tool_loop.py`, `ai/planner/` |
+| Model runtime | Talks to Ollama or a GGUF file | `ai/runtime/`, `ai/engine/` |
+| Action list | Every action Grandpa may run, with its risk | `backend/action_layer/catalogue.py` |
+| Action runner | Checks risk, asks you, runs, logs | `backend/action_layer/executor.py`, `backend/approvals.py` |
+| PC control | Windows, apps, screen, browser, files | `backend/` |
+| Reminders | Reminders and scheduled tasks | `backend/reminders.py`, `backend/task_scheduler.py` |
+| Routines | Step lists in YAML | `backend/workflow/routine.py`, `runner.py` |
+| Memory | What Grandpa remembers about you | `database/core/`, `database/memory_context.py` |
+| Notes and knowledge | Your notes and documents | `database/notes/`, `database/knowledge/` |
+| Skills | Guide skills and action skills | `skills/` |
+| Settings | `~/.grandpa/config.toml` | `core/settings/` |
+| Local API, plugins, MCP | Other apps and devices talking to Grandpa | `core/server/`, `core/plugins/`, `core/mcp/` |
+| Security | Encrypted keys, private folders | `core/security/` |
+
 More: [How Grandpa is built](docs/architecture/overview.md) and
 [Where everything is](docs/development/repo-structure.md).
 
