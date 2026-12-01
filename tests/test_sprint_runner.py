@@ -7,9 +7,9 @@ from pathlib import Path
 
 import pytest
 
-from grandpa.agent.development.models import Task
-from grandpa.agent.development.sprint import SprintRunner
-from grandpa.agent.development.tracker import ProjectStateTracker
+from grandpa.brain.agent.development.models import Task
+from grandpa.brain.agent.development.sprint import SprintRunner
+from grandpa.brain.agent.development.tracker import ProjectStateTracker
 
 
 @pytest.fixture
@@ -28,7 +28,7 @@ def test_sprint_runner_preview_and_lifecycle(temp_project) -> None:
     state = tracker.load_state()
     state.active_branch = "main"
     state.repository_health = "healthy"
-    from grandpa.agent.development.models import Milestone
+    from grandpa.brain.agent.development.models import Milestone
 
     state.roadmap.current_milestone = "ms_core"
     state.roadmap.milestones = {

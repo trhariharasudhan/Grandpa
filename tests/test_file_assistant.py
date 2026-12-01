@@ -1,7 +1,7 @@
 from pathlib import Path
 
-from grandpa import file_assistant
-from grandpa.file_assistant import FileAssistantStore, handle_file_command
+from grandpa.actions import file_assistant
+from grandpa.actions.file_assistant import FileAssistantStore, handle_file_command
 
 
 def _store(tmp_path: Path) -> FileAssistantStore:

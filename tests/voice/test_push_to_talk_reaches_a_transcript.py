@@ -42,14 +42,17 @@ from typing import Any
 
 import pytest
 
-from grandpa.speech._stubs import TranscriptionResult
-from grandpa.speech.faster_whisper import build_transcription_options
-from grandpa.voice.errors import VoiceRecognitionError
-from grandpa.voice.microphone import CapturedAudio
-from grandpa.voice.push_to_talk import PushToTalkSession, hold_to_talk_vad_config
-from grandpa.voice.speech_input import SpeechInputEngine
-from grandpa.voice.speech_to_text import FasterWhisperSpeechToText
-from grandpa.voice.vad import VoiceActivityDetector
+from grandpa.interface.speech._stubs import TranscriptionResult
+from grandpa.interface.speech.faster_whisper import build_transcription_options
+from grandpa.interface.voice.errors import VoiceRecognitionError
+from grandpa.interface.voice.microphone import CapturedAudio
+from grandpa.interface.voice.push_to_talk import (
+    PushToTalkSession,
+    hold_to_talk_vad_config,
+)
+from grandpa.interface.voice.speech_input import SpeechInputEngine
+from grandpa.interface.voice.speech_to_text import FasterWhisperSpeechToText
+from grandpa.interface.voice.vad import VoiceActivityDetector
 
 pytestmark = pytest.mark.core
 
@@ -90,7 +93,7 @@ class StubBackend:
     """The real FasterWhisperBackend decode path with the model stubbed out."""
 
     def __init__(self, segments: list[StubSegment]) -> None:
-        from grandpa.speech.faster_whisper import FasterWhisperBackend
+        from grandpa.interface.speech.faster_whisper import FasterWhisperBackend
 
         self.inner = FasterWhisperBackend.__new__(FasterWhisperBackend)
         self.inner._model_size = "stub"
@@ -236,7 +239,7 @@ def test_the_normal_path_applies_whispers_thresholds_and_no_others() -> None:
 
 def test_there_is_no_post_decode_confidence_filter_left() -> None:
     """A segment Whisper returns reaches the transcript, whatever its numbers."""
-    from grandpa.speech.faster_whisper import segments_whisper_kept
+    from grandpa.interface.speech.faster_whisper import segments_whisper_kept
 
     awful = [
         StubSegment(text=" one", no_speech_prob=0.99, avg_logprob=-5.0),

@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from grandpa.response_cleanup import clean_assistant_response, clean_error_message
+from grandpa.brain.response_cleanup import clean_assistant_response, clean_error_message
 
 
 def test_removes_full_think_block():

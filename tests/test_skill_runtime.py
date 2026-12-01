@@ -4,8 +4,8 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from grandpa.server.api_routes import skills_router
-from grandpa.skills.registry import (
+from grandpa.platform.server.api_routes import skills_router
+from grandpa.skills.runtime.registry import (
     SkillRegistryError,
     clear_skills,
     ensure_default_skills_registered,
@@ -14,7 +14,11 @@ from grandpa.skills.registry import (
     list_categories,
     register_skill,
 )
-from grandpa.skills.runtime import RuntimeSkill, SkillExecutionContext, SkillResult
+from grandpa.skills.runtime.runtime import (
+    RuntimeSkill,
+    SkillExecutionContext,
+    SkillResult,
+)
 
 
 @pytest.fixture(autouse=True)
@@ -58,7 +62,7 @@ def test_default_skills_register_and_execute_pc_summary(monkeypatch):
     # The desktop runtime skills reach the action layer now, not
     # pc_control, so the stand-in replaces the layer runner.
     monkeypatch.setattr(
-        "grandpa.desktop.layer_runner.run_through_the_layer", fake_desktop_action
+        "grandpa.actions.desktop.layer_runner.run_through_the_layer", fake_desktop_action
     )
     ensure_default_skills_registered()
 
@@ -118,7 +122,7 @@ def test_skills_api_lists_gets_executes_and_categorizes(monkeypatch):
     # The desktop runtime skills reach the action layer now, not
     # pc_control, so the stand-in replaces the layer runner.
     monkeypatch.setattr(
-        "grandpa.desktop.layer_runner.run_through_the_layer", fake_desktop_action
+        "grandpa.actions.desktop.layer_runner.run_through_the_layer", fake_desktop_action
     )
     app = FastAPI()
     app.include_router(skills_router)

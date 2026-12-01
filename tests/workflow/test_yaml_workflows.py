@@ -15,17 +15,21 @@ from typing import Any
 import pytest
 from click.testing import CliRunner
 
-from grandpa.action_layer import executor
-from grandpa.action_layer.model import ActionResult
-from grandpa.cli.workflow_cmd import workflow
-from grandpa.workflow.engine import WorkflowEngine
-from grandpa.workflow.expressions import ExpressionError, evaluate_condition, render
-from grandpa.workflow.loader import (
+from grandpa.actions.action_layer import executor
+from grandpa.actions.action_layer.model import ActionResult
+from grandpa.actions.workflow.engine import WorkflowEngine
+from grandpa.actions.workflow.expressions import (
+    ExpressionError,
+    evaluate_condition,
+    render,
+)
+from grandpa.actions.workflow.loader import (
     WorkflowFileError,
     find_workflow,
     load_workflow,
     load_yaml_workflow,
 )
+from grandpa.interface.cli.workflow_cmd import workflow
 
 
 @pytest.fixture(autouse=True)

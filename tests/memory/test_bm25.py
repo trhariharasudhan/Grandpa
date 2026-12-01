@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-from grandpa.core.events import EventBus, EventType
-from grandpa.core.registry import MemoryRegistry
-from grandpa.tools.storage.bm25 import BM25Memory
+from grandpa.actions.tools.storage.bm25 import BM25Memory
+from grandpa.platform.core.events import EventBus, EventType
+from grandpa.platform.core.registry import MemoryRegistry
 
 
 def _make_backend() -> BM25Memory:
@@ -120,7 +120,7 @@ def test_clear():
 def test_event_bus_store():
     bus = EventBus(record_history=True)
     backend = _make_backend()
-    import grandpa.tools.storage.bm25 as mod
+    import grandpa.actions.tools.storage.bm25 as mod
 
     original = mod.get_event_bus
     mod.get_event_bus = lambda: bus
@@ -138,7 +138,7 @@ def test_event_bus_retrieve():
     bus = EventBus(record_history=True)
     backend = _make_backend()
     backend.store("searchable content for events")
-    import grandpa.tools.storage.bm25 as mod
+    import grandpa.actions.tools.storage.bm25 as mod
 
     original = mod.get_event_bus
     mod.get_event_bus = lambda: bus

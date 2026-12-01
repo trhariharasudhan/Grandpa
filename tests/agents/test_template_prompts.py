@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from grandpa.agents.manager import AgentManager
+from grandpa.brain.agents.manager import AgentManager
 
 
 def test_create_from_template_expands_system_prompt(tmp_path):

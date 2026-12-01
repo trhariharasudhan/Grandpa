@@ -16,13 +16,13 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from grandpa.action_layer.catalogue import get
-from grandpa.desktop.automation import DesktopParser
-from grandpa.pc_control import LocalActionResponse
-from grandpa.voice.assistant import VoiceCommandProcessor
-from grandpa.voice.cli_session import VoiceSession
-from grandpa.voice.wake_engine import WakeEvent
-from grandpa.voice.wake_word import strip_leading_wake_phrase
+from grandpa.actions.action_layer.catalogue import get
+from grandpa.actions.desktop.automation import DesktopParser
+from grandpa.actions.pc_control import LocalActionResponse
+from grandpa.interface.voice.assistant import VoiceCommandProcessor
+from grandpa.interface.voice.cli_session import VoiceSession
+from grandpa.interface.voice.wake_engine import WakeEvent
+from grandpa.interface.voice.wake_word import strip_leading_wake_phrase
 
 
 @pytest.fixture(autouse=True)

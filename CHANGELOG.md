@@ -89,7 +89,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   in. `file_write` could write any path on the disk, including
   `~/.grandpa/skills/`, where a manifest is deferred execution. Unconfigured
   now means the file domain's own roots (`safe_roots()` plus
-  `FileSafetyPolicy`, the policy `grandpa.files` already applies to the user's
+  `FileSafetyPolicy`, the policy `grandpa.actions.files` already applies to the user's
   file actions, rather than a second opinion invented for tools), and an
   explicitly empty list means nowhere. System directories, `~/.ssh`,
   `~/.grandpa` and browser profiles are refused inside the roots as well as
@@ -120,10 +120,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - **`local_actions.py`.** 2231 lines holding the phrase parsers, the tier
   decision, the executor and the audit trail at once, with `handle_local_action`
-  threading all four. It is now `grandpa/local/`: `parsers` (1215 lines),
+  threading all four. It is now `grandpa/actions/local/`: `parsers` (1215 lines),
   `execute` (401), `permissions` (326), `router` (298), `audit` (57) and
   `types` (10), layered in that order with no cycles. Every importer is
-  repointed and there is no shim -- `from grandpa.local import
+  repointed and there is no shim -- `from grandpa.actions.local import
   handle_local_action` is the whole public surface, and
   `grandpa.local_actions` no longer exists. Six helpers that now cross a module
   boundary lost their leading underscore.
@@ -243,7 +243,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Removed
 
 - **`grandpa ask --research`** and its companion flag **`--knowledge-db`**.
-  The flag imported `grandpa.agents.research_loop`, a module that never
+  The flag imported `grandpa.brain.agents.research_loop`, a module that never
   existed, so every use crashed with `ModuleNotFoundError`. The unused
   `tests/server/test_optional_research_router.py` was removed with it; no
   `/api/research` route ever existed.
@@ -251,9 +251,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   **`workflow run`**, and **`workflow status`**. `list` could never find a
   workflow, `run` printed "Workflow '<name>' started." without executing
   anything, and `status` printed a hardcoded string.
-  `grandpa.workflow.engine` remains as a library with no CLI.
+  `grandpa.actions.workflow.engine` remains as a library with no CLI.
 - `grandpa.desktop_automation.emergency_stop_placeholder()`, a stub. The real
-  emergency stop is in `grandpa.pc_control`.
+  emergency stop is in `grandpa.actions.pc_control`.
 - The `react` and `monitor` entries from the builtin agent import list; neither
   module existed. `react` is still available as an alias of `native_react`.
 
@@ -348,7 +348,7 @@ Companion blog post:
 **Five composable primitives.** Intelligence, Engine, Agents, Tools & Memory,
 and Learning each sit behind a single typed interface — any slot is
 substitutable without touching the rest. The composition layer is
-`GrandpaSystem` in `src/grandpa/system.py`, driven by a TOML config.
+`GrandpaSystem` in `src/grandpa/platform/system.py`, driven by a TOML config.
 
 **Built-in agents across three execution modes.** Eight agents spanning a
 single-turn chat baseline, a deep-research agent with inline citations,
@@ -369,12 +369,12 @@ in `engine/_discovery.py` picks a sensible default per host.
 ### Added — hybrid local-cloud capabilities
 
 **Per-query routing via a query-complexity analyzer**
-(`src/grandpa/learning/routing/complexity.py`). Produces a 0.0–1.0
+(`src/grandpa/brain/learning/routing/complexity.py`). Produces a 0.0–1.0
 complexity score with code/math/reasoning signals and a suggested token
 budget, populating `RoutingContext` so easy queries stay local and only
 queries that need frontier capability escalate.
 
-**LLM-guided spec search** (`src/grandpa/learning/spec_search/`).
+**LLM-guided spec search** (`src/grandpa/brain/learning/spec_search/`).
 `SpecSearchOrchestrator` wires diagnose → plan → execute → gate into a
 single learning session: a frontier model reads traces, proposes
 coordinated edits across all five primitives, and a held-out benchmark
@@ -382,7 +382,7 @@ gate (`gate/benchmark_gate.py`, `gate/regression.py`, `gate/cold_start.py`)
 accepts only non-regressing edits. Ships with the `spec-search-quickstart`
 preset and a runnable tutorial at `examples/grandpa/spec_search_quickstart.py`.
 
-**Six hybrid coordination paradigms** in `src/grandpa/agents/hybrid/`.
+**Six hybrid coordination paradigms** in `src/grandpa/brain/agents/hybrid/`.
 Each paradigm pairs a local student with a frontier cloud teacher under
 a different orchestration shape, as `LocalCloudAgent` subclasses:
 
@@ -393,7 +393,7 @@ a different orchestration shape, as `LocalCloudAgent` subclasses:
 - `skillorchestra` — per-query router across local skills
 - `toolorchestra` — RL'd local model with a tool pool
 
-A runner CLI (`python -m grandpa.agents.hybrid.runner --cell <name>`)
+A runner CLI (`python -m grandpa.brain.agents.hybrid.runner --cell <name>`)
 and a 35-cell experiment registry (one TOML per method × benchmark ×
 model triple) let researchers run, score, and compare these on equal
 footing. Includes a Modal-backed SWE-bench-Verified harness scorer
@@ -503,7 +503,7 @@ existing 30+ benchmark suite.
   routing, spec search, optimizers, and the orchestrator.
 - `docs/tutorials/` — code-companion, deep-research, messaging-hub,
   scheduled-ops, and skills-workflow walkthroughs.
-- `src/grandpa/agents/hybrid/registry/*.toml` — 35-cell registry of
+- `src/grandpa/brain/agents/hybrid/registry/*.toml` — 35-cell registry of
   paradigm × benchmark × model experiments.
 
 ### Migration from 0.x
@@ -511,8 +511,8 @@ existing 30+ benchmark suite.
 - **`learning/distillation/` is now `learning/spec_search/`.** The
   subsystem was renamed to match the LLM-guided spec search semantics
   documented in the companion paper. Update any imports
-  (`from grandpa.learning.distillation.*` →
-  `from grandpa.learning.spec_search.*`). The `Grandpa distillation`
+  (`from grandpa.brain.learning.distillation.*` →
+  `from grandpa.brain.learning.spec_search.*`). The `Grandpa distillation`
   CLI command is removed; use `spec_search`-prefixed config keys instead.
 - **`_third_party.toml` no longer ships default paths.** Set
   `HERMES_AGENT_PATH` and `OPENCLAW_PATH` env vars to point at your

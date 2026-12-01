@@ -11,7 +11,7 @@ This file used to assert the absolute: no pending row may ever name an action th
 automation service implements. That property is now one notch narrower, and the
 notch is the whole of the voice-consent change: a row may exist **if it carries a
 reading of the foreground window it was approved against**, which is re-taken and
-compared before anything is sent (grandpa.desktop.focus_witness). "Consent a turn
+compared before anything is sent (grandpa.actions.desktop.focus_witness). "Consent a turn
 ago" becomes "consent for this screen", which is the only thing the old rule was
 really protecting.
 
@@ -27,14 +27,18 @@ from __future__ import annotations
 
 import pytest
 
-from grandpa import pc_control
-from grandpa.action_layer.catalogue import AUTOMATION_IMPLEMENTATION, DOMAINS, get
+from grandpa.actions import pc_control
+from grandpa.actions.action_layer.catalogue import (
+    AUTOMATION_IMPLEMENTATION,
+    DOMAINS,
+    get,
+)
 from tests.security.input_recorder import install
 
 
 @pytest.fixture
 def recorder(monkeypatch, tmp_path):
-    import grandpa.desktop.control.automation as automation
+    import grandpa.actions.desktop.control.automation as automation
 
     monkeypatch.setenv("GRANDPA_LOCAL_ACTION_LOG", str(tmp_path / "actions.jsonl"))
     # Module state: one test's successful action would otherwise leave the next
@@ -108,9 +112,9 @@ def test_no_input_action_is_staged_without_a_witness(recorder, action) -> None:
     from another origin, is the defect the old absolute rule was protecting
     against, and is still caught here.
     """
-    from grandpa.desktop.control.automation import execute_spec
-    from grandpa.local import handle_local_action
-    from grandpa.natural_actions import run_parsed
+    from grandpa.actions.desktop.control.automation import execute_spec
+    from grandpa.actions.local import handle_local_action
+    from grandpa.brain.natural_actions import run_parsed
 
     spec = _SPEC_FOR.get(action, "type|hello")
     # Every caller that opts into deferred consent, with no inline prompt --
@@ -150,9 +154,9 @@ def test_no_route_stages_input_for_chat_or_http(recorder, action) -> None:
     row. Kept separate so a change that loosened one could not be mistaken for a
     change that loosened both.
     """
-    from grandpa.desktop.control.automation import execute_spec
-    from grandpa.local import handle_local_action
-    from grandpa.natural_actions import run_parsed
+    from grandpa.actions.desktop.control.automation import execute_spec
+    from grandpa.actions.local import handle_local_action
+    from grandpa.brain.natural_actions import run_parsed
 
     spec = _SPEC_FOR.get(action, "type|hello")
     for origin in ("chat", "http"):
@@ -187,7 +191,7 @@ def _map_probe(monkeypatch, action: str) -> None:
     branch needs a stand-in. That is also why the branch was dead code before the
     witness landed, and why this file is where its behaviour is pinned.
     """
-    import grandpa.natural_actions as natural_actions
+    import grandpa.brain.natural_actions as natural_actions
 
     monkeypatch.setitem(
         natural_actions.MIGRATED,
@@ -207,7 +211,7 @@ def test_the_layer_refuses_to_defer_an_input_action_with_no_witness(
     nothing -- a pending row with no witness is a keystroke waiting for a yes that
     nothing will check.
     """
-    import grandpa.natural_actions as natural_actions
+    import grandpa.brain.natural_actions as natural_actions
     from tests.witness_support import stub_capture
 
     _map_probe(monkeypatch, action)
@@ -234,7 +238,7 @@ def test_a_staged_input_row_always_carries_a_witness(
     A row without one would be redeemed with nothing checked, which is precisely
     the stale-yes-becomes-keystrokes case the old absolute rule prevented.
     """
-    import grandpa.natural_actions as natural_actions
+    import grandpa.brain.natural_actions as natural_actions
     from tests.witness_support import make_witness, stub_capture
 
     _map_probe(monkeypatch, action)
@@ -277,7 +281,7 @@ def _witnessed_rows() -> list[dict]:
 
 def test_screen_automation_v2_stages_nothing_and_asks_inline(recorder) -> None:
     """V2's question is answered in the turn it is asked, or not at all."""
-    from grandpa.automation.service import ScreenAutomationService
+    from grandpa.actions.automation.service import ScreenAutomationService
     from tests.security.input_recorder import _fake_windows
 
     asked: list[str] = []
@@ -295,7 +299,7 @@ def test_screen_automation_v2_stages_nothing_and_asks_inline(recorder) -> None:
 
 
 def test_screen_automation_v2_with_no_one_to_ask_does_nothing(recorder) -> None:
-    from grandpa.automation.service import ScreenAutomationService
+    from grandpa.actions.automation.service import ScreenAutomationService
     from tests.security.input_recorder import _fake_windows
 
     service = ScreenAutomationService()  # no confirm callback

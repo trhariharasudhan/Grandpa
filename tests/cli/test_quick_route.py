@@ -4,7 +4,11 @@ from __future__ import annotations
 
 import pytest
 
-from grandpa.cli._quick_route import normalize_thanglish, quick_request, split_commands
+from grandpa.interface.cli._quick_route import (
+    normalize_thanglish,
+    quick_request,
+    split_commands,
+)
 
 
 @pytest.mark.parametrize(
@@ -118,7 +122,7 @@ def test_a_follow_up_question_is_left_to_the_conversation() -> None:
 
 
 def test_headline_questions_search_for_todays_top_headlines():
-    from grandpa.cli._quick_route import HEADLINES_QUERY, quick_request
+    from grandpa.interface.cli._quick_route import HEADLINES_QUERY, quick_request
 
     for said in ("what is the head line new", "today's headlines", "news today", "headlines"):
         request = quick_request(said)

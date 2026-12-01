@@ -4,16 +4,15 @@ from pathlib import Path
 
 import pytest
 
-from grandpa.core.events import EventType, get_event_bus, reset_event_bus
-from grandpa.files.automation import FileAutomation
-from grandpa.files.executor import FileExecutor
-from grandpa.files.models import FileOperationResult
-from grandpa.files.parser import FileParser
-from grandpa.kernel import files as kernel_files
-from grandpa.kernel.compat import build_read_only_file_kernel
-from grandpa.kernel.errors import ToolArgumentValidationError
-from grandpa.kernel.files import StatPathExecutor, StatPathToolDefinition
-from grandpa.kernel.models import (
+from grandpa.actions.files.automation import FileAutomation
+from grandpa.actions.files.executor import FileExecutor
+from grandpa.actions.files.models import FileOperationResult
+from grandpa.actions.files.parser import FileParser
+from grandpa.brain.kernel import files as kernel_files
+from grandpa.brain.kernel.compat import build_read_only_file_kernel
+from grandpa.brain.kernel.errors import ToolArgumentValidationError
+from grandpa.brain.kernel.files import StatPathExecutor, StatPathToolDefinition
+from grandpa.brain.kernel.models import (
     AssistantRequest,
     AssistantSource,
     ExecutionAuthorization,
@@ -24,6 +23,7 @@ from grandpa.kernel.models import (
     VerificationResult,
     VerificationStatus,
 )
+from grandpa.platform.core.events import EventType, get_event_bus, reset_event_bus
 
 
 def _legacy_properties(command: str, root: Path) -> FileOperationResult:
@@ -52,7 +52,7 @@ def _snapshot(root: Path) -> dict[str, tuple[bool, bytes | None]]:
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.files.executor.FileExecutor.execute"
+    reason="reaches the real grandpa.actions.files.executor.FileExecutor.execute"
 )
 @pytest.mark.parametrize(
     ("name", "content"),
@@ -78,7 +78,7 @@ def test_file_properties_match_legacy_behavior(tmp_path, name, content):
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.files.executor.FileExecutor.execute"
+    reason="reaches the real grandpa.actions.files.executor.FileExecutor.execute"
 )
 def test_directory_properties_match_legacy_behavior(tmp_path):
     target = tmp_path / "Project Folder"
@@ -93,7 +93,7 @@ def test_directory_properties_match_legacy_behavior(tmp_path):
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.files.executor.FileExecutor.execute"
+    reason="reaches the real grandpa.actions.files.executor.FileExecutor.execute"
 )
 def test_in_root_symlink_properties_match_legacy_behavior(tmp_path):
     target = tmp_path / "target.txt"
@@ -127,7 +127,7 @@ def test_in_root_symlink_properties_match_legacy_behavior(tmp_path):
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.files.executor.FileExecutor.execute"
+    reason="reaches the real grandpa.actions.files.executor.FileExecutor.execute"
 )
 def test_missing_path_matches_legacy_error(tmp_path):
     expected = _legacy_properties("Show properties of missing.txt", tmp_path)
@@ -138,7 +138,7 @@ def test_missing_path_matches_legacy_error(tmp_path):
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.files.executor.FileExecutor.execute"
+    reason="reaches the real grandpa.actions.files.executor.FileExecutor.execute"
 )
 def test_ambiguous_path_matches_legacy_result(tmp_path):
     for folder in (tmp_path / "one", tmp_path / "two"):
@@ -153,7 +153,7 @@ def test_ambiguous_path_matches_legacy_result(tmp_path):
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.files.executor.FileExecutor.execute"
+    reason="reaches the real grandpa.actions.files.executor.FileExecutor.execute"
 )
 def test_latest_pdf_without_match_preserves_legacy_result(tmp_path):
     expected = _legacy_properties("Show properties of latest PDF", tmp_path)

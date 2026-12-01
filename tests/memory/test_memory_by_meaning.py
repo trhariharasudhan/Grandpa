@@ -15,9 +15,9 @@ from pathlib import Path
 import pytest
 from click.testing import CliRunner
 
-from grandpa import memory_context
-from grandpa.memory.recall_test import PersonalMemoryAdapter, run_recall_test
-from grandpa.memory_context import (
+from grandpa.memory import memory_context
+from grandpa.memory.core.recall_test import PersonalMemoryAdapter, run_recall_test
+from grandpa.memory.memory_context import (
     HASH_EMBEDDER,
     MEMORY_EMBEDDER_ENV,
     MemoryStore,
@@ -217,21 +217,21 @@ def test_recall_test_with_ollama_reports_the_ollama_model(tmp_path, ollama) -> N
 
 
 def test_recall_test_cli_accepts_the_personal_backend() -> None:
-    from grandpa.cli import cli
+    from grandpa.interface.cli import cli
 
     result = CliRunner().invoke(cli, ["memory", "recall-test", "--help"])
     assert "personal" in result.output
 
 
 def test_context_min_score_default_is_above_zero() -> None:
-    from grandpa.core.config import StorageConfig
+    from grandpa.platform.core.config import StorageConfig
 
     assert StorageConfig().context_min_score > 0
 
 
 def test_sqlite_ignores_stop_words_so_unrelated_questions_find_nothing(tmp_path):
-    from grandpa.tools.storage.context import ContextConfig, inject_context
-    from grandpa.tools.storage.sqlite import SQLiteMemory
+    from grandpa.actions.tools.storage.context import ContextConfig, inject_context
+    from grandpa.actions.tools.storage.sqlite import SQLiteMemory
 
     backend = SQLiteMemory(db_path=str(tmp_path / "m.db"))
     backend.store("My car is a blue Hyundai i20", source="car")

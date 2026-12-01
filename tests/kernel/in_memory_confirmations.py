@@ -1,10 +1,10 @@
 """A single-process confirmation service, for tests that want one.
 
-This lived in ``src/grandpa/kernel/compat.py`` with a docstring saying
+This lived in ``src/grandpa/brain/kernel/compat.py`` with a docstring saying
 "compatibility tests only" -- while ``files/automation`` reached it in
 production, which made its 120-second expiry the fourth live expiry policy in
 the product. Production now uses
-``grandpa.kernel.confirmations.StoredConfirmationService``, which is the kernel
+``grandpa.brain.kernel.confirmations.StoredConfirmationService``, which is the kernel
 approval store and its one policy. A test-only stand-in belongs here, where it
 cannot be reached by accident.
 """
@@ -14,7 +14,7 @@ from __future__ import annotations
 import secrets
 from datetime import UTC, datetime, timedelta
 
-from grandpa.kernel.models import (
+from grandpa.brain.kernel.models import (
     AssistantRequest,
     ConfirmationRequest,
     PlannedAction,

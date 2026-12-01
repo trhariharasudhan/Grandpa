@@ -2,19 +2,19 @@ import types
 
 import pytest
 
-from grandpa.commands import voice_input
-from grandpa.commands.voice_input import (
+from grandpa.interface.commands import voice_input
+from grandpa.interface.commands.voice_input import (
     SoundDeviceMicrophoneRecorder,
     calculate_pcm16_rms,
     listen_for_command,
 )
-from grandpa.core import config as core_config
-from grandpa.voice.errors import (
+from grandpa.interface.voice.errors import (
     MicrophoneUnavailableError,
     VoiceDependencyError,
     VoiceRecognitionError,
 )
-from grandpa.voice.speech_input import SpeechInputResult
+from grandpa.interface.voice.speech_input import SpeechInputResult
+from grandpa.platform.core import config as core_config
 
 
 def _patch_import(monkeypatch, import_module) -> None:

@@ -4,11 +4,11 @@ from __future__ import annotations
 
 import pytest
 
-from grandpa.core.events import EventBus, EventType
-from grandpa.workflow.builder import WorkflowBuilder
-from grandpa.workflow.engine import WorkflowEngine
-from grandpa.workflow.graph import WorkflowGraph
-from grandpa.workflow.types import NodeType, WorkflowEdge, WorkflowNode
+from grandpa.actions.workflow.builder import WorkflowBuilder
+from grandpa.actions.workflow.engine import WorkflowEngine
+from grandpa.actions.workflow.graph import WorkflowGraph
+from grandpa.actions.workflow.types import NodeType, WorkflowEdge, WorkflowNode
+from grandpa.platform.core.events import EventBus, EventType
 
 
 class TestWorkflowGraph:

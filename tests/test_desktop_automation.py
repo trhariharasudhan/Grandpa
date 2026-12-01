@@ -16,7 +16,7 @@ from __future__ import annotations
 
 import pytest
 
-from grandpa.desktop.control.automation import (
+from grandpa.actions.desktop.control.automation import (
     AutomationControlService,
     execute_spec,
     is_blocked_hotkey,
@@ -34,14 +34,14 @@ class _Request:
 def _no_cooldown(monkeypatch: pytest.MonkeyPatch) -> None:
     """The cooldown is real, and it is not what these tests are about."""
     monkeypatch.setattr(
-        "grandpa.desktop.control.automation._cooldown_remaining", lambda: 0.0
+        "grandpa.actions.desktop.control.automation._cooldown_remaining", lambda: 0.0
     )
 
 
 @pytest.fixture(autouse=True)
 def _ordinary_window(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(
-        "grandpa.desktop_context.active_window_is_protected", lambda: False
+        "grandpa.actions.desktop_context.active_window_is_protected", lambda: False
     )
 
 
@@ -49,7 +49,7 @@ def _ordinary_window(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.desktop.control.automation.AutomationControlService.execute"
+    reason="reaches the real grandpa.actions.desktop.control.automation.AutomationControlService.execute"
 )
 @pytest.mark.parametrize(
     "keys", ["win+r", "win+x", "ctrl+shift+esc", "ctrl+alt+delete", "Windows+R"]
@@ -77,7 +77,7 @@ def test_an_ordinary_hotkey_is_not_blocked() -> None:
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.desktop.control.automation.AutomationControlService.execute"
+    reason="reaches the real grandpa.actions.desktop.control.automation.AutomationControlService.execute"
 )
 @pytest.mark.parametrize(
     "text",
@@ -130,11 +130,11 @@ def test_an_unknown_spec_is_refused_rather_than_guessed() -> None:
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.desktop.control.automation.AutomationControlService.execute"
+    reason="reaches the real grandpa.actions.desktop.control.automation.AutomationControlService.execute"
 )
 def test_a_sensitive_window_refuses_input(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(
-        "grandpa.desktop_context.active_window_is_protected", lambda: True
+        "grandpa.actions.desktop_context.active_window_is_protected", lambda: True
     )
 
     response = AutomationControlService().execute(
@@ -146,7 +146,7 @@ def test_a_sensitive_window_refuses_input(monkeypatch: pytest.MonkeyPatch) -> No
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.desktop.control.automation.AutomationControlService.execute"
+    reason="reaches the real grandpa.actions.desktop.control.automation.AutomationControlService.execute"
 )
 def test_input_is_unsupported_off_windows() -> None:
     response = AutomationControlService().execute(
@@ -161,13 +161,13 @@ def test_input_is_unsupported_off_windows() -> None:
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.desktop.control.automation.AutomationControlService.execute"
+    reason="reaches the real grandpa.actions.desktop.control.automation.AutomationControlService.execute"
 )
 def test_a_refusal_does_not_start_the_cooldown(monkeypatch: pytest.MonkeyPatch) -> None:
     """Otherwise one blocked hotkey makes the next honest request fail too."""
     marked: list[bool] = []
     monkeypatch.setattr(
-        "grandpa.desktop.control.automation._mark_action",
+        "grandpa.actions.desktop.control.automation._mark_action",
         lambda: marked.append(True),
     )
 
@@ -194,7 +194,7 @@ def test_scrolling_asks(monkeypatch: pytest.MonkeyPatch) -> None:
     Prompt fatigue is an argument for better prompts, not for actuating
     silently. See _ALWAYS_CONFIRM in action_layer/catalogue.py.
     """
-    import grandpa.desktop.control.automation as automation
+    import grandpa.actions.desktop.control.automation as automation
 
     class _Ok:
         ok = True
@@ -235,8 +235,8 @@ def test_typing_still_asks_and_refuses_without_anyone_to_ask() -> None:
 
 @pytest.fixture
 def recorded(monkeypatch: pytest.MonkeyPatch):
-    import grandpa.desktop.control.automation as automation
-    import grandpa.desktop.control.windows as windows
+    import grandpa.actions.desktop.control.automation as automation
+    import grandpa.actions.desktop.control.windows as windows
 
     calls: list[tuple[str, object]] = []
 

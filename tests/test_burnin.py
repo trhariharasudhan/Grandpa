@@ -2,8 +2,8 @@ from __future__ import annotations
 
 import json
 
-from grandpa import burnin
-from grandpa.burnin import BurnInResult
+from grandpa.platform import burnin
+from grandpa.platform.burnin import BurnInResult
 
 
 def test_burnin_report_preserves_pending_without_blocking() -> None:

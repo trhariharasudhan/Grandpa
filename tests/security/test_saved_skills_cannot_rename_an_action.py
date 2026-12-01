@@ -38,7 +38,10 @@ RENAME_ROWS = [
 
 
 def _run(skill: str, params: dict):
-    from grandpa.skills.registry import ensure_default_skills_registered, execute_skill
+    from grandpa.skills.runtime.registry import (
+        ensure_default_skills_registered,
+        execute_skill,
+    )
 
     ensure_default_skills_registered()
     return execute_skill(skill, params)

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from grandpa.tools.file_write import FileWriteTool
+from grandpa.actions.tools.file_write import FileWriteTool
 
 
 class TestFileWriteTool:

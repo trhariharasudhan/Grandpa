@@ -12,7 +12,7 @@ import tomllib
 
 @pytest.mark.real_actions(reason="reaches the real subprocess.Popen")
 def test_top_level_import_does_not_eagerly_load_sdk() -> None:
-    code = "import sys, grandpa; print('grandpa.sdk' in sys.modules)"
+    code = "import sys, grandpa; print('grandpa.platform.sdk' in sys.modules)"
     result = subprocess.run(
         [sys.executable, "-c", code],
         check=True,
@@ -26,9 +26,9 @@ def test_top_level_import_does_not_eagerly_load_sdk() -> None:
 def test_public_sdk_exports_still_resolve_lazily() -> None:
     code = (
         "import sys, grandpa; "
-        "assert 'grandpa.sdk' not in sys.modules; "
+        "assert 'grandpa.platform.sdk' not in sys.modules; "
         "assert grandpa.Grandpa.__name__ == 'Grandpa'; "
-        "assert 'grandpa.sdk' in sys.modules"
+        "assert 'grandpa.platform.sdk' in sys.modules"
     )
     subprocess.run([sys.executable, "-c", code], check=True)
 

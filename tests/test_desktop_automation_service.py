@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from grandpa.desktop.automation import DesktopParser, handle_desktop_command
+from grandpa.actions.desktop.automation import DesktopParser, handle_desktop_command
 
 
 @dataclass

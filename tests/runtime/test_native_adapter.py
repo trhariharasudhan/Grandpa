@@ -9,17 +9,17 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from grandpa.agents.operative import OperativeAgent
-from grandpa.core.config import GrandpaConfig
-from grandpa.core.registry import EngineRegistry, ModelRegistry
-from grandpa.core.types import Message, ModelSpec, Role
-from grandpa.runtime.exceptions import (
+from grandpa.brain.agents.operative import OperativeAgent
+from grandpa.brain.runtime.exceptions import (
     RuntimeModelLoadError,
     RuntimeModelNotFoundError,
 )
-from grandpa.runtime.interface import ModelRuntime, StreamChunk
-from grandpa.runtime.manager import get_runtime
-from grandpa.runtime.native_adapter import NativeBackendAdapter
+from grandpa.brain.runtime.interface import ModelRuntime, StreamChunk
+from grandpa.brain.runtime.manager import get_runtime
+from grandpa.brain.runtime.native_adapter import NativeBackendAdapter
+from grandpa.platform.core.config import GrandpaConfig
+from grandpa.platform.core.registry import EngineRegistry, ModelRegistry
+from grandpa.platform.core.types import Message, ModelSpec, Role
 
 
 class FakeLlamaInstance:

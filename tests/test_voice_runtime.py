@@ -4,13 +4,19 @@ from types import SimpleNamespace
 
 import pytest
 
-from grandpa.voice.device_manager import MicrophoneDeviceManager, MicrophoneIdentity
-from grandpa.voice.errors import MicrophoneUnavailableError, VoiceRecognitionError
-from grandpa.voice.microphone import CapturedAudio
-from grandpa.voice.speech_input import SpeechInputResult
-from grandpa.voice.speech_to_text import FasterWhisperSpeechToText
-from grandpa.voice.vad import VoiceActivityConfig, VoiceActivityDetector
-from grandpa.voice.wake_word import WakeWordConfig, WakeWordDetector
+from grandpa.interface.voice.device_manager import (
+    MicrophoneDeviceManager,
+    MicrophoneIdentity,
+)
+from grandpa.interface.voice.errors import (
+    MicrophoneUnavailableError,
+    VoiceRecognitionError,
+)
+from grandpa.interface.voice.microphone import CapturedAudio
+from grandpa.interface.voice.speech_input import SpeechInputResult
+from grandpa.interface.voice.speech_to_text import FasterWhisperSpeechToText
+from grandpa.interface.voice.vad import VoiceActivityConfig, VoiceActivityDetector
+from grandpa.interface.voice.wake_word import WakeWordConfig, WakeWordDetector
 
 
 class FakeSoundDevice:

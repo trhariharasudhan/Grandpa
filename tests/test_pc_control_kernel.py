@@ -3,12 +3,12 @@ from __future__ import annotations
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from grandpa import pc_control
-from grandpa.desktop.kernel import diagnostics
-from grandpa.desktop.kernel.requests import coerce_request, validate_request
-from grandpa.desktop.kernel.risk import classify, requires_approval
-from grandpa.pc_control import LocalActionRequest, run_local_action
-from grandpa.server.routes import router
+from grandpa.actions import pc_control
+from grandpa.actions.desktop.kernel import diagnostics
+from grandpa.actions.desktop.kernel.requests import coerce_request, validate_request
+from grandpa.actions.desktop.kernel.risk import classify, requires_approval
+from grandpa.actions.pc_control import LocalActionRequest, run_local_action
+from grandpa.platform.server.routes import router
 
 
 def test_kernel_request_and_risk_facades_preserve_behavior():

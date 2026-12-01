@@ -6,9 +6,9 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from grandpa.core.config import GrandpaConfig
-from grandpa.core.events import EventBus
-from grandpa.system import GrandpaSystem, SystemBuilder
+from grandpa.platform.core.config import GrandpaConfig
+from grandpa.platform.core.events import EventBus
+from grandpa.platform.system import GrandpaSystem, SystemBuilder
 
 
 class TestGrandpaSystem:
@@ -85,8 +85,8 @@ class TestGrandpaSystem:
 
     def test_ask_with_agent_override(self):
         """Passing agent= param should use that agent even if system has a default."""
-        from grandpa.agents._stubs import AgentResult
-        from grandpa.core.registry import AgentRegistry
+        from grandpa.brain.agents._stubs import AgentResult
+        from grandpa.platform.core.registry import AgentRegistry
 
         class TestAgent:
             agent_id = "test-system-agent"
@@ -280,7 +280,7 @@ class TestSystemBuilder:
         assert builder._traces is False
 
     def test_import_works(self):
-        from grandpa.system import GrandpaSystem, SystemBuilder
+        from grandpa.platform.system import GrandpaSystem, SystemBuilder
 
         assert GrandpaSystem is not None
         assert SystemBuilder is not None

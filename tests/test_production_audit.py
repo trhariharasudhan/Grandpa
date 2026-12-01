@@ -5,11 +5,11 @@ import json
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from grandpa.server.api_routes import audit_router
+from grandpa.platform.server.api_routes import audit_router
 
 
 def test_latest_production_audit_handles_missing_report(tmp_path, monkeypatch):
-    import grandpa.production_audit as audit
+    import grandpa.platform.production_audit as audit
 
     monkeypatch.setattr(audit, "JSON_REPORT", tmp_path / "missing.json")
     monkeypatch.setattr(audit, "MD_REPORT", tmp_path / "missing.md")
@@ -21,7 +21,7 @@ def test_latest_production_audit_handles_missing_report(tmp_path, monkeypatch):
 
 
 def test_production_audit_report_preserves_hardware_pending(tmp_path, monkeypatch):
-    import grandpa.production_audit as audit
+    import grandpa.platform.production_audit as audit
 
     monkeypatch.setattr(audit, "REPORT_DIR", tmp_path)
     monkeypatch.setattr(audit, "JSON_REPORT", tmp_path / "production-audit.json")
@@ -56,7 +56,7 @@ def test_production_audit_report_preserves_hardware_pending(tmp_path, monkeypatc
 
 
 def test_production_audit_api_reads_latest_report(tmp_path, monkeypatch):
-    import grandpa.production_audit as audit
+    import grandpa.platform.production_audit as audit
 
     report_path = tmp_path / "production-audit.json"
     report_path.write_text(

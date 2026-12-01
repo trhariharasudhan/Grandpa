@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from grandpa.security.taint import (
+from grandpa.platform.security.taint import (
     SINK_POLICY,
     TaintLabel,
     TaintSet,

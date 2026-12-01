@@ -4,18 +4,21 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from grandpa.knowledge.embeddings import KnowledgeEmbedder, deterministic_embedding
-from grandpa.knowledge.engine import (
+from grandpa.memory.knowledge.embeddings import (
+    KnowledgeEmbedder,
+    deterministic_embedding,
+)
+from grandpa.memory.knowledge.engine import (
     KnowledgeEngine,
     knowledge_diagnostics,
     planner_knowledge_context,
 )
-from grandpa.knowledge.indexing import chunk_text, infer_tags, tokenize
-from grandpa.knowledge.storage import KnowledgeStore
-from grandpa.server.api_routes import knowledge_router
-from grandpa.skills.registry.core import get_skill
-from grandpa.skills.registry.defaults import ensure_default_skills_registered
-from grandpa.skills.runtime import SkillExecutionContext
+from grandpa.memory.knowledge.indexing import chunk_text, infer_tags, tokenize
+from grandpa.memory.knowledge.storage import KnowledgeStore
+from grandpa.platform.server.api_routes import knowledge_router
+from grandpa.skills.runtime.registry.core import get_skill
+from grandpa.skills.runtime.registry.defaults import ensure_default_skills_registered
+from grandpa.skills.runtime.runtime import SkillExecutionContext
 
 
 @pytest.fixture(autouse=True)
@@ -244,7 +247,7 @@ def test_planner_includes_knowledge_context(tmp_path, monkeypatch):
         content="Grandpa uses local SQLite knowledge retrieval and planner context.",
         tags=["project"],
     )
-    from grandpa.planner.engine import analyze_request
+    from grandpa.brain.planner.engine import analyze_request
 
     analysis = analyze_request("what knowledge retrieval does Grandpa use?")
 

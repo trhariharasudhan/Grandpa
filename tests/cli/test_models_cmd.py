@@ -7,10 +7,10 @@ from unittest import mock
 
 from click.testing import CliRunner
 
-from grandpa.cli import cli
-from grandpa.core.config import GrandpaConfig
-from grandpa.core.registry import ModelRegistry
-from grandpa.core.types import ModelSpec
+from grandpa.interface.cli import cli
+from grandpa.platform.core.config import GrandpaConfig
+from grandpa.platform.core.registry import ModelRegistry
+from grandpa.platform.core.types import ModelSpec
 
 
 def _runner() -> CliRunner:
@@ -29,13 +29,13 @@ def _mock_engine():
 class TestModelsListCmd:
     def test_models_list_shows_models(self, monkeypatch) -> None:
         cfg = GrandpaConfig()
-        monkeypatch.setattr("grandpa.cli.model.load_config", lambda: cfg)
+        monkeypatch.setattr("grandpa.interface.cli.model.load_config", lambda: cfg)
         fake = _mock_engine()
         monkeypatch.setattr(
-            "grandpa.cli.model.discover_engines", lambda c: [("mock", fake)]
+            "grandpa.interface.cli.model.discover_engines", lambda c: [("mock", fake)]
         )
         monkeypatch.setattr(
-            "grandpa.cli.model.discover_models", lambda e: {"mock": ["test-model-1"]}
+            "grandpa.interface.cli.model.discover_models", lambda e: {"mock": ["test-model-1"]}
         )
 
         result = _runner().invoke(cli, ["models", "list"])
@@ -45,13 +45,13 @@ class TestModelsListCmd:
 
     def test_models_list_filter_by_family(self, monkeypatch) -> None:
         cfg = GrandpaConfig()
-        monkeypatch.setattr("grandpa.cli.model.load_config", lambda: cfg)
+        monkeypatch.setattr("grandpa.interface.cli.model.load_config", lambda: cfg)
         # `models` is now an alias of `model`, whose `list` requires an engine.
         fake = _mock_engine()
         monkeypatch.setattr(
-            "grandpa.cli.model.discover_engines", lambda c: [("mock", fake)]
+            "grandpa.interface.cli.model.discover_engines", lambda c: [("mock", fake)]
         )
-        monkeypatch.setattr("grandpa.cli.model.discover_models", lambda e: {})
+        monkeypatch.setattr("grandpa.interface.cli.model.discover_models", lambda e: {})
 
         ModelRegistry.clear()
         ModelRegistry.register_value(
@@ -80,13 +80,13 @@ class TestModelsListCmd:
 
     def test_models_list_filter_by_capability(self, monkeypatch) -> None:
         cfg = GrandpaConfig()
-        monkeypatch.setattr("grandpa.cli.model.load_config", lambda: cfg)
+        monkeypatch.setattr("grandpa.interface.cli.model.load_config", lambda: cfg)
         # `models` is now an alias of `model`, whose `list` requires an engine.
         fake = _mock_engine()
         monkeypatch.setattr(
-            "grandpa.cli.model.discover_engines", lambda c: [("mock", fake)]
+            "grandpa.interface.cli.model.discover_engines", lambda c: [("mock", fake)]
         )
-        monkeypatch.setattr("grandpa.cli.model.discover_models", lambda e: {})
+        monkeypatch.setattr("grandpa.interface.cli.model.discover_models", lambda e: {})
 
         ModelRegistry.clear()
         ModelRegistry.register_value(
@@ -105,13 +105,13 @@ class TestModelsListCmd:
 
     def test_models_list_json_output(self, monkeypatch) -> None:
         cfg = GrandpaConfig()
-        monkeypatch.setattr("grandpa.cli.model.load_config", lambda: cfg)
+        monkeypatch.setattr("grandpa.interface.cli.model.load_config", lambda: cfg)
         # `models` is now an alias of `model`, whose `list` requires an engine.
         fake = _mock_engine()
         monkeypatch.setattr(
-            "grandpa.cli.model.discover_engines", lambda c: [("mock", fake)]
+            "grandpa.interface.cli.model.discover_engines", lambda c: [("mock", fake)]
         )
-        monkeypatch.setattr("grandpa.cli.model.discover_models", lambda e: {})
+        monkeypatch.setattr("grandpa.interface.cli.model.discover_models", lambda e: {})
 
         ModelRegistry.clear()
         ModelRegistry.register_value(
@@ -129,13 +129,13 @@ class TestModelsListCmd:
 
     def test_models_list_no_matches(self, monkeypatch) -> None:
         cfg = GrandpaConfig()
-        monkeypatch.setattr("grandpa.cli.model.load_config", lambda: cfg)
+        monkeypatch.setattr("grandpa.interface.cli.model.load_config", lambda: cfg)
         # `models` is now an alias of `model`, whose `list` requires an engine.
         fake = _mock_engine()
         monkeypatch.setattr(
-            "grandpa.cli.model.discover_engines", lambda c: [("mock", fake)]
+            "grandpa.interface.cli.model.discover_engines", lambda c: [("mock", fake)]
         )
-        monkeypatch.setattr("grandpa.cli.model.discover_models", lambda e: {})
+        monkeypatch.setattr("grandpa.interface.cli.model.discover_models", lambda e: {})
 
         result = _runner().invoke(
             cli, ["models", "list", "--family", "nonexistent-family-xyz"]
@@ -147,9 +147,9 @@ class TestModelsListCmd:
 class TestModelsInfoCmd:
     def test_models_info_success(self, monkeypatch) -> None:
         cfg = GrandpaConfig()
-        monkeypatch.setattr("grandpa.cli.model.load_config", lambda: cfg)
-        monkeypatch.setattr("grandpa.cli.model.discover_engines", lambda c: [])
-        monkeypatch.setattr("grandpa.cli.model.discover_models", lambda e: {})
+        monkeypatch.setattr("grandpa.interface.cli.model.load_config", lambda: cfg)
+        monkeypatch.setattr("grandpa.interface.cli.model.discover_engines", lambda c: [])
+        monkeypatch.setattr("grandpa.interface.cli.model.discover_models", lambda e: {})
 
         ModelRegistry.clear()
         ModelRegistry.register_value(
@@ -173,9 +173,9 @@ class TestModelsInfoCmd:
 
     def test_models_info_canonical_role_alias(self, monkeypatch) -> None:
         cfg = GrandpaConfig()
-        monkeypatch.setattr("grandpa.cli.model.load_config", lambda: cfg)
-        monkeypatch.setattr("grandpa.cli.model.discover_engines", lambda c: [])
-        monkeypatch.setattr("grandpa.cli.model.discover_models", lambda e: {})
+        monkeypatch.setattr("grandpa.interface.cli.model.load_config", lambda: cfg)
+        monkeypatch.setattr("grandpa.interface.cli.model.discover_engines", lambda c: [])
+        monkeypatch.setattr("grandpa.interface.cli.model.discover_models", lambda e: {})
 
         # 'mini' should resolve to 'grandpa-mini:latest'
         result = _runner().invoke(cli, ["models", "info", "mini"])
@@ -184,9 +184,9 @@ class TestModelsInfoCmd:
 
     def test_models_info_json_output(self, monkeypatch) -> None:
         cfg = GrandpaConfig()
-        monkeypatch.setattr("grandpa.cli.model.load_config", lambda: cfg)
-        monkeypatch.setattr("grandpa.cli.model.discover_engines", lambda c: [])
-        monkeypatch.setattr("grandpa.cli.model.discover_models", lambda e: {})
+        monkeypatch.setattr("grandpa.interface.cli.model.load_config", lambda: cfg)
+        monkeypatch.setattr("grandpa.interface.cli.model.discover_engines", lambda c: [])
+        monkeypatch.setattr("grandpa.interface.cli.model.discover_models", lambda e: {})
 
         result = _runner().invoke(cli, ["models", "info", "mini", "--json"])
         assert result.exit_code == 0
@@ -196,9 +196,9 @@ class TestModelsInfoCmd:
 
     def test_models_info_missing_model_exits_nonzero(self, monkeypatch) -> None:
         cfg = GrandpaConfig()
-        monkeypatch.setattr("grandpa.cli.model.load_config", lambda: cfg)
-        monkeypatch.setattr("grandpa.cli.model.discover_engines", lambda c: [])
-        monkeypatch.setattr("grandpa.cli.model.discover_models", lambda e: {})
+        monkeypatch.setattr("grandpa.interface.cli.model.load_config", lambda: cfg)
+        monkeypatch.setattr("grandpa.interface.cli.model.discover_engines", lambda c: [])
+        monkeypatch.setattr("grandpa.interface.cli.model.discover_models", lambda e: {})
 
         result = _runner().invoke(cli, ["models", "info", "nonexistent-model-12345"])
         assert result.exit_code != 0
@@ -206,7 +206,7 @@ class TestModelsInfoCmd:
 
     def test_models_info_invalid_empty_input(self, monkeypatch) -> None:
         cfg = GrandpaConfig()
-        monkeypatch.setattr("grandpa.cli.model.load_config", lambda: cfg)
+        monkeypatch.setattr("grandpa.interface.cli.model.load_config", lambda: cfg)
 
         result = _runner().invoke(cli, ["models", "info", "   "])
         assert result.exit_code != 0
@@ -217,15 +217,15 @@ class TestModelsStatusCmd:
         cfg = GrandpaConfig()
         cfg.intelligence.default_model = "grandpa-mini:latest"
         cfg.engine.default = "mock"
-        monkeypatch.setattr("grandpa.cli.model.load_config", lambda: cfg)
+        monkeypatch.setattr("grandpa.interface.cli.model.load_config", lambda: cfg)
 
         fake = _mock_engine()
-        monkeypatch.setattr("grandpa.cli.model.get_engine", lambda c, k: ("mock", fake))
+        monkeypatch.setattr("grandpa.interface.cli.model.get_engine", lambda c, k: ("mock", fake))
         monkeypatch.setattr(
-            "grandpa.cli.model.discover_engines", lambda c: [("mock", fake)]
+            "grandpa.interface.cli.model.discover_engines", lambda c: [("mock", fake)]
         )
         monkeypatch.setattr(
-            "grandpa.cli.model.discover_models",
+            "grandpa.interface.cli.model.discover_models",
             lambda e: {"mock": ["grandpa-mini:latest"]},
         )
 
@@ -236,14 +236,14 @@ class TestModelsStatusCmd:
 
     def test_models_status_json_output(self, monkeypatch) -> None:
         cfg = GrandpaConfig()
-        monkeypatch.setattr("grandpa.cli.model.load_config", lambda: cfg)
+        monkeypatch.setattr("grandpa.interface.cli.model.load_config", lambda: cfg)
         fake = _mock_engine()
-        monkeypatch.setattr("grandpa.cli.model.get_engine", lambda c, k: ("mock", fake))
+        monkeypatch.setattr("grandpa.interface.cli.model.get_engine", lambda c, k: ("mock", fake))
         monkeypatch.setattr(
-            "grandpa.cli.model.discover_engines", lambda c: [("mock", fake)]
+            "grandpa.interface.cli.model.discover_engines", lambda c: [("mock", fake)]
         )
         monkeypatch.setattr(
-            "grandpa.cli.model.discover_models",
+            "grandpa.interface.cli.model.discover_models",
             lambda e: {"mock": ["grandpa-mini:latest"]},
         )
 

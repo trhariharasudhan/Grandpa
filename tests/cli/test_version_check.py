@@ -13,8 +13,11 @@ from unittest.mock import patch
 
 import pytest
 
-from grandpa.cli import _version_check
-from grandpa.cli._version_check import UPDATE_CHECKS_AVAILABLE, check_for_updates
+from grandpa.interface.cli import _version_check
+from grandpa.interface.cli._version_check import (
+    UPDATE_CHECKS_AVAILABLE,
+    check_for_updates,
+)
 
 
 def test_update_checks_are_disabled():

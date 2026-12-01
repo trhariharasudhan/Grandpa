@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from grandpa.security.capabilities import (
+from grandpa.platform.security.capabilities import (
     DEFAULT_TOOL_CAPABILITIES,
     Capability,
     CapabilityPolicy,

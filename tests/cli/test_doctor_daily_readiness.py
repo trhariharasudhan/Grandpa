@@ -4,7 +4,8 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from grandpa.cli.doctor_cmd import (
+from grandpa.actions.windows_app_resolver import AppResolution
+from grandpa.interface.cli.doctor_cmd import (
     CheckResult,
     _build_doctor_dashboard,
     _check_daily_use_readiness,
@@ -14,7 +15,6 @@ from grandpa.cli.doctor_cmd import (
     _fetch_ollama_models,
     _readiness_label,
 )
-from grandpa.windows_app_resolver import AppResolution
 
 
 def test_fetch_ollama_models_parses_tags(monkeypatch) -> None:
@@ -34,7 +34,7 @@ def test_fetch_ollama_models_parses_tags(monkeypatch) -> None:
         def close(self):
             captured["closed"] = True
 
-    monkeypatch.setattr("grandpa.engine.ollama.OllamaEngine", FakeOllamaEngine)
+    monkeypatch.setattr("grandpa.brain.engine.ollama.OllamaEngine", FakeOllamaEngine)
 
     ok, models, message = _fetch_ollama_models("127.0.0.1:11434")
 
@@ -54,7 +54,7 @@ def test_existing_sqlite_db_missing_is_optional(tmp_path: Path) -> None:
 
 def test_known_app_found(monkeypatch) -> None:
     monkeypatch.setattr(
-        "grandpa.windows_app_resolver.resolve_app",
+        "grandpa.actions.windows_app_resolver.resolve_app",
         lambda name: AppResolution(
             "chrome",
             "Chrome",
@@ -80,13 +80,13 @@ def test_inactive_engines_do_not_increase_warning_count(monkeypatch) -> None:
     healthy_engine = MagicMock()
     healthy_engine.health.return_value = True
 
-    monkeypatch.setattr("grandpa.cli.doctor_cmd._get_config", lambda: config)
+    monkeypatch.setattr("grandpa.interface.cli.doctor_cmd._get_config", lambda: config)
     monkeypatch.setattr(
-        "grandpa.core.registry.EngineRegistry.keys",
+        "grandpa.platform.core.registry.EngineRegistry.keys",
         lambda: ["ollama", "custom-local"],
     )
     monkeypatch.setattr(
-        "grandpa.engine._discovery._make_engine",
+        "grandpa.brain.engine._discovery._make_engine",
         lambda key, cfg: healthy_engine,
     )
 
@@ -111,13 +111,13 @@ def test_configured_unreachable_engine_warns(monkeypatch) -> None:
     unhealthy_engine = MagicMock()
     unhealthy_engine.health.return_value = False
 
-    monkeypatch.setattr("grandpa.cli.doctor_cmd._get_config", lambda: config)
+    monkeypatch.setattr("grandpa.interface.cli.doctor_cmd._get_config", lambda: config)
     monkeypatch.setattr(
-        "grandpa.core.registry.EngineRegistry.keys",
+        "grandpa.platform.core.registry.EngineRegistry.keys",
         lambda: ["custom-local"],
     )
     monkeypatch.setattr(
-        "grandpa.engine._discovery._make_engine",
+        "grandpa.brain.engine._discovery._make_engine",
         lambda key, cfg: unhealthy_engine,
     )
 
@@ -128,21 +128,21 @@ def test_configured_unreachable_engine_warns(monkeypatch) -> None:
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.core.runtime_context.answer_datetime"
+    reason="reaches the real grandpa.platform.core.runtime_context.answer_datetime"
 )
 def test_daily_readiness_contains_expected_checks(monkeypatch) -> None:
     monkeypatch.setattr(
-        "grandpa.cli.doctor_cmd._fetch_ollama_models",
+        "grandpa.interface.cli.doctor_cmd._fetch_ollama_models",
         lambda host: (True, ["qwen2.5:3b"], "Reachable"),
     )
     cfg = MagicMock()
     cfg.intelligence.default_model = "qwen2.5:3b"
     cfg.engine.ollama.host = "http://localhost:11434"
     cfg.security.profile = "personal"
-    monkeypatch.setattr("grandpa.cli.doctor_cmd._get_config", lambda: cfg)
-    monkeypatch.setattr("grandpa.cli.doctor_cmd.load_config", lambda: cfg)
+    monkeypatch.setattr("grandpa.interface.cli.doctor_cmd._get_config", lambda: cfg)
+    monkeypatch.setattr("grandpa.interface.cli.doctor_cmd.load_config", lambda: cfg)
     monkeypatch.setattr(
-        "grandpa.windows_app_resolver.resolve_app",
+        "grandpa.actions.windows_app_resolver.resolve_app",
         lambda name: AppResolution(
             name,
             name.title(),
@@ -164,7 +164,7 @@ def test_daily_readiness_contains_expected_checks(monkeypatch) -> None:
 @pytest.mark.real_actions(reason="reaches the real subprocess.Popen")
 def test_dashboard_uses_expected_grouped_sections(monkeypatch) -> None:
     def patch_check(function_name: str, result: CheckResult) -> None:
-        monkeypatch.setattr(f"grandpa.cli.doctor_cmd.{function_name}", lambda: result)
+        monkeypatch.setattr(f"grandpa.interface.cli.doctor_cmd.{function_name}", lambda: result)
 
     patch_check("_check_python_version", CheckResult("Python version", "ok", "3.12"))
     patch_check("_check_config_exists", CheckResult("Config file", "ok", "Ready"))
@@ -178,17 +178,17 @@ def test_dashboard_uses_expected_grouped_sections(monkeypatch) -> None:
         CheckResult("Security profile", "ok", "Ready"),
     )
     monkeypatch.setattr(
-        "grandpa.cli.doctor_cmd._check_engines",
+        "grandpa.interface.cli.doctor_cmd._check_engines",
         lambda: [CheckResult("Engine: ollama", "ok", "Reachable")],
     )
     patch_check("_check_default_model", CheckResult("Default model", "ok", "qwen"))
-    monkeypatch.setattr("grandpa.cli.doctor_cmd._check_models", lambda: [])
+    monkeypatch.setattr("grandpa.interface.cli.doctor_cmd._check_models", lambda: [])
     patch_check(
         "_check_windows_app_resolver_ready",
         CheckResult("Windows app resolver ready", "ok", "Ready"),
     )
     monkeypatch.setattr(
-        "grandpa.cli.doctor_cmd._check_known_app",
+        "grandpa.interface.cli.doctor_cmd._check_known_app",
         lambda name: CheckResult(f"Known app: {name}", "ok", "Ready"),
     )
     patch_check(
@@ -232,7 +232,7 @@ def test_dashboard_uses_expected_grouped_sections(monkeypatch) -> None:
         CheckResult("Screenshot backend", "ok", "Ready"),
     )
     monkeypatch.setattr(
-        "grandpa.cli.doctor_cmd._check_ocr_backend",
+        "grandpa.interface.cli.doctor_cmd._check_ocr_backend",
         lambda: [CheckResult("OCR backend", "ok", "Ready")],
     )
     patch_check(

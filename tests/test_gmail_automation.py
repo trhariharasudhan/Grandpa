@@ -7,21 +7,21 @@ from types import SimpleNamespace
 
 import pytest
 
-from grandpa.cli.chat_cmd import _handle_gmail_slash_command
-from grandpa.cli.doctor_cmd import _check_gmail_readiness
-from grandpa.cli.slash_commands import get_command
-from grandpa.gmail import (
+from grandpa.actions.gmail import (
     GmailAction,
     GmailAuthManager,
     GmailAutomation,
     GmailMessageSummary,
     GmailParser,
 )
-from grandpa.gmail.auth import GmailAuthStatus
-from grandpa.gmail.formatter import format_message_cards
-from grandpa.gmail.safety import GmailSafetyPolicy
-from grandpa.voice.assistant import VoiceCommandProcessor
-from grandpa.voice.operator import (
+from grandpa.actions.gmail.auth import GmailAuthStatus
+from grandpa.actions.gmail.formatter import format_message_cards
+from grandpa.actions.gmail.safety import GmailSafetyPolicy
+from grandpa.interface.cli.chat_cmd import _handle_gmail_slash_command
+from grandpa.interface.cli.doctor_cmd import _check_gmail_readiness
+from grandpa.interface.cli.slash_commands import get_command
+from grandpa.interface.voice.assistant import VoiceCommandProcessor
+from grandpa.interface.voice.operator import (
     execute_voice_operator_intent,
     parse_voice_operator_command,
 )
@@ -132,7 +132,7 @@ def test_safety_redacts_secrets_and_flags_injection() -> None:
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.gmail.automation.GmailAutomation.execute"
+    reason="reaches the real grandpa.actions.gmail.automation.GmailAutomation.execute"
 )
 def test_write_actions_require_confirmation_and_permanent_delete_is_blocked() -> None:
     automation = GmailAutomation(client=FakeGmailClient())
@@ -150,7 +150,7 @@ def test_write_actions_require_confirmation_and_permanent_delete_is_blocked() ->
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.gmail.automation.GmailAutomation.execute"
+    reason="reaches the real grandpa.actions.gmail.automation.GmailAutomation.execute"
 )
 def test_confirmed_write_actions_execute_through_client() -> None:
     client = FakeGmailClient()
@@ -169,7 +169,7 @@ def test_confirmed_write_actions_execute_through_client() -> None:
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.gmail.automation.GmailAutomation.execute"
+    reason="reaches the real grandpa.actions.gmail.automation.GmailAutomation.execute"
 )
 def test_read_and_summary_hide_internal_ids_and_sanitize_body() -> None:
     client = FakeGmailClient()
@@ -202,7 +202,7 @@ def test_gmail_slash_command_routes_through_safe_facade(
         calls.append(text)
         return SimpleNamespace(message="Gmail inbox shown.")
 
-    monkeypatch.setattr("grandpa.gmail.handle_gmail_command", fake_handle)
+    monkeypatch.setattr("grandpa.actions.gmail.handle_gmail_command", fake_handle)
 
     assert _handle_gmail_slash_command("/gmail inbox") == "Gmail inbox shown."
     assert calls == ["show inbox"]
@@ -220,7 +220,7 @@ def test_voice_assistant_routes_gmail_without_llm(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setattr(
-        "grandpa.gmail.handle_gmail_command",
+        "grandpa.actions.gmail.handle_gmail_command",
         lambda _text: SimpleNamespace(
             should_fallback=False,
             message="Unread emails: 2",
@@ -242,7 +242,7 @@ def test_voice_operator_routes_gmail_commands(monkeypatch: pytest.MonkeyPatch) -
     assert intent.kind == "gmail"
 
     monkeypatch.setattr(
-        "grandpa.gmail.handle_gmail_command",
+        "grandpa.actions.gmail.handle_gmail_command",
         lambda _text: SimpleNamespace(
             status="needs_confirmation",
             message="Move this email to Trash? [y/N]",
@@ -288,7 +288,7 @@ def test_doctor_reports_unconfigured_gmail_as_optional(
                 client_secret_path=tmp_path / "secret.json",
             )
 
-    monkeypatch.setattr("grandpa.gmail.GmailAuthManager", FakeAuth)
+    monkeypatch.setattr("grandpa.actions.gmail.GmailAuthManager", FakeAuth)
 
     result = _check_gmail_readiness()
 

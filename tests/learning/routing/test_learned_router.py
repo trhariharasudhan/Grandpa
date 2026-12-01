@@ -5,11 +5,11 @@ from __future__ import annotations
 import time
 from pathlib import Path
 
-from grandpa.core.types import StepType, Trace, TraceStep
-from grandpa.learning._stubs import RoutingContext
-from grandpa.learning.routing.learned_router import LearnedRouterPolicy
-from grandpa.traces.analyzer import TraceAnalyzer
-from grandpa.traces.store import TraceStore
+from grandpa.brain.learning._stubs import RoutingContext
+from grandpa.brain.learning.routing.learned_router import LearnedRouterPolicy
+from grandpa.platform.core.types import StepType, Trace, TraceStep
+from grandpa.platform.traces.analyzer import TraceAnalyzer
+from grandpa.platform.traces.store import TraceStore
 
 
 def _make_trace(
@@ -44,8 +44,8 @@ def _make_trace(
 
 class TestLearnedRouterPolicy:
     def test_registered_as_learned(self) -> None:
-        from grandpa.core.registry import RouterPolicyRegistry
-        from grandpa.learning.routing.learned_router import ensure_registered
+        from grandpa.brain.learning.routing.learned_router import ensure_registered
+        from grandpa.platform.core.registry import RouterPolicyRegistry
 
         ensure_registered()
         assert RouterPolicyRegistry.contains("learned")

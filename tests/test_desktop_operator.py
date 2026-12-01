@@ -3,15 +3,15 @@ from __future__ import annotations
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from grandpa.desktop.operator import (
+from grandpa.actions.desktop.operator import (
     analyze_desktop_task,
     build_ui_navigation_plan,
     execute_visual_step,
     operator_diagnostics,
     recover_failed_action,
 )
-from grandpa.server.api_routes import desktop_operator_router
-from grandpa.skills.registry import (
+from grandpa.platform.server.api_routes import desktop_operator_router
+from grandpa.skills.runtime.registry import (
     ensure_default_skills_registered,
     execute_skill,
     get_skill,

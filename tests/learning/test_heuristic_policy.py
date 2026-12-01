@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-from grandpa.core.registry import RouterPolicyRegistry
-from grandpa.learning.routing.heuristic_policy import ensure_registered
-from grandpa.learning.routing.router import HeuristicRouter
+from grandpa.brain.learning.routing.heuristic_policy import ensure_registered
+from grandpa.brain.learning.routing.router import HeuristicRouter
+from grandpa.platform.core.registry import RouterPolicyRegistry
 
 
 class TestHeuristicPolicy:

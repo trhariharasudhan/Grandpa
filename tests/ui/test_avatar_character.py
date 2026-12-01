@@ -17,7 +17,7 @@ from pathlib import Path
 
 import pytest
 
-from grandpa.ui.avatar_character import (
+from grandpa.interface.ui.avatar_character import (
     ENV_PATH,
     MAX_TRIANGLES,
     RELATIVE_PATH,
@@ -26,8 +26,8 @@ from grandpa.ui.avatar_character import (
     inspect_glb,
     load_character,
 )
-from grandpa.ui.avatar_states import AvatarState
-from grandpa.ui.avatar_window import INDEX, WEB_DIR, ensure_js_mime
+from grandpa.interface.ui.avatar_states import AvatarState
+from grandpa.interface.ui.avatar_window import INDEX, WEB_DIR, ensure_js_mime
 
 pytestmark = pytest.mark.core
 
@@ -125,7 +125,7 @@ def test_a_file_that_is_not_a_self_contained_glb_is_refused(
 def test_without_a_model_the_placeholder_head_is_used(tmp_path, monkeypatch) -> None:
     monkeypatch.delenv(ENV_PATH, raising=False)
     monkeypatch.setattr(
-        "grandpa.ui.avatar_character.candidate_paths",
+        "grandpa.interface.ui.avatar_character.candidate_paths",
         lambda cwd=None: [tmp_path / RELATIVE_PATH],
     )
     data, report = load_character(tmp_path)
@@ -168,7 +168,7 @@ def test_the_override_is_looked_at_first(tmp_path, monkeypatch) -> None:
 def test_a_page_gets_the_checked_model_after_the_snapshot() -> None:
     from websockets.sync.client import connect
 
-    from grandpa.cli.avatar_cmd import build
+    from grandpa.interface.cli.avatar_cmd import build
 
     glb = make_glb(triangles=300, targets=("blink",))
     _controller, server = build(bridge=object())
@@ -188,7 +188,7 @@ def test_a_page_gets_the_checked_model_after_the_snapshot() -> None:
 def test_without_a_model_nothing_binary_is_sent() -> None:
     from websockets.sync.client import connect
 
-    from grandpa.cli.avatar_cmd import build
+    from grandpa.interface.cli.avatar_cmd import build
 
     _controller, server = build(bridge=object())
     server.start()

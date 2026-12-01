@@ -9,18 +9,18 @@ from pathlib import Path
 import pytest
 from click.testing import CliRunner
 
-from grandpa.action_layer import catalogue
-from grandpa.action_layer.catalogue import Binding, Confirmation
-from grandpa.action_layer.executor import (
+from grandpa.actions.action_layer import catalogue
+from grandpa.actions.action_layer.catalogue import Binding, Confirmation
+from grandpa.actions.action_layer.executor import (
     CONFIRMATION_DECLINED,
     CONFIRMATION_REQUIRED,
     UNKNOWN_ACTION,
     execute,
 )
-from grandpa.action_layer.model import ActionRequest, Origin, RiskLevel
-from grandpa.plugins import host as host_mod
-from grandpa.plugins.host import PluginContext, PluginHost
-from grandpa.plugins.manifest import (
+from grandpa.actions.action_layer.model import ActionRequest, Origin, RiskLevel
+from grandpa.platform.plugins import host as host_mod
+from grandpa.platform.plugins.host import PluginContext, PluginHost
+from grandpa.platform.plugins.manifest import (
     ManifestError,
     check_code,
     parse_manifest,
@@ -30,7 +30,7 @@ from grandpa.plugins.manifest import (
 SAMPLE = Path(__file__).resolve().parents[2] / "plugins" / "hello"
 
 CODE = """
-from grandpa.plugins import ActionResult
+from grandpa.platform.plugins import ActionResult
 
 CALLS = []
 
@@ -273,7 +273,7 @@ def test_context_is_read_only():
 
 
 def test_event_handler_runs_and_has_nobody_to_ask(sandbox):
-    from grandpa.core.events import EventType, get_event_bus
+    from grandpa.platform.core.events import EventType, get_event_bus
 
     _write(sandbox, _manifest(permissions=["actions:file_delete"]))
     host = host_mod.get_host()
@@ -317,7 +317,7 @@ def test_bad_manifests_are_refused(data, problem):
 @pytest.mark.parametrize(
     "source, problem",
     [
-        ("from grandpa.action_layer import executor\n", "only grandpa.plugins"),
+        ("from grandpa.actions.action_layer import executor\n", "only grandpa.platform.plugins"),
         ("import subprocess\n", "'system' permission"),
         ("import os as o\no.system('x')\n", "'system' permission"),
         ("import os\ngetattr(os, 'popen')\n", "'system' permission"),
@@ -357,7 +357,7 @@ def test_missing_tool_function_is_refused(sandbox):
 
 
 def test_cli_list_enable_call_disable(sandbox, monkeypatch):
-    from grandpa.cli import plugin_cmd
+    from grandpa.interface.cli import plugin_cmd
 
     _write(sandbox, _manifest())
     runner = CliRunner()

@@ -61,16 +61,16 @@ def pin_host_state(monkeypatch, process: dict[str, Any] | None = None) -> None:
 
     Both consumers -- ``desktop.control.automation`` and ``pc_control`` -- import
     ``active_window_is_protected`` lazily inside the function that calls it, so
-    patching the attribute on ``grandpa.desktop_context`` reaches both.
+    patching the attribute on ``grandpa.actions.desktop_context`` reaches both.
     ``get_active_process`` is pinned as well, because it is the source the
     protected check reads and other callers use it directly.
     """
-    import grandpa.desktop_context as desktop_context
+    import grandpa.actions.desktop_context as desktop_context
 
     chosen = dict(NEUTRAL_PROCESS if process is None else process)
 
     def fake_get_active_process(*_args, **_kwargs):
-        from grandpa.desktop_context import DesktopContextResult
+        from grandpa.actions.desktop_context import DesktopContextResult
 
         return DesktopContextResult(
             True,
@@ -110,7 +110,7 @@ def reset_action_cooldown(monkeypatch) -> None:
     action does. Stubbing the function would make those pass for the wrong
     reason.
     """
-    import grandpa.desktop.control.automation as automation
+    import grandpa.actions.desktop.control.automation as automation
 
     monkeypatch.setattr(automation, "_last_action_at", 0.0, raising=False)
 

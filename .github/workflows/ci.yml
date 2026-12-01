@@ -116,7 +116,7 @@ jobs:
         run: uv sync --extra dev --extra server --extra voice --extra screen
 
       - name: Verify the package imports from a clean checkout
-        run: uv run python -c "import grandpa.runtime, grandpa.engine, grandpa.security"
+        run: uv run python -c "import grandpa.brain.runtime, grandpa.brain.engine, grandpa.platform.security"
 
       - name: Verify hardware-dependent tests are gated
         # The microphone marker must actually skip by default. If these ever

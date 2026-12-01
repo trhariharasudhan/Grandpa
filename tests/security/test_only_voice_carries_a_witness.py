@@ -29,8 +29,8 @@ from __future__ import annotations
 
 import pytest
 
-from grandpa import pc_control
-from grandpa.desktop import focus_witness
+from grandpa.actions import pc_control
+from grandpa.actions.desktop import focus_witness
 from tests.witness_support import make_witness, stub_capture
 
 pytestmark = pytest.mark.core
@@ -47,7 +47,7 @@ REFUSED_ORIGINS = ("chat", "http")
 
 @pytest.fixture
 def recorder(monkeypatch, tmp_path):
-    import grandpa.desktop.control.automation as automation
+    import grandpa.actions.desktop.control.automation as automation
     from tests.security.input_recorder import install
 
     monkeypatch.setenv("GRANDPA_LOCAL_ACTION_LOG", str(tmp_path / "actions.jsonl"))
@@ -58,7 +58,7 @@ def recorder(monkeypatch, tmp_path):
 @pytest.fixture
 def mapped(monkeypatch):
     """A parsed shape mapping to keyboard_type, so the branch is reachable."""
-    import grandpa.natural_actions as natural_actions
+    import grandpa.brain.natural_actions as natural_actions
 
     monkeypatch.setitem(
         natural_actions.MIGRATED, ("automation", "probe"), (ACTION, PARAMETERS)
@@ -174,7 +174,7 @@ def test_non_voice_origins_keep_their_non_synthetic_deferred_actions(
     change that quietly took that away would be a regression dressed as a
     hardening.
     """
-    from grandpa.local import handle_local_action
+    from grandpa.actions.local import handle_local_action
 
     result = handle_local_action("open my downloads folder", deferred_origin="chat")
 

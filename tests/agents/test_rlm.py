@@ -4,12 +4,12 @@ from __future__ import annotations
 
 from unittest.mock import MagicMock
 
-from grandpa.agents._stubs import AgentContext
-from grandpa.agents.rlm import RLMAgent
-from grandpa.core.events import EventBus, EventType
-from grandpa.core.registry import AgentRegistry
-from grandpa.core.types import ToolResult
-from grandpa.tools._stubs import BaseTool, ToolSpec
+from grandpa.actions.tools._stubs import BaseTool, ToolSpec
+from grandpa.brain.agents._stubs import AgentContext
+from grandpa.brain.agents.rlm import RLMAgent
+from grandpa.platform.core.events import EventBus, EventType
+from grandpa.platform.core.registry import AgentRegistry
+from grandpa.platform.core.types import ToolResult
 
 # ---------------------------------------------------------------------------
 # Helpers

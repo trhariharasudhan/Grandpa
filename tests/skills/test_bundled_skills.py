@@ -24,7 +24,7 @@ from pathlib import Path
 import pytest
 import tomllib
 
-from grandpa.skills.bundled import BUNDLED_DIR, PROVENANCE, bundled_names
+from grandpa.skills.runtime.bundled import BUNDLED_DIR, PROVENANCE, bundled_names
 
 MANIFESTS = sorted(BUNDLED_DIR.glob("*.toml"))
 
@@ -38,8 +38,8 @@ def _registered_tools() -> frozenset[str]:
     a second time. Collection happens before the fixtures, so this is the one
     point where the real registry is populated.
     """
-    from grandpa.core.registry import ToolRegistry
-    from grandpa.tools import load_builtin_tools
+    from grandpa.actions.tools import load_builtin_tools
+    from grandpa.platform.core.registry import ToolRegistry
 
     load_builtin_tools()
     return frozenset(ToolRegistry.keys())
@@ -95,7 +95,7 @@ def test_every_template_is_valid_json_once_filled(path: Path) -> None:
     made every file-taking skill fail: a raw backslash is an invalid JSON
     escape.
     """
-    from grandpa.skills.executor import SkillExecutor
+    from grandpa.skills.runtime.executor import SkillExecutor
 
     for step in _skill(path).get("steps", []):
         template = step.get("arguments_template", "{}")
@@ -108,7 +108,7 @@ def test_every_template_is_valid_json_once_filled(path: Path) -> None:
 
 def test_discover_loads_all_of_them() -> None:
     """The three bugs together, checked as one property."""
-    from grandpa.skills.manager import SkillManager
+    from grandpa.skills.runtime.manager import SkillManager
 
     manager = SkillManager(None)
     manager.discover(paths=[BUNDLED_DIR])
@@ -118,14 +118,14 @@ def test_discover_loads_all_of_them() -> None:
 
 
 def test_the_cli_search_path_includes_them() -> None:
-    from grandpa.cli.skill_cmd import _get_skill_paths
+    from grandpa.interface.cli.skill_cmd import _get_skill_paths
 
     assert BUNDLED_DIR in _get_skill_paths()
 
 
 def test_the_cli_manager_can_actually_run_a_tool() -> None:
     """Without an executor every run answered "Unknown tool: think"."""
-    from grandpa.cli.skill_cmd import _get_manager
+    from grandpa.interface.cli.skill_cmd import _get_manager
 
     manager = _get_manager()
 
@@ -133,7 +133,7 @@ def test_the_cli_manager_can_actually_run_a_tool() -> None:
 
 
 def test_a_bundled_skill_cannot_be_removed() -> None:
-    from grandpa.skills.manager import SkillManager
+    from grandpa.skills.runtime.manager import SkillManager
 
     name = sorted(bundled_names())[0]
     manager = SkillManager(None)
@@ -146,7 +146,7 @@ def test_a_bundled_skill_cannot_be_removed() -> None:
 
 def test_skill_manage_cannot_overwrite_or_delete_one(tmp_path: Path) -> None:
     """The model-facing tool is refused by name, not by luck of the directory."""
-    from grandpa.tools.skill_manage import SkillManageTool
+    from grandpa.actions.tools.skill_manage import SkillManageTool
 
     name = sorted(bundled_names())[0]
     tool = SkillManageTool(skills_dir=tmp_path)
@@ -162,7 +162,7 @@ def test_skill_manage_cannot_overwrite_or_delete_one(tmp_path: Path) -> None:
 
 def test_a_user_skill_of_the_same_name_shadows_the_bundled_one(tmp_path: Path) -> None:
     """How a user replaces something they cannot edit."""
-    from grandpa.skills.manager import SkillManager
+    from grandpa.skills.runtime.manager import SkillManager
 
     name = sorted(bundled_names())[0]
     (tmp_path / f"{name}.toml").write_text(

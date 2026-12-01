@@ -4,10 +4,13 @@ from pathlib import Path
 
 import pytest
 
-from grandpa.kernel.compat import build_list_directory_kernel
-from grandpa.kernel.errors import ToolArgumentValidationError
-from grandpa.kernel.files import ListDirectoryToolDefinition, ListDirectoryVerifier
-from grandpa.kernel.models import (
+from grandpa.brain.kernel.compat import build_list_directory_kernel
+from grandpa.brain.kernel.errors import ToolArgumentValidationError
+from grandpa.brain.kernel.files import (
+    ListDirectoryToolDefinition,
+    ListDirectoryVerifier,
+)
+from grandpa.brain.kernel.models import (
     AssistantContext,
     AssistantRequest,
     AssistantSource,

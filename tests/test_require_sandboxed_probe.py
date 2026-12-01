@@ -33,19 +33,19 @@ PY = "D:/Grandpa/.venv/Scripts/python.exe"
 
 def test_inline_code_reaching_grandpa_is_refused() -> None:
     """The shape that wrote five files: a one-liner importing grandpa."""
-    command = f'{PY} -c "from grandpa.core.registry import ToolRegistry; print(1)"'
+    command = f'{PY} -c "from grandpa.platform.core.registry import ToolRegistry; print(1)"'
 
     assert offence(command) is not None
 
 
 def test_running_the_cli_as_a_module_is_refused() -> None:
-    assert offence(f"{PY} -m grandpa.cli --quiet reminders list") is not None
+    assert offence(f"{PY} -m grandpa.interface.cli --quiet reminders list") is not None
 
 
 def test_a_scratch_script_that_imports_grandpa_is_refused(tmp_path: Path) -> None:
     probe = tmp_path / "probe.py"
     probe.write_text(
-        "from grandpa.connectors.store import KnowledgeStore\nKnowledgeStore()\n",
+        "from grandpa.memory.connectors.store import KnowledgeStore\nKnowledgeStore()\n",
         encoding="utf-8",
     )
 
@@ -116,10 +116,10 @@ def test_ruff_is_allowed() -> None:
 @pytest.mark.parametrize(
     "command",
     [
-        "-m ruff check src/grandpa/tools/_stubs.py",
-        "-m ruff format src/grandpa/cli/chat_cmd.py",
+        "-m ruff check src/grandpa/actions/tools/_stubs.py",
+        "-m ruff format src/grandpa/interface/cli/chat_cmd.py",
         "-m pytest tests/tools/test_llm_tool.py -q",
-        "-m mypy src/grandpa/pc_control.py",
+        "-m mypy src/grandpa/actions/pc_control.py",
     ],
 )
 def test_a_py_file_given_to_a_module_is_not_a_script(command: str) -> None:
@@ -159,7 +159,7 @@ def test_editing_a_file_that_contains_an_import_is_not_blocked() -> None:
     command = (
         f"{PY} -c \"import pathlib; p = pathlib.Path('x.py'); "
         "s = p.read_text(); "
-        "p.write_text(s.replace('a', 'from grandpa.tools import x'))\""
+        "p.write_text(s.replace('a', 'from grandpa.actions.tools import x'))\""
     )
 
     assert offence(command) is None

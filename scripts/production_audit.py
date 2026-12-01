@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from grandpa.production_audit import main
+from grandpa.platform.production_audit import main
 
 if __name__ == "__main__":
     raise SystemExit(main())

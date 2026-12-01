@@ -7,8 +7,8 @@ from unittest.mock import MagicMock, patch
 import pytest
 
 import grandpa
-from grandpa.core.config import GrandpaConfig
-from grandpa.sdk import Grandpa, MemoryHandle
+from grandpa.platform.core.config import GrandpaConfig
+from grandpa.platform.sdk import Grandpa, MemoryHandle
 
 
 def _make_engine(content="Hello from SDK"):
@@ -56,7 +56,7 @@ class TestGrandpaInit:
 class TestGrandpaAsk:
     def test_ask_returns_string(self):
         engine = _make_engine("The answer is 42.")
-        with patch("grandpa.sdk.get_engine", return_value=("mock", engine)):
+        with patch("grandpa.platform.sdk.get_engine", return_value=("mock", engine)):
             j = Grandpa(config=GrandpaConfig(), model="test-model")
             result = j.ask("What is the answer?")
             assert result == "The answer is 42."
@@ -64,7 +64,7 @@ class TestGrandpaAsk:
 
     def test_ask_with_model_override(self):
         engine = _make_engine()
-        with patch("grandpa.sdk.get_engine", return_value=("mock", engine)):
+        with patch("grandpa.platform.sdk.get_engine", return_value=("mock", engine)):
             j = Grandpa(config=GrandpaConfig())
             j.ask("Hello", model="custom-model")
             # Verify engine.generate was called with the custom model
@@ -73,8 +73,8 @@ class TestGrandpaAsk:
             j.close()
 
     def test_ask_with_agent(self):
-        from grandpa.agents._stubs import AgentResult
-        from grandpa.core.registry import AgentRegistry
+        from grandpa.brain.agents._stubs import AgentResult
+        from grandpa.platform.core.registry import AgentRegistry
 
         engine = _make_engine()
 
@@ -89,14 +89,14 @@ class TestGrandpaAsk:
 
         AgentRegistry.register_value("mock-agent", MockAgent)
 
-        with patch("grandpa.sdk.get_engine", return_value=("mock", engine)):
+        with patch("grandpa.platform.sdk.get_engine", return_value=("mock", engine)):
             j = Grandpa(config=GrandpaConfig(), model="test-model")
             result = j.ask("Hello", agent="mock-agent")
             assert result == "Agent response"
             j.close()
 
     def test_ask_no_engine_raises(self):
-        with patch("grandpa.sdk.get_engine", return_value=None):
+        with patch("grandpa.platform.sdk.get_engine", return_value=None):
             j = Grandpa(config=GrandpaConfig())
             with pytest.raises(RuntimeError, match="No inference engine"):
                 j.ask("Hello")
@@ -104,7 +104,7 @@ class TestGrandpaAsk:
 
     def test_ask_full_returns_dict(self):
         engine = _make_engine("Full response")
-        with patch("grandpa.sdk.get_engine", return_value=("mock", engine)):
+        with patch("grandpa.platform.sdk.get_engine", return_value=("mock", engine)):
             j = Grandpa(config=GrandpaConfig(), model="test-model")
             result = j.ask_full("Hello")
             assert isinstance(result, dict)
@@ -117,14 +117,14 @@ class TestGrandpaAsk:
 class TestGrandpaModels:
     def test_list_models(self):
         engine = _make_engine()
-        with patch("grandpa.sdk.get_engine", return_value=("mock", engine)):
+        with patch("grandpa.platform.sdk.get_engine", return_value=("mock", engine)):
             j = Grandpa(config=GrandpaConfig())
             models = j.list_models()
             assert models == ["test-model"]
             j.close()
 
     def test_list_engines(self):
-        from grandpa.core.registry import EngineRegistry
+        from grandpa.platform.core.registry import EngineRegistry
 
         EngineRegistry.register_value("test-eng", object)
         j = Grandpa(config=GrandpaConfig())
@@ -226,7 +226,7 @@ class TestGrandpaStreaming:
 
         engine.stream = mock_stream
 
-        with patch("grandpa.sdk.get_engine", return_value=("mock", engine)):
+        with patch("grandpa.platform.sdk.get_engine", return_value=("mock", engine)):
             j = Grandpa(config=GrandpaConfig(), model="test-model")
             tokens = []
             async for token in j.ask_stream("Hi"):
@@ -244,7 +244,7 @@ class TestGrandpaStreaming:
 
         engine.stream = mock_stream
 
-        with patch("grandpa.sdk.get_engine", return_value=("mock", engine)):
+        with patch("grandpa.platform.sdk.get_engine", return_value=("mock", engine)):
             j = Grandpa(config=GrandpaConfig(), model="test-model")
             chunks = []
             async for chunk in j.ask_full_stream("Hi"):
@@ -275,7 +275,7 @@ class TestGrandpaStreaming:
 
         engine.stream = mock_stream
 
-        with patch("grandpa.sdk.get_engine", return_value=("mock", engine)):
+        with patch("grandpa.platform.sdk.get_engine", return_value=("mock", engine)):
             j = Grandpa(config=GrandpaConfig())
             tokens = []
             async for token in j.ask_stream("Hi", model="custom-model"):

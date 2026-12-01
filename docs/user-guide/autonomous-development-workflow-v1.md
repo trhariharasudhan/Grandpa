@@ -4,7 +4,7 @@ The Autonomous Development Workflow V1 empowers Grandpa to manage and continue l
 
 ## Architecture
 
-The workflow consists of the following modules under `src/grandpa/agent/development/`:
+The workflow consists of the following modules under `src/grandpa/brain/agent/development/`:
 
 1. **Project State Tracker (`tracker.py`)**: Persists active milestones, last completed features, and active task states in `.grandpa/development_state.json`.
 2. **Task Registry (`models.py`)**: Manages individual tasks, priority levels, and dependency chains.

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import time
 
-from grandpa.core.types import (
+from grandpa.platform.core.types import (
     Conversation,
     Message,
     ModelSpec,

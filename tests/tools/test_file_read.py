@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from grandpa.tools.file_read import FileReadTool
+from grandpa.actions.tools.file_read import FileReadTool
 
 
 class TestFileReadTool:

@@ -5,7 +5,7 @@ import math
 import wave
 from array import array
 
-from grandpa.voice.audio_diagnostics import analyze_pcm16_wav, compare_audio
+from grandpa.interface.voice.audio_diagnostics import analyze_pcm16_wav, compare_audio
 
 
 def _wav(samples: list[int], *, sample_rate: int = 16_000) -> bytes:

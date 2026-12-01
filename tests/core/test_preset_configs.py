@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pytest
 
-from grandpa.core.config import GrandpaConfig, load_config
+from grandpa.platform.core.config import GrandpaConfig, load_config
 
 PRESETS_DIR = Path(__file__).resolve().parents[2] / "configs" / "grandpa" / "examples"
 

@@ -6,26 +6,26 @@ from types import SimpleNamespace
 
 import pytest
 
-from grandpa.cli.chat_cmd import _handle_notes_slash_command
-from grandpa.cli.doctor_cmd import _check_notes_readiness
-from grandpa.cli.slash_commands import get_command
-from grandpa.notes import (
+from grandpa.interface.cli.chat_cmd import _handle_notes_slash_command
+from grandpa.interface.cli.doctor_cmd import _check_notes_readiness
+from grandpa.interface.cli.slash_commands import get_command
+from grandpa.interface.voice.assistant import VoiceCommandProcessor
+from grandpa.interface.voice.operator import (
+    execute_voice_operator_intent,
+    parse_voice_operator_command,
+)
+from grandpa.memory.notes import (
     NotesAction,
     NotesAutomation,
     NotesParser,
     NotesStore,
     handle_notes_command,
 )
-from grandpa.notes.safety import NotesSafetyError, NotesSafetyPolicy
-from grandpa.voice.assistant import VoiceCommandProcessor
-from grandpa.voice.operator import (
-    execute_voice_operator_intent,
-    parse_voice_operator_command,
-)
+from grandpa.memory.notes.safety import NotesSafetyError, NotesSafetyPolicy
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.notes.automation.NotesAutomation.execute"
+    reason="reaches the real grandpa.memory.notes.automation.NotesAutomation.execute"
 )
 def test_create_append_open_and_search_notes(tmp_path) -> None:
     store = NotesStore(tmp_path)
@@ -48,7 +48,7 @@ def test_create_append_open_and_search_notes(tmp_path) -> None:
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.notes.automation.NotesAutomation.execute"
+    reason="reaches the real grandpa.memory.notes.automation.NotesAutomation.execute"
 )
 def test_rename_pin_archive_restore_and_recent_notes(tmp_path) -> None:
     store = NotesStore(tmp_path)
@@ -71,7 +71,7 @@ def test_rename_pin_archive_restore_and_recent_notes(tmp_path) -> None:
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.notes.automation.NotesAutomation.execute"
+    reason="reaches the real grandpa.memory.notes.automation.NotesAutomation.execute"
 )
 def test_delete_requires_confirmation_and_confirmed_delete_removes_file(
     tmp_path,
@@ -92,7 +92,7 @@ def test_delete_requires_confirmation_and_confirmed_delete_removes_file(
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.notes.automation.NotesAutomation.execute"
+    reason="reaches the real grandpa.memory.notes.automation.NotesAutomation.execute"
 )
 def test_storage_prevents_path_traversal_and_secret_capture(tmp_path) -> None:
     safety = NotesSafetyPolicy()
@@ -139,7 +139,7 @@ def test_notes_slash_command_routes_through_safe_facade(
         calls.append(text)
         return SimpleNamespace(message="Notes listed.")
 
-    monkeypatch.setattr("grandpa.notes.handle_notes_command", fake_handle)
+    monkeypatch.setattr("grandpa.memory.notes.handle_notes_command", fake_handle)
 
     assert _handle_notes_slash_command("/notes list") == "Notes listed."
     assert calls == ["show my notes"]
@@ -157,7 +157,7 @@ def test_voice_assistant_routes_notes_without_llm(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setattr(
-        "grandpa.notes.handle_notes_command",
+        "grandpa.memory.notes.handle_notes_command",
         lambda _text: SimpleNamespace(
             should_fallback=False,
             message='Note created: "Quick Note".',
@@ -179,7 +179,7 @@ def test_voice_operator_routes_notes_commands(monkeypatch: pytest.MonkeyPatch) -
     assert intent.kind == "notes"
 
     monkeypatch.setattr(
-        "grandpa.notes.handle_notes_command",
+        "grandpa.memory.notes.handle_notes_command",
         lambda _text: SimpleNamespace(
             status="handled",
             message="Search results",
@@ -200,7 +200,7 @@ def test_doctor_reports_notes_storage_ready(
         def status(self):
             return "ready", f"Notes storage ready at {tmp_path}."
 
-    monkeypatch.setattr("grandpa.notes.NotesStore", FakeStore)
+    monkeypatch.setattr("grandpa.memory.notes.NotesStore", FakeStore)
 
     result = _check_notes_readiness()
 
@@ -209,7 +209,7 @@ def test_doctor_reports_notes_storage_ready(
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.notes.automation.NotesAutomation.execute"
+    reason="reaches the real grandpa.memory.notes.automation.NotesAutomation.execute"
 )
 def test_handle_notes_command_accepts_custom_store(tmp_path) -> None:
     store = NotesStore(tmp_path)

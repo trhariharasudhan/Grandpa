@@ -6,8 +6,8 @@ from unittest.mock import patch
 
 import pytest
 
-from grandpa.memory_context import MemoryStore
-from grandpa.memory_recovery import (
+from grandpa.memory.memory_context import MemoryStore
+from grandpa.memory.memory_recovery import (
     MEMORY_RECOVERY_MESSAGE,
     MemoryRecoveryError,
     consume_memory_recovery_warnings,
@@ -63,7 +63,7 @@ def test_locked_recovery_failure_is_friendly_and_preserves_database(
     database.write_bytes(b"broken")
 
     with patch(
-        "grandpa.memory_recovery.os.replace", side_effect=PermissionError("locked")
+        "grandpa.memory.memory_recovery.os.replace", side_effect=PermissionError("locked")
     ):
         with pytest.raises(MemoryRecoveryError, match="Close other Grandpa processes"):
             MemoryStore(database)

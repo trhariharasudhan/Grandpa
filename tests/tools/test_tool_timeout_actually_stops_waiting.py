@@ -45,8 +45,8 @@ import time
 
 import pytest
 
-from grandpa.core.types import ToolCall, ToolResult
-from grandpa.tools._stubs import BaseTool, ToolExecutor, ToolSpec
+from grandpa.actions.tools._stubs import BaseTool, ToolExecutor, ToolSpec
+from grandpa.platform.core.types import ToolCall, ToolResult
 
 pytestmark = pytest.mark.core
 

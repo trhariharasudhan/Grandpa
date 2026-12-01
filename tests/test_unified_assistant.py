@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from grandpa.agent.context import classify_intent
-from grandpa.agent.models import AgentIntent
+from grandpa.brain.agent.context import classify_intent
+from grandpa.brain.agent.models import AgentIntent
 
 
 def test_unified_router_classification() -> None:

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from grandpa.tools.storage.knowledge_graph import (
+from grandpa.actions.tools.storage.knowledge_graph import (
     Entity,
     KnowledgeGraphMemory,
     Relation,

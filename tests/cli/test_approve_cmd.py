@@ -14,8 +14,8 @@ from __future__ import annotations
 import pytest
 from click.testing import CliRunner
 
-from grandpa.cli.approve_cmd import approve
-from grandpa.pc_control import LocalActionRequest, _create_pending
+from grandpa.actions.pc_control import LocalActionRequest, _create_pending
+from grandpa.interface.cli.approve_cmd import approve
 
 
 @pytest.fixture
@@ -34,7 +34,7 @@ def test_pending_actions_are_listed(staged: str) -> None:
 
 
 def test_nothing_pending_says_so(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr("grandpa.desktop.kernel.approvals.pending", lambda: [])
+    monkeypatch.setattr("grandpa.actions.desktop.kernel.approvals.pending", lambda: [])
 
     result = CliRunner().invoke(approve, ["--list"])
 

@@ -8,10 +8,10 @@ from unittest.mock import patch
 import pytest
 from click.testing import CliRunner
 
-from grandpa.cli import cli
-from grandpa.projects.models import Project
-from grandpa.projects.registry import ProjectRegistry
-from grandpa.projects.service import ProjectService
+from grandpa.actions.projects.models import Project
+from grandpa.actions.projects.registry import ProjectRegistry
+from grandpa.actions.projects.service import ProjectService
+from grandpa.interface.cli import cli
 
 
 def _service(tmp_path: Path) -> ProjectService:
@@ -24,7 +24,7 @@ def _service(tmp_path: Path) -> ProjectService:
 
 def test_projects_list_and_alias(tmp_path: Path) -> None:
     service = _service(tmp_path)
-    with patch("grandpa.cli.projects_cmd._service", return_value=service):
+    with patch("grandpa.interface.cli.projects_cmd._service", return_value=service):
         result = CliRunner().invoke(cli, ["projects", "list"])
         alias = CliRunner().invoke(cli, ["project", "list"])
     assert result.exit_code == 0
@@ -35,7 +35,7 @@ def test_projects_list_and_alias(tmp_path: Path) -> None:
 @pytest.mark.real_actions(reason="reaches the real subprocess.Popen")
 def test_projects_show(tmp_path: Path) -> None:
     service = _service(tmp_path)
-    with patch("grandpa.cli.projects_cmd._service", return_value=service):
+    with patch("grandpa.interface.cli.projects_cmd._service", return_value=service):
         result = CliRunner().invoke(cli, ["projects", "show", "example"])
     assert result.exit_code == 0
     assert "Project: Example" in result.output
@@ -44,7 +44,7 @@ def test_projects_show(tmp_path: Path) -> None:
 
 def test_projects_unregister_requires_confirmation(tmp_path: Path) -> None:
     service = _service(tmp_path)
-    with patch("grandpa.cli.projects_cmd._service", return_value=service):
+    with patch("grandpa.interface.cli.projects_cmd._service", return_value=service):
         result = CliRunner().invoke(
             cli, ["projects", "unregister", "example"], input="n\n"
         )

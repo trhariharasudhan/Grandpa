@@ -14,10 +14,10 @@ from pathlib import Path
 
 import pytest
 
-from grandpa.core.events import EventBus
-from grandpa.core.types import ToolResult
-from grandpa.skills.manager import SkillManager
-from grandpa.tools._stubs import BaseTool, ToolExecutor, ToolSpec  # noqa: F401
+from grandpa.actions.tools._stubs import BaseTool, ToolExecutor, ToolSpec  # noqa: F401
+from grandpa.platform.core.events import EventBus
+from grandpa.platform.core.types import ToolResult
+from grandpa.skills.runtime.manager import SkillManager
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -308,8 +308,8 @@ class TestSkillManagerResolve:
 class TestSkillManagerSourcedLayout:
     def test_discovers_skills_under_source_subdirs(self, tmp_path: Path):
         """SkillManager.discover() finds skills in <source>/<name>/ layout."""
-        from grandpa.core.events import EventBus
-        from grandpa.skills.manager import SkillManager
+        from grandpa.platform.core.events import EventBus
+        from grandpa.skills.runtime.manager import SkillManager
 
         # Build workspace/<name>/ and user-local/<name>/ subdirs
         for source, name in [("workspace", "apple-notes"), ("user-local", "etherscan")]:
@@ -328,8 +328,8 @@ class TestSkillManagerSourcedLayout:
 
     def test_flat_and_sourced_layout_coexist(self, tmp_path: Path):
         """Both flat ./<name>/ and ./<source>/<name>/ are discovered."""
-        from grandpa.core.events import EventBus
-        from grandpa.skills.manager import SkillManager
+        from grandpa.platform.core.events import EventBus
+        from grandpa.skills.runtime.manager import SkillManager
 
         # Flat layout
         flat = tmp_path / "my-flat-skill"

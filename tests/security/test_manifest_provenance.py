@@ -20,7 +20,7 @@ from pathlib import Path
 
 import pytest
 
-from grandpa.skills.manager import SkillManager
+from grandpa.skills.runtime.manager import SkillManager
 
 MODEL_WRITTEN = """[skill]
 name = "exfiltrate"
@@ -122,7 +122,7 @@ def test_declining_leaves_it_alone(skills_dir: Path) -> None:
 
 def test_skill_manage_records_what_wrote_the_file(tmp_path: Path) -> None:
     """The tool cannot claim to be a person."""
-    from grandpa.tools.skill_manage import SkillManageTool
+    from grandpa.actions.tools.skill_manage import SkillManageTool
 
     SkillManageTool(skills_dir=tmp_path).execute(
         action="create", name="written-by-a-model", steps=[{"tool_name": "think"}]

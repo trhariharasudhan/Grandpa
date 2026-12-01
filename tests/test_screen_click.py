@@ -14,14 +14,13 @@ from unittest.mock import Mock
 import pytest
 from click.testing import CliRunner
 
-from grandpa.action_layer import catalogue
-from grandpa.local import parsers, permissions
-from grandpa.local_action_result import LocalActionResult
-from grandpa.natural_actions import request_for
-from grandpa.screen.errors import SensitiveScreenDetectedError
-from grandpa.screen.models import WindowInfo
-from grandpa.screen.service import ScreenVisionService
-from grandpa.screen.window_click import (
+from grandpa.actions.action_layer import catalogue
+from grandpa.actions.local import parsers, permissions
+from grandpa.actions.local_action_result import LocalActionResult
+from grandpa.actions.screen.errors import SensitiveScreenDetectedError
+from grandpa.actions.screen.models import WindowInfo
+from grandpa.actions.screen.service import ScreenVisionService
+from grandpa.actions.screen.window_click import (
     UiControl,
     clean_target,
     find_control,
@@ -29,7 +28,8 @@ from grandpa.screen.window_click import (
     press,
     read_uia_controls,
 )
-from grandpa.screen.window_text import UiNode
+from grandpa.actions.screen.window_text import UiNode
+from grandpa.brain.natural_actions import request_for
 
 SAVE_DIALOG = [
     UiControl("button", "&Save"),
@@ -265,12 +265,12 @@ def test_screen_click_is_catalogued_medium_and_always_asks():
 
 
 def test_the_layer_asks_and_a_no_presses_nothing(monkeypatch):
-    from grandpa.action_layer.executor import execute
-    from grandpa.action_layer.model import ActionRequest, Origin
+    from grandpa.actions.action_layer.executor import execute
+    from grandpa.actions.action_layer.model import ActionRequest, Origin
 
     service, presser, _ = _service()
     monkeypatch.setattr(
-        "grandpa.screen.service.ScreenVisionService", lambda *a, **k: service
+        "grandpa.actions.screen.service.ScreenVisionService", lambda *a, **k: service
     )
     asked: list[tuple] = []
 
@@ -297,12 +297,12 @@ def test_the_layer_asks_and_a_no_presses_nothing(monkeypatch):
     reason="screen_click_answer runs against a fake service; the press is a Mock"
 )
 def test_the_layer_presses_after_a_yes(monkeypatch):
-    from grandpa.action_layer.executor import execute
-    from grandpa.action_layer.model import ActionRequest, Origin
+    from grandpa.actions.action_layer.executor import execute
+    from grandpa.actions.action_layer.model import ActionRequest, Origin
 
     service, presser, _ = _service()
     monkeypatch.setattr(
-        "grandpa.screen.service.ScreenVisionService", lambda *a, **k: service
+        "grandpa.actions.screen.service.ScreenVisionService", lambda *a, **k: service
     )
     spec = catalogue.get("screen_click")
     request = ActionRequest(
@@ -371,7 +371,7 @@ def test_a_phrase_click_asks_and_a_risky_one_is_refused_before_asking():
 
 
 def _cli(monkeypatch, service):
-    from grandpa.cli import screen_cmd
+    from grandpa.interface.cli import screen_cmd
 
     monkeypatch.setattr(screen_cmd, "_service", lambda **kwargs: service)
     return screen_cmd.screen

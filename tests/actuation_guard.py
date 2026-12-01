@@ -95,7 +95,7 @@ def _resolve(dotted: str) -> tuple[object, str] | None:
 
 def catalogued_targets() -> dict[str, tuple[object, str]]:
     """Every implementation the catalogue names, resolved to owner and attribute."""
-    from grandpa.action_layer.catalogue import get, names
+    from grandpa.actions.action_layer.catalogue import get, names
 
     targets: dict[str, tuple[object, str]] = {}
     for action in names():
@@ -216,18 +216,18 @@ AUDIO_CLASS_NAMES = {
     ("pyttsx3.engine", "Engine"): ("say", "runAndWait"),
 }
 GRANDPA_NAMES = {
-    "grandpa.windows_window_control": (
+    "grandpa.actions.windows_window_control": (
         "_apply_action",
         "_request_notepad_document_close",
         "invoke_dialog_choice",
         "invoke_uia_controls_by_id",
     ),
-    "grandpa.automation.windows": (
+    "grandpa.actions.automation.windows": (
         "focus_window_handle",
         "close_window_identity",
         "invoke_window_control_sequence",
     ),
-    "grandpa.windows_app_resolver": ("launch_app",),
+    "grandpa.actions.windows_app_resolver": ("launch_app",),
 }
 
 

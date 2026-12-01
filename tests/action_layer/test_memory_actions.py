@@ -15,10 +15,10 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from grandpa.action_layer.catalogue import CATALOGUE, Binding, get
-from grandpa.action_layer.executor import execute
-from grandpa.action_layer.model import ActionRequest, Origin, RiskLevel
-from grandpa.memory_context import (
+from grandpa.actions.action_layer.catalogue import CATALOGUE, Binding, get
+from grandpa.actions.action_layer.executor import execute
+from grandpa.actions.action_layer.model import ActionRequest, Origin, RiskLevel
+from grandpa.memory.memory_context import (
     MEMORY_ACTIONS,
     MemoryStore,
     parse_memory_command,
@@ -62,7 +62,7 @@ def test_every_action_the_seam_exposes_is_catalogued() -> None:
 
 def test_they_all_point_at_the_extracted_seam() -> None:
     assert {spec.implementation for spec in MEMORY_SPECS} == {
-        "grandpa.memory_context.execute_memory_action"
+        "grandpa.memory.memory_context.execute_memory_action"
     }
 
 
@@ -102,7 +102,7 @@ def test_continue_project_is_unreachable_and_that_is_pre_existing() -> None:
     assert parse_memory_command("continue my project") == ("project_name", "")
 
     # Reachable through the layer, which does not go through the regexes.
-    from grandpa.action_layer.catalogue import get
+    from grandpa.actions.action_layer.catalogue import get
 
     assert get("memory_continue_project").action_alias == "continue_project"
 
@@ -111,7 +111,7 @@ def test_continue_project_is_unreachable_and_that_is_pre_existing() -> None:
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.memory_context.execute_memory_action"
+    reason="reaches the real grandpa.memory.memory_context.execute_memory_action"
 )
 def test_remember_then_recall(memory_db: Path) -> None:
     remembered = act("memory_remember", subject="my dog is called Rex")
@@ -123,7 +123,7 @@ def test_remember_then_recall(memory_db: Path) -> None:
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.memory_context.execute_memory_action"
+    reason="reaches the real grandpa.memory.memory_context.execute_memory_action"
 )
 def test_forget_removes_without_asking(memory_db: Path) -> None:
     """Targeted forget has never prompted, and the migration kept that."""
@@ -138,7 +138,7 @@ def test_forget_removes_without_asking(memory_db: Path) -> None:
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.memory_context.execute_memory_action"
+    reason="reaches the real grandpa.memory.memory_context.execute_memory_action"
 )
 def test_the_reads_need_no_arguments_and_do_not_ask() -> None:
     for action in (
@@ -165,7 +165,7 @@ def test_clearing_everything_is_high_risk_and_asks() -> None:
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.memory_context.execute_memory_action"
+    reason="reaches the real grandpa.memory.memory_context.execute_memory_action"
 )
 def test_a_wipe_with_nobody_to_ask_keeps_the_memories(memory_db: Path) -> None:
     act("memory_remember", subject="my dog is called Rex")
@@ -177,7 +177,7 @@ def test_a_wipe_with_nobody_to_ask_keeps_the_memories(memory_db: Path) -> None:
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.memory_context.execute_memory_action"
+    reason="reaches the real grandpa.memory.memory_context.execute_memory_action"
 )
 def test_a_declined_wipe_keeps_the_memories(memory_db: Path) -> None:
     act("memory_remember", subject="my dog is called Rex")
@@ -189,7 +189,7 @@ def test_a_declined_wipe_keeps_the_memories(memory_db: Path) -> None:
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.memory_context.execute_memory_action"
+    reason="reaches the real grandpa.memory.memory_context.execute_memory_action"
 )
 def test_an_approved_wipe_erases_them(memory_db: Path) -> None:
     act("memory_remember", subject="my dog is called Rex")
@@ -201,7 +201,7 @@ def test_an_approved_wipe_erases_them(memory_db: Path) -> None:
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.memory_context.execute_memory_action"
+    reason="reaches the real grandpa.memory.memory_context.execute_memory_action"
 )
 def test_the_store_is_untouched_by_a_refusal(memory_db: Path) -> None:
     """The point of the tier: refusing must not half-clear anything."""

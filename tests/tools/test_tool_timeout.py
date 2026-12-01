@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import time
 
-from grandpa.core.events import EventBus, EventType
-from grandpa.core.types import ToolCall, ToolResult
-from grandpa.tools._stubs import BaseTool, ToolExecutor, ToolSpec
+from grandpa.actions.tools._stubs import BaseTool, ToolExecutor, ToolSpec
+from grandpa.platform.core.events import EventBus, EventType
+from grandpa.platform.core.types import ToolCall, ToolResult
 
 
 class SlowTool(BaseTool):

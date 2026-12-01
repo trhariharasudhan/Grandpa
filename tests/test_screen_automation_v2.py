@@ -6,24 +6,24 @@ from types import SimpleNamespace
 
 import pytest
 
-from grandpa.automation.executor import AutomationExecutor
-from grandpa.automation.locator import HighlightOverlay, ScreenElementLocator
-from grandpa.automation.models import (
+from grandpa.actions.automation.executor import AutomationExecutor
+from grandpa.actions.automation.locator import HighlightOverlay, ScreenElementLocator
+from grandpa.actions.automation.models import (
     AutomationAction,
     BoundingBox,
     LocatedElement,
 )
-from grandpa.automation.mouse import mouse_payload
-from grandpa.automation.planner import AutomationPlanner
-from grandpa.automation.service import ScreenAutomationService
-from grandpa.automation.windows import (
+from grandpa.actions.automation.mouse import mouse_payload
+from grandpa.actions.automation.planner import AutomationPlanner
+from grandpa.actions.automation.service import ScreenAutomationService
+from grandpa.actions.automation.windows import (
     DialogIdentity,
     WindowCloseResult,
     WindowIdentity,
     WindowTargetController,
     WindowVerification,
 )
-from grandpa.screen.models import OcrBlock, OcrResult
+from grandpa.actions.screen.models import OcrBlock, OcrResult
 
 
 @dataclass
@@ -313,7 +313,7 @@ def test_locator_reuses_screen_vision_ocr(monkeypatch) -> None:
         )
     )
     service = SimpleNamespace(capture_backend=capture, ocr_engine=ocr)
-    monkeypatch.setattr("grandpa.screen.windows.list_windows", lambda: [])
+    monkeypatch.setattr("grandpa.actions.screen.windows.list_windows", lambda: [])
 
     matches = ScreenElementLocator(screen_service=service).locate("Save")
 
@@ -403,7 +403,7 @@ def test_automation_log_does_not_include_typed_text(caplog) -> None:
         confirm=_yes, executor=executor, window_targets=FakeWindowTargets()
     )
 
-    with caplog.at_level(logging.INFO, logger="grandpa.automation.service"):
+    with caplog.at_level(logging.INFO, logger="grandpa.actions.automation.service"):
         result = service.handle("type private message", target_window="Notepad")
 
     assert result.status == "handled"
@@ -446,10 +446,10 @@ def test_ambiguous_match_does_not_click() -> None:
 def test_chat_natural_router_handles_automation_without_llm(monkeypatch) -> None:
     from types import SimpleNamespace
 
-    from grandpa.cli.chat_cmd import _handle_natural_assistant_intent
+    from grandpa.interface.cli.chat_cmd import _handle_natural_assistant_intent
 
     monkeypatch.setattr(
-        "grandpa.automation.WindowsCommandPipeline.handle",
+        "grandpa.actions.automation.WindowsCommandPipeline.handle",
         lambda _self, _text, **_kwargs: SimpleNamespace(
             should_fallback=False,
             message="Scrolled down.",
@@ -460,7 +460,7 @@ def test_chat_natural_router_handles_automation_without_llm(monkeypatch) -> None
 
 
 def test_voice_operator_routes_screen_automation() -> None:
-    from grandpa.voice.operator import parse_voice_operator_command
+    from grandpa.interface.voice.operator import parse_voice_operator_command
 
     intent = parse_voice_operator_command("click Save")
     assert intent.kind == "screen_automation"
@@ -468,7 +468,7 @@ def test_voice_operator_routes_screen_automation() -> None:
 
 
 def test_voice_operator_confirmation_state_is_explicit_and_session_local() -> None:
-    from grandpa.voice.operator import parse_voice_operator_command
+    from grandpa.interface.voice.operator import parse_voice_operator_command
 
     without_pending = parse_voice_operator_command("yes")
     with_pending = parse_voice_operator_command(
@@ -665,12 +665,12 @@ def test_closed_pinned_window_stops_before_sending_more_input() -> None:
 
 
 def test_multiple_similar_windows_return_friendly_ambiguity(monkeypatch) -> None:
-    from grandpa.automation.windows import resolve_window
-    from grandpa.windows_window_control import WindowControlResult, WindowInfo
+    from grandpa.actions.automation.windows import resolve_window
+    from grandpa.actions.windows_window_control import WindowControlResult, WindowInfo
 
-    monkeypatch.setattr("grandpa.automation.windows.sys.platform", "win32")
+    monkeypatch.setattr("grandpa.actions.automation.windows.sys.platform", "win32")
     monkeypatch.setattr(
-        "grandpa.windows_window_control._resolve_window",
+        "grandpa.actions.windows_window_control._resolve_window",
         lambda _target: WindowControlResult(
             "multiple_matches",
             "focus",
@@ -1030,7 +1030,7 @@ def test_dialog_cancel_preserves_verified_notepad_document() -> None:
 
 
 def test_chat_retains_target_within_one_session() -> None:
-    from grandpa.cli.chat_cmd import _handle_natural_assistant_intent
+    from grandpa.interface.cli.chat_cmd import _handle_natural_assistant_intent
 
     calls: list[dict] = []
     service = ScreenAutomationService(
@@ -1055,7 +1055,7 @@ def test_chat_retains_target_within_one_session() -> None:
 
 
 def test_voice_retains_target_within_one_session() -> None:
-    from grandpa.voice.operator import (
+    from grandpa.interface.voice.operator import (
         execute_voice_operator_intent,
         parse_voice_operator_command,
     )

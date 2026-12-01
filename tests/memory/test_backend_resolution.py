@@ -24,9 +24,9 @@ from unittest.mock import patch
 
 import pytest
 
-from grandpa.core.config import load_config
-from grandpa.core.registry import MemoryRegistry
-from grandpa.tools.storage import load_storage_backends
+from grandpa.actions.tools.storage import load_storage_backends
+from grandpa.platform.core.config import load_config
+from grandpa.platform.core.registry import MemoryRegistry
 
 
 @pytest.fixture(autouse=True)
@@ -39,9 +39,9 @@ def _backends_registered():
     ``@MemoryRegistry.register`` decorators never fire again.  The other memory
     suites re-register explicitly for the same reason.
     """
-    from grandpa.tools.storage.dense import DenseMemory
-    from grandpa.tools.storage.hybrid import HybridMemory
-    from grandpa.tools.storage.sqlite import SQLiteMemory
+    from grandpa.actions.tools.storage.dense import DenseMemory
+    from grandpa.actions.tools.storage.hybrid import HybridMemory
+    from grandpa.actions.tools.storage.sqlite import SQLiteMemory
 
     load_storage_backends()
     MemoryRegistry.register_or_replace("sqlite", SQLiteMemory)
@@ -101,9 +101,9 @@ class TestRegistryConstruction:
 
     def test_explicit_hybrid_injection_still_works(self, tmp_path):
         """Existing callers that inject both peers are unaffected."""
-        from grandpa.tools.storage.dense import DenseMemory
-        from grandpa.tools.storage.hybrid import HybridMemory
-        from grandpa.tools.storage.sqlite import SQLiteMemory
+        from grandpa.actions.tools.storage.dense import DenseMemory
+        from grandpa.actions.tools.storage.hybrid import HybridMemory
+        from grandpa.actions.tools.storage.sqlite import SQLiteMemory
 
         hybrid = HybridMemory(
             sparse=SQLiteMemory(db_path=str(tmp_path / "m.db")),
@@ -119,7 +119,7 @@ class TestRegistryConstruction:
 
 class TestBuilderBackendResolution:
     def _builder(self):
-        from grandpa.system.builder import SystemBuilder
+        from grandpa.platform.system.builder import SystemBuilder
 
         return SystemBuilder.__new__(SystemBuilder)
 
@@ -164,9 +164,9 @@ import contextlib, json, sys
 from unittest.mock import MagicMock, patch
 from click.testing import CliRunner
 
-from grandpa.core.config import load_config
-from grandpa.core.registry import MemoryRegistry
-from grandpa.tools.storage import load_storage_backends
+from grandpa.platform.core.config import load_config
+from grandpa.platform.core.registry import MemoryRegistry
+from grandpa.actions.tools.storage import load_storage_backends
 
 backend_key, db_path = sys.argv[1], sys.argv[2]
 load_storage_backends()
@@ -190,7 +190,7 @@ def spy(cls, key, *args, **kwargs):
     return real(cls, key, *args, **kwargs)
 
 
-from grandpa.cli.serve import serve  # noqa: E402
+from grandpa.interface.cli.serve import serve  # noqa: E402
 
 # get_engine() probes engine.health() over the network and returns None when
 # nothing answers, at which point serve exits(1) long before the memory block
@@ -198,10 +198,10 @@ from grandpa.cli.serve import serve  # noqa: E402
 # reached deterministically; everything under test still runs for real.
 patches = [
     patch("uvicorn.run"),
-    patch("grandpa.cli.serve.load_config", return_value=config),
-    patch("grandpa.cli.serve.get_engine", return_value=("stub", MagicMock())),
-    patch("grandpa.cli.serve.discover_engines", return_value={}),
-    patch("grandpa.cli.serve.discover_models", return_value={}),
+    patch("grandpa.interface.cli.serve.load_config", return_value=config),
+    patch("grandpa.interface.cli.serve.get_engine", return_value=("stub", MagicMock())),
+    patch("grandpa.interface.cli.serve.discover_engines", return_value={}),
+    patch("grandpa.interface.cli.serve.discover_models", return_value={}),
     patch.object(MemoryRegistry, "create", classmethod(spy)),
 ]
 with contextlib.ExitStack() as stack:

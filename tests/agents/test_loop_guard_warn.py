@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from grandpa.agents.loop_guard import LoopGuard, LoopGuardConfig
+from grandpa.brain.agents.loop_guard import LoopGuard, LoopGuardConfig
 
 CALL = ("search", '{"q": "test"}')
 

@@ -4,7 +4,7 @@ import os
 
 import pytest
 
-from grandpa.core.credentials import (
+from grandpa.platform.core.credentials import (
     get_credential_status,
     load_credentials,
     save_credential,

@@ -1,6 +1,6 @@
 """Tests for speech configuration."""
 
-from grandpa.core.config import GrandpaConfig, SpeechConfig, load_config
+from grandpa.platform.core.config import GrandpaConfig, SpeechConfig, load_config
 
 
 def test_speech_config_defaults():
@@ -28,7 +28,7 @@ def test_Grandpa_config_has_speech():
 
 def test_Grandpa_system_has_speech_backend():
     """GrandpaSystem has a speech_backend attribute."""
-    from grandpa.system import GrandpaSystem
+    from grandpa.platform.system import GrandpaSystem
 
     assert "speech_backend" in GrandpaSystem.__dataclass_fields__
 

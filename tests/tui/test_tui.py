@@ -13,9 +13,9 @@ import asyncio
 import click
 import pytest
 
-from grandpa.cli import chat_cmd
-from grandpa.tui.app import GrandpaApp, InputHistory, matching_commands
-from grandpa.tui.bridge import ChatBridge, UiHooks, clean_terminal_text
+from grandpa.interface.cli import chat_cmd
+from grandpa.interface.tui.app import GrandpaApp, InputHistory, matching_commands
+from grandpa.interface.tui.bridge import ChatBridge, UiHooks, clean_terminal_text
 
 pytestmark = pytest.mark.core
 
@@ -150,7 +150,7 @@ def test_slash_commands_pop_up() -> None:
     assert {"/model", "/memory", "/mode"} <= set(names)
     assert names.index("/memory") < names.index("/mode")  # everyday ones first
     everything = [n for n, _ in matching_commands("/")]
-    from grandpa.cli.slash_commands import SLASH_COMMANDS as REGISTRY
+    from grandpa.interface.cli.slash_commands import SLASH_COMMANDS as REGISTRY
 
     for command in REGISTRY:  # every working engine command is offered
         if command.implemented and command.name != "/quit":
@@ -169,7 +169,7 @@ def test_a_space_after_a_command_lists_its_subcommands() -> None:
 
 
 def test_completion_stops_before_an_argument() -> None:
-    from grandpa.tui.app import completion_text
+    from grandpa.interface.tui.app import completion_text
 
     assert completion_text("/notes search <query>") == "/notes search "
     assert completion_text("/memory list") == "/memory list"
@@ -233,7 +233,7 @@ class _FakeKernel32:
 
 
 def test_console_guard_restores_mode_after_echo_is_turned_back_on():
-    from grandpa.tui.console_guard import ConsoleModeGuard
+    from grandpa.interface.tui.console_guard import ConsoleModeGuard
 
     app_mode = 0x0200 | 0x0010 | 0x0080  # VT input, mouse, extended flags
     kernel = _FakeKernel32(app_mode)
@@ -249,7 +249,7 @@ def test_console_guard_restores_mode_after_echo_is_turned_back_on():
 
 
 def test_console_guard_stays_off_when_the_console_still_echoes():
-    from grandpa.tui.console_guard import ConsoleModeGuard
+    from grandpa.interface.tui.console_guard import ConsoleModeGuard
 
     kernel = _FakeKernel32(0x0001 | 0x0002 | 0x0004)
     guard = ConsoleModeGuard(kernel32=kernel, handle=1)
@@ -263,7 +263,7 @@ def test_log_lines_for_the_real_terminal_go_into_the_interface(monkeypatch):
     import logging
     import sys
 
-    from grandpa.tui.bridge import redirect_terminal_log_handlers
+    from grandpa.interface.tui.bridge import redirect_terminal_log_handlers
 
     handler = logging.StreamHandler(sys.__stderr__)
     log = logging.getLogger("grandpa.test_tui_redirect")
@@ -298,8 +298,14 @@ def test_typing_while_the_log_has_focus_goes_to_the_input_box() -> None:
 
 
 def test_themes_use_only_the_seven_colours_and_stay_readable() -> None:
-    from grandpa.cli.theme import shade, tint
-    from grandpa.tui.themes import BASES, GRANDPA_YELLOW, THEMES, USER_PURPLE, contrast
+    from grandpa.interface.cli.theme import shade, tint
+    from grandpa.interface.tui.themes import (
+        BASES,
+        GRANDPA_YELLOW,
+        THEMES,
+        USER_PURPLE,
+        contrast,
+    )
 
     family = {GRANDPA_YELLOW.lower(), USER_PURPLE.lower()}
     for base in BASES.values():
@@ -321,7 +327,7 @@ def test_themes_use_only_the_seven_colours_and_stay_readable() -> None:
 
 
 def test_the_owner_chosen_message_colours() -> None:
-    from grandpa.tui.themes import DARK
+    from grandpa.interface.tui.themes import DARK
 
     assert DARK.user == "#B0A2E2"
     assert DARK.grandpa == "#FFE2A4"
@@ -330,8 +336,8 @@ def test_the_owner_chosen_message_colours() -> None:
 def test_any_printed_colour_is_mapped_onto_the_theme() -> None:
     from rich.text import Text
 
-    from grandpa.tui.app import fit_text
-    from grandpa.tui.themes import DARK, LIGHT
+    from grandpa.interface.tui.app import fit_text
+    from grandpa.interface.tui.themes import DARK, LIGHT
 
     text = Text.from_ansi(
         "\x1b[38;2;95;179;179mcode\x1b[0m \x1b[35mmagenta\x1b[0m "
@@ -353,7 +359,7 @@ def test_any_printed_colour_is_mapped_onto_the_theme() -> None:
 
 
 def test_theme_choice_is_saved(tmp_path) -> None:
-    from grandpa.tui.themes import save_settings, saved_theme_name
+    from grandpa.interface.tui.themes import save_settings, saved_theme_name
 
     path = tmp_path / "s.json"
     assert saved_theme_name(path) == "dark"
@@ -367,7 +373,7 @@ def test_theme_choice_is_saved(tmp_path) -> None:
 
 
 def test_files_can_be_attached_with_at(tmp_path) -> None:
-    from grandpa.tui.helpers import (
+    from grandpa.interface.tui.helpers import (
         expand_file_mentions,
         file_suggestions,
         mention_at_cursor,
@@ -394,7 +400,7 @@ def test_files_can_be_attached_with_at(tmp_path) -> None:
 def test_files_outside_the_folder_and_home_are_refused(tmp_path, monkeypatch) -> None:
     from pathlib import Path
 
-    from grandpa.tui.helpers import read_attachment
+    from grandpa.interface.tui.helpers import read_attachment
 
     monkeypatch.setattr(Path, "home", classmethod(lambda cls: tmp_path / "home"))
     (tmp_path / "home").mkdir()
@@ -407,7 +413,7 @@ def test_files_outside_the_folder_and_home_are_refused(tmp_path, monkeypatch) ->
 def test_export_writes_markdown(tmp_path) -> None:
     from datetime import datetime
 
-    from grandpa.tui.helpers import Turn, export_markdown
+    from grandpa.interface.tui.helpers import Turn, export_markdown
 
     at = datetime(2026, 11, 24, 10, 30)
     path = export_markdown(
@@ -419,7 +425,7 @@ def test_export_writes_markdown(tmp_path) -> None:
 
 
 def test_reply_text_is_cleaned_before_speaking() -> None:
-    from grandpa.tui.voice import speakable
+    from grandpa.interface.tui.voice import speakable
 
     said = speakable("**Done.** Run `ls`:\n```bash\nls -la\n```\n# Next")
     assert "ls -la" not in said and "*" not in said and "#" not in said
@@ -457,8 +463,8 @@ def _turn_app(tmp_path) -> GrandpaApp:
 
 
 def test_messages_are_labelled_and_coloured(tmp_path, monkeypatch) -> None:
-    import grandpa.tui.themes as themes
-    from grandpa.tui.app import OutputBlock, UserMessage
+    import grandpa.interface.tui.themes as themes
+    from grandpa.interface.tui.app import OutputBlock, UserMessage
 
     monkeypatch.setattr(themes, "settings_path", lambda: tmp_path / "s.json")
 
@@ -498,10 +504,10 @@ def test_messages_are_labelled_and_coloured(tmp_path, monkeypatch) -> None:
 
 
 def test_local_commands_never_reach_the_engine(tmp_path, monkeypatch) -> None:
-    import grandpa.tui.themes as themes
+    import grandpa.interface.tui.themes as themes
 
     monkeypatch.setattr(themes, "settings_path", lambda: tmp_path / "s.json")
-    monkeypatch.setattr("grandpa.runtime_paths.grandpa_home", lambda: tmp_path)
+    monkeypatch.setattr("grandpa.platform.runtime_paths.grandpa_home", lambda: tmp_path)
 
     async def scenario() -> None:
         app = _turn_app(tmp_path)
@@ -526,8 +532,8 @@ def test_local_commands_never_reach_the_engine(tmp_path, monkeypatch) -> None:
 def test_reply_highlights_use_one_colour_per_kind() -> None:
     from rich.text import Text
 
-    from grandpa.tui.app import HIGHLIGHT_ROLES, highlight_reply
-    from grandpa.tui.themes import DARK, LIGHT
+    from grandpa.interface.tui.app import HIGHLIGHT_ROLES, highlight_reply
+    from grandpa.interface.tui.themes import DARK, LIGHT
 
     for colors in (DARK, LIGHT):
         text = Text(
@@ -556,7 +562,7 @@ def test_reply_highlights_use_one_colour_per_kind() -> None:
 
 
 def test_accents_are_the_seven_colours_and_readable() -> None:
-    from grandpa.tui.themes import THEMES, contrast
+    from grandpa.interface.tui.themes import THEMES, contrast
 
     for colors in THEMES.values():
         assert set(colors.accents) == {
@@ -579,7 +585,7 @@ def test_accents_are_the_seven_colours_and_readable() -> None:
 def test_the_terminal_shows_a_reply_while_it_is_written_and_queues_typing() -> None:
     import asyncio
 
-    from grandpa.tui.app import GrandpaApp
+    from grandpa.interface.tui.app import GrandpaApp
 
     class Bridge:
         def __init__(self):
@@ -623,7 +629,7 @@ def test_the_terminal_shows_a_reply_while_it_is_written_and_queues_typing() -> N
 def test_the_terminal_uses_no_emoji() -> None:
     from pathlib import Path
 
-    import grandpa.tui as tui
+    import grandpa.interface.tui as tui
 
     for path in Path(tui.__file__).parent.glob("*.py"):
         text = path.read_text(encoding="utf-8")

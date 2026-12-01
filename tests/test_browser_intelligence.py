@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import click.testing
 
-from grandpa.browser_intelligence import (
+from grandpa.actions.browser_intelligence import (
     BrowserSessionMemory,
     LocalPageSummarizer,
     PageContent,
@@ -18,12 +18,16 @@ from grandpa.browser_intelligence import (
     sanitize_untrusted_text,
     verify_source,
 )
-from grandpa.browser_intelligence.models import SearchEngineResult
-from grandpa.cli.browser_cmd import browser
-from grandpa.planner.decomposer import DeterministicDecomposer, Goal, PlannerLimits
-from grandpa.planner.executor import PlannerStepExecutor
-from grandpa.planner.models import PlanStep
-from grandpa.voice.operator import (
+from grandpa.actions.browser_intelligence.models import SearchEngineResult
+from grandpa.brain.planner.decomposer import (
+    DeterministicDecomposer,
+    Goal,
+    PlannerLimits,
+)
+from grandpa.brain.planner.executor import PlannerStepExecutor
+from grandpa.brain.planner.models import PlanStep
+from grandpa.interface.cli.browser_cmd import browser
+from grandpa.interface.voice.operator import (
     execute_voice_operator_intent,
     parse_voice_operator_command,
 )
@@ -150,7 +154,7 @@ def test_link_resolver_official() -> None:
 
 
 def from_nav(text: str, url: str):
-    from grandpa.browser_intelligence.models import NavItem
+    from grandpa.actions.browser_intelligence.models import NavItem
 
     return NavItem(text=text, url=url)
 
@@ -270,7 +274,7 @@ def test_source_verification_empty_url() -> None:
 
 
 def test_ide_window_rejection() -> None:
-    from grandpa.browser_control import (
+    from grandpa.actions.browser_control import (
         _browser_from_title,
     )
 
@@ -381,7 +385,7 @@ def test_github_profile_page_extraction() -> None:
 
 
 def test_secret_field_exclusion() -> None:
-    from grandpa.browser_control import _safe_inputs
+    from grandpa.actions.browser_control import _safe_inputs
 
     raw_inputs = [
         {"type": "password", "label": "Password"},
@@ -445,7 +449,7 @@ def test_fastapi_uia_node_structure_extraction() -> None:
 
 
 def test_heading_only_returns_not_success() -> None:
-    from grandpa.browser_intelligence.models import HeadingItem
+    from grandpa.actions.browser_intelligence.models import HeadingItem
 
     page = PageContent(
         title="Some Page",
@@ -459,7 +463,9 @@ def test_heading_only_returns_not_success() -> None:
 
 
 def test_pilcrow_heading_normalization() -> None:
-    from grandpa.browser_intelligence.content_extractor import _normalize_heading
+    from grandpa.actions.browser_intelligence.content_extractor import (
+        _normalize_heading,
+    )
 
     assert _normalize_heading("Installation ¶") == "installation"
     assert _normalize_heading("Getting Started #") == "getting started"
@@ -518,7 +524,7 @@ def test_sidebar_toc_vs_main_content_heading_disambiguation() -> None:
 
 
 def test_summarize_rejects_chrome_controls() -> None:
-    from grandpa.browser_intelligence.summarizer import heuristic_summarize
+    from grandpa.actions.browser_intelligence.summarizer import heuristic_summarize
 
     chrome_text = "FastAPI - Google Chrome\nOpen tab in split view\nNew tab\n\nFastAPI is a modern high-performance web framework for Python.\nIt provides automatic OpenAPI docs."
     summary = heuristic_summarize(chrome_text, summary_type="short")

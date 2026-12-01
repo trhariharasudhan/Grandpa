@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 
-from grandpa.tools.agent_tools import (
+from grandpa.actions.tools.agent_tools import (
     _SPAWNED_AGENTS,
     AgentKillTool,
     AgentListTool,

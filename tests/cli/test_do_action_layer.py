@@ -17,9 +17,9 @@ from unittest.mock import MagicMock, patch
 import pytest
 from click.testing import CliRunner
 
-from grandpa.action_layer.catalogue import get
-from grandpa.cli import cli
-from grandpa.core.config import GrandpaConfig
+from grandpa.actions.action_layer.catalogue import get
+from grandpa.interface.cli import cli
+from grandpa.platform.core.config import GrandpaConfig
 
 PHRASES = {
     "open notepad": ("open_app", {"app": "notepad"}),
@@ -68,8 +68,8 @@ def _do(phrase: str, engine: ScriptedModel, *, typed: str = ""):
     config = GrandpaConfig()
     config.intelligence.default_model = "scripted-model"
     with (
-        patch("grandpa.core.config.load_config", return_value=config),
-        patch("grandpa.engine.get_engine", return_value=("scripted", engine)),
+        patch("grandpa.platform.core.config.load_config", return_value=config),
+        patch("grandpa.brain.engine.get_engine", return_value=("scripted", engine)),
     ):
         return CliRunner().invoke(cli, ["do", *phrase.split()], input=typed)
 
@@ -113,7 +113,7 @@ def test_each_phrase_reaches_the_action_layer_with_its_action(
 def test_lock_asks_at_a_terminal_and_a_no_locks_nothing(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.setattr("grandpa.cli._tty.stdin_is_interactive", lambda: True)
+    monkeypatch.setattr("grandpa.interface.cli._tty.stdin_is_interactive", lambda: True)
     implementation = _patch_impl(monkeypatch, "system_lock")
     engine = ScriptedModel(
         {
@@ -133,11 +133,11 @@ def test_the_project_phrase_still_uses_its_own_router(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     monkeypatch.setattr(
-        "grandpa.commands.context_resolver.default_approved_roots", lambda: [tmp_path]
+        "grandpa.interface.commands.context_resolver.default_approved_roots", lambda: [tmp_path]
     )
     (tmp_path / "Grandpa").mkdir()
     loop = MagicMock(return_value=0)
-    monkeypatch.setattr("grandpa.cli._tool_loop.run_tool_loop", loop)
+    monkeypatch.setattr("grandpa.interface.cli._tool_loop.run_tool_loop", loop)
 
     result = CliRunner().invoke(
         cli, ["do", "--dry-run", "open my Grandpa project in VS Code"]
@@ -151,8 +151,8 @@ def test_dry_run_sends_nothing_to_the_model() -> None:
     engine = ScriptedModel()
     config = GrandpaConfig()
     with (
-        patch("grandpa.core.config.load_config", return_value=config),
-        patch("grandpa.engine.get_engine", return_value=("scripted", engine)),
+        patch("grandpa.platform.core.config.load_config", return_value=config),
+        patch("grandpa.brain.engine.get_engine", return_value=("scripted", engine)),
     ):
         result = CliRunner().invoke(cli, ["do", "--dry-run", "lock the screen"])
 

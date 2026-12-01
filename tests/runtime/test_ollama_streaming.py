@@ -10,8 +10,8 @@ from __future__ import annotations
 import json
 from contextlib import contextmanager
 
-from grandpa.action_layer import loop
-from grandpa.runtime.ollama_adapter import OllamaBackendAdapter
+from grandpa.actions.action_layer import loop
+from grandpa.brain.runtime.ollama_adapter import OllamaBackendAdapter
 
 
 class _StreamResponse:

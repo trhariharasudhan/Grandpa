@@ -6,10 +6,14 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from grandpa.agents._stubs import AgentContext, AgentResult
-from grandpa.core.events import EventBus, EventType
-from grandpa.core.registry import AgentRegistry, RouterPolicyRegistry, ToolRegistry
-from grandpa.core.types import (
+from grandpa.brain.agents._stubs import AgentContext, AgentResult
+from grandpa.platform.core.events import EventBus, EventType
+from grandpa.platform.core.registry import (
+    AgentRegistry,
+    RouterPolicyRegistry,
+    ToolRegistry,
+)
+from grandpa.platform.core.types import (
     Conversation,
     Message,
     Role,
@@ -23,8 +27,8 @@ from grandpa.core.types import (
 
 
 def _register_agents():
-    from grandpa.agents.orchestrator import OrchestratorAgent
-    from grandpa.agents.simple import SimpleAgent
+    from grandpa.brain.agents.orchestrator import OrchestratorAgent
+    from grandpa.brain.agents.simple import SimpleAgent
 
     if not AgentRegistry.contains("simple"):
         AgentRegistry.register_value("simple", SimpleAgent)
@@ -33,8 +37,8 @@ def _register_agents():
 
 
 def _register_tools():
-    from grandpa.tools.calculator import CalculatorTool
-    from grandpa.tools.think import ThinkTool
+    from grandpa.actions.tools.calculator import CalculatorTool
+    from grandpa.actions.tools.think import ThinkTool
 
     if not ToolRegistry.contains("calculator"):
         ToolRegistry.register_value("calculator", CalculatorTool)
@@ -101,7 +105,7 @@ class TestOrchestratorWithCalculator:
         _register_agents()
         _register_tools()
 
-        from grandpa.tools.calculator import CalculatorTool
+        from grandpa.actions.tools.calculator import CalculatorTool
 
         engine = MagicMock()
         engine.engine_id = "mock"
@@ -164,7 +168,7 @@ class TestAPIServerRoundtrip:
         pytest.importorskip("fastapi")
         from fastapi.testclient import TestClient
 
-        from grandpa.server.app import create_app
+        from grandpa.platform.server.app import create_app
 
         engine = _make_engine("API response!")
         app = create_app(engine, "test-model")
@@ -189,7 +193,7 @@ class TestAPIServerRoundtrip:
         pytest.importorskip("fastapi")
         from fastapi.testclient import TestClient
 
-        from grandpa.server.app import create_app
+        from grandpa.platform.server.app import create_app
 
         engine = _make_engine()
         app = create_app(engine, "test-model")
@@ -241,7 +245,7 @@ class TestTelemetryThroughAgent:
     def test_telemetry_record_created(self):
         """Telemetry records are now produced by InstrumentedEngine,
         not by agents directly."""
-        from grandpa.telemetry.instrumented_engine import InstrumentedEngine
+        from grandpa.platform.telemetry.instrumented_engine import InstrumentedEngine
 
         _register_agents()
         bus = EventBus(record_history=True)
@@ -264,9 +268,9 @@ class TestToolExecutorIntegration:
 
     def test_calculator_and_think(self):
         _register_tools()
-        from grandpa.tools._stubs import ToolExecutor
-        from grandpa.tools.calculator import CalculatorTool
-        from grandpa.tools.think import ThinkTool
+        from grandpa.actions.tools._stubs import ToolExecutor
+        from grandpa.actions.tools.calculator import CalculatorTool
+        from grandpa.actions.tools.think import ThinkTool
 
         bus = EventBus(record_history=True)
         executor = ToolExecutor([CalculatorTool(), ThinkTool()], bus=bus)
@@ -301,8 +305,10 @@ class TestHeuristicRewardWithTelemetry:
     """HeuristicRewardFunction scores using TelemetryRecord data."""
 
     def test_reward_from_telemetry_record(self):
-        from grandpa.learning._stubs import RoutingContext
-        from grandpa.learning.routing.heuristic_reward import HeuristicRewardFunction
+        from grandpa.brain.learning._stubs import RoutingContext
+        from grandpa.brain.learning.routing.heuristic_reward import (
+            HeuristicRewardFunction,
+        )
 
         rec = TelemetryRecord(
             timestamp=0.0,
@@ -330,7 +336,7 @@ class TestRouterPolicyRegistryDiscovery:
     """RouterPolicyRegistry discovers both heuristic and learned."""
 
     def test_both_policies_registered(self):
-        from grandpa.learning import ensure_registered
+        from grandpa.brain.learning import ensure_registered
 
         ensure_registered()
         assert RouterPolicyRegistry.contains("heuristic")
@@ -343,8 +349,8 @@ class TestTelemetryPipeline:
     def test_store_then_aggregate(self, tmp_path):
         import time
 
-        from grandpa.telemetry.aggregator import TelemetryAggregator
-        from grandpa.telemetry.store import TelemetryStore
+        from grandpa.platform.telemetry.aggregator import TelemetryAggregator
+        from grandpa.platform.telemetry.store import TelemetryStore
 
         db = tmp_path / "telemetry.db"
         store = TelemetryStore(db)
@@ -387,8 +393,8 @@ class TestEventBusTelemetryAggregator:
     """EventBus → TelemetryStore → TelemetryAggregator end-to-end."""
 
     def test_event_driven_pipeline(self, tmp_path):
-        from grandpa.telemetry.aggregator import TelemetryAggregator
-        from grandpa.telemetry.store import TelemetryStore
+        from grandpa.platform.telemetry.aggregator import TelemetryAggregator
+        from grandpa.platform.telemetry.store import TelemetryStore
 
         db = tmp_path / "telemetry.db"
         store = TelemetryStore(db)
@@ -419,9 +425,9 @@ class TestAskFlowWithRouterPolicy:
     """Full ask flow with router policy (mocked)."""
 
     def test_mocked_ask_with_registry_router(self):
-        from grandpa.learning._stubs import RoutingContext
-        from grandpa.learning.routing.heuristic_policy import ensure_registered
-        from grandpa.learning.routing.router import HeuristicRouter
+        from grandpa.brain.learning._stubs import RoutingContext
+        from grandpa.brain.learning.routing.heuristic_policy import ensure_registered
+        from grandpa.brain.learning.routing.router import HeuristicRouter
 
         ensure_registered()
         router_cls = RouterPolicyRegistry.get("heuristic")
@@ -442,10 +448,12 @@ class TestRewardTelemetryIntegration:
     def test_score_from_aggregated_stats(self, tmp_path):
         import time
 
-        from grandpa.learning._stubs import RoutingContext
-        from grandpa.learning.routing.heuristic_reward import HeuristicRewardFunction
-        from grandpa.telemetry.aggregator import TelemetryAggregator
-        from grandpa.telemetry.store import TelemetryStore
+        from grandpa.brain.learning._stubs import RoutingContext
+        from grandpa.brain.learning.routing.heuristic_reward import (
+            HeuristicRewardFunction,
+        )
+        from grandpa.platform.telemetry.aggregator import TelemetryAggregator
+        from grandpa.platform.telemetry.store import TelemetryStore
 
         db = tmp_path / "telemetry.db"
         store = TelemetryStore(db)
@@ -501,11 +509,11 @@ class TestSDKAskFlow:
     def test_sdk_ask_e2e(self):
         from unittest.mock import patch
 
-        from grandpa.core.config import GrandpaConfig
-        from grandpa.sdk import Grandpa
+        from grandpa.platform.core.config import GrandpaConfig
+        from grandpa.platform.sdk import Grandpa
 
         engine = _make_engine("SDK response")
-        with patch("grandpa.sdk.get_engine", return_value=("mock", engine)):
+        with patch("grandpa.platform.sdk.get_engine", return_value=("mock", engine)):
             j = Grandpa(config=GrandpaConfig(), model="test-model")
             result = j.ask("Hello from integration test")
             assert result == "SDK response"
@@ -516,8 +524,8 @@ class TestSDKMemoryHandle:
     """SDK memory handle with SQLite backend."""
 
     def test_index_and_search(self, tmp_path):
-        from grandpa.core.config import GrandpaConfig
-        from grandpa.sdk import MemoryHandle
+        from grandpa.platform.core.config import GrandpaConfig
+        from grandpa.platform.sdk import MemoryHandle
 
         cfg = GrandpaConfig()
         handle = MemoryHandle(cfg)
@@ -552,10 +560,10 @@ class TestFullPipeline:
     def test_full_pipeline(self, tmp_path):
         from unittest.mock import patch
 
-        from grandpa.agents._stubs import AgentResult
-        from grandpa.core.config import GrandpaConfig
-        from grandpa.core.registry import AgentRegistry
-        from grandpa.sdk import Grandpa
+        from grandpa.brain.agents._stubs import AgentResult
+        from grandpa.platform.core.config import GrandpaConfig
+        from grandpa.platform.core.registry import AgentRegistry
+        from grandpa.platform.sdk import Grandpa
 
         engine = _make_engine("Pipeline response")
 
@@ -578,7 +586,7 @@ class TestFullPipeline:
         cfg = GrandpaConfig()
         cfg.telemetry.db_path = str(tmp_path / "telemetry.db")
 
-        with patch("grandpa.sdk.get_engine", return_value=("mock", engine)):
+        with patch("grandpa.platform.sdk.get_engine", return_value=("mock", engine)):
             j = Grandpa(config=cfg, model="test-model")
             result = j.ask("Full pipeline test", agent="pipeline-test")
             assert result == "Pipeline response"

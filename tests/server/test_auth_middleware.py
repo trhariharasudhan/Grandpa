@@ -10,7 +10,7 @@ from fastapi import FastAPI, WebSocket
 from fastapi.testclient import TestClient
 from starlette.websockets import WebSocketDisconnect
 
-from grandpa.server.auth_middleware import AuthMiddleware
+from grandpa.platform.server.auth_middleware import AuthMiddleware
 
 
 def _make_app(api_key: str) -> FastAPI:

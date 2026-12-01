@@ -38,7 +38,7 @@ import tomllib
 
 pytestmark = pytest.mark.core
 
-DATA = Path(__file__).resolve().parents[2] / "src" / "grandpa" / "skills" / "data"
+DATA = Path(__file__).resolve().parents[2] / "src" / "grandpa" / "skills" / "runtime" / "data"
 PLACEHOLDER = re.compile(r"\{([a-zA-Z_][a-zA-Z0-9_]*)\}")
 
 #: Commands that exist on Windows but do something different, or do not exist.

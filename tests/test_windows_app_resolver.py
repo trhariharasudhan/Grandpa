@@ -4,9 +4,13 @@ from types import SimpleNamespace
 
 import pytest
 
-from grandpa import windows_app_resolver
-from grandpa.local import router as local_actions
-from grandpa.windows_app_resolver import AppResolution, AppResolverCache, resolve_app
+from grandpa.actions import windows_app_resolver
+from grandpa.actions.local import router as local_actions
+from grandpa.actions.windows_app_resolver import (
+    AppResolution,
+    AppResolverCache,
+    resolve_app,
+)
 
 
 def test_resolve_app_from_common_path(tmp_path: Path, monkeypatch) -> None:
@@ -96,7 +100,7 @@ def test_resolve_app_from_registry_app_paths(tmp_path: Path, monkeypatch) -> Non
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.windows_app_resolver.launch_app"
+    reason="reaches the real grandpa.actions.windows_app_resolver.launch_app"
 )
 def test_launch_missing_app_returns_clear_error(monkeypatch) -> None:
     monkeypatch.setattr(windows_app_resolver.sys, "platform", "win32")
@@ -121,7 +125,7 @@ def test_launch_missing_app_returns_clear_error(monkeypatch) -> None:
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.windows_app_resolver.launch_app"
+    reason="reaches the real grandpa.actions.windows_app_resolver.launch_app"
 )
 def test_launch_vscode_with_project_argument_uses_popen_without_shell(
     monkeypatch, tmp_path: Path
@@ -152,7 +156,7 @@ def test_launch_vscode_with_project_argument_uses_popen_without_shell(
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.desktop.control.applications.ApplicationControlService.execute"
+    reason="reaches the real grandpa.actions.desktop.control.applications.ApplicationControlService.execute"
 )
 def test_local_action_open_app_uses_resolver(monkeypatch) -> None:
     """Launches go through the resolver -- and a browser only after a yes.

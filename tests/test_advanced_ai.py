@@ -3,9 +3,9 @@ from __future__ import annotations
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from grandpa.advanced_ai import build_plan, choose_model, classify_task
-from grandpa.core.types import Message
-from grandpa.server.routes import router
+from grandpa.brain.advanced_ai import build_plan, choose_model, classify_task
+from grandpa.platform.core.types import Message
+from grandpa.platform.server.routes import router
 
 
 class FakeEngine:

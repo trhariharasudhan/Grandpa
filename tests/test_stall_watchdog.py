@@ -23,7 +23,7 @@ from pathlib import Path
 
 import pytest
 
-from grandpa.diagnostics import stall
+from grandpa.platform.diagnostics import stall
 
 pytestmark = pytest.mark.core
 
@@ -71,7 +71,7 @@ def test_a_hung_process_dumps_its_stack_and_ends(tmp_path: Path) -> None:
         """
         import sys, time
         sys.path.insert(0, SRC)
-        from grandpa.diagnostics import stall
+        from grandpa.platform.diagnostics import stall
         stall.arm()
         def the_function_that_hangs():
             time.sleep(120)
@@ -114,7 +114,7 @@ def test_a_command_that_finishes_is_not_killed(tmp_path: Path) -> None:
         """
         import sys, time
         sys.path.insert(0, SRC)
-        from grandpa.diagnostics import stall
+        from grandpa.platform.diagnostics import stall
         stall.arm()
         time.sleep(0.2)
         stall.disarm()

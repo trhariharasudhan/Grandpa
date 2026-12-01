@@ -18,7 +18,7 @@ from pathlib import Path
 
 import pytest
 
-from grandpa.tools.text_to_speech import TextToSpeechTool
+from grandpa.actions.tools.text_to_speech import TextToSpeechTool
 
 
 def _refusal(target: Path):

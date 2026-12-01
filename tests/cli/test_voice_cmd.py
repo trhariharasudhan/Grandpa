@@ -9,8 +9,8 @@ from types import SimpleNamespace
 import pytest
 from click.testing import CliRunner
 
-from grandpa.cli import cli
-from grandpa.voice.diagnostics import (
+from grandpa.interface.cli import cli
+from grandpa.interface.voice.diagnostics import (
     check_voice_dependencies,
     voice_runtime_diagnostics,
 )
@@ -41,7 +41,7 @@ def test_voice_command_runs_session(monkeypatch) -> None:
         return FakeSession()
 
     monkeypatch.setattr(
-        "grandpa.cli.voice_cmd.build_voice_session", fake_build_voice_session
+        "grandpa.interface.cli.voice_cmd.build_voice_session", fake_build_voice_session
     )
 
     result = CliRunner().invoke(
@@ -80,7 +80,7 @@ def test_voice_command_passes_wake_word_options(monkeypatch) -> None:
         return FakeSession()
 
     monkeypatch.setattr(
-        "grandpa.cli.voice_cmd.build_voice_session", fake_build_voice_session
+        "grandpa.interface.cli.voice_cmd.build_voice_session", fake_build_voice_session
     )
 
     result = CliRunner().invoke(
@@ -109,7 +109,7 @@ def test_voice_list_microphones(monkeypatch) -> None:
         (),
         {"index": 2, "name": "Microphone Array", "input_channels": 1, "default": True},
     )()
-    monkeypatch.setattr("grandpa.cli.voice_cmd.list_input_devices", lambda: (device,))
+    monkeypatch.setattr("grandpa.interface.cli.voice_cmd.list_input_devices", lambda: (device,))
 
     result = CliRunner().invoke(cli, ["voice", "--list-microphones"])
 
@@ -120,7 +120,7 @@ def test_voice_list_microphones(monkeypatch) -> None:
 
 def test_voice_list_voices(monkeypatch) -> None:
     monkeypatch.setattr(
-        "grandpa.cli.voice_cmd.list_system_voices", lambda: ["Microsoft David"]
+        "grandpa.interface.cli.voice_cmd.list_system_voices", lambda: ["Microsoft David"]
     )
 
     result = CliRunner().invoke(cli, ["voice", "--list-voices"])
@@ -130,14 +130,14 @@ def test_voice_list_voices(monkeypatch) -> None:
 
 
 def test_voice_missing_dependency_message(monkeypatch) -> None:
-    from grandpa.voice.errors import VoiceDependencyError
+    from grandpa.interface.voice.errors import VoiceDependencyError
 
     class FakeSession:
         def run(self) -> int:
             raise VoiceDependencyError()
 
     monkeypatch.setattr(
-        "grandpa.cli.voice_cmd.build_voice_session", lambda **_kwargs: FakeSession()
+        "grandpa.interface.cli.voice_cmd.build_voice_session", lambda **_kwargs: FakeSession()
     )
 
     result = CliRunner().invoke(cli, ["voice"])
@@ -156,7 +156,7 @@ def test_voice_dependency_check_reports_only_missing_module(monkeypatch) -> None
         return object()
 
     monkeypatch.setattr(
-        "grandpa.voice.diagnostics.importlib.import_module", fake_import
+        "grandpa.interface.voice.diagnostics.importlib.import_module", fake_import
     )
 
     status = check_voice_dependencies()
@@ -171,7 +171,7 @@ def test_voice_dependency_internal_import_failure_is_not_missing(monkeypatch) ->
         return object()
 
     monkeypatch.setattr(
-        "grandpa.voice.diagnostics.importlib.import_module", fake_import
+        "grandpa.interface.voice.diagnostics.importlib.import_module", fake_import
     )
 
     status = check_voice_dependencies()
@@ -208,8 +208,8 @@ def test_voice_runtime_diagnostics_ignores_stale_path_launcher(
     for path in (python, launcher):
         path.touch()
 
-    monkeypatch.setattr("grandpa.voice.diagnostics.sys.executable", str(python))
-    monkeypatch.setattr("grandpa.voice.diagnostics.sys.argv", [str(launcher)])
+    monkeypatch.setattr("grandpa.interface.voice.diagnostics.sys.executable", str(python))
+    monkeypatch.setattr("grandpa.interface.voice.diagnostics.sys.argv", [str(launcher)])
     monkeypatch.setenv("PATH", str(tmp_path / "global" / "Scripts"))
 
     diagnostics = voice_runtime_diagnostics()
@@ -219,7 +219,7 @@ def test_voice_runtime_diagnostics_ignores_stale_path_launcher(
 
 def test_voice_diagnose_option(monkeypatch) -> None:
     monkeypatch.setattr(
-        "grandpa.cli.voice_cmd.run_voice_doctor",
+        "grandpa.interface.cli.voice_cmd.run_voice_doctor",
         lambda **_kwargs: [
             {
                 "status": "pass",
@@ -244,7 +244,7 @@ def test_voice_diagnose_subcommand_does_not_record(monkeypatch) -> None:
             {"status": "pass", "name": "selected input device", "message": "2: USB Mic"}
         ]
 
-    monkeypatch.setattr("grandpa.cli.voice_cmd.run_voice_doctor", fake_doctor)
+    monkeypatch.setattr("grandpa.interface.cli.voice_cmd.run_voice_doctor", fake_doctor)
 
     result = CliRunner().invoke(cli, ["voice", "diagnose", "--device", "2"])
 
@@ -322,7 +322,7 @@ def test_voice_microphone_test_replays_transcribes_and_cleans_up(
         def __exit__(self, *_args):
             self.handle.close()
 
-    monkeypatch.setattr("grandpa.cli.voice_cmd.MicrophoneCapture", FakeCapture)
+    monkeypatch.setattr("grandpa.interface.cli.voice_cmd.MicrophoneCapture", FakeCapture)
     selected_device = SimpleNamespace(index=15)
 
     class FakeManager:
@@ -332,18 +332,18 @@ def test_voice_microphone_test_replays_transcribes_and_cleans_up(
         def select(self, **_kwargs):
             return SimpleNamespace(device=selected_device)
 
-    monkeypatch.setattr("grandpa.cli.voice_cmd.import_sounddevice", lambda: object())
-    monkeypatch.setattr("grandpa.cli.voice_cmd.MicrophoneDeviceManager", FakeManager)
+    monkeypatch.setattr("grandpa.interface.cli.voice_cmd.import_sounddevice", lambda: object())
+    monkeypatch.setattr("grandpa.interface.cli.voice_cmd.MicrophoneDeviceManager", FakeManager)
     monkeypatch.setattr(
-        "grandpa.cli.voice_cmd.FasterWhisperSpeechToText", FakeTranscriber
+        "grandpa.interface.cli.voice_cmd.FasterWhisperSpeechToText", FakeTranscriber
     )
     monkeypatch.setattr(
-        "grandpa.cli.voice_cmd.play_wav_bytes",
+        "grandpa.interface.cli.voice_cmd.play_wav_bytes",
         lambda _audio: calls.append("playback"),
     )
-    monkeypatch.setattr("grandpa.cli.voice_cmd.time.sleep", lambda _seconds: None)
+    monkeypatch.setattr("grandpa.interface.cli.voice_cmd.time.sleep", lambda _seconds: None)
     monkeypatch.setattr(
-        "grandpa.cli.voice_cmd.tempfile.NamedTemporaryFile",
+        "grandpa.interface.cli.voice_cmd.tempfile.NamedTemporaryFile",
         lambda **_kwargs: TemporaryFile(),
     )
 
@@ -381,7 +381,7 @@ def test_voice_microphone_test_replays_transcribes_and_cleans_up(
 @pytest.mark.microphone
 def test_voice_microphone_test_accepts_supervised_sentence(monkeypatch) -> None:
     monkeypatch.setattr(
-        "grandpa.cli.voice_cmd.MicrophoneCapture",
+        "grandpa.interface.cli.voice_cmd.MicrophoneCapture",
         lambda **_kwargs: (_ for _ in ()).throw(AssertionError("must not capture")),
     )
 
@@ -398,7 +398,7 @@ def test_voice_microphone_test_accepts_supervised_sentence(monkeypatch) -> None:
 @pytest.mark.microphone
 def test_voice_microphone_test_can_cancel_before_capture(monkeypatch) -> None:
     monkeypatch.setattr(
-        "grandpa.cli.voice_cmd.MicrophoneCapture",
+        "grandpa.interface.cli.voice_cmd.MicrophoneCapture",
         lambda **_kwargs: (_ for _ in ()).throw(AssertionError("must not capture")),
     )
 

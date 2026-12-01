@@ -6,9 +6,9 @@ import time
 
 import pytest
 
-from grandpa.core.types import StepType, Trace, TraceStep
-from grandpa.traces.analyzer import StepTypeStats, TraceAnalyzer
-from grandpa.traces.store import TraceStore
+from grandpa.platform.core.types import StepType, Trace, TraceStep
+from grandpa.platform.traces.analyzer import StepTypeStats, TraceAnalyzer
+from grandpa.platform.traces.store import TraceStore
 
 
 def _make_trace(steps: list[TraceStep]) -> Trace:

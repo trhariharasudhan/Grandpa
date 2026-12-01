@@ -18,12 +18,12 @@ from click.testing import CliRunner
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from grandpa.devices import DeviceStore
-from grandpa.devices import notifications as notes
-from grandpa.devices.notifications import PhoneReminderNotifier
-from grandpa.reminders import NotificationResult, Reminder
-from grandpa.server.auth_middleware import AuthMiddleware
-from grandpa.server.device_routes import router as device_router
+from grandpa.actions.reminders import NotificationResult, Reminder
+from grandpa.interface.devices import DeviceStore
+from grandpa.interface.devices import notifications as notes
+from grandpa.interface.devices.notifications import PhoneReminderNotifier
+from grandpa.platform.server.auth_middleware import AuthMiddleware
+from grandpa.platform.server.device_routes import router as device_router
 
 API_KEY = "gp_sk_test_master"
 
@@ -175,7 +175,7 @@ def test_reminder_with_no_phone_is_still_delivered_on_the_pc(store):
 
 
 def test_cli_notify(monkeypatch, store):
-    from grandpa.cli import devices_cmd
+    from grandpa.interface.cli import devices_cmd
 
     monkeypatch.setattr(devices_cmd, "DeviceStore", lambda: store)
     runner = CliRunner()

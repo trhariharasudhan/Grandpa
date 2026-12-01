@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import time
 
-from grandpa.sessions.session import (
+from grandpa.memory.sessions.session import (
     Session,
     SessionIdentity,
     SessionStore,

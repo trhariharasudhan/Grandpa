@@ -9,8 +9,8 @@ from unittest.mock import MagicMock, patch
 import pytest
 from click.testing import CliRunner
 
-from grandpa.cli import cli
-from grandpa.cli.doctor_cmd import (
+from grandpa.interface.cli import cli
+from grandpa.interface.cli.doctor_cmd import (
     CheckResult,
     DoctorSection,
     _active_grandpa_executable,
@@ -38,13 +38,13 @@ class TestDoctorRuns:
         mock_config.intelligence.default_model = ""
 
         with (
-            patch("grandpa.cli.doctor_cmd.load_config", return_value=mock_config),
+            patch("grandpa.interface.cli.doctor_cmd.load_config", return_value=mock_config),
             patch(
-                "grandpa.cli.doctor_cmd.DEFAULT_CONFIG_PATH",
+                "grandpa.interface.cli.doctor_cmd.DEFAULT_CONFIG_PATH",
                 Path("/tmp/nonexistent/config.toml"),
             ),
             patch(
-                "grandpa.cli.doctor_cmd._build_doctor_dashboard",
+                "grandpa.interface.cli.doctor_cmd._build_doctor_dashboard",
                 return_value=[
                     DoctorSection(
                         "Core Runtime",
@@ -66,13 +66,13 @@ class TestDoctorJsonOutput:
         mock_config.intelligence.default_model = ""
 
         with (
-            patch("grandpa.cli.doctor_cmd.load_config", return_value=mock_config),
+            patch("grandpa.interface.cli.doctor_cmd.load_config", return_value=mock_config),
             patch(
-                "grandpa.cli.doctor_cmd.DEFAULT_CONFIG_PATH",
+                "grandpa.interface.cli.doctor_cmd.DEFAULT_CONFIG_PATH",
                 Path("/tmp/nonexistent/config.toml"),
             ),
             patch(
-                "grandpa.cli.doctor_cmd._build_doctor_dashboard",
+                "grandpa.interface.cli.doctor_cmd._build_doctor_dashboard",
                 return_value=[
                     DoctorSection(
                         "Core Runtime",
@@ -115,9 +115,9 @@ class TestRuntimeEnvironmentChecks:
 
     def test_duplicate_executable_detection_on_windows(self) -> None:
         with (
-            patch("grandpa.cli.doctor_cmd.sys.platform", "win32"),
+            patch("grandpa.interface.cli.doctor_cmd.sys.platform", "win32"),
             patch(
-                "grandpa.cli.doctor_cmd.subprocess.run",
+                "grandpa.interface.cli.doctor_cmd.subprocess.run",
                 return_value=MagicMock(
                     returncode=0,
                     stdout=(
@@ -140,12 +140,12 @@ class TestRuntimeEnvironmentChecks:
             "D:\\Grandpa\\.venv\\Scripts\\grandpa.exe",
         ]
         with (
-            patch("grandpa.cli.doctor_cmd.sys.argv", ["-m", "grandpa.cli"]),
+            patch("grandpa.interface.cli.doctor_cmd.sys.argv", ["-m", "grandpa.interface.cli"]),
             patch(
-                "grandpa.cli.doctor_cmd.sys.orig_argv", ["python", "-m", "grandpa.cli"]
+                "grandpa.interface.cli.doctor_cmd.sys.orig_argv", ["python", "-m", "grandpa.interface.cli"]
             ),
             patch(
-                "grandpa.cli.doctor_cmd.sys.executable",
+                "grandpa.interface.cli.doctor_cmd.sys.executable",
                 "D:\\Grandpa\\.venv\\Scripts\\python.exe",
             ),
         ):
@@ -157,7 +157,7 @@ class TestRuntimeEnvironmentChecks:
         invoked = tmp_path / "grandpa.exe"
         invoked.touch()
         candidates = ["D:\\Grandpa\\.venv\\Scripts\\grandpa.exe", str(invoked)]
-        with patch("grandpa.cli.doctor_cmd.sys.argv", [str(invoked)]):
+        with patch("grandpa.interface.cli.doctor_cmd.sys.argv", [str(invoked)]):
             active = _active_grandpa_executable(candidates)
 
         assert active == str(invoked.resolve())
@@ -168,8 +168,8 @@ class TestRuntimeEnvironmentChecks:
         invoked = tmp_path / "grandpa.exe"
         invoked.touch()
         with (
-            patch("grandpa.cli.doctor_cmd.sys.argv", ["doctor"]),
-            patch("grandpa.cli.doctor_cmd.sys.orig_argv", [str(invoked), "doctor"]),
+            patch("grandpa.interface.cli.doctor_cmd.sys.argv", ["doctor"]),
+            patch("grandpa.interface.cli.doctor_cmd.sys.orig_argv", [str(invoked), "doctor"]),
         ):
             active = _active_grandpa_executable([])
 
@@ -202,12 +202,12 @@ class TestRuntimeEnvironmentChecks:
         candidates = [str(preferred), str(other)]
         with (
             patch(
-                "grandpa.cli.doctor_cmd._grandpa_executable_candidates",
+                "grandpa.interface.cli.doctor_cmd._grandpa_executable_candidates",
                 return_value=candidates,
             ),
-            patch("grandpa.cli.doctor_cmd._project_root", return_value=project_root),
+            patch("grandpa.interface.cli.doctor_cmd._project_root", return_value=project_root),
             patch(
-                "grandpa.cli.doctor_cmd._probe_executable",
+                "grandpa.interface.cli.doctor_cmd._probe_executable",
                 return_value=("works", "Grandpa 1.0"),
             ),
         ):
@@ -233,7 +233,7 @@ class TestCheckConfigMissing:
     def test_check_config_missing(self) -> None:
         """Warning when config file does not exist."""
         with patch(
-            "grandpa.cli.doctor_cmd.DEFAULT_CONFIG_PATH",
+            "grandpa.interface.cli.doctor_cmd.DEFAULT_CONFIG_PATH",
             Path("/tmp/nonexistent/config.toml"),
         ):
             result = _check_config_exists()
@@ -244,7 +244,7 @@ class TestCheckConfigMissing:
 class TestCheckEngineProbing:
     def test_check_engine_probing(self) -> None:
         """Engine health check reports reachable/unreachable engines."""
-        from grandpa.cli.doctor_cmd import CheckResult
+        from grandpa.interface.cli.doctor_cmd import CheckResult
 
         mock_engine_healthy = MagicMock()
         mock_engine_healthy.health.return_value = True
@@ -285,7 +285,7 @@ class TestCheckDefaultModel:
         """Leaving default model empty should be treated as valid auto-routing."""
         mock_config = MagicMock()
         mock_config.intelligence.default_model = ""
-        with patch("grandpa.cli.doctor_cmd.load_config", return_value=mock_config):
+        with patch("grandpa.interface.cli.doctor_cmd.load_config", return_value=mock_config):
             result = _check_default_model()
         assert result.status == "ok"
         assert "auto" in result.message.lower()

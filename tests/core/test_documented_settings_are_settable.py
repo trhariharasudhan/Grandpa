@@ -34,7 +34,7 @@ from pathlib import Path
 import pytest
 
 import grandpa
-from grandpa.core.config import REMOVED_CONFIG_KEYS, validate_config_key
+from grandpa.platform.core.config import REMOVED_CONFIG_KEYS, validate_config_key
 
 pytestmark = pytest.mark.core
 
@@ -152,9 +152,9 @@ def _set_and_point_reader(monkeypatch, tmp_path, pairs) -> None:
     """
     from click.testing import CliRunner
 
-    from grandpa.cli import cli
-    from grandpa.cli.config_cmd import _get_config_path
-    from grandpa.core import config as core_config
+    from grandpa.interface.cli import cli
+    from grandpa.interface.cli.config_cmd import _get_config_path
+    from grandpa.platform.core import config as core_config
 
     # Both: _get_config_path resolves the read path from DEFAULT_CONFIG_PATH
     # while the writer builds its own from DEFAULT_CONFIG_DIR, so patching one
@@ -186,7 +186,7 @@ def test_setting_the_vocabulary_reaches_the_decoder(tmp_path, monkeypatch) -> No
         [("voice.vocabulary", "Grandpa, Notepad, Arjun")],
     )
 
-    from grandpa.speech import vocabulary
+    from grandpa.interface.speech import vocabulary
 
     assert vocabulary.user_vocabulary() == ("Grandpa", "Notepad", "Arjun")
     prompt = vocabulary.build_initial_prompt()
@@ -205,7 +205,7 @@ def test_the_replaces_flag_drops_the_shipped_names(tmp_path, monkeypatch) -> Non
         ],
     )
 
-    from grandpa.speech import vocabulary
+    from grandpa.interface.speech import vocabulary
 
     assert vocabulary.build_initial_prompt() == "Grandpa, Arjun."
 
@@ -215,6 +215,6 @@ def test_the_env_var_still_wins(tmp_path, monkeypatch) -> None:
     monkeypatch.setenv("GRANDPA_HOME", str(tmp_path))
     monkeypatch.setenv("GRANDPA_VOICE_VOCABULARY", "FromEnv,Only")
 
-    from grandpa.speech import vocabulary
+    from grandpa.interface.speech import vocabulary
 
     assert vocabulary.user_vocabulary() == ("FromEnv", "Only")

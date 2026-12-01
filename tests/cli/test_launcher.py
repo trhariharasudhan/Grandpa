@@ -8,9 +8,9 @@ import click
 import pytest
 from click.testing import CliRunner
 
-from grandpa.cli.launcher import launcher as launcher_cmd
-from grandpa.core.config import load_config
-from grandpa.profile import atomic_update_profile
+from grandpa.interface.cli.launcher import launcher as launcher_cmd
+from grandpa.memory.profile import atomic_update_profile
+from grandpa.platform.core.config import load_config
 
 
 @pytest.fixture
@@ -43,7 +43,7 @@ def test_launcher_exit_action(temp_config, monkeypatch) -> None:
 
     # Mock menu to return exit action immediately
     mock_menu = MagicMock(return_value="exit")
-    monkeypatch.setattr("grandpa.cli.launcher.run_interactive_menu", mock_menu)
+    monkeypatch.setattr("grandpa.interface.cli.launcher.run_interactive_menu", mock_menu)
 
     runner = CliRunner()
     result = runner.invoke(launcher_cmd)
@@ -58,7 +58,7 @@ def test_launcher_uses_formal_profile_name_when_title_exists(
     load_config.cache_clear()
     monkeypatch.setattr(sys.stdin, "isatty", lambda: True)
     menu = MagicMock(return_value="exit")
-    monkeypatch.setattr("grandpa.cli.launcher.run_interactive_menu", menu)
+    monkeypatch.setattr("grandpa.interface.cli.launcher.run_interactive_menu", menu)
 
     result = CliRunner().invoke(launcher_cmd)
 
@@ -71,7 +71,7 @@ def test_launcher_uses_plain_profile_name_without_title(
 ) -> None:
     monkeypatch.setattr(sys.stdin, "isatty", lambda: True)
     menu = MagicMock(return_value="exit")
-    monkeypatch.setattr("grandpa.cli.launcher.run_interactive_menu", menu)
+    monkeypatch.setattr("grandpa.interface.cli.launcher.run_interactive_menu", menu)
 
     result = CliRunner().invoke(launcher_cmd)
 
@@ -85,7 +85,7 @@ def test_launcher_chat_action(temp_config, monkeypatch) -> None:
     # Return "chat" then "exit" to terminate the loop
     menu_responses = ["chat", "exit"]
     mock_menu = MagicMock(side_effect=lambda *args, **kwargs: menu_responses.pop(0))
-    monkeypatch.setattr("grandpa.cli.launcher.run_interactive_menu", mock_menu)
+    monkeypatch.setattr("grandpa.interface.cli.launcher.run_interactive_menu", mock_menu)
 
     # Mock chat invoke to assert tui_mode=True and fullscreen=False
     calls: list[dict[str, object]] = []
@@ -94,7 +94,7 @@ def test_launcher_chat_action(temp_config, monkeypatch) -> None:
     def fake_chat(**kwargs) -> None:
         calls.append(kwargs)
 
-    monkeypatch.setattr("grandpa.cli.chat_cmd.chat", fake_chat)
+    monkeypatch.setattr("grandpa.interface.cli.chat_cmd.chat", fake_chat)
 
     runner = CliRunner()
     result = runner.invoke(launcher_cmd)
@@ -109,7 +109,7 @@ def test_launcher_voice_action(temp_config, monkeypatch) -> None:
     # Return "voice" then "exit"
     menu_responses = ["voice", "exit"]
     mock_menu = MagicMock(side_effect=lambda *args, **kwargs: menu_responses.pop(0))
-    monkeypatch.setattr("grandpa.cli.launcher.run_interactive_menu", mock_menu)
+    monkeypatch.setattr("grandpa.interface.cli.launcher.run_interactive_menu", mock_menu)
 
     calls: list[dict[str, object]] = []
 
@@ -117,7 +117,7 @@ def test_launcher_voice_action(temp_config, monkeypatch) -> None:
     def fake_voice(**kwargs) -> None:
         calls.append(kwargs)
 
-    monkeypatch.setattr("grandpa.cli.voice_cmd.voice", fake_voice)
+    monkeypatch.setattr("grandpa.interface.cli.voice_cmd.voice", fake_voice)
 
     runner = CliRunner()
     result = runner.invoke(launcher_cmd)
@@ -133,7 +133,7 @@ def test_launcher_doctor_action(temp_config, monkeypatch) -> None:
     # Return "doctor" then "exit"
     menu_responses = ["doctor", "exit"]
     mock_menu = MagicMock(side_effect=lambda *args, **kwargs: menu_responses.pop(0))
-    monkeypatch.setattr("grandpa.cli.launcher.run_interactive_menu", mock_menu)
+    monkeypatch.setattr("grandpa.interface.cli.launcher.run_interactive_menu", mock_menu)
 
     # Mock doctor invoke
     calls: list[dict[str, object]] = []
@@ -142,7 +142,7 @@ def test_launcher_doctor_action(temp_config, monkeypatch) -> None:
     def fake_doctor(**kwargs) -> None:
         calls.append(kwargs)
 
-    monkeypatch.setattr("grandpa.cli.doctor_cmd.doctor", fake_doctor)
+    monkeypatch.setattr("grandpa.interface.cli.doctor_cmd.doctor", fake_doctor)
 
     # Mock user input to return to launcher
     monkeypatch.setattr("builtins.input", lambda *args: "")
@@ -167,7 +167,7 @@ def test_launcher_profile_submenu_view(temp_config, monkeypatch) -> None:
         return main_menu_responses.pop(0)
 
     mock_menu = MagicMock(side_effect=mock_menu_side_effect)
-    monkeypatch.setattr("grandpa.cli.launcher.run_interactive_menu", mock_menu)
+    monkeypatch.setattr("grandpa.interface.cli.launcher.run_interactive_menu", mock_menu)
 
     # Mock input for "Press Enter to return..."
     monkeypatch.setattr("builtins.input", lambda *args: "")
@@ -193,7 +193,7 @@ def test_launcher_profile_submenu_reset(temp_config, monkeypatch) -> None:
         return main_menu_responses.pop(0)
 
     mock_menu = MagicMock(side_effect=mock_menu_side_effect)
-    monkeypatch.setattr("grandpa.cli.launcher.run_interactive_menu", mock_menu)
+    monkeypatch.setattr("grandpa.interface.cli.launcher.run_interactive_menu", mock_menu)
 
     # Confirms reset
     monkeypatch.setattr("builtins.input", lambda *args: "y")
@@ -217,7 +217,7 @@ def test_launcher_settings_submenu(temp_config, monkeypatch) -> None:
         return main_menu_responses.pop(0)
 
     mock_menu = MagicMock(side_effect=mock_menu_side_effect)
-    monkeypatch.setattr("grandpa.cli.launcher.run_interactive_menu", mock_menu)
+    monkeypatch.setattr("grandpa.interface.cli.launcher.run_interactive_menu", mock_menu)
 
     # Mock input for prompt return
     monkeypatch.setattr("builtins.input", lambda *args: "")
@@ -240,7 +240,7 @@ def test_launcher_settings_submenu_hardware(temp_config, monkeypatch) -> None:
         return main_menu_responses.pop(0)
 
     mock_menu = MagicMock(side_effect=mock_menu_side_effect)
-    monkeypatch.setattr("grandpa.cli.launcher.run_interactive_menu", mock_menu)
+    monkeypatch.setattr("grandpa.interface.cli.launcher.run_interactive_menu", mock_menu)
 
     monkeypatch.setattr("builtins.input", lambda *args: "")
 
@@ -255,13 +255,13 @@ def test_launcher_saves_last_used_mode(temp_config, monkeypatch) -> None:
 
     menu_responses = ["chat", "exit"]
     mock_menu = MagicMock(side_effect=lambda *args, **kwargs: menu_responses.pop(0))
-    monkeypatch.setattr("grandpa.cli.launcher.run_interactive_menu", mock_menu)
+    monkeypatch.setattr("grandpa.interface.cli.launcher.run_interactive_menu", mock_menu)
 
     @click.command()
     def fake_chat(**_kwargs) -> None:
         return None
 
-    monkeypatch.setattr("grandpa.cli.chat_cmd.chat", fake_chat)
+    monkeypatch.setattr("grandpa.interface.cli.chat_cmd.chat", fake_chat)
 
     runner = CliRunner()
     result = runner.invoke(launcher_cmd)
@@ -277,7 +277,7 @@ def test_ctrl_c_at_root_launcher(temp_config, monkeypatch) -> None:
 
     # Return "cancel" (Ctrl+C representation in prompt_toolkit KB)
     mock_menu = MagicMock(return_value="cancel")
-    monkeypatch.setattr("grandpa.cli.launcher.run_interactive_menu", mock_menu)
+    monkeypatch.setattr("grandpa.interface.cli.launcher.run_interactive_menu", mock_menu)
 
     runner = CliRunner()
     result = runner.invoke(launcher_cmd)
@@ -297,7 +297,7 @@ def test_ctrl_c_inside_submenu_returns_to_launcher(temp_config, monkeypatch) -> 
         return main_menu_responses.pop(0)
 
     mock_menu = MagicMock(side_effect=mock_menu_side_effect)
-    monkeypatch.setattr("grandpa.cli.launcher.run_interactive_menu", mock_menu)
+    monkeypatch.setattr("grandpa.interface.cli.launcher.run_interactive_menu", mock_menu)
 
     runner = CliRunner()
     result = runner.invoke(launcher_cmd)
@@ -317,7 +317,7 @@ def test_repeated_invalid_submenu_results_return_to_launcher(
         return main_menu_responses.pop(0)
 
     menu = MagicMock(side_effect=mock_menu_side_effect)
-    monkeypatch.setattr("grandpa.cli.launcher.run_interactive_menu", menu)
+    monkeypatch.setattr("grandpa.interface.cli.launcher.run_interactive_menu", menu)
 
     result = CliRunner().invoke(launcher_cmd)
 

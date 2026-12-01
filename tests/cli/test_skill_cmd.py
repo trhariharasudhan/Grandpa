@@ -8,7 +8,7 @@ from unittest.mock import patch
 
 from click.testing import CliRunner
 
-from grandpa.cli import cli
+from grandpa.interface.cli import cli
 
 
 def _write_skill(root: Path, name: str, description: str = "A test skill") -> Path:
@@ -55,7 +55,7 @@ class TestSkillCmd:
 
     def test_list_shows_discovered_local_skill(self, tmp_path: Path) -> None:
         _write_skill(tmp_path, "my_skill")
-        with patch("grandpa.cli.skill_cmd._get_skill_paths", return_value=[tmp_path]):
+        with patch("grandpa.interface.cli.skill_cmd._get_skill_paths", return_value=[tmp_path]):
             result = CliRunner().invoke(cli, ["skill", "list"])
 
         assert result.exit_code == 0
@@ -63,7 +63,7 @@ class TestSkillCmd:
 
     def test_info_shows_local_skill_details(self, tmp_path: Path) -> None:
         _write_skill(tmp_path, "info_skill", "Detailed skill")
-        with patch("grandpa.cli.skill_cmd._get_skill_paths", return_value=[tmp_path]):
+        with patch("grandpa.interface.cli.skill_cmd._get_skill_paths", return_value=[tmp_path]):
             result = CliRunner().invoke(cli, ["skill", "info", "info_skill"])
 
         assert result.exit_code == 0
@@ -71,7 +71,7 @@ class TestSkillCmd:
         assert "Detailed skill" in result.output
 
     def test_remove_missing_skill(self, tmp_path: Path) -> None:
-        with patch("grandpa.cli.skill_cmd._get_skill_paths", return_value=[tmp_path]):
+        with patch("grandpa.interface.cli.skill_cmd._get_skill_paths", return_value=[tmp_path]):
             result = CliRunner().invoke(cli, ["skill", "remove", "ghost", "--yes"])
 
         assert result.exit_code != 0
@@ -79,7 +79,7 @@ class TestSkillCmd:
 
     def test_remove_deletes_local_directory(self, tmp_path: Path) -> None:
         skill_dir = _write_skill(tmp_path, "to_remove")
-        with patch("grandpa.cli.skill_cmd._get_skill_paths", return_value=[tmp_path]):
+        with patch("grandpa.interface.cli.skill_cmd._get_skill_paths", return_value=[tmp_path]):
             result = CliRunner().invoke(
                 cli,
                 ["skill", "remove", "to_remove", "--yes"],

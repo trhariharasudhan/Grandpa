@@ -25,7 +25,7 @@ import warnings
 
 import pytest
 
-from grandpa.tools.shell_exec import (
+from grandpa.actions.tools.shell_exec import (
     _BASE_ENV_KEYS,
     _WINDOWS_ENV_KEYS,
     _env_keys,
@@ -114,7 +114,7 @@ def test_powershell_actually_runs_through_shell_exec() -> None:
     """
     if sys.platform != "win32":
         pytest.skip("powershell.exe is Windows-only")
-    from grandpa.tools.shell_exec import ShellExecTool
+    from grandpa.actions.tools.shell_exec import ShellExecTool
 
     tool = ShellExecTool()
     command = 'powershell -NoProfile -Command "Get-Date -Format yyyy"'

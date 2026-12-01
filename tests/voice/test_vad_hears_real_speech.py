@@ -40,7 +40,7 @@ from __future__ import annotations
 
 import pytest
 
-from grandpa.voice.vad import VoiceActivityConfig, VoiceActivityDetector
+from grandpa.interface.voice.vad import VoiceActivityConfig, VoiceActivityDetector
 
 pytestmark = pytest.mark.core
 
@@ -264,7 +264,7 @@ def test_the_onset_window_default_is_what_reaches_the_cli() -> None:
     """
     import inspect
 
-    from grandpa.voice import cli_session
+    from grandpa.interface.voice import cli_session
 
     assert VoiceActivityConfig().onset_window_seconds == 0.6
     assert "onset_window_seconds" not in inspect.getsource(

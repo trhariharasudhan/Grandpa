@@ -6,30 +6,30 @@ from types import SimpleNamespace
 
 import pytest
 
-from grandpa.cli.chat_cmd import _handle_search_slash_command
-from grandpa.cli.doctor_cmd import _check_web_search_readiness
-from grandpa.cli.slash_commands import get_command
-from grandpa.voice.assistant import VoiceCommandProcessor
-from grandpa.voice.operator import (
-    execute_voice_operator_intent,
-    parse_voice_operator_command,
-)
-from grandpa.web_search import (
+from grandpa.actions.web_search import (
     WebSearchAutomation,
     WebSearchParser,
     WebSearchQuery,
     WebSearchResult,
 )
-from grandpa.web_search.cache import WebSearchCache
-from grandpa.web_search.providers import (
+from grandpa.actions.web_search.cache import WebSearchCache
+from grandpa.actions.web_search.providers import (
     WebSearchAuthError,
     WebSearchNotConfiguredError,
     WebSearchProviderConfig,
     WebSearchRateLimitError,
     WebSearchTimeoutError,
 )
-from grandpa.web_search.ranking import WebSearchRanker
-from grandpa.web_search.safety import WebSearchSafetyPolicy
+from grandpa.actions.web_search.ranking import WebSearchRanker
+from grandpa.actions.web_search.safety import WebSearchSafetyPolicy
+from grandpa.interface.cli.chat_cmd import _handle_search_slash_command
+from grandpa.interface.cli.doctor_cmd import _check_web_search_readiness
+from grandpa.interface.cli.slash_commands import get_command
+from grandpa.interface.voice.assistant import VoiceCommandProcessor
+from grandpa.interface.voice.operator import (
+    execute_voice_operator_intent,
+    parse_voice_operator_command,
+)
 
 
 class FakeSearchClient:
@@ -98,7 +98,7 @@ def test_parser_handles_supported_search_commands() -> None:
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.web_search.automation.WebSearchAutomation.execute"
+    reason="reaches the real grandpa.actions.web_search.automation.WebSearchAutomation.execute"
 )
 def test_successful_search_ranks_and_formats_sources(tmp_path) -> None:
     cache = WebSearchCache(tmp_path, ttl_minutes=15)
@@ -113,7 +113,7 @@ def test_successful_search_ranks_and_formats_sources(tmp_path) -> None:
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.web_search.automation.WebSearchAutomation.execute"
+    reason="reaches the real grandpa.actions.web_search.automation.WebSearchAutomation.execute"
 )
 def test_no_provider_returns_friendly_setup_message(tmp_path) -> None:
     result = WebSearchAutomation(
@@ -128,7 +128,7 @@ def test_no_provider_returns_friendly_setup_message(tmp_path) -> None:
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.web_search.automation.WebSearchAutomation.execute"
+    reason="reaches the real grandpa.actions.web_search.automation.WebSearchAutomation.execute"
 )
 @pytest.mark.parametrize(
     ("error", "expected"),
@@ -193,7 +193,7 @@ def test_safety_sanitizes_html_prompt_injection_and_blocks_bad_urls() -> None:
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.web_search.automation.WebSearchAutomation.execute"
+    reason="reaches the real grandpa.actions.web_search.automation.WebSearchAutomation.execute"
 )
 def test_cache_reuses_results_without_second_provider_call(tmp_path) -> None:
     client = FakeSearchClient()
@@ -209,7 +209,7 @@ def test_cache_reuses_results_without_second_provider_call(tmp_path) -> None:
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.web_search.automation.WebSearchAutomation.execute"
+    reason="reaches the real grandpa.actions.web_search.automation.WebSearchAutomation.execute"
 )
 def test_clear_cache_command(tmp_path) -> None:
     cache = WebSearchCache(tmp_path, ttl_minutes=15)
@@ -231,7 +231,7 @@ def test_search_slash_command_routes_through_safe_facade(
         calls.append(text)
         return SimpleNamespace(message="Search completed.")
 
-    monkeypatch.setattr("grandpa.web_search.handle_web_search_command", fake_handle)
+    monkeypatch.setattr("grandpa.actions.web_search.handle_web_search_command", fake_handle)
 
     assert _handle_search_slash_command("/search web FastAPI") == "Search completed."
     assert calls == ["search the web for FastAPI"]
@@ -249,7 +249,7 @@ def test_voice_assistant_routes_web_search_without_llm(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setattr(
-        "grandpa.web_search.handle_web_search_command",
+        "grandpa.actions.web_search.handle_web_search_command",
         lambda _text: SimpleNamespace(
             should_fallback=False,
             message="Found 2 relevant sources.",
@@ -273,7 +273,7 @@ def test_voice_operator_routes_web_search_commands(
     assert intent.kind == "web_search"
 
     monkeypatch.setattr(
-        "grandpa.web_search.handle_web_search_command",
+        "grandpa.actions.web_search.handle_web_search_command",
         lambda _text: SimpleNamespace(
             status="handled",
             message="Found sources.",
@@ -293,7 +293,7 @@ def test_doctor_reports_unconfigured_web_search_as_optional(
         def status(self):
             return "not_configured", "Set BRAVE_SEARCH_API_KEY."
 
-    monkeypatch.setattr("grandpa.web_search.WebSearchClient", FakeClient)
+    monkeypatch.setattr("grandpa.actions.web_search.WebSearchClient", FakeClient)
 
     result = _check_web_search_readiness()
 

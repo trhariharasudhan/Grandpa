@@ -34,7 +34,7 @@ import gzip
 
 import pytest
 
-from grandpa.speech.faster_whisper import (
+from grandpa.interface.speech.faster_whisper import (
     _LOOP_PERIODS,
     _MIN_LOOP_REPEATS,
     _is_hallucinated_repetition,

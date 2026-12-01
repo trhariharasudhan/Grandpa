@@ -4,13 +4,13 @@ from __future__ import annotations
 
 import pytest
 
-from grandpa.mcp.client import MCPClient
-from grandpa.mcp.server import MCPServer
-from grandpa.mcp.transport import InProcessTransport
-from grandpa.tools._stubs import ToolSpec
-from grandpa.tools.calculator import CalculatorTool
-from grandpa.tools.mcp_adapter import MCPToolAdapter, MCPToolProvider
-from grandpa.tools.think import ThinkTool
+from grandpa.actions.tools._stubs import ToolSpec
+from grandpa.actions.tools.calculator import CalculatorTool
+from grandpa.actions.tools.mcp_adapter import MCPToolAdapter, MCPToolProvider
+from grandpa.actions.tools.think import ThinkTool
+from grandpa.platform.mcp.client import MCPClient
+from grandpa.platform.mcp.server import MCPServer
+from grandpa.platform.mcp.transport import InProcessTransport
 
 
 @pytest.fixture
@@ -103,7 +103,7 @@ class TestMCPToolProvider:
         assert "think" in names
 
     def test_discovered_tools_are_base_tool(self, client):
-        from grandpa.tools._stubs import BaseTool
+        from grandpa.actions.tools._stubs import BaseTool
 
         provider = MCPToolProvider(client)
         tools = provider.discover()

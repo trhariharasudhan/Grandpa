@@ -7,15 +7,15 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from PIL import Image
 
-from grandpa.server.api_routes import vision_router
-from grandpa.vision.analyzer import PLACEHOLDER_ANALYSIS
-from grandpa.vision.session import VisionSession
+from grandpa.actions.vision.analyzer import PLACEHOLDER_ANALYSIS
+from grandpa.actions.vision.session import VisionSession
+from grandpa.platform.server.api_routes import vision_router
 
 pytestmark = pytest.mark.core
 
 
 def _mock_local_model_unavailable(monkeypatch: pytest.MonkeyPatch) -> None:
-    import grandpa.vision.session as vision_session
+    import grandpa.actions.vision.session as vision_session
 
     monkeypatch.setattr(
         vision_session,
@@ -193,7 +193,7 @@ def test_no_real_vision_model_or_live_capture_is_used(
 def test_ocr_endpoint_with_valid_image_and_mocked_ocr(
     vision_client: TestClient, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    import grandpa.vision.ocr as ocr
+    import grandpa.actions.vision.ocr as ocr
 
     monkeypatch.setattr(
         ocr.util, "find_spec", lambda name: object() if name == "pytesseract" else None
@@ -229,7 +229,7 @@ def test_ocr_endpoint_with_valid_image_and_mocked_ocr(
 def test_ocr_unavailable_path(
     vision_client: TestClient, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    import grandpa.vision.ocr as ocr
+    import grandpa.actions.vision.ocr as ocr
 
     monkeypatch.setattr(ocr.util, "find_spec", lambda _name: None)
 
@@ -278,7 +278,7 @@ def test_ocr_rejects_empty_upload(vision_client: TestClient) -> None:
 def test_model_analysis_success_with_mocked_ollama(
     vision_client: TestClient, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    import grandpa.vision.session as vision_session
+    import grandpa.actions.vision.session as vision_session
 
     captured = {}
 
@@ -320,8 +320,8 @@ def test_model_analysis_success_with_mocked_ollama(
 def test_model_analysis_uses_default_prompt(
     vision_client: TestClient, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    import grandpa.vision.session as vision_session
-    from grandpa.vision.local_model import DEFAULT_VISION_PROMPT
+    import grandpa.actions.vision.session as vision_session
+    from grandpa.actions.vision.local_model import DEFAULT_VISION_PROMPT
 
     captured = {}
 
@@ -348,7 +348,7 @@ def test_model_analysis_uses_default_prompt(
 def test_local_model_ollama_unavailable(monkeypatch: pytest.MonkeyPatch) -> None:
     import httpx
 
-    import grandpa.vision.local_model as local_model
+    import grandpa.actions.vision.local_model as local_model
 
     class UnavailableClient:
         def __init__(self, *_args, **_kwargs):
@@ -378,7 +378,7 @@ def test_local_model_ollama_unavailable(monkeypatch: pytest.MonkeyPatch) -> None
 
 
 def test_local_model_missing_model_guidance(monkeypatch: pytest.MonkeyPatch) -> None:
-    import grandpa.vision.local_model as local_model
+    import grandpa.actions.vision.local_model as local_model
 
     class FakeResponse:
         status_code = 200

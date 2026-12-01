@@ -6,14 +6,14 @@ not dead code to delete blindly.
 
 | Item | State | Why it was kept |
 |---|---|---|
-| `src/grandpa/security/subprocess_sandbox.py` | Unused; nothing imports it | A runner with an allowlisted environment, a timeout and process-tree cleanup, written to back `shell_exec`. It was never wired up: `shell_exec` and `code_interpreter` still call `subprocess.run` directly. |
+| `src/grandpa/platform/security/subprocess_sandbox.py` | Unused; nothing imports it | A runner with an allowlisted environment, a timeout and process-tree cleanup, written to back `shell_exec`. It was never wired up: `shell_exec` and `code_interpreter` still call `subprocess.run` directly. |
 | `intelligence.top_p`, `intelligence.repetition_penalty` (`core/config.py`) | Declared, never sent to Ollama | Sampling knobs a user reasonably expects to work. Wiring them is pending a decision; note `repetition_penalty` defaults to 1.0 while the Ollama adapter sends `repeat_penalty` 1.08. |
 | `grandpa_voice.character_voice` (`core/config.py`) | In use | Listed as dead in audit finding 26, but `voice_runtime/scripts/run_service.py` reads it. The audit scanned only `src/`. |
 | `EventType.A2A_TASK_RECEIVED`, `EventType.A2A_TASK_COMPLETED` (`core/events.py`) | Unused since the a2a package was removed | Left in place to avoid changing the public `EventType` enum inside a deletion batch. |
 
 ## Debt: the ddgs whitespace patch
 
-`src/grandpa/web_search/duckduckgo.py` replaces two methods of the third-party
+`src/grandpa/actions/web_search/duckduckgo.py` replaces two methods of the third-party
 `ddgs` package (`BaseSearchEngine.extract_tree` and `.extract_results`) at
 runtime. This is deliberate debt, recorded here so it is removed rather than
 forgotten.

@@ -15,17 +15,17 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from grandpa.action_layer import executor
-from grandpa.action_layer.catalogue import (
+from grandpa.actions.action_layer import executor
+from grandpa.actions.action_layer.catalogue import (
     Confirmation,
     candidate_domains,
     domain_of,
     get,
 )
-from grandpa.action_layer.executor import execute
-from grandpa.action_layer.loop import run
-from grandpa.action_layer.model import ActionRequest, ActionResult, RiskLevel
-from grandpa.apps.process_kill import (
+from grandpa.actions.action_layer.executor import execute
+from grandpa.actions.action_layer.loop import run
+from grandpa.actions.action_layer.model import ActionRequest, ActionResult, RiskLevel
+from grandpa.actions.apps.process_kill import (
     RunningProcess,
     execute_plan,
     is_kill_refused,
@@ -266,7 +266,7 @@ def test_kill_notepad_is_offered_first_turn_and_asks(
 
 def test_the_real_entry_point_is_guarded_in_tests() -> None:
     """The actuation guard replaces kill_process; this file never ends a process."""
-    from grandpa.apps import process_kill
+    from grandpa.actions.apps import process_kill
 
     assert getattr(process_kill.kill_process, "__actuation_denied__", None)
     assert os.getpid()  # nothing above touched psutil

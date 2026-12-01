@@ -6,7 +6,7 @@ from click.testing import CliRunner
 
 
 def test_set_works_on_a_config_that_starts_with_a_bom(tmp_path, monkeypatch) -> None:
-    from grandpa.cli import cli
+    from grandpa.interface.cli import cli
 
     path = tmp_path / "config.toml"
     path.write_bytes(b"\xef\xbb\xbf[speech]\nmodel = \"base.en\"\n")

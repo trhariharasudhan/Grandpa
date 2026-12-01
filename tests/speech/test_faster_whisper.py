@@ -5,13 +5,13 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from grandpa.core.registry import SpeechRegistry
-from grandpa.speech.faster_whisper import (
+from grandpa.interface.speech.faster_whisper import (
     FasterWhisperBackend,
     build_transcription_options,
     select_compute_type,
 )
-from grandpa.speech.vocabulary import build_initial_prompt
+from grandpa.interface.speech.vocabulary import build_initial_prompt
+from grandpa.platform.core.registry import SpeechRegistry
 
 
 @pytest.fixture(autouse=True)
@@ -28,7 +28,7 @@ def test_faster_whisper_backend_registers():
 
 def test_faster_whisper_transcribe():
     """Transcribe returns a TranscriptionResult."""
-    from grandpa.speech._stubs import TranscriptionResult
+    from grandpa.interface.speech._stubs import TranscriptionResult
 
     mock_model = MagicMock()
     mock_segment = MagicMock()
@@ -45,10 +45,10 @@ def test_faster_whisper_transcribe():
     mock_model.transcribe.return_value = ([mock_segment], mock_info)
 
     with patch(
-        "grandpa.speech.faster_whisper.WhisperModel",
+        "grandpa.interface.speech.faster_whisper.WhisperModel",
         return_value=mock_model,
     ):
-        from grandpa.speech.faster_whisper import FasterWhisperBackend
+        from grandpa.interface.speech.faster_whisper import FasterWhisperBackend
 
         backend = FasterWhisperBackend(model_size="base", device="cpu")
         result = backend.transcribe(b"fake audio bytes")
@@ -93,7 +93,7 @@ CANONICAL_TRANSCRIPTION_OPTIONS = {
     "beam_size": 1,
     "temperature": 0.0,
     "condition_on_previous_text": False,
-    # Built from grandpa.speech.vocabulary, which the user can extend, so this
+    # Built from grandpa.interface.speech.vocabulary, which the user can extend, so this
     # is composed rather than written out -- a hardcoded string here would pin
     # the default and make the setting untestable through this path.
     "initial_prompt": build_initial_prompt(),
@@ -147,7 +147,7 @@ def test_faster_whisper_closes_and_deletes_temp_audio_before_transcribe():
     mock_model = MagicMock()
     mock_model.transcribe.side_effect = fake_transcribe
 
-    with patch("grandpa.speech.faster_whisper.WhisperModel", return_value=mock_model):
+    with patch("grandpa.interface.speech.faster_whisper.WhisperModel", return_value=mock_model):
         backend = FasterWhisperBackend(model_size="base", device="cpu")
         result = backend.transcribe(b"fake audio bytes")
 
@@ -159,10 +159,10 @@ def test_faster_whisper_closes_and_deletes_temp_audio_before_transcribe():
 def test_faster_whisper_health_no_model():
     """Health returns False before model is loaded."""
     with patch(
-        "grandpa.speech.faster_whisper.WhisperModel",
+        "grandpa.interface.speech.faster_whisper.WhisperModel",
         new=None,
     ):
-        from grandpa.speech.faster_whisper import FasterWhisperBackend
+        from grandpa.interface.speech.faster_whisper import FasterWhisperBackend
 
         backend = FasterWhisperBackend.__new__(FasterWhisperBackend)
         backend._model = None
@@ -171,8 +171,8 @@ def test_faster_whisper_health_no_model():
 
 def test_faster_whisper_supported_formats():
     """Backend supports standard audio formats."""
-    with patch("grandpa.speech.faster_whisper.WhisperModel"):
-        from grandpa.speech.faster_whisper import FasterWhisperBackend
+    with patch("grandpa.interface.speech.faster_whisper.WhisperModel"):
+        from grandpa.interface.speech.faster_whisper import FasterWhisperBackend
 
         backend = FasterWhisperBackend.__new__(FasterWhisperBackend)
         formats = backend.supported_formats()
@@ -190,7 +190,7 @@ def test_float16_failure_retries_with_safe_compute_type():
     mock_model = MagicMock()
 
     with patch(
-        "grandpa.speech.faster_whisper.WhisperModel",
+        "grandpa.interface.speech.faster_whisper.WhisperModel",
         side_effect=[
             ValueError(
                 "Requested float16 compute type, but the target device or backend do not support efficient float16 computation."

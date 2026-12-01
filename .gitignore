@@ -121,7 +121,7 @@ learning.db
 # Local runtime data.
 # NOTE: the leading slash anchors this to the repository root. Without it, Git
 # matches any directory named "runtime" at any depth — which silently excluded
-# the src/grandpa/runtime/ source package (the ModelRuntime layer) from version
+# the src/grandpa/brain/runtime/ source package (the ModelRuntime layer) from version
 # control. Keep every pattern in this block root-anchored.
 /runtime/
 

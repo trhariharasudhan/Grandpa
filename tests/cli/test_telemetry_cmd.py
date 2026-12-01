@@ -9,9 +9,9 @@ from unittest import mock
 
 from click.testing import CliRunner
 
-from grandpa.cli import cli
-from grandpa.core.types import TelemetryRecord
-from grandpa.telemetry.store import TelemetryStore
+from grandpa.interface.cli import cli
+from grandpa.platform.core.types import TelemetryRecord
+from grandpa.platform.telemetry.store import TelemetryStore
 
 
 def _populate_db(db_path: Path, n: int = 3) -> None:
@@ -39,7 +39,7 @@ def _patch_config(tmp_path: Path):
     cfg = mock.MagicMock()
     cfg.telemetry.db_path = str(db_path)
     return mock.patch(
-        "grandpa.cli.telemetry_cmd.load_config",
+        "grandpa.interface.cli.telemetry_cmd.load_config",
         return_value=cfg,
     ), db_path
 
@@ -148,7 +148,7 @@ class TestTelemetryClear:
     def test_clear_abort_without_yes(self, monkeypatch, tmp_path: Path) -> None:
         patch, db_path = _patch_config(tmp_path)
         _populate_db(db_path)
-        monkeypatch.setattr("grandpa.cli._tty.stdin_is_interactive", lambda: True)
+        monkeypatch.setattr("grandpa.interface.cli._tty.stdin_is_interactive", lambda: True)
         with patch:
             result = CliRunner().invoke(cli, ["telemetry", "clear"], input="n\n")
         assert result.exit_code == 0

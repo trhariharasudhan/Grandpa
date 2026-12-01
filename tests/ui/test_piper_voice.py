@@ -17,8 +17,8 @@ from pathlib import Path
 
 import pytest
 
-from grandpa.speech import piper_tts
-from grandpa.ui import lipsync
+from grandpa.interface.speech import piper_tts
+from grandpa.interface.ui import lipsync
 
 pytestmark = pytest.mark.core
 
@@ -115,7 +115,7 @@ def test_synthesize_without_a_voice_says_where_it_looked(fake_piper, tmp_path):
 
 
 def test_backend_is_registered_and_returns_wav(fake_piper):
-    from grandpa.core.registry import TTSRegistry
+    from grandpa.platform.core.registry import TTSRegistry
 
     # conftest clears the registries before every test; register as the import does
     TTSRegistry.register_or_replace("piper", piper_tts.PiperTTSBackend)
@@ -132,7 +132,7 @@ def test_backend_is_registered_and_returns_wav(fake_piper):
 def test_avatar_prefers_piper_when_it_is_ready(fake_piper, monkeypatch):
     _install_voice(fake_piper)
     monkeypatch.setattr(
-        "grandpa.core.config.load_config",
+        "grandpa.platform.core.config.load_config",
         lambda: types.SimpleNamespace(tts=types.SimpleNamespace(enabled=True)),
     )
     speaker, line = lipsync.default_speaker()
@@ -160,7 +160,7 @@ def test_env_keeps_the_old_voice(fake_piper, monkeypatch):
     _install_voice(fake_piper)
     monkeypatch.setenv(lipsync.ENV_VOICE_ENGINE, "pyttsx3")
     monkeypatch.setattr(
-        "grandpa.core.config.load_config",
+        "grandpa.platform.core.config.load_config",
         lambda: types.SimpleNamespace(tts=types.SimpleNamespace(enabled=True)),
     )
     speaker, line = lipsync.default_speaker()

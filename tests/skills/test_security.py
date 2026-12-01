@@ -2,13 +2,13 @@
 
 from __future__ import annotations
 
-from grandpa.skills.security import (
+from grandpa.skills.runtime.security import (
     TrustTier,
     classify_trust_tier,
     has_dangerous_capabilities,
     validate_capabilities,
 )
-from grandpa.skills.types import SkillManifest
+from grandpa.skills.runtime.types import SkillManifest
 
 
 class TestTrustTiers:

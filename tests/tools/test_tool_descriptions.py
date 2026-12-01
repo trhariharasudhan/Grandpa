@@ -2,12 +2,12 @@
 
 from __future__ import annotations
 
-from grandpa.core.types import ToolResult
-from grandpa.tools._stubs import (
+from grandpa.actions.tools._stubs import (
     BaseTool,
     ToolSpec,
     build_tool_descriptions,
 )
+from grandpa.platform.core.types import ToolResult
 
 # ---------------------------------------------------------------------------
 # Helpers

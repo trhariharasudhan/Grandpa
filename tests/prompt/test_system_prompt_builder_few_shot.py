@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from grandpa.prompt.builder import SystemPromptBuilder
+from grandpa.brain.prompt.builder import SystemPromptBuilder
 
 
 class TestSystemPromptBuilderFewShot:

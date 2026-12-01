@@ -6,11 +6,11 @@ import time
 from pathlib import Path
 from typing import Any, Optional
 
-from grandpa.agents._stubs import AgentContext, AgentResult, BaseAgent
-from grandpa.core.events import EventBus, EventType
-from grandpa.core.types import StepType
-from grandpa.traces.collector import TraceCollector
-from grandpa.traces.store import TraceStore
+from grandpa.brain.agents._stubs import AgentContext, AgentResult, BaseAgent
+from grandpa.platform.core.events import EventBus, EventType
+from grandpa.platform.core.types import StepType
+from grandpa.platform.traces.collector import TraceCollector
+from grandpa.platform.traces.store import TraceStore
 
 
 class _FakeAgent(BaseAgent):
@@ -248,7 +248,7 @@ class _RichToolAgent(BaseAgent):
         self, input: str, context: Optional[AgentContext] = None,
         **kwargs: Any,
     ) -> AgentResult:
-        from grandpa.core.types import ToolResult
+        from grandpa.platform.core.types import ToolResult
 
         # Turn 1: inference with tool call request
         self._bus.publish(EventType.INFERENCE_START, {

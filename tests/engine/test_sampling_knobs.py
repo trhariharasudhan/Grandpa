@@ -13,13 +13,13 @@ import httpx
 import respx
 from click.testing import CliRunner
 
-from grandpa.agents.simple import SimpleAgent
-from grandpa.cli import cli
-from grandpa.core.config import GrandpaConfig, IntelligenceConfig
-from grandpa.engine.ollama import OllamaEngine
-from grandpa.runtime.ollama_adapter import _generation_options
+from grandpa.brain.agents.simple import SimpleAgent
+from grandpa.brain.engine.ollama import OllamaEngine
+from grandpa.brain.runtime.ollama_adapter import _generation_options
+from grandpa.interface.cli import cli
+from grandpa.platform.core.config import GrandpaConfig, IntelligenceConfig
 
-_ask_mod = importlib.import_module("grandpa.cli.ask")
+_ask_mod = importlib.import_module("grandpa.interface.cli.ask")
 
 HOST = "http://testhost:11434"
 REPLY = {
@@ -59,7 +59,7 @@ def test_config_repetition_penalty_default_matches_adapter_default() -> None:
 
 
 def test_agent_path_sends_config_top_p_to_ollama(monkeypatch) -> None:
-    monkeypatch.setattr("grandpa.agents._stubs.load_config", lambda: _config())
+    monkeypatch.setattr("grandpa.brain.agents._stubs.load_config", lambda: _config())
     # Explicit temperature and max_tokens, as `grandpa ask --agent` passes them:
     # that branch never consulted config before.
     agent = SimpleAgent(
@@ -109,7 +109,7 @@ def test_ask_direct_path_sends_config_top_p_to_ollama(monkeypatch, tmp_path) -> 
 def test_sdk_direct_path_sends_config_top_p_to_ollama() -> None:
     from unittest.mock import patch
 
-    from grandpa.sdk import Grandpa
+    from grandpa.platform.sdk import Grandpa
 
     engine = OllamaEngine(host=HOST)
     with respx.mock(assert_all_called=False) as router:
@@ -119,7 +119,7 @@ def test_sdk_direct_path_sends_config_top_p_to_ollama() -> None:
         router.route(host="testhost").mock(
             return_value=httpx.Response(200, json={"models": []})
         )
-        with patch("grandpa.sdk.get_engine", return_value=("ollama", engine)):
+        with patch("grandpa.platform.sdk.get_engine", return_value=("ollama", engine)):
             Grandpa(config=_config()).ask("hello", model="qwen3:8b", context=False)
 
     assert route.called, "the SDK never sent a chat request to Ollama"

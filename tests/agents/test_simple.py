@@ -4,10 +4,10 @@ from __future__ import annotations
 
 from unittest.mock import MagicMock
 
-from grandpa.agents._stubs import AgentContext, AgentResult
-from grandpa.agents.simple import SimpleAgent
-from grandpa.core.events import EventBus, EventType
-from grandpa.core.types import Conversation, Message, Role
+from grandpa.brain.agents._stubs import AgentContext, AgentResult
+from grandpa.brain.agents.simple import SimpleAgent
+from grandpa.platform.core.events import EventBus, EventType
+from grandpa.platform.core.types import Conversation, Message, Role
 
 
 def _make_mock_engine(content: str = "Hello there!") -> MagicMock:

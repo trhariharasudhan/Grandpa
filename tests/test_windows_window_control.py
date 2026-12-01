@@ -2,18 +2,18 @@ from __future__ import annotations
 
 import pytest
 
-import grandpa.local.audit
-import grandpa.local.permissions
-from grandpa import windows_window_control
-from grandpa.local import handle_local_action
-from grandpa.local_action_approvals import LocalActionApprovalStore
-from grandpa.windows_window_control import WindowInfo, control_window
+import grandpa.actions.local.audit
+import grandpa.actions.local.permissions
+from grandpa.actions import windows_window_control
+from grandpa.actions.local import handle_local_action
+from grandpa.actions.local_action_approvals import LocalActionApprovalStore
+from grandpa.actions.windows_window_control import WindowInfo, control_window
 
 
 @pytest.fixture(autouse=True)
 def _approval_store_fixture(tmp_path, monkeypatch):
     store = LocalActionApprovalStore(tmp_path / "approvals.db")
-    monkeypatch.setattr(grandpa.local.audit, "LocalActionApprovalStore", lambda: store)
+    monkeypatch.setattr(grandpa.actions.local.audit, "LocalActionApprovalStore", lambda: store)
     return store
 
 
@@ -260,7 +260,7 @@ def test_same_hwnd_notepad_content_dialog_is_recognized_by_exact_labels(
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.windows_window_control.invoke_dialog_choice"
+    reason="reaches the real grandpa.actions.windows_window_control.invoke_dialog_choice"
 )
 def test_dialog_choice_rejects_wrong_owner_before_click(monkeypatch):
     target = WindowInfo(100, "Untitled - Notepad", "notepad", 123)

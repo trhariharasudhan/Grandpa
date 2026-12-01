@@ -5,15 +5,15 @@ from __future__ import annotations
 import uuid
 from typing import Any, Dict, List, Optional
 
-from grandpa.core.events import EventBus, EventType
-from grandpa.core.types import Message, Role
-from grandpa.tools.storage._stubs import MemoryBackend, RetrievalResult
-from grandpa.tools.storage.context import (
+from grandpa.actions.tools.storage._stubs import MemoryBackend, RetrievalResult
+from grandpa.actions.tools.storage.context import (
     ContextConfig,
     build_context_message,
     format_context,
     inject_context,
 )
+from grandpa.platform.core.events import EventBus, EventType
+from grandpa.platform.core.types import Message, Role
 
 # -- Fake backend for testing ------------------------------------------------
 
@@ -175,7 +175,7 @@ def test_inject_context_publishes_event():
     backend = _FakeMemory(results)
     messages = [Message(role=Role.USER, content="hello")]
 
-    import grandpa.tools.storage.context as mod
+    import grandpa.actions.tools.storage.context as mod
 
     original = mod.get_event_bus
     mod.get_event_bus = lambda: bus

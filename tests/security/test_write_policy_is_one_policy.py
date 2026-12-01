@@ -22,8 +22,8 @@ from __future__ import annotations
 
 import pytest
 
-from grandpa import pc_control
-from grandpa.action_layer.catalogue import get
+from grandpa.actions import pc_control
+from grandpa.actions.action_layer.catalogue import get
 from tests.security.input_recorder import install
 
 
@@ -117,8 +117,8 @@ def test_a_high_risk_write_cannot_complete_from_a_spoken_phrase(
 def test_a_low_risk_write_completes_on_both_routes_without_asking(recorder) -> None:
     """Not a hole: both sides rate volume LOW and ask nothing. Pinned so that
     a change on one side alone shows up as a failure here."""
-    from grandpa.action_layer.executor import execute
-    from grandpa.action_layer.model import ActionRequest, Origin
+    from grandpa.actions.action_layer.executor import execute
+    from grandpa.actions.action_layer.model import ActionRequest, Origin
 
     spec = _catalogued("volume_set")
     assert spec.requires_confirmation is False

@@ -4,20 +4,20 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from grandpa import pc_control
-from grandpa.desktop.control import (
+from grandpa.actions import pc_control
+from grandpa.actions.desktop.control import (
     desktop_control_diagnostics,
     get_application_service,
     list_desktop_services,
 )
-from grandpa.desktop.control.applications import ApplicationControlService
-from grandpa.server.routes import router
-from grandpa.windows_app_resolver import AppResolution
-from grandpa.windows_window_control import (
+from grandpa.actions.desktop.control.applications import ApplicationControlService
+from grandpa.actions.windows_app_resolver import AppResolution
+from grandpa.actions.windows_window_control import (
     NotepadDocumentInfo,
     NotepadDocumentTarget,
     WindowInfo,
 )
+from grandpa.platform.server.routes import router
 
 
 def test_desktop_control_registry_lists_domain_services():
@@ -46,7 +46,7 @@ def test_application_service_preserves_safe_aliases():
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.desktop.control.applications.ApplicationControlService.execute"
+    reason="reaches the real grandpa.actions.desktop.control.applications.ApplicationControlService.execute"
 )
 def test_application_service_verifies_new_notepad_document(monkeypatch):
     existing = NotepadDocumentTarget(
@@ -58,7 +58,7 @@ def test_application_service_verifies_new_notepad_document(monkeypatch):
         NotepadDocumentInfo("doc-new", "Untitled", False, True, 1),
     )
     monkeypatch.setattr(
-        "grandpa.windows_app_resolver.resolve_app",
+        "grandpa.actions.windows_app_resolver.resolve_app",
         lambda _app: AppResolution(
             "notepad",
             "Notepad",
@@ -70,11 +70,11 @@ def test_application_service_verifies_new_notepad_document(monkeypatch):
         ),
     )
     monkeypatch.setattr(
-        "grandpa.windows_window_control.snapshot_notepad_documents",
+        "grandpa.actions.windows_window_control.snapshot_notepad_documents",
         lambda: (existing,),
     )
     monkeypatch.setattr(
-        "grandpa.windows_window_control.create_new_notepad_document",
+        "grandpa.actions.windows_window_control.create_new_notepad_document",
         lambda: ("created", created),
     )
 
@@ -93,7 +93,7 @@ def test_application_service_verifies_new_notepad_document(monkeypatch):
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.desktop.control.applications.ApplicationControlService.execute"
+    reason="reaches the real grandpa.actions.desktop.control.applications.ApplicationControlService.execute"
 )
 def test_pc_control_facade_still_detects_app(monkeypatch, tmp_path):
     monkeypatch.setenv(
@@ -103,7 +103,7 @@ def test_pc_control_facade_still_detects_app(monkeypatch, tmp_path):
         "GRANDPA_PC_CONTROL_DB", str(tmp_path / "pc_control_approvals.db")
     )
     monkeypatch.setattr(
-        "grandpa.windows_app_resolver.resolve_app",
+        "grandpa.actions.windows_app_resolver.resolve_app",
         lambda _app: AppResolution(
             "chrome", "Chrome", "found", "path", "chrome.exe", "test", "Found Chrome."
         ),

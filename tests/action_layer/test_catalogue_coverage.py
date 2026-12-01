@@ -21,15 +21,15 @@ from typing import Any
 
 import pytest
 
-from grandpa import pc_control
-from grandpa.action_layer.catalogue import (
+from grandpa.actions import pc_control
+from grandpa.actions.action_layer.catalogue import (
     CATALOGUE,
     EXCLUSIONS,
     LAYER_OWNED,
     ActionSpec,
     Confirmation,
 )
-from grandpa.action_layer.model import RiskLevel
+from grandpa.actions.action_layer.model import RiskLevel
 
 # pc_control's four risk tables, flattened into action -> tier.
 PC_CONTROL_RISK: dict[str, str] = {
@@ -74,10 +74,10 @@ def test_a_dangling_implementation_path_fails_this_check() -> None:
     # A renamed method, and a module that no longer exists under a package
     # that still does -- both land on the getattr walk.
     with pytest.raises(AttributeError):
-        _resolve("grandpa.desktop.control.power.PowerControlService.execute_renamed")
+        _resolve("grandpa.actions.desktop.control.power.PowerControlService.execute_renamed")
 
     with pytest.raises(AttributeError):
-        _resolve("grandpa.desktop.control.no_such_module.Service.execute")
+        _resolve("grandpa.actions.desktop.control.no_such_module.Service.execute")
 
     # Nothing importable at all.
     with pytest.raises(ModuleNotFoundError):

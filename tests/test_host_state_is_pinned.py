@@ -22,7 +22,7 @@ from __future__ import annotations
 
 import pytest
 
-from grandpa.pc_control import run_local_action
+from grandpa.actions.pc_control import run_local_action
 from tests.host_state import (
     MARKER,
     NEUTRAL_PROCESS,
@@ -39,7 +39,7 @@ pytestmark = pytest.mark.core
 
 def test_the_active_window_is_pinned_not_read() -> None:
     """Whatever has focus right now, the suite sees the pinned window."""
-    from grandpa import desktop_context
+    from grandpa.actions import desktop_context
 
     result = desktop_context.get_active_process()
     process = result.evidence.get("process", {})
@@ -50,14 +50,14 @@ def test_the_active_window_is_pinned_not_read() -> None:
 
 def test_the_pinned_default_is_not_protected() -> None:
     """So a test that actuates is not refused for a reason it never stated."""
-    from grandpa import desktop_context
+    from grandpa.actions import desktop_context
 
     assert desktop_context.active_window_is_protected() is False
 
 
 def test_the_pinned_title_matches_no_protected_keyword() -> None:
     """Derived, not asserted twice: the default must stay out of the keyword list."""
-    from grandpa.desktop_context import PROTECTED_WINDOW_KEYWORDS
+    from grandpa.actions.desktop_context import PROTECTED_WINDOW_KEYWORDS
 
     haystack = f"{NEUTRAL_PROCESS['title']} {NEUTRAL_PROCESS['name']}".lower()
 
@@ -66,7 +66,7 @@ def test_the_pinned_title_matches_no_protected_keyword() -> None:
 
 def test_the_cooldown_starts_clear() -> None:
     """Module state, wall-clock based, and it used to survive a test."""
-    import grandpa.desktop.control.automation as automation
+    import grandpa.actions.desktop.control.automation as automation
 
     assert automation._last_action_at == 0.0
 
@@ -98,7 +98,7 @@ def test_a_protected_window_still_refuses_synthetic_input(
 
 def test_the_protected_fixture_reports_protected() -> None:
     """Checked directly too, so a failure above is attributable."""
-    from grandpa import desktop_context
+    from grandpa.actions import desktop_context
 
     assert desktop_context.active_window_is_protected() is False, (
         "without the fixture the default is an ordinary window"
@@ -112,7 +112,7 @@ def test_pinning_the_protected_process_derives_protected_from_its_title(
 
     Setting the title and the boolean separately is how the two drift apart.
     """
-    from grandpa import desktop_context
+    from grandpa.actions import desktop_context
 
     pin_host_state(monkeypatch, PROTECTED_PROCESS)
 
@@ -125,7 +125,7 @@ def test_pinning_the_protected_process_derives_protected_from_its_title(
 
 def test_the_protected_sample_does_match_a_keyword() -> None:
     """Otherwise the refusal test above would pass for the wrong reason."""
-    from grandpa.desktop_context import PROTECTED_WINDOW_KEYWORDS
+    from grandpa.actions.desktop_context import PROTECTED_WINDOW_KEYWORDS
 
     haystack = f"{PROTECTED_PROCESS['title']} {PROTECTED_PROCESS['name']}".lower()
 
@@ -175,7 +175,7 @@ def test_the_opt_out_reaches_the_real_machine() -> None:
     Asserted without depending on what is focused: the title is whatever this
     machine says, and the only claim is that it is not the pinned stand-in.
     """
-    from grandpa import desktop_context
+    from grandpa.actions import desktop_context
 
     result = desktop_context.get_active_process()
     title = result.evidence.get("process", {}).get("title", "")

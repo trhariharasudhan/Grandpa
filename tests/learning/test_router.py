@@ -2,13 +2,13 @@
 
 from __future__ import annotations
 
-from grandpa.core.registry import ModelRegistry
-from grandpa.core.types import ModelSpec
-from grandpa.learning._stubs import RoutingContext
-from grandpa.learning.routing.router import (
+from grandpa.brain.learning._stubs import RoutingContext
+from grandpa.brain.learning.routing.router import (
     HeuristicRouter,
     build_routing_context,
 )
+from grandpa.platform.core.registry import ModelRegistry
+from grandpa.platform.core.types import ModelSpec
 
 
 def _register_models() -> None:

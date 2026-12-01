@@ -36,8 +36,8 @@ from __future__ import annotations
 import pytest
 from click.testing import CliRunner
 
-from grandpa.cli import voice_cmd
-from grandpa.voice.errors import (
+from grandpa.interface.cli import voice_cmd
+from grandpa.interface.voice.errors import (
     VoiceDependencyError,
     VoiceOutputUnavailableError,
     VoiceRecognitionError,

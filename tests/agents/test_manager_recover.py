@@ -2,7 +2,7 @@
 
 import pytest
 
-from grandpa.agents.manager import AgentManager
+from grandpa.brain.agents.manager import AgentManager
 
 
 @pytest.fixture

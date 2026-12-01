@@ -20,37 +20,37 @@ def _current_direct_imports() -> dict[str, set[str]]:
         text = path.read_text(encoding="utf-8")
         tree = ast.parse(text, filename=str(path))
         relative = path.relative_to(ROOT).as_posix()
-        # grandpa/local/ is the local router itself. Its modules importing
+        # grandpa/actions/local/ is the local router itself. Its modules importing
         # one another is the package being a package, not a route around
         # the kernel, so only importers from outside it are counted.
-        inside_the_local_package = relative.startswith("src/grandpa/local/")
+        inside_the_local_package = relative.startswith("src/grandpa/actions/local/")
         categories: set[str] = set()
         for node in ast.walk(tree):
             if isinstance(node, ast.Import):
                 modules = {alias.name for alias in node.names}
-                if "grandpa.pc_control" in modules:
+                if "grandpa.actions.pc_control" in modules:
                     categories.add("pc_control")
                 if (
-                    modules & {"grandpa.local", "grandpa.local.router"}
+                    modules & {"grandpa.actions.local", "grandpa.actions.local.router"}
                     and not inside_the_local_package
                 ):
                     categories.add("local_actions")
-                if "grandpa.actions.router" in modules:
+                if "grandpa.actions.handlers.router" in modules:
                     categories.add("legacy_action_router")
             elif isinstance(node, ast.ImportFrom):
                 names = {alias.name for alias in node.names}
                 if node.module == "grandpa" and "pc_control" in names:
                     categories.add("pc_control")
-                if node.module == "grandpa.pc_control":
+                if node.module == "grandpa.actions.pc_control":
                     categories.add("pc_control")
                 if (
-                    node.module in {"grandpa.local", "grandpa.local.router"}
+                    node.module in {"grandpa.actions.local", "grandpa.actions.local.router"}
                     and not inside_the_local_package
                 ):
                     categories.add("local_actions")
-                if node.module == "grandpa.tools._stubs" and "ToolExecutor" in names:
+                if node.module == "grandpa.actions.tools._stubs" and "ToolExecutor" in names:
                     categories.add("tool_executor")
-                if node.module == "grandpa.actions.router":
+                if node.module == "grandpa.actions.handlers.router":
                     categories.add("legacy_action_router")
         for category in categories:
             current[category].add(relative)

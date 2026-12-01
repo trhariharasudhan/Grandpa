@@ -4,21 +4,24 @@ import threading
 
 import pytest
 
-from grandpa.cli.theme import FAREWELL_TEXT
-from grandpa.voice.cli_session import (
+from grandpa.interface.cli.theme import FAREWELL_TEXT
+from grandpa.interface.voice.cli_session import (
     VoiceSession,
     is_exit_phrase,
     is_probable_speaker_echo,
 )
-from grandpa.voice.config import load_voice_assistant_config
-from grandpa.voice.errors import (
+from grandpa.interface.voice.config import load_voice_assistant_config
+from grandpa.interface.voice.errors import (
     MicrophoneUnavailableError,
     VoiceDependencyError,
     VoiceRecognitionError,
 )
-from grandpa.voice.microphone import CapturedAudio
-from grandpa.voice.text_to_speech import GrandpaTextToSpeech, clean_text_for_speech
-from grandpa.voice.wake_word import WakeWordDetector
+from grandpa.interface.voice.microphone import CapturedAudio
+from grandpa.interface.voice.text_to_speech import (
+    GrandpaTextToSpeech,
+    clean_text_for_speech,
+)
+from grandpa.interface.voice.wake_word import WakeWordDetector
 
 
 class FakeAudio:
@@ -783,7 +786,7 @@ def test_voice_session_normal_startup_stays_alive() -> None:
 def test_voice_session_ollama_unavailable_at_startup() -> None:
     from unittest.mock import MagicMock
 
-    from grandpa.engine import EngineConnectionError
+    from grandpa.brain.engine import EngineConnectionError
 
     output = []
     responder = MagicMock()
@@ -836,7 +839,7 @@ def test_voice_session_ollama_healthy_at_startup() -> None:
 def test_voice_session_handle_transcript_inference_error() -> None:
     from unittest.mock import MagicMock
 
-    from grandpa.engine import EngineConnectionError
+    from grandpa.brain.engine import EngineConnectionError
 
     output = []
     responder = MagicMock()
@@ -888,7 +891,7 @@ def test_build_voice_session_routes_output_to_the_caller_sink(monkeypatch):
     mode was already fixed — so errors, status and assistant text never
     reached the sink. Embedders and screen-reader users saw nothing.
     """
-    from grandpa.voice.cli_session import build_voice_session
+    from grandpa.interface.voice.cli_session import build_voice_session
 
     captured: list[str] = []
 
@@ -911,7 +914,7 @@ def test_build_voice_session_routes_output_to_the_caller_sink(monkeypatch):
 
 def test_voice_session_surfaces_setup_errors_through_the_output_sink():
     """End-to-end: an unrecoverable mic error reaches the caller's sink."""
-    from grandpa.voice.operator import build_voice_operator_session
+    from grandpa.interface.voice.operator import build_voice_operator_session
 
     captured: list[str] = []
     session = build_voice_operator_session(

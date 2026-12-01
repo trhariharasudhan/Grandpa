@@ -46,7 +46,7 @@ def _client():
     from fastapi import FastAPI
     from fastapi.testclient import TestClient
 
-    from grandpa.server.api_routes import user_skills_router
+    from grandpa.platform.server.api_routes import user_skills_router
 
     app = FastAPI()
     app.include_router(user_skills_router)
@@ -54,7 +54,7 @@ def _client():
 
 
 def test_the_probe_is_rejected_at_the_endpoint() -> None:
-    from grandpa.skill_builder.storage import UserSkillStore
+    from grandpa.skills.skill_builder.storage import UserSkillStore
 
     response = _client().post("/v1/user-skills/create", json=THE_PROBE)
 
@@ -89,7 +89,7 @@ def test_a_skill_that_declares_such_a_parameter_is_not_caught(monkeypatch) -> No
     parameter of that skill and passing it is not naming a capability.
     """
     monkeypatch.setattr(
-        "grandpa.skill_builder.validator._declared_parameters",
+        "grandpa.skills.skill_builder.validator._declared_parameters",
         lambda name: (
             frozenset({"action"}) if name == "desktop.summary" else frozenset()
         ),
@@ -136,7 +136,7 @@ def test_the_request_cannot_set_its_own_risk_downwards() -> None:
 
 def test_a_request_may_still_make_itself_stricter() -> None:
     """BLOCKED is the one direction a request is believed in."""
-    from grandpa.skill_builder.validator import validate_workflow_steps
+    from grandpa.skills.skill_builder.validator import validate_workflow_steps
 
     steps = validate_workflow_steps(
         [{"skill": "desktop.summary", "risk_level": "BLOCKED", "params": {}}]
@@ -147,7 +147,7 @@ def test_a_request_may_still_make_itself_stricter() -> None:
 
 
 def test_an_unregistered_skill_counts_as_acting() -> None:
-    from grandpa.skill_builder.validator import validate_workflow_steps
+    from grandpa.skills.skill_builder.validator import validate_workflow_steps
 
     steps = validate_workflow_steps(
         [{"skill": "not.registered", "risk_level": "LOW", "params": {}}]

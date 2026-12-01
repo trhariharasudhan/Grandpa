@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from grandpa.security.injection_scanner import InjectionScanner
-from grandpa.security.types import ThreatLevel
+from grandpa.platform.security.injection_scanner import InjectionScanner
+from grandpa.platform.security.types import ThreatLevel
 
 
 class TestInjectionScanner:

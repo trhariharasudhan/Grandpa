@@ -14,8 +14,8 @@ from typing import get_args
 
 import pytest
 
-from grandpa.local_action_result import ActionStatus
-from grandpa.ui.bridge import BridgeReply
+from grandpa.actions.local_action_result import ActionStatus
+from grandpa.interface.ui.bridge import BridgeReply
 
 pytestmark = pytest.mark.core
 
@@ -96,7 +96,7 @@ def test_handled_is_a_real_action_status() -> None:
 
 
 def test_a_responder_with_no_kind_yields_none_not_a_string() -> None:
-    from grandpa.ui.bridge import InProcessBridge
+    from grandpa.interface.ui.bridge import InProcessBridge
 
     class Responder:
         def handle_user_input(self, text):

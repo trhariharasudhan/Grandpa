@@ -37,15 +37,15 @@ OS: Windows 11 Home Single Language 10.0.26200
 
 1. `src/grandpa/__main__.py` does not exist. `python -m grandpa` fails with
    `No module named grandpa.__main__; 'grandpa' is a package and cannot be directly executed`.
-   (`src/grandpa/cli/__main__.py` does exist, so `python -m grandpa.cli` works — the
-   `startup` command already registers `python.exe -m grandpa.cli start`, visible in
+   (`src/grandpa/interface/cli/__main__.py` does exist, so `python -m grandpa.interface.cli` works — the
+   `startup` command already registers `python.exe -m grandpa.interface.cli start`, visible in
    `grandpa startup status` output.)
 2. The bare `python` on PATH (3.12.10) has no `grandpa` installed at all.
 
 Per the brief, all CLI invocations in this report were therefore run as:
 
 ```
-PYTHONPATH=<worktree>/src  D:/Grandpa/.venv/Scripts/python.exe -c "from grandpa.cli import main; main()" <args>
+PYTHONPATH=<worktree>/src  D:/Grandpa/.venv/Scripts/python.exe -c "from grandpa.interface.cli import main; main()" <args>
 ```
 
 `PYTHONPATH` was verified to shadow the editable install so that the worktree's source —
@@ -88,7 +88,7 @@ There are **no failing tests**. Every finding below is invisible to this suite.
 | 1 | `tests/server/test_optional_research_router.py:33` | "Research dependencies are installed in this environment." | **YES — the reason is false.** There is no `/api/research` route at all (`POST /api/research` → 404). The test asserts 503 and skips on anything else, so a 404 from a route that was never written reads as "feature present". See finding 2. |
 | 5 | `tests/skills/test_integration_live.py` | "live skill integration tests require a running inference engine and installed user skills" | **YES.** Ollama *is* running on this box; the real blocker is that zero skills are installed and `grandpa skill list` can never find any (finding 5). |
 | 4 | `tests/cli/test_voice_cmd.py:381,398`, `tests/cli/test_voice_operator_cmd.py:13,23` | "requires microphone/audio hardware; set `GRANDPA_RUN_MICROPHONE_TESTS=1`" | Partly. The mic hardware is present and `grandpa voice diagnose` passes; the end-to-end voice loop is untested on a machine where it could be tested. |
-| 8 | `tests/memory/test_retrieval_quality.py:41` | `could not import 'grandpa.tools.storage.bm25': No module named 'grandpa_rust'` | Yes — BM25 retrieval quality is entirely unverified because the Rust extension is not built. |
+| 8 | `tests/memory/test_retrieval_quality.py:41` | `could not import 'grandpa.actions.tools.storage.bm25': No module named 'grandpa_rust'` | Yes — BM25 retrieval quality is entirely unverified because the Rust extension is not built. |
 | 9 | `tests/memory/test_storage_suite.py:22` | same (`grandpa_rust` missing) | Same. |
 | 4 | `tests/core/test_rust_bridge.py` | "grandpa_rust extension is not built" | Yes — the whole Rust bridge is untested. |
 | 1 | `tests/security/test_setup_security.py:45` | "Rust extension not compiled" | Yes. |
@@ -123,7 +123,7 @@ written so it "fails loudly once that lands". This is the healthiest pattern in 
 The command surface is **37 command groups / 297 leaf commands**. The three real entry
 points for natural-language capability are `grandpa chat`, `grandpa voice`, and
 `grandpa do`. Most subsystems are only reachable through the `chat` dispatch chain at
-`src/grandpa/cli/chat_cmd.py:1702-1941`, which tries handlers in this fixed order:
+`src/grandpa/interface/cli/chat_cmd.py:1702-1941`, which tries handlers in this fixed order:
 
 `notes → downloads → web_search → memory → calendar → gmail → browser_awareness → browser → desktop.automation → local_actions → file_assistant → task_scheduler → datetime → LLM fallback`
 
@@ -136,7 +136,7 @@ Evidence marked "probe" comes from replaying that exact chain against literal us
 | Interactive text chat | `grandpa chat` | WORKING | `cli/chat_cmd.py:1236`; ran `printf 'what time is it\nexit\n' \| … chat` → banner + "It is 7:04 PM." + clean exit | `tests/cli/` chat tests pass | — |
 | One-shot ask | `grandpa ask` | WORKING | `cli/ask.py:586`; ran `ask --no-stream "Reply with exactly the word PONG…"` → `PONG` | passing | — |
 | Local LLM via Ollama | `ask`/`chat` → `engine/ollama.py` | WORKING | `curl localhost:11434/api/tags` → `grandpa-mini:latest` (qwen2.5:0.5b); real generation confirmed above | passing | — |
-| Research mode | `grandpa ask --research` | **BROKEN** | `cli/ask.py:54` imports `grandpa.agents.research_loop`, **which does not exist** (`ls src/grandpa/agents/` — no such file; the only reference in the repo is this import). Ran it: unhandled `ModuleNotFoundError` traceback shown to the user. | none | The entire module. Also unguarded — the user gets a raw traceback. |
+| Research mode | `grandpa ask --research` | **BROKEN** | `cli/ask.py:54` imports `grandpa.brain.agents.research_loop`, **which does not exist** (`ls src/grandpa/brain/agents/` — no such file; the only reference in the repo is this import). Ran it: unhandled `ModuleNotFoundError` traceback shown to the user. | none | The entire module. Also unguarded — the user gets a raw traceback. |
 | Research HTTP route | `POST /api/research` | **BROKEN** | Route does not exist; `TestClient(create_app(...)).post('/api/research')` → 404, and `[r.path for r in app.routes if 'research' in r.path]` → `[]`. Test at `tests/server/test_optional_research_router.py:33` skips instead of failing. | skip-hidden | The route. |
 | Slash commands in chat | `/…` in `grandpa chat` | PARTIAL | `cli/slash_commands.py`; 36 commands registered, **10 have `routing="help"`** — they print help and perform no action: `/mode /tasks /desktop /system /coding /git /github /voice /order /automation` | passing (they test that help prints) | Real handlers for 10 of 36 visible commands. |
 | Identity / persona prompt | `prompt/identity.py`, `prompt/builder.py` | WORKING | `cli/chat_cmd.py:1647`; deterministic identity answers at `voice/assistant.py:89-106` | passing | — |
@@ -288,7 +288,7 @@ Reached from `chat`/`voice` via `desktop/automation.py` then `local_actions.py`.
 | Agent management | `grandpa agents list/create/info/delete/start/stop/pause/resume/status/logs/messages/tasks/templates/watch/trace/errors/learning/recover/search/launch/daemon` | WORKING | all read commands ran; `agents status` showed a real registered agent ("My Assistant") | passing | — |
 | Ask an agent | `grandpa agents ask <id> <msg>` | WORKING but **unsafe by default** | `cli/agent_cmd.py:640-668` — `--yes/--no-yes` defaults to **`True`**, installing `executor._confirm_callback = lambda _prompt: True` (`:664`). Finding 7. | passing | — |
 | Builtin agents | `--agent simple\|orchestrator\|native_react\|react\|rlm\|operative\|monitor_operative` | WORKING | `agents/__init__.py:38-48` dynamic registration verified: `AgentRegistry.keys()` → all 7. (`_BUILTINS` also lists `react` and `monitor`, which are **not files** — silently swallowed by the `ImportError` handler at `:46-47`.) | passing | Remove the two phantom names. |
-| Agent Runtime V1 | `grandpa agent run/preview/inspect/diagnose/validate/status/report/trace/rollback/cancel` | PARTIAL | `agent preview "add a docstring to src/grandpa/profile.py"` → the entire plan is *"1. Process general goal: add a docstring to src/grandpa/profile.py [Tool: planner]"* — a literal echo of the goal, not a decomposition. `agent trace` → *"Recommended next action: proceed with task 'None'"*. | passing | Real decomposition for goals outside the template catalog. |
+| Agent Runtime V1 | `grandpa agent run/preview/inspect/diagnose/validate/status/report/trace/rollback/cancel` | PARTIAL | `agent preview "add a docstring to src/grandpa/memory/profile.py"` → the entire plan is *"1. Process general goal: add a docstring to src/grandpa/memory/profile.py [Tool: planner]"* — a literal echo of the goal, not a decomposition. `agent trace` → *"Recommended next action: proceed with task 'None'"*. | passing | Real decomposition for goals outside the template catalog. |
 | Agent patch review | `grandpa agent patch preview/show/approve/reject/apply` | WORKING (by design) | `agent/execution/approval.py:51-160` rejects placeholder/fabricated proposals; `patch_builder.py:60-79` rejects comment-only/empty diffs. `agent patch preview` → *"No pending patch proposals."* | passing | Not exercised end-to-end here. |
 | Planner | `grandpa plan create/preview/execute/list/show/status/graph/trace/pause/resume/retry/cancel/clarify/dump` | PARTIAL, with a real bug | Templates work: `plan preview "open chrome and search for fastapi"` → 4 correct steps. **Off-template it silently mis-parses**: `plan preview "open notepad and type hello"` → one step, *"Open Notepad And Type Hello"*, because `_single_step` (`planner/decomposer.py:480-489`) matches `open ([\w .+-]+)` greedily and sets `app = "notepad and type hello"`. Risk is reported **"Low"** and the plan is executable. | passing | Reject or re-plan unmatched goals instead of inventing an app name. |
 | Local-model planner | `plan create --local-model` | UNKNOWN | `planner/decomposer.py:353-440` — a real Ollama JSON planner; not exercised | passing | Verification. |
@@ -307,8 +307,8 @@ Reached from `chat`/`voice` via `desktop/automation.py` then `local_actions.py`.
 | MCP server/client/bridge | *no CLI* | **ORPHANED from the CLI** | `mcp/server.py`, `mcp/bridge.py`. `mcp.bridge` is imported only by `mcp/__init__.py` and has **zero** test files. MCP is reachable only via `system/builder.py` and the HTTP `/v1/mcp` routes. There is no `grandpa mcp` command. | 12 test files (server/client) | A CLI surface for a headline integration. |
 | A2A (agent-to-agent) | *nothing* | **ORPHANED** | `a2a/{client,server,protocol,tool}.py` — the only importers of any `a2a` module are **other `a2a` modules**. `config.a2a.enabled` exists and is read nowhere outside `core/config.py`. | 1 test file | Any consumer at all. |
 | Operators | `grandpa operators list/install/activate/deactivate/pause/resume/run/info/logs` | PARTIAL | `operators list` returns an empty table; the manifests dir defaults to `~/.grandpa/operators` (`core/config.py:711`) and nothing ships. `config.operators.auto_activate` is read by nothing. | some tests | Any shipped operator. |
-| Workflows | `grandpa workflow list/run/status` | **BROKEN — fake** | `cli/workflow_cmd.py:20,46` import `discover_workflows` from `grandpa.workflow.loader`, **which does not define it** (`loader.py:84`: `__all__ = ["load_workflow"]`). Verified: `ImportError: cannot import name 'discover_workflows'`. Both commands catch `ImportError` and print *"No workflows found."* / *"Workflow system not available."*, so `workflow list` can **never** list anything. `workflow run` at `:52-56` prints *"Workflow 'X' started."* then *"Note: Full workflow execution requires a running system."* — it **never executes anything**, and the source comment at `:53` says so: `# Full execution would need a GrandpaSystem — just report for now`. `workflow status` (`:63-67`) is a hardcoded string. | **zero** tests for `workflow/loader.py` | `discover_workflows`; actual execution. `workflow/engine.py` (a real graph executor) is unreachable from the CLI. |
-| Windows startup | `grandpa startup enable/disable/status` | WORKING | `startup status` → real registered command `…python.exe -m grandpa.cli start` | passing | — |
+| Workflows | `grandpa workflow list/run/status` | **BROKEN — fake** | `cli/workflow_cmd.py:20,46` import `discover_workflows` from `grandpa.actions.workflow.loader`, **which does not define it** (`loader.py:84`: `__all__ = ["load_workflow"]`). Verified: `ImportError: cannot import name 'discover_workflows'`. Both commands catch `ImportError` and print *"No workflows found."* / *"Workflow system not available."*, so `workflow list` can **never** list anything. `workflow run` at `:52-56` prints *"Workflow 'X' started."* then *"Note: Full workflow execution requires a running system."* — it **never executes anything**, and the source comment at `:53` says so: `# Full execution would need a GrandpaSystem — just report for now`. `workflow status` (`:63-67`) is a hardcoded string. | **zero** tests for `workflow/loader.py` | `discover_workflows`; actual execution. `workflow/engine.py` (a real graph executor) is unreachable from the CLI. |
+| Windows startup | `grandpa startup enable/disable/status` | WORKING | `startup status` → real registered command `…python.exe -m grandpa.interface.cli start` | passing | — |
 | System tray | `grandpa tray` | UNKNOWN | `tray.py` → `cli/tray_cmd.py`; not run (spawns a GUI) | 1 test file | Verification. |
 | Doctor | `grandpa doctor --json` | WORKING | ran, exit 0, structured output | passing | — |
 | Config | `grandpa config show loaded/json/toml/hardware`, `config set` | WORKING | all ran; `config show hardware` → *"Recommended Model: grandpa-mini:latest"* | passing | 19 dead keys — see §5 / finding 26. |
@@ -335,22 +335,22 @@ registered-by-string tools and agents are **not** listed here as orphans.
 | Module | Note |
 |---|---|
 | `grandpa/a2a/{__init__,client,server,protocol,tool}.py` | Entire subsystem; only `a2a` imports `a2a`. `config.a2a.enabled` is read nowhere. |
-| `grandpa/notes/search.py` | Superseded by the search path in `cli/notes_cmd.py`. |
-| `grandpa/scheduler/tools.py` | No importer. |
-| `grandpa/security/rate_limiter.py` | No importer. |
-| `grandpa/security/severity_policy.py` | No importer. |
-| `grandpa/security/subprocess_sandbox.py` | No importer — the sandbox is never used by `shell_exec`, `code_interpreter`, or `repl`. |
-| `grandpa/server/session_store.py` | No importer. |
-| `grandpa/sessions/compression.py` | No importer, though `config.compression.*` keys exist. |
+| `grandpa/memory/notes/search.py` | Superseded by the search path in `cli/notes_cmd.py`. |
+| `grandpa/platform/scheduler/tools.py` | No importer. |
+| `grandpa/platform/security/rate_limiter.py` | No importer. |
+| `grandpa/platform/security/severity_policy.py` | No importer. |
+| `grandpa/platform/security/subprocess_sandbox.py` | No importer — the sandbox is never used by `shell_exec`, `code_interpreter`, or `repl`. |
+| `grandpa/platform/server/session_store.py` | No importer. |
+| `grandpa/memory/sessions/compression.py` | No importer, though `config.compression.*` keys exist. |
 | `grandpa/daemon/session_expiry.py` | No importer. |
-| `grandpa/engine/_network.py` | No importer. |
-| `grandpa/connectors/{attachment_store,chunker}.py` | No importer. |
+| `grandpa/brain/engine/_network.py` | No importer. |
+| `grandpa/memory/connectors/{attachment_store,chunker}.py` | No importer. |
 | `grandpa/templates/agent_templates.py` | Only its own package `__init__`. |
-| `grandpa/tools/templates/loader.py` | Only its own package `__init__`. |
-| `grandpa/learning/routing/{learned_router,heuristic_policy,heuristic_reward,_utils}.py` | Only `learning/__init__.py`; nothing imports `grandpa.learning`. |
-| `grandpa/mcp/bridge.py` | Only `mcp/__init__.py`; zero tests. |
-| `grandpa/voice_service/{service,post_processing}.py` | The :8765 TTS sidecar; no `grandpa` command starts it. |
-| `grandpa/speech/{tts,kokoro_tts,grandpa_voice_tts,local_voice/*}.py` | The `grandpa.speech.*` stack is disjoint from `grandpa.voice.*`, which is what the CLI actually uses. |
+| `grandpa/actions/tools/templates/loader.py` | Only its own package `__init__`. |
+| `grandpa/brain/learning/routing/{learned_router,heuristic_policy,heuristic_reward,_utils}.py` | Only `learning/__init__.py`; nothing imports `grandpa.brain.learning`. |
+| `grandpa/platform/mcp/bridge.py` | Only `mcp/__init__.py`; zero tests. |
+| `grandpa/interface/voice_service/{service,post_processing}.py` | The :8765 TTS sidecar; no `grandpa` command starts it. |
+| `grandpa/interface/speech/{tts,kokoro_tts,grandpa_voice_tts,local_voice/*}.py` | The `grandpa.interface.speech.*` stack is disjoint from `grandpa.interface.voice.*`, which is what the CLI actually uses. |
 
 ### 3.2 Empty packages (docstring only, zero code)
 
@@ -567,7 +567,7 @@ its answer from content, a default, or a path that nobody had checked.
 
 
 1. **`grandpa ask --tools <any tool>` hardcodes unconditional tool auto-approval.**
-   `src/grandpa/cli/ask.py:413-414` sets `confirm_callback = lambda prompt: True` with no
+   `src/grandpa/interface/cli/ask.py:413-414` sets `confirm_callback = lambda prompt: True` with no
    flag to disable it, so a single non-interactive command can run arbitrary shell commands,
    write and patch files, and commit to git. The framework's own safe default (refuse when
    non-interactive, `tools/_stubs.py:209-219`) is deliberately overridden, and `chat` — the
@@ -575,7 +575,7 @@ its answer from content, a default, or a path that nobody had checked.
    has no reason to expect this. **Effort: S.**
 
 2. **`grandpa ask --research` is dead code that crashes with a raw traceback.**
-   `src/grandpa/cli/ask.py:54` imports `grandpa.agents.research_loop`, which does not exist
+   `src/grandpa/interface/cli/ask.py:54` imports `grandpa.brain.agents.research_loop`, which does not exist
    anywhere in the repository. Every invocation ends in an unhandled `ModuleNotFoundError`.
    The matching HTTP route `/api/research` also does not exist (404), and the test meant to
    catch that (`tests/server/test_optional_research_router.py:33`) skips with the false
@@ -593,7 +593,7 @@ its answer from content, a default, or a path that nobody had checked.
    shutdown/restart/sleep/empty-recycle-bin are therefore unusable. **Effort: M.**
 
 4. **`grandpa workflow` is fake.** `cli/workflow_cmd.py:20,46` import `discover_workflows`
-   from `grandpa.workflow.loader`, which does not define it (`loader.py:84`:
+   from `grandpa.actions.workflow.loader`, which does not define it (`loader.py:84`:
    `__all__ = ["load_workflow"]`) — verified `ImportError`. Both commands swallow it and
    print "No workflows found." `workflow run` then prints *"Workflow 'X' started."* while
    executing nothing; the source comment at `:53` says *"Full execution would need a
@@ -677,7 +677,7 @@ its answer from content, a default, or a path that nobody had checked.
     canonical module invocation fails with *"'grandpa' is a package and cannot be directly
     executed"*. This matters concretely because `grandpa.exe` is Device-Guard-blocked on
     this machine, making the module form the only fallback — and it is broken.
-    (`python -m grandpa.cli` does work, and `grandpa startup` already registers that form.)
+    (`python -m grandpa.interface.cli` does work, and `grandpa startup` already registers that form.)
     **Effort: S.**
 
 16. **Seven skill sub-packages are one-line docstrings describing capabilities that do not

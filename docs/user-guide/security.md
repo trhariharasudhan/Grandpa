@@ -49,7 +49,7 @@ The security module has four independently usable components:
 ## Credentials at rest
 
 Tokens, passwords and API keys Grandpa keeps are stored in one place,
-`grandpa.security.secret_store`, never in plain text when the machine has
+`grandpa.platform.security.secret_store`, never in plain text when the machine has
 something better:
 
 | Machine | Where secrets go |
@@ -92,10 +92,10 @@ forces a backend.
 === "Warn mode (default)"
 
     ```python title="warn_mode.py"
-    from grandpa.engine.ollama import OllamaEngine
-    from grandpa.security.guardrails import GuardrailsEngine
-    from grandpa.security.types import RedactionMode
-    from grandpa.core.types import Message, Role
+    from grandpa.brain.engine.ollama import OllamaEngine
+    from grandpa.platform.security.guardrails import GuardrailsEngine
+    from grandpa.platform.security.types import RedactionMode
+    from grandpa.platform.core.types import Message, Role
 
     engine = OllamaEngine()
     guarded = GuardrailsEngine(engine)  # (1)!
@@ -111,10 +111,10 @@ forces a backend.
 === "Redact mode"
 
     ```python title="redact_mode.py"
-    from grandpa.engine.ollama import OllamaEngine
-    from grandpa.security.guardrails import GuardrailsEngine
-    from grandpa.security.types import RedactionMode
-    from grandpa.core.types import Message, Role
+    from grandpa.brain.engine.ollama import OllamaEngine
+    from grandpa.platform.security.guardrails import GuardrailsEngine
+    from grandpa.platform.security.types import RedactionMode
+    from grandpa.platform.core.types import Message, Role
 
     engine = OllamaEngine()
     guarded = GuardrailsEngine(engine, mode=RedactionMode.REDACT)  # (1)!
@@ -129,10 +129,10 @@ forces a backend.
 === "Block mode"
 
     ```python title="block_mode.py"
-    from grandpa.engine.ollama import OllamaEngine
-    from grandpa.security.guardrails import GuardrailsEngine, SecurityBlockError
-    from grandpa.security.types import RedactionMode
-    from grandpa.core.types import Message, Role
+    from grandpa.brain.engine.ollama import OllamaEngine
+    from grandpa.platform.security.guardrails import GuardrailsEngine, SecurityBlockError
+    from grandpa.platform.security.types import RedactionMode
+    from grandpa.platform.core.types import Message, Role
 
     engine = OllamaEngine()
     guarded = GuardrailsEngine(engine, mode=RedactionMode.BLOCK)
@@ -172,9 +172,9 @@ You can subscribe to these events with an `AuditLogger` to build a persistent se
 You can pass any set of `BaseScanner` subclasses to restrict or extend scanning:
 
 ```python title="custom_scanners.py"
-from grandpa.security.guardrails import GuardrailsEngine
-from grandpa.security.scanner import SecretScanner
-from grandpa.security.types import RedactionMode
+from grandpa.platform.security.guardrails import GuardrailsEngine
+from grandpa.platform.security.scanner import SecretScanner
+from grandpa.platform.security.types import RedactionMode
 
 # Only scan for secrets, skip PII
 guarded = GuardrailsEngine(
@@ -215,7 +215,7 @@ For streaming calls, `GuardrailsEngine.stream()` yields tokens in real time and 
 ### Direct Usage
 
 ```python title="secret_scanner.py"
-from grandpa.security.scanner import SecretScanner
+from grandpa.platform.security.scanner import SecretScanner
 
 scanner = SecretScanner()
 
@@ -255,7 +255,7 @@ print(clean)  # Token: [REDACTED:openai_key]
 ### Direct Usage
 
 ```python title="pii_scanner.py"
-from grandpa.security.scanner import PIIScanner
+from grandpa.platform.security.scanner import PIIScanner
 
 scanner = PIIScanner()
 
@@ -298,7 +298,7 @@ The `DEFAULT_SENSITIVE_PATTERNS` frozenset contains the following glob patterns:
 
 ```python title="file_policy.py"
 from pathlib import Path
-from grandpa.security.file_policy import is_sensitive_file, filter_sensitive_paths
+from grandpa.platform.security.file_policy import is_sensitive_file, filter_sensitive_paths
 
 # Check a single file
 print(is_sensitive_file(".env"))           # True
@@ -329,11 +329,11 @@ The `AuditLogger` persists security events to an append-only SQLite database. It
 ### Event Bus Integration (Automatic)
 
 ```python title="audit_bus.py"
-from grandpa.core.events import EventBus
-from grandpa.security.audit import AuditLogger
-from grandpa.security.guardrails import GuardrailsEngine
-from grandpa.security.types import RedactionMode
-from grandpa.engine.ollama import OllamaEngine
+from grandpa.platform.core.events import EventBus
+from grandpa.platform.security.audit import AuditLogger
+from grandpa.platform.security.guardrails import GuardrailsEngine
+from grandpa.platform.security.types import RedactionMode
+from grandpa.brain.engine.ollama import OllamaEngine
 
 bus = EventBus()
 
@@ -354,8 +354,8 @@ guarded = GuardrailsEngine(
 
 ```python title="audit_manual.py"
 import time
-from grandpa.security.audit import AuditLogger
-from grandpa.security.types import SecurityEvent, SecurityEventType
+from grandpa.platform.security.audit import AuditLogger
+from grandpa.platform.security.types import SecurityEvent, SecurityEventType
 
 audit = AuditLogger(db_path="./audit.db")
 
@@ -372,7 +372,7 @@ audit.log(event)
 ### Querying the Audit Log
 
 ```python title="audit_query.py"
-from grandpa.security.audit import AuditLogger
+from grandpa.platform.security.audit import AuditLogger
 
 audit = AuditLogger(db_path="~/.grandpa/audit.db")
 
@@ -428,7 +428,7 @@ consulted — `enforce_tool_confirmation`, `merkle_audit`, `signing_key_path`,
 `rate_limit_burst`, `local_engine_bypass`, `local_tool_bypass` and
 `vault_key_path` — have been removed rather than left looking
 configurable. A config that still sets one gets a warning on load. See
-`REMOVED_CONFIG_KEYS` in `grandpa/core/config.py`.
+`REMOVED_CONFIG_KEYS` in `grandpa/platform/core/config.py`.
 
 SSRF protection is **not** configurable: `check_ssrf` runs unconditionally
 in the `http_request`, `browser` and `web_search` tools and has no off
@@ -447,8 +447,8 @@ Implement `BaseScanner` and pass an instance to `GuardrailsEngine`:
 
 ```python title="custom_scanner.py"
 import re
-from grandpa.security._stubs import BaseScanner
-from grandpa.security.types import ScanFinding, ScanResult, ThreatLevel
+from grandpa.platform.security._stubs import BaseScanner
+from grandpa.platform.security.types import ScanFinding, ScanResult, ThreatLevel
 
 
 class InternalUrlScanner(BaseScanner):
@@ -476,8 +476,8 @@ class InternalUrlScanner(BaseScanner):
 
 
 # Use with GuardrailsEngine
-from grandpa.security.guardrails import GuardrailsEngine
-from grandpa.security.types import RedactionMode
+from grandpa.platform.security.guardrails import GuardrailsEngine
+from grandpa.platform.security.types import RedactionMode
 
 guarded = GuardrailsEngine(
     engine,
@@ -491,6 +491,6 @@ guarded = GuardrailsEngine(
 ## See Also
 
 - [Architecture: Security](../architecture/security.md) — pipeline design, event flow, and file policy integration
-- [API Reference: Security](../api-reference/grandpa/security/index.md) — full class and function signatures
+- [API Reference: Security](../api-reference/grandpa/platform/security/index.md) — full class and function signatures
 - [Tools](tools.md) — how `FileReadTool` uses file policy
 - [Configuration](../getting-started/configuration.md) — full config reference

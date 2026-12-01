@@ -6,9 +6,9 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from grandpa.mcp.client import MCPClient
-from grandpa.mcp.protocol import MCPRequest, MCPResponse
-from grandpa.tools._stubs import ToolSpec
+from grandpa.actions.tools._stubs import ToolSpec
+from grandpa.platform.mcp.client import MCPClient
+from grandpa.platform.mcp.protocol import MCPRequest, MCPResponse
 
 
 @pytest.fixture

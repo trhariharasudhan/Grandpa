@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from grandpa.learning.routing._utils import classify_query
+from grandpa.brain.learning.routing._utils import classify_query
 
 
 class TestClassifyQuery:

@@ -9,10 +9,10 @@ from __future__ import annotations
 
 import pytest
 
-from grandpa.automation.planner import AutomationPlanner
-from grandpa.files.parser import FileParser
-from grandpa.local.parsers import _parse_browser_action
-from grandpa.local.router import _prefer_deterministic_browser_route
+from grandpa.actions.automation.planner import AutomationPlanner
+from grandpa.actions.files.parser import FileParser
+from grandpa.actions.local.parsers import _parse_browser_action
+from grandpa.actions.local.router import _prefer_deterministic_browser_route
 
 
 @pytest.mark.parametrize(

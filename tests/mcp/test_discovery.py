@@ -6,7 +6,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from grandpa.tools._stubs import ToolSpec
+from grandpa.actions.tools._stubs import ToolSpec
 
 
 def _make_mock_tool(name: str) -> MagicMock:
@@ -19,7 +19,7 @@ def _make_mock_tool(name: str) -> MagicMock:
 @pytest.fixture
 def builder():
     """Create a minimal SystemBuilder instance for testing _discover_external_mcp."""
-    from grandpa.system import SystemBuilder
+    from grandpa.platform.system import SystemBuilder
 
     def _minimal_init(self):
         self._mcp_clients = []
@@ -32,11 +32,11 @@ def builder():
 
 # Patch targets: the method uses local imports, so we patch the actual classes
 # in their source modules (which is where the local from-imports resolve to).
-_PATCH_HTTP = "grandpa.mcp.transport.StreamableHTTPTransport"
-_PATCH_STDIO = "grandpa.mcp.transport.StdioTransport"
-_PATCH_CLIENT = "grandpa.mcp.client.MCPClient"
-_PATCH_PROVIDER = "grandpa.tools.mcp_adapter.MCPToolProvider"
-_PATCH_LOGGER = "grandpa.system.builder.logger"
+_PATCH_HTTP = "grandpa.platform.mcp.transport.StreamableHTTPTransport"
+_PATCH_STDIO = "grandpa.platform.mcp.transport.StdioTransport"
+_PATCH_CLIENT = "grandpa.platform.mcp.client.MCPClient"
+_PATCH_PROVIDER = "grandpa.actions.tools.mcp_adapter.MCPToolProvider"
+_PATCH_LOGGER = "grandpa.platform.system.builder.logger"
 
 
 class TestDiscoverHTTPServer:

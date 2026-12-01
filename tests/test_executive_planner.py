@@ -7,26 +7,28 @@ from types import SimpleNamespace
 import pytest
 from click.testing import CliRunner
 
-from grandpa.automation.pipeline import CommandExecutionResult
-from grandpa.automation.windows import WindowIdentity, WindowTargetResolutionError
-from grandpa.cli.plan_cmd import plan
-from grandpa.planner.action_catalog import ACTION_CATALOG
-from grandpa.planner.decomposer import (
+from grandpa.actions.automation.pipeline import CommandExecutionResult
+from grandpa.actions.automation.windows import (
+    WindowIdentity,
+    WindowTargetResolutionError,
+)
+from grandpa.brain.planner.action_catalog import ACTION_CATALOG
+from grandpa.brain.planner.decomposer import (
     DeterministicDecomposer,
     GoalDecompositionError,
     LocalModelDecomposer,
     normalize_goal,
 )
-from grandpa.planner.executive import ExecutivePlanner
-from grandpa.planner.executor import PlannerStepExecutor
-from grandpa.planner.formatter import (
+from grandpa.brain.planner.executive import ExecutivePlanner
+from grandpa.brain.planner.executor import PlannerStepExecutor
+from grandpa.brain.planner.formatter import (
     format_debug_trace,
     format_dump,
     format_graph,
     format_plan,
     format_trace,
 )
-from grandpa.planner.models import (
+from grandpa.brain.planner.models import (
     ExecutionPlan,
     Goal,
     PlannerLimits,
@@ -41,10 +43,11 @@ from grandpa.planner.models import (
     StepVerification,
     model_to_dict,
 )
-from grandpa.planner.recovery import RecoveryManager
-from grandpa.planner.state_store import PlanStateStore
-from grandpa.planner.validator import PlanValidator
-from grandpa.planner.verifier import StepVerifier
+from grandpa.brain.planner.recovery import RecoveryManager
+from grandpa.brain.planner.state_store import PlanStateStore
+from grandpa.brain.planner.validator import PlanValidator
+from grandpa.brain.planner.verifier import StepVerifier
+from grandpa.interface.cli.plan_cmd import plan
 
 
 def _goal(
@@ -590,7 +593,7 @@ def test_cli_help_and_preview_are_read_only(monkeypatch, tmp_path: Path) -> None
         created.append(item)
         return item
 
-    monkeypatch.setattr("grandpa.cli.plan_cmd.ExecutivePlanner", factory)
+    monkeypatch.setattr("grandpa.interface.cli.plan_cmd.ExecutivePlanner", factory)
     runner = CliRunner()
 
     help_result = runner.invoke(plan, ["--help"])
@@ -1037,7 +1040,7 @@ def test_cli_partial_plan_with_failure_returns_nonzero(
             store=_store(tmp_path),
         )
 
-    monkeypatch.setattr("grandpa.cli.plan_cmd.ExecutivePlanner", factory)
+    monkeypatch.setattr("grandpa.interface.cli.plan_cmd.ExecutivePlanner", factory)
 
     result = CliRunner().invoke(plan, ["execute", "Open Chrome and search for FastAPI"])
 

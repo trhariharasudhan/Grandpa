@@ -20,7 +20,7 @@ runtime_root = Path(__file__).resolve().parents[1]
 project_root = runtime_root.parent
 sys.path.insert(0, str(project_root / "src"))
 
-from grandpa.voice_service.post_processing import (
+from grandpa.interface.voice_service.post_processing import (
     CharacterVoiceSettings,
     FFmpegCharacterVoiceProcessor,
 )

@@ -1,6 +1,6 @@
 from types import SimpleNamespace
 
-from grandpa.voice import diagnostics
+from grandpa.interface.voice import diagnostics
 
 
 def test_voice_doctor_handles_missing_sounddevice(monkeypatch) -> None:

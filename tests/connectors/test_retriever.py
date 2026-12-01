@@ -8,9 +8,13 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from grandpa.connectors.retriever import ColBERTReranker, Reranker, TwoStageRetriever
-from grandpa.connectors.store import KnowledgeStore
-from grandpa.tools.storage._stubs import RetrievalResult
+from grandpa.actions.tools.storage._stubs import RetrievalResult
+from grandpa.memory.connectors.retriever import (
+    ColBERTReranker,
+    Reranker,
+    TwoStageRetriever,
+)
+from grandpa.memory.connectors.store import KnowledgeStore
 
 
 def _has_torch() -> bool:

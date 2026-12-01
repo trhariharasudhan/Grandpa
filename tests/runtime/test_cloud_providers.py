@@ -1,4 +1,4 @@
-"""Cloud providers through their OpenAI-compatible APIs (grandpa.engine.cloud)."""
+"""Cloud providers through their OpenAI-compatible APIs (grandpa.brain.engine.cloud)."""
 
 from __future__ import annotations
 
@@ -7,8 +7,8 @@ import json
 import httpx
 import pytest
 
-from grandpa.engine import cloud
-from grandpa.engine.cloud import CloudClient, Provider
+from grandpa.brain.engine import cloud
+from grandpa.brain.engine.cloud import CloudClient, Provider
 
 
 def _client(handler) -> CloudClient:
@@ -101,7 +101,7 @@ def test_cloud_model_names_never_collide_with_ollama_names() -> None:
 
 
 def test_the_ollama_adapter_hands_cloud_models_over(monkeypatch) -> None:
-    from grandpa.runtime.ollama_adapter import OllamaBackendAdapter
+    from grandpa.brain.runtime.ollama_adapter import OllamaBackendAdapter
 
     class Fake:
         def generate(self, messages, *, model, **_k):

@@ -51,8 +51,8 @@ def _registered_tools() -> frozenset[str]:
     second time. Collection happens before the fixtures, so this is the one point
     where the real registry is populated.
     """
-    from grandpa.core.registry import ToolRegistry
-    from grandpa.tools import load_builtin_tools
+    from grandpa.actions.tools import load_builtin_tools
+    from grandpa.platform.core.registry import ToolRegistry
 
     load_builtin_tools()
     return frozenset(ToolRegistry.keys())
@@ -155,7 +155,7 @@ def test_every_declared_tool_resolves(family: str, path: Path, section: str) -> 
     assert not missing, (
         f"{path.name} names {missing}, which the tool registry does not have. "
         f"Either the name is wrong, or the tool exists but is not registered in "
-        f"grandpa.tools._BUILTINS."
+        f"grandpa.actions.tools._BUILTINS."
     )
 
 

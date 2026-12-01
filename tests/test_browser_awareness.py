@@ -4,19 +4,19 @@ from types import SimpleNamespace
 
 from click.testing import CliRunner
 
-from grandpa.browser_awareness import (
+from grandpa.actions.browser_awareness import (
     BrowserAwareness,
     BrowserAwarenessParser,
     BrowserPageSnapshot,
 )
-from grandpa.browser_awareness.safety import sanitize_visible_text
-from grandpa.cli.chat_cmd import _handle_browser_slash_command, chat
-from grandpa.core.config import GrandpaConfig
-from grandpa.voice.assistant import VoiceCommandProcessor
-from grandpa.voice.operator import (
+from grandpa.actions.browser_awareness.safety import sanitize_visible_text
+from grandpa.interface.cli.chat_cmd import _handle_browser_slash_command, chat
+from grandpa.interface.voice.assistant import VoiceCommandProcessor
+from grandpa.interface.voice.operator import (
     execute_voice_operator_intent,
     parse_voice_operator_command,
 )
+from grandpa.platform.core.config import GrandpaConfig
 
 
 def _snapshot() -> BrowserPageSnapshot:
@@ -146,7 +146,7 @@ def test_unsupported_browser_returns_friendly_result() -> None:
 
 def test_browser_slash_awareness_routes(monkeypatch) -> None:
     monkeypatch.setattr(
-        "grandpa.browser_awareness.handle_browser_awareness_command",
+        "grandpa.actions.browser_awareness.handle_browser_awareness_command",
         lambda command: SimpleNamespace(
             message=f"aware {command}", should_fallback=False
         ),
@@ -173,16 +173,16 @@ def test_chat_awareness_does_not_call_llm(monkeypatch) -> None:
     config = GrandpaConfig()
     config.intelligence.default_model = "test-model"
 
-    monkeypatch.setattr("grandpa.cli.chat_cmd.load_config", lambda: config)
+    monkeypatch.setattr("grandpa.interface.cli.chat_cmd.load_config", lambda: config)
     monkeypatch.setattr(
-        "grandpa.engine.get_engine", lambda *_args, **_kwargs: ("mock", engine)
+        "grandpa.brain.engine.get_engine", lambda *_args, **_kwargs: ("mock", engine)
     )
-    monkeypatch.setattr("grandpa.intelligence.register_builtin_models", lambda: None)
+    monkeypatch.setattr("grandpa.brain.intelligence.register_builtin_models", lambda: None)
     # Chat reaches awareness through the action layer now, so the seam it calls
     # is execute_awareness rather than the parse-and-answer facade. The claim
     # under test is unchanged: the question is answered without asking a model.
     monkeypatch.setattr(
-        "grandpa.browser_awareness.automation.execute_awareness",
+        "grandpa.actions.browser_awareness.automation.execute_awareness",
         lambda _action, _query="": SimpleNamespace(
             status="handled",
             message="Current page:\nTitle: FastAPI Documentation",
@@ -202,7 +202,7 @@ def test_chat_awareness_does_not_call_llm(monkeypatch) -> None:
 
 def test_voice_assistant_routes_awareness(monkeypatch) -> None:
     monkeypatch.setattr(
-        "grandpa.browser_awareness.handle_browser_awareness_command",
+        "grandpa.actions.browser_awareness.handle_browser_awareness_command",
         lambda _text: SimpleNamespace(
             status="handled",
             message="Summary:\nA visible page summary.",
@@ -218,7 +218,7 @@ def test_voice_assistant_routes_awareness(monkeypatch) -> None:
 
 def test_voice_operator_routes_awareness(monkeypatch) -> None:
     monkeypatch.setattr(
-        "grandpa.browser_awareness.handle_browser_awareness_command",
+        "grandpa.actions.browser_awareness.handle_browser_awareness_command",
         lambda command: SimpleNamespace(
             status="handled",
             message=f"aware {command}",

@@ -4,14 +4,14 @@ from __future__ import annotations
 
 import pytest
 
-from grandpa.mcp.protocol import (
+from grandpa.actions.tools.calculator import CalculatorTool
+from grandpa.actions.tools.think import ThinkTool
+from grandpa.platform.mcp.protocol import (
     INVALID_PARAMS,
     METHOD_NOT_FOUND,
     MCPRequest,
 )
-from grandpa.mcp.server import MCPServer
-from grandpa.tools.calculator import CalculatorTool
-from grandpa.tools.think import ThinkTool
+from grandpa.platform.mcp.server import MCPServer
 
 
 @pytest.fixture

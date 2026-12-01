@@ -4,13 +4,13 @@ from __future__ import annotations
 
 import pytest
 
-from grandpa.mcp.client import MCPClient
-from grandpa.mcp.protocol import MCPError
-from grandpa.mcp.server import MCPServer
-from grandpa.mcp.transport import InProcessTransport
-from grandpa.tools._stubs import ToolSpec
-from grandpa.tools.calculator import CalculatorTool
-from grandpa.tools.think import ThinkTool
+from grandpa.actions.tools._stubs import ToolSpec
+from grandpa.actions.tools.calculator import CalculatorTool
+from grandpa.actions.tools.think import ThinkTool
+from grandpa.platform.mcp.client import MCPClient
+from grandpa.platform.mcp.protocol import MCPError
+from grandpa.platform.mcp.server import MCPServer
+from grandpa.platform.mcp.transport import InProcessTransport
 
 
 @pytest.fixture

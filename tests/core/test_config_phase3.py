@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from grandpa.core.config import (
+from grandpa.platform.core.config import (
     AgentConfig,
     GrandpaConfig,
     HardwareInfo,

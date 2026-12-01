@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import pytest
 
-from grandpa.memory_context import (
+from grandpa.memory.memory_context import (
     MemoryStore,
     handle_memory_command,
     search_personal_memory,
@@ -10,7 +10,7 @@ from grandpa.memory_context import (
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.memory_context.execute_memory_action"
+    reason="reaches the real grandpa.memory.memory_context.execute_memory_action"
 )
 def test_remember_and_recall_project(tmp_path):
     store = MemoryStore(tmp_path / "memory.db")
@@ -24,7 +24,7 @@ def test_remember_and_recall_project(tmp_path):
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.memory_context.execute_memory_action"
+    reason="reaches the real grandpa.memory.memory_context.execute_memory_action"
 )
 def test_sensitive_memory_is_blocked(tmp_path):
     store = MemoryStore(tmp_path / "memory.db")
@@ -36,7 +36,7 @@ def test_sensitive_memory_is_blocked(tmp_path):
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.memory_context.execute_memory_action"
+    reason="reaches the real grandpa.memory.memory_context.execute_memory_action"
 )
 def test_forget_matching_memory(tmp_path):
     store = MemoryStore(tmp_path / "memory.db")
@@ -50,7 +50,7 @@ def test_forget_matching_memory(tmp_path):
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.memory_context.execute_memory_action"
+    reason="reaches the real grandpa.memory.memory_context.execute_memory_action"
 )
 def test_remember_that_learning_ai_automation(tmp_path):
     store = MemoryStore(tmp_path / "memory.db")
@@ -65,7 +65,7 @@ def test_remember_that_learning_ai_automation(tmp_path):
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.memory_context.execute_memory_action"
+    reason="reaches the real grandpa.memory.memory_context.execute_memory_action"
 )
 def test_what_do_you_remember_about_me(tmp_path):
     store = MemoryStore(tmp_path / "memory.db")
@@ -78,7 +78,7 @@ def test_what_do_you_remember_about_me(tmp_path):
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.memory_context.execute_memory_action"
+    reason="reaches the real grandpa.memory.memory_context.execute_memory_action"
 )
 def test_forget_my_name(tmp_path):
     store = MemoryStore(tmp_path / "memory.db")
@@ -92,7 +92,7 @@ def test_forget_my_name(tmp_path):
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.memory_context.execute_memory_action"
+    reason="reaches the real grandpa.memory.memory_context.execute_memory_action"
 )
 def test_activity_query_for_opened_apps_today(tmp_path):
     store = MemoryStore(tmp_path / "memory.db")
@@ -113,7 +113,7 @@ def test_unmatched_memory_command_falls_back(tmp_path):
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.memory_context.execute_memory_action"
+    reason="reaches the real grandpa.memory.memory_context.execute_memory_action"
 )
 def test_semantic_recall_project_without_exact_words(tmp_path):
     store = MemoryStore(tmp_path / "memory.db")
@@ -127,7 +127,7 @@ def test_semantic_recall_project_without_exact_words(tmp_path):
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.memory_context.execute_memory_action"
+    reason="reaches the real grandpa.memory.memory_context.execute_memory_action"
 )
 def test_mixed_tamil_english_project_recall(tmp_path):
     store = MemoryStore(tmp_path / "memory.db")
@@ -140,7 +140,7 @@ def test_mixed_tamil_english_project_recall(tmp_path):
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.memory_context.execute_memory_action"
+    reason="reaches the real grandpa.memory.memory_context.execute_memory_action"
 )
 def test_semantic_recall_editor_preference(tmp_path):
     store = MemoryStore(tmp_path / "memory.db")
@@ -153,7 +153,7 @@ def test_semantic_recall_editor_preference(tmp_path):
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.memory_context.execute_memory_action"
+    reason="reaches the real grandpa.memory.memory_context.execute_memory_action"
 )
 def test_semantic_search_category_filter(tmp_path):
     store = MemoryStore(tmp_path / "memory.db")
@@ -168,7 +168,7 @@ def test_semantic_search_category_filter(tmp_path):
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.memory_context.execute_memory_action"
+    reason="reaches the real grandpa.memory.memory_context.execute_memory_action"
 )
 def test_semantic_low_confidence_does_not_invent_memory(tmp_path):
     store = MemoryStore(tmp_path / "memory.db")
@@ -183,7 +183,7 @@ def test_semantic_low_confidence_does_not_invent_memory(tmp_path):
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.memory_context.execute_memory_action"
+    reason="reaches the real grandpa.memory.memory_context.execute_memory_action"
 )
 def test_embedding_fallback_creates_local_metadata(tmp_path):
     store = MemoryStore(tmp_path / "memory.db")
@@ -197,13 +197,13 @@ def test_embedding_fallback_creates_local_metadata(tmp_path):
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.memory_context.execute_memory_action"
+    reason="reaches the real grandpa.memory.memory_context.execute_memory_action"
 )
 def test_memory_search_response_reports_uncertain(monkeypatch, tmp_path):
     db_path = tmp_path / "memory.db"
     store = MemoryStore(db_path)
     handle_memory_command("remember my project is Grandpa", store=store)
-    monkeypatch.setattr("grandpa.memory_context.DEFAULT_MEMORY_DB", db_path)
+    monkeypatch.setattr("grandpa.memory.memory_context.DEFAULT_MEMORY_DB", db_path)
 
     response = search_personal_memory("dentist reminder", category="routines")
 
@@ -212,7 +212,7 @@ def test_memory_search_response_reports_uncertain(monkeypatch, tmp_path):
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.memory_context.execute_memory_action"
+    reason="reaches the real grandpa.memory.memory_context.execute_memory_action"
 )
 def test_sensitive_semantic_memory_is_still_blocked(tmp_path):
     store = MemoryStore(tmp_path / "memory.db")

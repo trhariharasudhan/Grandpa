@@ -21,9 +21,9 @@ import time
 import pytest
 from rich.console import Console
 
-from grandpa.cli._animation import TerminalAnimation, stop_all_animations
-from grandpa.cli.chat_cmd import ThinkingAnimation
-from grandpa.voice.presenter import ListeningAnimation, VoicePresenter
+from grandpa.interface.cli._animation import TerminalAnimation, stop_all_animations
+from grandpa.interface.cli.chat_cmd import ThinkingAnimation
+from grandpa.interface.voice.presenter import ListeningAnimation, VoicePresenter
 
 
 class _Spinner(TerminalAnimation):
@@ -170,7 +170,7 @@ def test_process_exits_cleanly_with_a_running_animation():
     script = (
         "import sys, time\n"
         "from rich.console import Console\n"
-        "from grandpa.voice.presenter import ListeningAnimation\n"
+        "from grandpa.interface.voice.presenter import ListeningAnimation\n"
         "c = Console(stderr=True, force_terminal=True)\n"
         "a = ListeningAnimation(c, interval=0.0005)\n"
         "a._enabled = True\n"

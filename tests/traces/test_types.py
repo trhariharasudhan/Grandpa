@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import time
 
-from grandpa.core.types import StepType, Trace, TraceStep
+from grandpa.platform.core.types import StepType, Trace, TraceStep
 
 
 class TestTraceStep:

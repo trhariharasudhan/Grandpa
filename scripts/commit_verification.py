@@ -292,6 +292,14 @@ def _tests_for_module(repo: Path, stem: str) -> list[str]:
     )
 
 
+_GROUPS = frozenset({"interface", "brain", "actions", "memory", "platform", "skills"})
+_GROUP_OWN = {
+    ("actions", "handlers"): "actions",
+    ("memory", "core"): "memory",
+    ("skills", "runtime"): "skills",
+}
+
+
 def required_tests(touched: list[str], repo: Path) -> frozenset[str] | None:
     """The test paths that must have passed for a commit touching *touched*.
 
@@ -328,6 +336,14 @@ def required_tests(touched: list[str], repo: Path) -> frozenset[str] | None:
                 # A package-level conftest or helper: its own directory.
                 required.add("/".join(parts[:-1]))
             continue
+        if parts[:2] == ["src", "grandpa"] and len(parts) >= 4 and parts[2] in _GROUPS:
+            # src/grandpa/<group>/<pkg>/... is tested like src/grandpa/<pkg>/...;
+            # a group's own package (actions/handlers, memory/core,
+            # skills/runtime) keeps the group's test folder.
+            own = _GROUP_OWN.get((parts[2], parts[3]))
+            parts = parts[:2] + ([own] if own else parts[3:4]) + parts[4:]
+            if own and len(parts) == 3:
+                parts.append("__init__.py")
         if parts[:2] == ["src", "grandpa"] and len(parts) >= 3:
             if len(parts) == 3:
                 stem = parts[2].removesuffix(".py")

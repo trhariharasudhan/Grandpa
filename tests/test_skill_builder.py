@@ -4,20 +4,20 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from grandpa.local import handle_local_action
-from grandpa.server.api_routes import user_skills_router
-from grandpa.skill_builder import (
+from grandpa.actions.local import handle_local_action
+from grandpa.platform.server.api_routes import user_skills_router
+from grandpa.skills.runtime.registry import ensure_default_skills_registered, get_skill
+from grandpa.skills.skill_builder import (
     create_user_skill,
     delete_user_skill,
     diagnostics,
     list_user_skills,
     run_user_skill,
 )
-from grandpa.skill_builder.validator import (
+from grandpa.skills.skill_builder.validator import (
     SkillValidationError,
     validate_skill_definition,
 )
-from grandpa.skills.registry import ensure_default_skills_registered, get_skill
 
 
 def test_create_user_skill_uses_safe_template(monkeypatch, tmp_path) -> None:
@@ -61,7 +61,7 @@ def test_user_skill_registers_as_runtime_skill(monkeypatch, tmp_path) -> None:
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.desktop.control.diagnostics.DesktopDiagnosticsService.execute"
+    reason="reaches the real grandpa.actions.desktop.control.diagnostics.DesktopDiagnosticsService.execute"
 )
 def test_run_user_skill_records_usage(monkeypatch, tmp_path) -> None:
     monkeypatch.setenv("GRANDPA_USER_SKILLS_DB", str(tmp_path / "user_skills.db"))
@@ -104,7 +104,7 @@ def test_user_skill_api_routes(monkeypatch, tmp_path) -> None:
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.desktop.control.diagnostics.DesktopDiagnosticsService.execute"
+    reason="reaches the real grandpa.actions.desktop.control.diagnostics.DesktopDiagnosticsService.execute"
 )
 def test_local_action_creates_and_runs_user_skill(monkeypatch, tmp_path) -> None:
     monkeypatch.setenv("GRANDPA_USER_SKILLS_DB", str(tmp_path / "user_skills.db"))

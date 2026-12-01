@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import threading
 
-from grandpa.ui.avatar_controller import CONFIRM_STATUSES
-from grandpa.ui.session_bridge import SessionBridge, _reply_from
+from grandpa.interface.ui.avatar_controller import CONFIRM_STATUSES
+from grandpa.interface.ui.session_bridge import SessionBridge, _reply_from
 
 
 class FakeSession:

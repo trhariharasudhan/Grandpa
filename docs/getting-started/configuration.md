@@ -126,5 +126,5 @@ environment variable wins when both are present.
 Configuration keys that no code path read have been removed rather than left
 looking functional. Loading a `config.toml` that still sets one prints a
 warning naming the key. The current list lives in `REMOVED_CONFIG_KEYS` in
-`grandpa/core/config.py`; see [Security](../user-guide/security.md) for the
+`grandpa/platform/core/config.py`; see [Security](../user-guide/security.md) for the
 security-specific entries.

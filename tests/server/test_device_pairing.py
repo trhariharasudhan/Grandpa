@@ -9,9 +9,9 @@ pytest.importorskip("fastapi", reason="grandpa[server] not installed")
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from grandpa.devices import DeviceStore
-from grandpa.server.auth_middleware import AuthMiddleware
-from grandpa.server.device_routes import router as device_router
+from grandpa.interface.devices import DeviceStore
+from grandpa.platform.server.auth_middleware import AuthMiddleware
+from grandpa.platform.server.device_routes import router as device_router
 
 API_KEY = "gp_sk_test_master"
 

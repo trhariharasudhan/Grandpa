@@ -19,9 +19,9 @@ import unicodedata
 
 import pytest
 
-from grandpa.cli import theme
-from grandpa.cli.theme import ACCENT, INLINE_CODE, TEXT_ACCENT
-from grandpa.profile import MAX_USERNAME_LENGTH, validate_username
+from grandpa.interface.cli import theme
+from grandpa.interface.cli.theme import ACCENT, INLINE_CODE, TEXT_ACCENT
+from grandpa.memory.profile import MAX_USERNAME_LENGTH, validate_username
 
 # --- what a name is ----------------------------------------------------------
 
@@ -126,7 +126,7 @@ def test_both_readers_of_the_name_agree() -> None:
     class _Config:
         user = _User()
 
-    from grandpa.profile import DEFAULT_USERNAME
+    from grandpa.memory.profile import DEFAULT_USERNAME
 
     assert theme.resolve_username(_Config()) == DEFAULT_USERNAME
 
@@ -145,7 +145,7 @@ def test_a_real_name_survives_resolution() -> None:
 
 def test_onboarding_reruns_when_the_stored_name_is_unusable() -> None:
     """A completed onboarding is not the same as a usable profile."""
-    from grandpa.profile import ensure_profile
+    from grandpa.memory.profile import ensure_profile
 
     source = inspect.getsource(ensure_profile)
 
@@ -167,7 +167,7 @@ def test_progress_bars_are_silenced_at_cli_entry() -> None:
     quiet_model_downloads() was correct and called from bubble_cmd, voice_cmd
     and ui/bridge. Onboarding runs before all three.
     """
-    from grandpa.cli import cli
+    from grandpa.interface.cli import cli
 
     source = inspect.getsource(cli.callback)
 
@@ -177,7 +177,7 @@ def test_progress_bars_are_silenced_at_cli_entry() -> None:
 
 
 def test_the_silencer_sets_both_switches() -> None:
-    from grandpa.voice.accuracy import quiet_model_downloads
+    from grandpa.interface.voice.accuracy import quiet_model_downloads
 
     source = inspect.getsource(quiet_model_downloads)
 
@@ -199,15 +199,15 @@ def _acts(name: str) -> bool:
     """
     from pathlib import Path
 
-    from grandpa.cli.chat_cmd import expand_namespaced_command
-    from grandpa.cli.interactive_tui import INTERACTIVE_COMMANDS
+    from grandpa.interface.cli.chat_cmd import expand_namespaced_command
+    from grandpa.interface.cli.interactive_tui import INTERACTIVE_COMMANDS
 
     dispatched = set()
     for command in INTERACTIVE_COMMANDS.commands:
         dispatched.add(command.name)
         dispatched.update(command.aliases)
 
-    chat_source = Path("src/grandpa/cli/chat_cmd.py").read_text(encoding="utf-8")
+    chat_source = Path("src/grandpa/interface/cli/chat_cmd.py").read_text(encoding="utf-8")
     expanded = (expand_namespaced_command(name) or name).split()[0]
     return (
         expanded in dispatched
@@ -232,7 +232,7 @@ def test_every_local_slash_command_either_acts_or_is_a_real_namespace() -> None:
     What this forbids is the third shape: advertised, Available, and leading
     nowhere in any form.
     """
-    import grandpa.cli.slash_commands as slash
+    import grandpa.interface.cli.slash_commands as slash
 
     hollow = []
     for command in slash.SLASH_COMMANDS:
@@ -243,7 +243,7 @@ def test_every_local_slash_command_either_acts_or_is_a_real_namespace() -> None:
         # The subcommands are stored whole -- "/settings config", not
         # "/config" -- so they have to be expanded before being asked about.
         # Taking split()[0] yields the namespace again and proves nothing.
-        from grandpa.cli.chat_cmd import expand_namespaced_command
+        from grandpa.interface.cli.chat_cmd import expand_namespaced_command
 
         subcommands = [
             (expand_namespaced_command(sub) or sub).split()[0]
@@ -267,7 +267,7 @@ def test_the_namespace_subcommands_actually_act() -> None:
     that counts help cards reports everything as fine. Neither is the
     question. The question is whether the subcommands they advertise work.
     """
-    from grandpa.cli.chat_cmd import expand_namespaced_command
+    from grandpa.interface.cli.chat_cmd import expand_namespaced_command
 
     for namespace, expected in (
         ("/settings config", "/config"),
@@ -289,8 +289,8 @@ def test_help_all_names_every_command_it_can() -> None:
     Only the /quit alias is absent, which is deliberate -- it is scoped as an
     alias of /exit rather than a command of its own.
     """
-    import grandpa.cli.slash_commands as slash
-    from grandpa.cli.chat_cmd import _handle_help_slash_command
+    import grandpa.interface.cli.slash_commands as slash
+    from grandpa.interface.cli.chat_cmd import _handle_help_slash_command
 
     text = _handle_help_slash_command("/help all") or ""
     missing = sorted(
@@ -347,7 +347,7 @@ def test_the_name_colour_is_still_blue_and_distinct() -> None:
 def test_the_name_colour_has_one_source() -> None:
     """It was written out three times, so raising contrast meant finding all
     three. A fourth would have been missed."""
-    from grandpa.cli import input_ui
+    from grandpa.interface.cli import input_ui
 
     assert input_ui.USER_PROMPT_COLOR == TEXT_ACCENT
     assert input_ui.PICKER_COMMAND_COLOR == TEXT_ACCENT

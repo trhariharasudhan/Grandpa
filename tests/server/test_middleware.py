@@ -4,7 +4,10 @@ from __future__ import annotations
 
 from unittest.mock import patch
 
-from grandpa.server.middleware import SECURITY_HEADERS, create_security_middleware
+from grandpa.platform.server.middleware import (
+    SECURITY_HEADERS,
+    create_security_middleware,
+)
 
 
 class TestSecurityHeaders:
@@ -27,7 +30,7 @@ class TestSecurityHeaders:
         """When starlette is not available, returns None."""
         import importlib
 
-        import grandpa.server.middleware as mod
+        import grandpa.platform.server.middleware as mod
 
         blocked = {
             "starlette": None,

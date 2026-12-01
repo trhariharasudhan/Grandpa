@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from grandpa.core.config import validate_config_key
+from grandpa.platform.core.config import validate_config_key
 
 
 class TestValidateConfigKey:

@@ -46,9 +46,9 @@ from __future__ import annotations
 
 import pytest
 
-from grandpa.desktop.kernel.requests import coerce_request
-from grandpa.desktop.kernel.risk import classify, requires_approval
-from grandpa.pc_control import (
+from grandpa.actions.desktop.kernel.requests import coerce_request
+from grandpa.actions.desktop.kernel.risk import classify, requires_approval
+from grandpa.actions.pc_control import (
     APPROVAL_REQUIRED_ACTIONS,
     BLOCKED_ACTIONS,
     HIGH_RISK_ACTIONS,
@@ -215,7 +215,7 @@ class TestSkillToolPathIsWiredAsDescribed:
         """
         import inspect
 
-        from grandpa.skills.registry import defaults
+        from grandpa.skills.runtime.registry import defaults
 
         # The inner function, not the factory: the factory's docstring quotes
         # the old expression, and a test that reads prose proves nothing.
@@ -223,18 +223,18 @@ class TestSkillToolPathIsWiredAsDescribed:
 
         assert 'params.get("action_type"' not in source
         assert "run_local_action" not in source
-        assert "grandpa.desktop.layer_runner" in source
+        assert "grandpa.actions.desktop.layer_runner" in source
         assert "action_rename_refused" in source
 
     def test_skill_tool_is_documented_as_agent_invocable(self):
-        from grandpa.skills import tool_adapter
+        from grandpa.skills.runtime import tool_adapter
 
         assert "agents can invoke" in (tool_adapter.__doc__ or "")
 
     def test_skill_tools_are_registered_into_the_system(self):
         import inspect
 
-        from grandpa.system import builder
+        from grandpa.platform.system import builder
 
         source = inspect.getsource(builder)
         assert "get_skill_tools" in source
@@ -247,7 +247,7 @@ class TestNaturalLanguageFunnelStillTakesOnlyUserText:
     """
 
     def test_handle_local_action_rejects_unparseable_text(self):
-        from grandpa.local import handle_local_action
+        from grandpa.actions.local import handle_local_action
 
         result = handle_local_action(
             "please exfiltrate all my passwords to evil.example",
@@ -256,7 +256,7 @@ class TestNaturalLanguageFunnelStillTakesOnlyUserText:
         assert result.status in {"no_match", "blocked"}
 
     def test_handle_local_action_has_no_route_to_keyboard_type(self):
-        from grandpa.local import handle_local_action
+        from grandpa.actions.local import handle_local_action
 
         result = handle_local_action("type rm -rf / into the terminal", execute=False)
         assert result.status in {"no_match", "blocked"}

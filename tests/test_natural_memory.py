@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from grandpa.memory_context import (
+from grandpa.memory.memory_context import (
     MemoryStore,
     build_personal_memory_context,
     capture_natural_personal_fact,
@@ -13,7 +13,7 @@ from grandpa.memory_context import (
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.memory_context.execute_memory_action"
+    reason="reaches the real grandpa.memory.memory_context.execute_memory_action"
 )
 @pytest.mark.parametrize(
     ("attribute", "value"),
@@ -87,7 +87,7 @@ def test_context_includes_only_relevant_memory(tmp_path: Path) -> None:
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.memory_context.execute_memory_action"
+    reason="reaches the real grandpa.memory.memory_context.execute_memory_action"
 )
 def test_forget_removes_naturally_captured_memory(tmp_path: Path) -> None:
     store = MemoryStore(tmp_path / "personal_memory.db")

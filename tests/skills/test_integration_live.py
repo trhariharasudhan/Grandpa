@@ -8,10 +8,10 @@ from __future__ import annotations
 
 import pytest
 
-from grandpa.core.events import EventBus, EventType
-from grandpa.skills.manager import SkillManager
-from grandpa.skills.tool_adapter import SkillTool
-from grandpa.system import SystemBuilder
+from grandpa.platform.core.events import EventBus, EventType
+from grandpa.platform.system import SystemBuilder
+from grandpa.skills.runtime.manager import SkillManager
+from grandpa.skills.runtime.tool_adapter import SkillTool
 
 
 @pytest.mark.live
@@ -126,10 +126,10 @@ class TestSkillEventsAndTracing:
 
     def test_skill_execution_emits_events(self):
         """Running a structured skill emits SKILL_EXECUTE_START/END events."""
-        from grandpa.core.types import ToolResult
-        from grandpa.skills.executor import SkillExecutor
-        from grandpa.skills.types import SkillManifest, SkillStep
-        from grandpa.tools._stubs import BaseTool, ToolExecutor, ToolSpec
+        from grandpa.actions.tools._stubs import BaseTool, ToolExecutor, ToolSpec
+        from grandpa.platform.core.types import ToolResult
+        from grandpa.skills.runtime.executor import SkillExecutor
+        from grandpa.skills.runtime.types import SkillManifest, SkillStep
 
         class EchoTool(BaseTool):
             tool_id = "echo"

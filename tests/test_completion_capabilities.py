@@ -8,14 +8,14 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from grandpa import (
-    developer_assistant,
+from grandpa.actions import (
     document_intelligence,
     office_productivity,
-    security_safety,
     smart_automation,
 )
-from grandpa.server.routes import router
+from grandpa.brain import developer_assistant
+from grandpa.platform import security_safety
+from grandpa.platform.server.routes import router
 
 
 def _make_docx(path: Path, text: str) -> None:

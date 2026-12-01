@@ -5,14 +5,14 @@ from types import SimpleNamespace
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from grandpa.router import (
+from grandpa.brain.router import (
     analyze_intent,
     reset_router_diagnostics,
     route_local_intent,
     router_diagnostics,
 )
-from grandpa.server.api_routes import intent_router
-from grandpa.skills.registry import clear_skills
+from grandpa.platform.server.api_routes import intent_router
+from grandpa.skills.runtime.registry import clear_skills
 
 
 def setup_function() -> None:
@@ -53,7 +53,7 @@ def test_skill_route_executes_through_registry(monkeypatch):
     # The desktop runtime skills reach the action layer now, not
     # pc_control, so the stand-in replaces the layer runner.
     monkeypatch.setattr(
-        "grandpa.desktop.layer_runner.run_through_the_layer", fake_desktop_action
+        "grandpa.actions.desktop.layer_runner.run_through_the_layer", fake_desktop_action
     )
 
     result = route_local_intent("desktop summary")
@@ -94,8 +94,8 @@ def test_planner_routing_respects_disabled_memory_context(monkeypatch):
         )
 
     config = SimpleNamespace(agent=SimpleNamespace(context_from_memory=False))
-    monkeypatch.setattr("grandpa.core.config.load_config", lambda: config)
-    monkeypatch.setattr("grandpa.planner.analyze_request", fake_analyze_request)
+    monkeypatch.setattr("grandpa.platform.core.config.load_config", lambda: config)
+    monkeypatch.setattr("grandpa.brain.planner.analyze_request", fake_analyze_request)
 
     analyze_intent("an unmatched conversational request")
 

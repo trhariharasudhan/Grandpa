@@ -13,7 +13,7 @@ import pytest
 from click.testing import CliRunner
 
 import grandpa
-from grandpa.cli import cli, main
+from grandpa.interface.cli import cli, main
 
 
 class TestMainEntryPoint:
@@ -29,7 +29,7 @@ class TestMainEntryPoint:
             mock.patch.object(sys, "platform", "win32"),
             mock.patch.object(sys, "stdout", stdout_mock),
             mock.patch.object(sys, "stderr", stderr_mock),
-            mock.patch("grandpa.cli.cli") as cli_mock,
+            mock.patch("grandpa.interface.cli.cli") as cli_mock,
         ):
             main()
         stdout_mock.reconfigure.assert_called_once_with(
@@ -46,7 +46,7 @@ class TestMainEntryPoint:
         with (
             mock.patch.object(sys, "platform", "linux"),
             mock.patch.object(sys, "stdout", stdout_mock),
-            mock.patch("grandpa.cli.cli") as cli_mock,
+            mock.patch("grandpa.interface.cli.cli") as cli_mock,
         ):
             main()
         stdout_mock.reconfigure.assert_not_called()
@@ -126,10 +126,10 @@ class TestCLI:
         assert result.exit_code == 0
         assert "create" in result.output
         imported = [call.args[0] for call in spy.call_args_list]
-        assert "grandpa.cli.reminders_cmd" in imported
-        assert "grandpa.cli.deep_research_setup_cmd" not in imported
-        assert "grandpa.connectors.pipeline" not in imported
-        assert "grandpa.connectors.embeddings" not in imported
+        assert "grandpa.interface.cli.reminders_cmd" in imported
+        assert "grandpa.interface.cli.deep_research_setup_cmd" not in imported
+        assert "grandpa.memory.connectors.pipeline" not in imported
+        assert "grandpa.memory.connectors.embeddings" not in imported
 
     def test_lazy_command_preserves_unrelated_programming_errors(self) -> None:
         command = cli.commands["reminders"]
@@ -147,9 +147,9 @@ class TestCLI:
         config_dir = tmp_path / ".grandpa"
         config_path = config_dir / "config.toml"
         with (
-            mock.patch("grandpa.cli.init_cmd.DEFAULT_CONFIG_DIR", config_dir),
-            mock.patch("grandpa.cli.init_cmd.DEFAULT_CONFIG_PATH", config_path),
-            mock.patch("grandpa.cli.init_cmd.PrivacyScanner"),
+            mock.patch("grandpa.interface.cli.init_cmd.DEFAULT_CONFIG_DIR", config_dir),
+            mock.patch("grandpa.interface.cli.init_cmd.DEFAULT_CONFIG_PATH", config_path),
+            mock.patch("grandpa.interface.cli.init_cmd.PrivacyScanner"),
         ):
             result = CliRunner().invoke(
                 cli, ["init", "--engine", "ollama", "--no-download"]

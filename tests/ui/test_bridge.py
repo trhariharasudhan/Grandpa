@@ -16,13 +16,13 @@ from typing import Any
 
 import pytest
 
-from grandpa.ui.bridge import (
+from grandpa.interface.ui.bridge import (
     BridgeReply,
     BridgeTranscript,
     GrandpaBridge,
     InProcessBridge,
 )
-from grandpa.voice.errors import VoiceRecognitionError
+from grandpa.interface.voice.errors import VoiceRecognitionError
 
 pytestmark = pytest.mark.core
 

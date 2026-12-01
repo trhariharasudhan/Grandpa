@@ -4,11 +4,11 @@ from __future__ import annotations
 
 from unittest.mock import patch
 
-from grandpa.agents._stubs import AgentResult
-from grandpa.agents.executor import AgentExecutor
-from grandpa.agents.manager import AgentManager
-from grandpa.core.events import EventBus, EventType
-from grandpa.traces.store import TraceStore
+from grandpa.brain.agents._stubs import AgentResult
+from grandpa.brain.agents.executor import AgentExecutor
+from grandpa.brain.agents.manager import AgentManager
+from grandpa.platform.core.events import EventBus, EventType
+from grandpa.platform.traces.store import TraceStore
 
 
 def test_executor_records_trace(tmp_path):
@@ -60,7 +60,7 @@ def test_executor_records_trace(tmp_path):
 
 def test_executor_records_error_trace(tmp_path):
     """execute_tick records an error trace on failure."""
-    from grandpa.agents.errors import FatalError
+    from grandpa.brain.agents.errors import FatalError
 
     mgr = AgentManager(str(tmp_path / "agents.db"))
     trace_store = TraceStore(str(tmp_path / "traces.db"))

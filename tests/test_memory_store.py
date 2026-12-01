@@ -7,8 +7,8 @@ from pathlib import Path
 
 import pytest
 
-from grandpa.memory.models import MemoryItem
-from grandpa.memory.store import MemoryStore
+from grandpa.memory.core.models import MemoryItem
+from grandpa.memory.core.store import MemoryStore
 
 
 @pytest.fixture

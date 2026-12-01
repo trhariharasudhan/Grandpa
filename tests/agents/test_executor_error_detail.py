@@ -1,12 +1,12 @@
 """Tests for structured error_detail in executor traces."""
 
-from grandpa.agents.errors import EscalateError, FatalError, RetryableError
-from grandpa.agents.executor import AgentExecutor
-from grandpa.core.events import EventBus
+from grandpa.brain.agents.errors import EscalateError, FatalError, RetryableError
+from grandpa.brain.agents.executor import AgentExecutor
+from grandpa.platform.core.events import EventBus
 
 
 def test_build_error_detail_fatal(tmp_path):
-    from grandpa.agents.manager import AgentManager
+    from grandpa.brain.agents.manager import AgentManager
 
     mgr = AgentManager(db_path=str(tmp_path / "agents.db"))
     exe = AgentExecutor(manager=mgr, event_bus=EventBus())
@@ -18,7 +18,7 @@ def test_build_error_detail_fatal(tmp_path):
 
 
 def test_build_error_detail_retryable(tmp_path):
-    from grandpa.agents.manager import AgentManager
+    from grandpa.brain.agents.manager import AgentManager
 
     mgr = AgentManager(db_path=str(tmp_path / "agents.db"))
     exe = AgentExecutor(manager=mgr, event_bus=EventBus())
@@ -29,7 +29,7 @@ def test_build_error_detail_retryable(tmp_path):
 
 
 def test_build_error_detail_escalate(tmp_path):
-    from grandpa.agents.manager import AgentManager
+    from grandpa.brain.agents.manager import AgentManager
 
     mgr = AgentManager(db_path=str(tmp_path / "agents.db"))
     exe = AgentExecutor(manager=mgr, event_bus=EventBus())

@@ -18,7 +18,7 @@ import urllib.request
 
 import pytest
 
-from grandpa.intelligence.grandpa_models import (
+from grandpa.brain.intelligence.grandpa_models import (
     GRANDPA_MODEL_ROLES,
     get_model_role,
 )

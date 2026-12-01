@@ -4,18 +4,18 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from grandpa.server.api_routes import (
+from grandpa.platform.server.api_routes import (
     intent_router,
     planner_router,
     release_gate_router,
     services_router,
     skills_router,
 )
-from grandpa.services import service_diagnostics, service_names
+from grandpa.platform.services import service_diagnostics, service_names
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.browser_control.execute_browser_action"
+    reason="reaches the real grandpa.actions.browser_control.execute_browser_action"
 )
 def test_service_registry_reports_expected_facades():
     data = service_diagnostics()
@@ -29,7 +29,7 @@ def test_service_registry_reports_expected_facades():
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.browser_control.execute_browser_action"
+    reason="reaches the real grandpa.actions.browser_control.execute_browser_action"
 )
 def test_services_api_returns_diagnostics():
     app = FastAPI()
@@ -75,7 +75,7 @@ def test_decomposed_planner_and_router_routes_keep_contract():
 
 
 def test_decomposed_release_routes_keep_contract(monkeypatch, tmp_path):
-    import grandpa.release_gate as release_gate
+    import grandpa.platform.release_gate as release_gate
 
     monkeypatch.setattr(release_gate, "REPORT_PATH", tmp_path / "missing.json")
     app = FastAPI()

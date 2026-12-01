@@ -1,7 +1,7 @@
 from pathlib import Path
 
-from grandpa.commands.context_resolver import SafeContextResolver
-from grandpa.commands.intent_router import route_command
+from grandpa.interface.commands.context_resolver import SafeContextResolver
+from grandpa.interface.commands.intent_router import route_command
 
 
 def _resolver_with_project(tmp_path: Path) -> SafeContextResolver:

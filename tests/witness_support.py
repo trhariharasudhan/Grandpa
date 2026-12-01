@@ -14,8 +14,8 @@ from __future__ import annotations
 
 from typing import Any, Iterable
 
-from grandpa.desktop import focus_witness
-from grandpa.desktop.focus_witness import Witness
+from grandpa.actions.desktop import focus_witness
+from grandpa.actions.desktop.focus_witness import Witness
 
 #: A plausible Notepad reading. Every field is named so a test can change one.
 NOTEPAD: dict[str, Any] = {

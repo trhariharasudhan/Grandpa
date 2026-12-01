@@ -2,17 +2,17 @@
 
 from __future__ import annotations
 
-from grandpa.agents.executor import AgentExecutor
-from grandpa.agents.manager import AgentManager
-from grandpa.core.events import EventBus
+from grandpa.brain.agents.executor import AgentExecutor
+from grandpa.brain.agents.manager import AgentManager
+from grandpa.platform.core.events import EventBus
 from tests.agents.fake_engine import FakeEngine
 from tests.agents.scenario_harness import FakeSystem
 
 
 def _register_agent():
     """Re-register MonitorOperativeAgent (cleared by autouse fixture)."""
-    from grandpa.agents.monitor_operative import MonitorOperativeAgent
-    from grandpa.core.registry import AgentRegistry
+    from grandpa.brain.agents.monitor_operative import MonitorOperativeAgent
+    from grandpa.platform.core.registry import AgentRegistry
 
     if not AgentRegistry.contains("monitor_operative"):
         AgentRegistry.register("monitor_operative")(MonitorOperativeAgent)

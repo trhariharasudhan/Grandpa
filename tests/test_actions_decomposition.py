@@ -3,13 +3,13 @@ from __future__ import annotations
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from grandpa.actions import (
+from grandpa.actions.handlers import (
     action_audit_summary,
     action_diagnostics,
     reset_action_diagnostics,
 )
-from grandpa.local import handle_local_action
-from grandpa.server.api_routes import actions_router
+from grandpa.actions.local import handle_local_action
+from grandpa.platform.server.api_routes import actions_router
 
 
 def test_action_audit_summary_classifies_domains():

@@ -6,8 +6,8 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from grandpa.core.registry import ToolRegistry
-from grandpa.speech.tts import TTSResult
+from grandpa.interface.speech.tts import TTSResult
+from grandpa.platform.core.registry import ToolRegistry
 
 
 @pytest.fixture(autouse=True)
@@ -23,14 +23,14 @@ def _register_text_to_speech():
     Mirrors the existing ``_register_faster_whisper`` fixture in
     tests/speech/test_faster_whisper.py.
     """
-    from grandpa.tools.text_to_speech import TextToSpeechTool
+    from grandpa.actions.tools.text_to_speech import TextToSpeechTool
 
     if not ToolRegistry.contains("text_to_speech"):
         ToolRegistry.register_value("text_to_speech", TextToSpeechTool)
 
 
 def test_tts_tool_registered():
-    from grandpa.tools.text_to_speech import TextToSpeechTool
+    from grandpa.actions.tools.text_to_speech import TextToSpeechTool
 
     assert ToolRegistry.contains("text_to_speech")
     assert ToolRegistry.get("text_to_speech") is TextToSpeechTool
@@ -38,13 +38,13 @@ def test_tts_tool_registered():
 
 def test_tts_tool_is_wired_into_the_builtin_loader():
     """The registry entry is only reachable in production via this list."""
-    from grandpa.tools import _BUILTINS
+    from grandpa.actions.tools import _BUILTINS
 
     assert "text_to_speech" in _BUILTINS
 
 
 def test_tts_tool_execute(tmp_path, monkeypatch):
-    from grandpa.tools.text_to_speech import TextToSpeechTool
+    from grandpa.actions.tools.text_to_speech import TextToSpeechTool
 
     # output_dir is bounded to GRANDPA_HOME/audio now: the tool is reachable
     # unprompted from a saved manifest, so it may not write to a path the
@@ -61,7 +61,7 @@ def test_tts_tool_execute(tmp_path, monkeypatch):
         duration_seconds=2.5,
     )
 
-    with patch("grandpa.tools.text_to_speech.TTSRegistry") as mock_registry:
+    with patch("grandpa.actions.tools.text_to_speech.TTSRegistry") as mock_registry:
         mock_backend_cls = MagicMock()
         mock_backend_cls.return_value.synthesize.return_value = mock_result
         mock_registry.contains.return_value = True
@@ -81,7 +81,7 @@ def test_tts_tool_execute(tmp_path, monkeypatch):
 
 
 def test_tts_tool_empty_text():
-    from grandpa.tools.text_to_speech import TextToSpeechTool
+    from grandpa.actions.tools.text_to_speech import TextToSpeechTool
 
     tool = TextToSpeechTool()
     result = tool.execute(text="")

@@ -4,12 +4,12 @@ import sys
 
 import pytest
 
-import grandpa.local.audit
-import grandpa.local.permissions
-import grandpa.local.router as local_actions
-from grandpa.local import BLOCKED_MESSAGE, handle_local_action
-from grandpa.local_action_approvals import LocalActionApprovalStore
-from grandpa.local_action_result import LocalActionResult
+import grandpa.actions.local.audit
+import grandpa.actions.local.permissions
+import grandpa.actions.local.router as local_actions
+from grandpa.actions.local import BLOCKED_MESSAGE, handle_local_action
+from grandpa.actions.local_action_approvals import LocalActionApprovalStore
+from grandpa.actions.local_action_result import LocalActionResult
 
 pytestmark = [pytest.mark.core]
 
@@ -17,7 +17,7 @@ pytestmark = [pytest.mark.core]
 @pytest.fixture(autouse=True)
 def _approval_store_fixture(tmp_path, monkeypatch):
     store = LocalActionApprovalStore(tmp_path / "approvals.db")
-    monkeypatch.setattr(grandpa.local.audit, "LocalActionApprovalStore", lambda: store)
+    monkeypatch.setattr(grandpa.actions.local.audit, "LocalActionApprovalStore", lambda: store)
     return store
 
 
@@ -63,7 +63,7 @@ def test_unsupported_command_falls_back_to_assistant():
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.desktop.control.applications.ApplicationControlService.execute"
+    reason="reaches the real grandpa.actions.desktop.control.applications.ApplicationControlService.execute"
 )
 def test_windows_launcher_action_is_unsupported_off_windows(monkeypatch):
     monkeypatch.setattr(local_actions.sys, "platform", "linux")
@@ -152,7 +152,7 @@ def test_the_deleted_browser_stub_phrases_are_no_longer_routes() -> None:
 
 
 def test_browser_high_risk_click_is_blocked():
-    result = grandpa.local.permissions.with_permission(
+    result = grandpa.actions.local.permissions.with_permission(
         "click checkout",
         LocalActionResult(
             status="handled",
@@ -184,7 +184,7 @@ def test_screen_diagnostics_command_is_recognized_without_execution():
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.screen_awareness.capture_screen_answer"
+    reason="reaches the real grandpa.actions.screen_awareness.capture_screen_answer"
 )
 def test_screenshot_command_is_unsupported_off_windows(monkeypatch):
     monkeypatch.setattr(local_actions.sys, "platform", "linux")
@@ -252,7 +252,7 @@ def test_destructive_desktop_command_is_blocked():
 
 
 def _deferred_rows():
-    from grandpa import pc_control
+    from grandpa.actions import pc_control
 
     with pc_control._connect_approval_db() as conn:
         return [
@@ -302,12 +302,12 @@ def test_pending_action_can_be_denied(tmp_path):
     ),
 )
 def test_expired_pending_action_is_not_approved(monkeypatch, tmp_path):
-    from grandpa import pc_control
+    from grandpa.actions import pc_control
 
     pending = handle_local_action(f"open {tmp_path}", deferred_origin="chat")
     later = pending.pending_action["expires_at"] + 1
     monkeypatch.setattr(pc_control.time, "time", lambda: later)
-    approved = grandpa.local.permissions.approve_pending_action(origin="chat")
+    approved = grandpa.actions.local.permissions.approve_pending_action(origin="chat")
 
     assert approved.status == "unsupported"
     assert "no pending local action" in approved.message
@@ -344,7 +344,7 @@ def test_unknown_url_requires_confirmation():
     ],
 )
 def test_a_category_word_does_not_resolve_to_an_application(phrase: str) -> None:
-    from grandpa.local import handle_local_action
+    from grandpa.actions.local import handle_local_action
 
     result = handle_local_action(phrase, execute=False)
 
@@ -361,7 +361,7 @@ def test_a_category_word_does_not_resolve_to_an_application(phrase: str) -> None
     ],
 )
 def test_real_applications_still_resolve(phrase: str, expected: str) -> None:
-    from grandpa.local import handle_local_action
+    from grandpa.actions.local import handle_local_action
 
     result = handle_local_action(phrase, execute=False)
 
@@ -371,7 +371,7 @@ def test_real_applications_still_resolve(phrase: str, expected: str) -> None:
 
 def test_a_category_word_that_is_also_an_app_name_still_resolves() -> None:
     """Settings is a real application, and the guard only skips the loose rules."""
-    from grandpa.local import handle_local_action
+    from grandpa.actions.local import handle_local_action
 
     result = handle_local_action("open settings", execute=False)
 
@@ -385,7 +385,7 @@ def test_a_domain_is_opened_as_an_address_not_guessed_as_an_app(phrase: str) -> 
     """It used to answer "Did you mean Google Chrome?" for google.com, and
     nothing at all for example.com -- the same phrasing behaving differently
     depending on what happened to be installed."""
-    from grandpa.local import handle_local_action
+    from grandpa.actions.local import handle_local_action
 
     result = handle_local_action(phrase, execute=False)
 
@@ -395,13 +395,13 @@ def test_a_domain_is_opened_as_an_address_not_guessed_as_an_app(phrase: str) -> 
 
 
 def test_a_bare_ip_is_not_guessed_at() -> None:
-    from grandpa.local import handle_local_action
+    from grandpa.actions.local import handle_local_action
 
     assert handle_local_action("open 192.168.1.1", execute=False).status == "no_match"
 
 
 def test_generic_last_words_are_not_recorded_as_aliases() -> None:
-    from grandpa.apps.resolver import generate_aliases
+    from grandpa.actions.apps.resolver import generate_aliases
 
     assert "files" not in generate_aliases("VLC media player and cache files")
     assert "desktop" not in generate_aliases("Docker Desktop")

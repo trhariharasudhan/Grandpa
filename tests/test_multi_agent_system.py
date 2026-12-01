@@ -5,20 +5,20 @@ import json
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from grandpa.agents.context import build_shared_context
-from grandpa.agents.orchestrator import (
+from grandpa.brain.agents.context import build_shared_context
+from grandpa.brain.agents.orchestrator import (
     MultiAgentTaskStore,
     get_multi_agent_task,
     list_multi_agent_tasks,
     multi_agent_diagnostics,
     orchestrate_goal,
 )
-from grandpa.agents.registry import (
+from grandpa.brain.agents.registry import (
     agent_registry_diagnostics,
     list_agents,
     select_agents_for_goal,
 )
-from grandpa.server.api_routes import agents_router
+from grandpa.platform.server.api_routes import agents_router
 
 
 def test_agent_registry_contains_expected_specialists():

@@ -28,13 +28,13 @@ from unittest.mock import MagicMock, patch
 import pytest
 from click.testing import CliRunner
 
-from grandpa.agents._stubs import AgentContext, AgentResult, ToolUsingAgent
-from grandpa.cli import cli
-from grandpa.core.types import ToolCall, ToolResult
-from grandpa.tools._stubs import BaseTool, ToolSpec
+from grandpa.actions.tools._stubs import BaseTool, ToolSpec
+from grandpa.brain.agents._stubs import AgentContext, AgentResult, ToolUsingAgent
+from grandpa.interface.cli import cli
+from grandpa.platform.core.types import ToolCall, ToolResult
 
-_ask_mod = importlib.import_module("grandpa.cli.ask")
-_agent_cmd_mod = importlib.import_module("grandpa.cli.agent_cmd")
+_ask_mod = importlib.import_module("grandpa.interface.cli.ask")
+_agent_cmd_mod = importlib.import_module("grandpa.interface.cli.agent_cmd")
 
 # Command the probe agent asks ``shell_exec`` to run. Set per-test so the
 # marker path lands inside pytest's tmp_path.
@@ -85,9 +85,9 @@ def _mock_engine() -> MagicMock:
 @pytest.fixture
 def ask_setup():
     """Patch engine discovery and register the shell probe agent."""
-    from grandpa.core.config import GrandpaConfig
-    from grandpa.core.registry import AgentRegistry, ToolRegistry
-    from grandpa.tools.shell_exec import ShellExecTool
+    from grandpa.actions.tools.shell_exec import ShellExecTool
+    from grandpa.platform.core.config import GrandpaConfig
+    from grandpa.platform.core.registry import AgentRegistry, ToolRegistry
 
     # conftest's autouse _clean_registries fixture empties the registries
     # before every test, and load_builtin_tools() is a no-op once its
@@ -194,7 +194,7 @@ class _FakeAgentExecutor:
     """
 
     def execute_tick(self, agent_id: str) -> None:
-        from grandpa.tools._stubs import ToolExecutor
+        from grandpa.actions.tools._stubs import ToolExecutor
 
         kwargs: dict[str, Any] = {}
         callback = getattr(self, "_confirm_callback", None)
@@ -245,8 +245,8 @@ class TestAgentsAskConfirmation:
 @pytest.fixture
 def recorded_automation(monkeypatch):
     """Record the kwargs ``execute_automation`` is invoked with."""
-    import grandpa.local.execute
-    from grandpa.desktop.control.automation import AutomationResult
+    import grandpa.actions.local.execute
+    from grandpa.actions.desktop.control.automation import AutomationResult
 
     calls: list[dict[str, Any]] = []
 
@@ -257,7 +257,7 @@ def recorded_automation(monkeypatch):
         )
 
     monkeypatch.setattr(
-        grandpa.local.execute, "execute_automation_spec", _fake_execute_automation
+        grandpa.actions.local.execute, "execute_automation_spec", _fake_execute_automation
     )
     return calls
 
@@ -269,7 +269,7 @@ def _drive_chat_local_action(phrase: str, confirm) -> None:
     own pending-approval store, so ``execute_automation`` is only reached
     on the follow-up "yes" turn. Chat passes the same callback on both.
     """
-    from grandpa.local import handle_local_action
+    from grandpa.actions.local import handle_local_action
 
     handle_local_action(phrase, confirm=confirm)
     handle_local_action("yes", confirm=confirm)
@@ -351,7 +351,7 @@ class TestChatSyntheticInputConfirmation:
 
     def test_t4b_chat_cmd_supplies_a_confirm_callback(self) -> None:
         """The chat REPL must actually pass ``confirm=`` at its call site."""
-        from grandpa.cli import chat_cmd
+        from grandpa.interface.cli import chat_cmd
 
         source = inspect.getsource(chat_cmd)
         idx = source.find("local_action = handle_local_action(")

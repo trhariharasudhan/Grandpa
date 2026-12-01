@@ -4,11 +4,11 @@ from __future__ import annotations
 
 import pytest
 
-from grandpa.core.config import GrandpaConfig
-from grandpa.core.registry import TTSRegistry
-from grandpa.speech.grandpa_voice_tts import GrandpaVoiceTTSBackend
-from grandpa.speech.kokoro_tts import KokoroTTSBackend
-from grandpa.voice.speech_output import SpeechOutputEngine
+from grandpa.interface.speech.grandpa_voice_tts import GrandpaVoiceTTSBackend
+from grandpa.interface.speech.kokoro_tts import KokoroTTSBackend
+from grandpa.interface.voice.speech_output import SpeechOutputEngine
+from grandpa.platform.core.config import GrandpaConfig
+from grandpa.platform.core.registry import TTSRegistry
 
 
 @pytest.fixture(autouse=True)
@@ -29,7 +29,7 @@ def _config(backend: str = "grandpa_voice") -> GrandpaConfig:
 def test_grandpa_voice_healthy_is_selected(monkeypatch):
     monkeypatch.setattr(TTSRegistry.get("grandpa_voice"), "health", lambda self: True)
     monkeypatch.setattr(TTSRegistry.get("kokoro"), "health", lambda self: False)
-    monkeypatch.setattr("grandpa.core.config.load_config", lambda: _config())
+    monkeypatch.setattr("grandpa.platform.core.config.load_config", lambda: _config())
 
     engine = SpeechOutputEngine()
 
@@ -44,14 +44,14 @@ def test_grandpa_voice_synthesis_failure_falls_back_to_pyttsx3(monkeypatch):
         "synthesize",
         lambda self, text: (_ for _ in ()).throw(RuntimeError("offline")),
     )
-    monkeypatch.setattr("grandpa.core.config.load_config", lambda: _config())
+    monkeypatch.setattr("grandpa.platform.core.config.load_config", lambda: _config())
     monkeypatch.setattr(
-        "grandpa.voice.speech_output.importlib.util.find_spec",
+        "grandpa.interface.voice.speech_output.importlib.util.find_spec",
         lambda name: object() if name == "pyttsx3" else None,
     )
     spoken: list[str] = []
     monkeypatch.setattr(
-        "grandpa.voice.speech_output._speak_with_pyttsx3",
+        "grandpa.interface.voice.speech_output._speak_with_pyttsx3",
         lambda text, **kwargs: spoken.append(text),
     )
 
@@ -71,14 +71,14 @@ def test_registered_backends_fail_then_pyttsx3_succeeds(monkeypatch):
             "synthesize",
             lambda self, text: (_ for _ in ()).throw(RuntimeError("failed")),
         )
-    monkeypatch.setattr("grandpa.core.config.load_config", lambda: _config())
+    monkeypatch.setattr("grandpa.platform.core.config.load_config", lambda: _config())
     monkeypatch.setattr(
-        "grandpa.voice.speech_output.importlib.util.find_spec",
+        "grandpa.interface.voice.speech_output.importlib.util.find_spec",
         lambda name: object() if name == "pyttsx3" else None,
     )
     spoken: list[str] = []
     monkeypatch.setattr(
-        "grandpa.voice.speech_output._speak_with_pyttsx3",
+        "grandpa.interface.voice.speech_output._speak_with_pyttsx3",
         lambda text, **kwargs: spoken.append(text),
     )
 
@@ -98,13 +98,13 @@ def test_all_local_backends_fail_returns_text_only_without_crashing(monkeypatch)
             "synthesize",
             lambda self, text: (_ for _ in ()).throw(RuntimeError("failed")),
         )
-    monkeypatch.setattr("grandpa.core.config.load_config", lambda: _config())
+    monkeypatch.setattr("grandpa.platform.core.config.load_config", lambda: _config())
     monkeypatch.setattr(
-        "grandpa.voice.speech_output.importlib.util.find_spec",
+        "grandpa.interface.voice.speech_output.importlib.util.find_spec",
         lambda name: object() if name == "pyttsx3" else None,
     )
     monkeypatch.setattr(
-        "grandpa.voice.speech_output._speak_with_pyttsx3",
+        "grandpa.interface.voice.speech_output._speak_with_pyttsx3",
         lambda *args, **kwargs: (_ for _ in ()).throw(RuntimeError("failed")),
     )
 
@@ -121,9 +121,9 @@ def test_all_local_backends_fail_returns_text_only_without_crashing(monkeypatch)
 def test_edge_tts_is_not_an_automatic_offline_fallback(monkeypatch):
     for name in ("grandpa_voice", "kokoro"):
         monkeypatch.setattr(TTSRegistry.get(name), "health", lambda self: False)
-    monkeypatch.setattr("grandpa.core.config.load_config", lambda: _config("edge_tts"))
+    monkeypatch.setattr("grandpa.platform.core.config.load_config", lambda: _config("edge_tts"))
     monkeypatch.setattr(
-        "grandpa.voice.speech_output.importlib.util.find_spec",
+        "grandpa.interface.voice.speech_output.importlib.util.find_spec",
         lambda name: object() if name == "edge_tts" else None,
     )
 

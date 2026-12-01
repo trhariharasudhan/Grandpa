@@ -15,12 +15,12 @@ import types
 import pytest
 from click.testing import CliRunner
 
-import grandpa.web_search.automation as automation
-from grandpa.cli import cli
-from grandpa.web_search.cache import WebSearchCache
-from grandpa.web_search.client import WebSearchClient
-from grandpa.web_search.models import WebSearchQuery
-from grandpa.web_search.providers import default_provider_config
+import grandpa.actions.web_search.automation as automation
+from grandpa.actions.web_search.cache import WebSearchCache
+from grandpa.actions.web_search.client import WebSearchClient
+from grandpa.actions.web_search.models import WebSearchQuery
+from grandpa.actions.web_search.providers import default_provider_config
+from grandpa.interface.cli import cli
 
 _SEARCH_ENVS = (
     "BRAVE_SEARCH_API_KEY",
@@ -94,7 +94,7 @@ def test_explicit_provider_overrides_keyless_default(
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.web_search.automation.WebSearchAutomation.execute"
+    reason="reaches the real grandpa.actions.web_search.automation.WebSearchAutomation.execute"
 )
 def test_cli_search_web_returns_results_without_api_key(
     no_search_keys, fake_ddgs, monkeypatch, tmp_path
@@ -132,7 +132,7 @@ def test_search_results_keep_the_spaces_around_highlighted_words(monkeypatch) ->
     """`search web` printed "thePythonPackagingUserGuide": ddgs glued text nodes."""
     base = pytest.importorskip("ddgs.base")
     bing = pytest.importorskip("ddgs.engines.bing")
-    import grandpa.web_search.duckduckgo as duckduckgo
+    import grandpa.actions.web_search.duckduckgo as duckduckgo
 
     engine_cls = base.BaseSearchEngine
     monkeypatch.setattr(engine_cls, "extract_tree", engine_cls.extract_tree)

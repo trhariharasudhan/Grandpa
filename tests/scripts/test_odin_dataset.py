@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-from grandpa.action_layer.catalogue import CATALOGUE, EXCLUSIONS, get
+from grandpa.actions.action_layer.catalogue import CATALOGUE, EXCLUSIONS, get
 
 SCRIPT = Path(__file__).resolve().parents[2] / "scripts" / "odin" / "make_dataset.py"
 SPEC = importlib.util.spec_from_file_location("odin_make_dataset", SCRIPT)

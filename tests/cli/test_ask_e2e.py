@@ -9,11 +9,11 @@ from unittest import mock
 
 from click.testing import CliRunner
 
-from grandpa.cli import cli
-from grandpa.core.config import GrandpaConfig
+from grandpa.interface.cli import cli
+from grandpa.platform.core.config import GrandpaConfig
 
 # Import the actual module (not the Click command attribute)
-_ask_mod = importlib.import_module("grandpa.cli.ask")
+_ask_mod = importlib.import_module("grandpa.interface.cli.ask")
 
 
 def _mock_engine_response():
@@ -35,8 +35,8 @@ def _patch_ask(monkeypatch, tmp_path, *, engine_result=None, no_engine=False):
     # Re-register SimpleAgent after the autouse `_clean_registries` conftest
     # fixture clears it. ``GrandpaConfig().agent.default_agent`` defaults to
     # ``"simple"``, so ``Grandpa ask "..."`` (no --agent) routes through it.
-    from grandpa.agents.simple import SimpleAgent
-    from grandpa.core.registry import AgentRegistry
+    from grandpa.brain.agents.simple import SimpleAgent
+    from grandpa.platform.core.registry import AgentRegistry
 
     if not AgentRegistry.contains("simple"):
         AgentRegistry.register_value("simple", SimpleAgent)

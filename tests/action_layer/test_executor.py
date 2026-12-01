@@ -14,10 +14,15 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from grandpa.action_layer import executor
-from grandpa.action_layer.catalogue import CATALOGUE, Binding, get
-from grandpa.action_layer.executor import execute
-from grandpa.action_layer.model import ActionRequest, ActionResult, Origin, RiskLevel
+from grandpa.actions.action_layer import executor
+from grandpa.actions.action_layer.catalogue import CATALOGUE, Binding, get
+from grandpa.actions.action_layer.executor import execute
+from grandpa.actions.action_layer.model import (
+    ActionRequest,
+    ActionResult,
+    Origin,
+    RiskLevel,
+)
 
 
 @pytest.fixture(autouse=True)
@@ -315,7 +320,7 @@ def test_the_browser_binding_passes_the_short_sub_action_name(
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.files.executor.FileExecutor.execute"
+    reason="reaches the real grandpa.actions.files.executor.FileExecutor.execute"
 )
 def test_a_real_action_has_a_real_effect(tmp_path: Path) -> None:
     """One round trip through an unmocked implementation, effect asserted."""
@@ -379,7 +384,7 @@ def test_the_audit_record_is_one_json_object_per_line(
 def test_the_layer_writes_where_pc_control_reads(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    from grandpa import pc_control
+    from grandpa.actions import pc_control
 
     monkeypatch.delenv("GRANDPA_LOCAL_ACTION_LOG", raising=False)
     monkeypatch.setenv("GRANDPA_RUNTIME_DIR", str(tmp_path))

@@ -12,7 +12,7 @@ Stages (call one by one to watch it build, or build_all()):
     stage_shape_keys() AA E I O U FV MBP smile think blink on Grandpa_Head
     export_glb(path)   glTF 2.0 binary, embedded, morph targets on
 
-Rules come from PR #27 (src/grandpa/ui/avatar_character.py):
+Rules come from PR #27 (src/grandpa/interface/ui/avatar_character.py):
 glTF 2.0 .glb, everything embedded, <= 30,000 triangles, <= 12 MB,
 shape keys AA/E/I/O/U/FV/MBP/smile/think/blink.
 

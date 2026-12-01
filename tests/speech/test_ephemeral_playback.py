@@ -12,17 +12,17 @@ from unittest.mock import patch
 
 import pytest
 
-from grandpa.core.config import GrandpaConfig
-from grandpa.core.registry import TTSRegistry
-from grandpa.speech.tts import TTSResult
-from grandpa.voice.speech_output import (
+from grandpa.interface.speech.tts import TTSResult
+from grandpa.interface.voice.speech_output import (
     SpeechOutputEngine,
 )
-from grandpa.voice_service.post_processing import (
+from grandpa.interface.voice_service.post_processing import (
     CharacterVoiceProcessingError,
     CharacterVoiceSettings,
     FFmpegCharacterVoiceProcessor,
 )
+from grandpa.platform.core.config import GrandpaConfig
+from grandpa.platform.core.registry import TTSRegistry
 
 
 def _make_dummy_wav_bytes(
@@ -55,9 +55,9 @@ def _ensure_speech_registered():
     Re-registering the already-imported classes has the same effect on the
     registry and leaves module identity untouched.
     """
-    from grandpa.core.registry import TTSRegistry
-    from grandpa.speech.grandpa_voice_tts import GrandpaVoiceTTSBackend
-    from grandpa.speech.kokoro_tts import KokoroTTSBackend
+    from grandpa.interface.speech.grandpa_voice_tts import GrandpaVoiceTTSBackend
+    from grandpa.interface.speech.kokoro_tts import KokoroTTSBackend
+    from grandpa.platform.core.registry import TTSRegistry
 
     TTSRegistry.register_or_replace("grandpa_voice", GrandpaVoiceTTSBackend)
     TTSRegistry.register_or_replace("kokoro", KokoroTTSBackend)
@@ -67,7 +67,7 @@ def test_preferred_backend_is_grandpa_voice(monkeypatch):
     config = GrandpaConfig()
     config.tts.backend = "grandpa_voice"
 
-    monkeypatch.setattr("grandpa.core.config.load_config", lambda: config)
+    monkeypatch.setattr("grandpa.platform.core.config.load_config", lambda: config)
 
     # Mock health checks for backends
     class FakeGrandpaBackend:
@@ -96,7 +96,7 @@ def test_successful_grandpa_voice_uses_normal_playback_route(monkeypatch):
 
     config = GrandpaConfig()
     config.tts.backend = "grandpa_voice"
-    monkeypatch.setattr("grandpa.core.config.load_config", lambda: config)
+    monkeypatch.setattr("grandpa.platform.core.config.load_config", lambda: config)
 
     monkeypatch.setattr(TTSRegistry, "get", lambda name: FakeGrandpaBackend)
     monkeypatch.setattr(TTSRegistry, "contains", lambda name: True)
@@ -106,7 +106,7 @@ def test_successful_grandpa_voice_uses_normal_playback_route(monkeypatch):
     def mock_play(audio_bytes, eng):
         played_bytes.append(audio_bytes)
 
-    monkeypatch.setattr("grandpa.voice.speech_output._play_audio_bytes", mock_play)
+    monkeypatch.setattr("grandpa.interface.voice.speech_output._play_audio_bytes", mock_play)
 
     engine = SpeechOutputEngine()
     result = engine.speak("Hello Hari. Grandpa is ready.")
@@ -127,7 +127,7 @@ def test_pyttsx3_fallback_when_grandpa_voice_fails(monkeypatch):
 
     config = GrandpaConfig()
     config.tts.backend = "grandpa_voice"
-    monkeypatch.setattr("grandpa.core.config.load_config", lambda: config)
+    monkeypatch.setattr("grandpa.platform.core.config.load_config", lambda: config)
 
     monkeypatch.setattr(TTSRegistry, "get", lambda name: FailingGrandpaBackend)
     monkeypatch.setattr(TTSRegistry, "contains", lambda name: True)
@@ -137,7 +137,7 @@ def test_pyttsx3_fallback_when_grandpa_voice_fails(monkeypatch):
     def mock_pyttsx3(text, voice="", rate=185):
         pyttsx3_called.append(text)
 
-    monkeypatch.setattr("grandpa.voice.speech_output._speak_with_pyttsx3", mock_pyttsx3)
+    monkeypatch.setattr("grandpa.interface.voice.speech_output._speak_with_pyttsx3", mock_pyttsx3)
 
     engine = SpeechOutputEngine()
     result = engine.speak("Testing fallback to pyttsx3.")
@@ -160,13 +160,13 @@ def test_live_synthesis_leaves_no_persistent_wav_files(tmp_path, monkeypatch):
 
     config = GrandpaConfig()
     config.tts.backend = "grandpa_voice"
-    monkeypatch.setattr("grandpa.core.config.load_config", lambda: config)
+    monkeypatch.setattr("grandpa.platform.core.config.load_config", lambda: config)
 
     monkeypatch.setattr(TTSRegistry, "get", lambda name: FakeGrandpaBackend)
     monkeypatch.setattr(TTSRegistry, "contains", lambda name: True)
 
     monkeypatch.setattr(
-        "grandpa.voice.speech_output._play_audio_bytes", lambda b, e: None
+        "grandpa.interface.voice.speech_output._play_audio_bytes", lambda b, e: None
     )
 
     outputs_dir = Path("D:/Grandpa/voice_runtime/outputs")

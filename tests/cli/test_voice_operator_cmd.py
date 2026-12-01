@@ -1,8 +1,8 @@
 import pytest
 from click.testing import CliRunner
 
-from grandpa.cli import cli
-from grandpa.voice.speech_output import SpeechOutputResult
+from grandpa.interface.cli import cli
+from grandpa.interface.voice.speech_output import SpeechOutputResult
 
 
 # These two invoke the real ``voice-operator`` command without patching
@@ -35,7 +35,7 @@ def test_voice_operator_command_typed_fallback_action(monkeypatch) -> None:
 
         return Response()
 
-    monkeypatch.setattr("grandpa.voice.operator.run_local_action", fake_runner)
+    monkeypatch.setattr("grandpa.interface.voice.operator.run_local_action", fake_runner)
 
     result = CliRunner().invoke(
         cli, ["voice-operator", "--dry-run"], input="open notepad\nquit\n"
@@ -54,7 +54,7 @@ def test_voice_operator_typed_mode_does_not_call_microphone(monkeypatch) -> None
         return 0
 
     monkeypatch.setattr(
-        "grandpa.cli.voice_operator_cmd.run_voice_operator_loop", fake_loop
+        "grandpa.interface.cli.voice_operator_cmd.run_voice_operator_loop", fake_loop
     )
 
     result = CliRunner().invoke(cli, ["voice-operator", "--typed"])
@@ -71,7 +71,7 @@ def test_voice_operator_duration_option_is_parsed(monkeypatch) -> None:
         return 0
 
     monkeypatch.setattr(
-        "grandpa.cli.voice_operator_cmd.run_voice_operator_loop", fake_loop
+        "grandpa.interface.cli.voice_operator_cmd.run_voice_operator_loop", fake_loop
     )
 
     result = CliRunner().invoke(cli, ["voice-operator", "--duration", "7"])
@@ -88,7 +88,7 @@ def test_voice_operator_debug_option_is_parsed(monkeypatch) -> None:
         return 0
 
     monkeypatch.setattr(
-        "grandpa.cli.voice_operator_cmd.run_voice_operator_loop", fake_loop
+        "grandpa.interface.cli.voice_operator_cmd.run_voice_operator_loop", fake_loop
     )
 
     result = CliRunner().invoke(cli, ["voice-operator", "--debug"])
@@ -114,7 +114,7 @@ def test_speak_command_invokes_tts(monkeypatch) -> None:
         )
 
     monkeypatch.setattr(
-        "grandpa.voice.speech_output.SpeechOutputEngine.speak", fake_speak
+        "grandpa.interface.voice.speech_output.SpeechOutputEngine.speak", fake_speak
     )
 
     result = CliRunner().invoke(cli, ["speak", "Hello world"])
@@ -134,7 +134,7 @@ def test_speak_command_print_only_fallback(monkeypatch) -> None:
         )
 
     monkeypatch.setattr(
-        "grandpa.voice.speech_output.SpeechOutputEngine.speak", fake_speak
+        "grandpa.interface.voice.speech_output.SpeechOutputEngine.speak", fake_speak
     )
 
     result = CliRunner().invoke(cli, ["speak", "Hello world"])
@@ -154,7 +154,7 @@ def test_voice_test_speaks_grandpa_phrase(monkeypatch) -> None:
         )
 
     monkeypatch.setattr(
-        "grandpa.voice.speech_output.SpeechOutputEngine.speak", fake_speak
+        "grandpa.interface.voice.speech_output.SpeechOutputEngine.speak", fake_speak
     )
 
     result = CliRunner().invoke(cli, ["voice", "test"])

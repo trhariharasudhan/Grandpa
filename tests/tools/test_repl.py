@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import time
 
-from grandpa.core.registry import ToolRegistry
-from grandpa.tools.repl import ReplTool
+from grandpa.actions.tools.repl import ReplTool
+from grandpa.platform.core.registry import ToolRegistry
 
 
 class TestReplSpec:

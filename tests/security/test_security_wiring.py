@@ -4,14 +4,14 @@ from __future__ import annotations
 
 from unittest.mock import MagicMock
 
-from grandpa.agents._stubs import AgentResult, ToolUsingAgent
-from grandpa.core.config import (
+from grandpa.brain.agents._stubs import AgentResult, ToolUsingAgent
+from grandpa.platform.core.config import (
     CapabilitiesConfig,
     GrandpaConfig,
     SecurityConfig,
 )
-from grandpa.core.events import EventBus
-from grandpa.security import setup_security
+from grandpa.platform.core.events import EventBus
+from grandpa.platform.security import setup_security
 
 
 class _ConcreteAgent(ToolUsingAgent):

@@ -7,7 +7,7 @@ from importlib.metadata import version as _pkg_version
 from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
-    from grandpa.sdk import Grandpa, GrandpaSystem, MemoryHandle, SystemBuilder
+    from grandpa.platform.sdk import Grandpa, GrandpaSystem, MemoryHandle, SystemBuilder
 
 try:
     __version__ = _pkg_version("Grandpa")
@@ -23,7 +23,7 @@ def __getattr__(name: str) -> Any:
     """Load heavyweight SDK exports only when callers actually request them."""
     if name not in _SDK_EXPORTS:
         raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
-    from grandpa import sdk
+    from grandpa.platform import sdk
 
     value = getattr(sdk, name)
     globals()[name] = value

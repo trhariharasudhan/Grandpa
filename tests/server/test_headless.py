@@ -21,14 +21,14 @@ pytest.importorskip("fastapi", reason="grandpa[server] not installed")
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from grandpa.core.config import GrandpaConfig
-from grandpa.devices import DeviceStore
-from grandpa.engine.remote import RemotePCEngine, pc_token
-from grandpa.runtime.exceptions import RuntimeConnectionError
-from grandpa.server.app import create_app
-from grandpa.server.auth_middleware import AuthMiddleware
-from grandpa.server.device_routes import router as device_router
-from grandpa.server.headless import headless_allows
+from grandpa.brain.engine.remote import RemotePCEngine, pc_token
+from grandpa.brain.runtime.exceptions import RuntimeConnectionError
+from grandpa.interface.devices import DeviceStore
+from grandpa.platform.core.config import GrandpaConfig
+from grandpa.platform.server.app import create_app
+from grandpa.platform.server.auth_middleware import AuthMiddleware
+from grandpa.platform.server.device_routes import router as device_router
+from grandpa.platform.server.headless import headless_allows
 
 API_KEY = "gp_sk_test_master"
 
@@ -110,7 +110,7 @@ def test_headless_app_hides_desktop_routes(node):
 
 def test_headless_app_lists_workflows(node, monkeypatch):
     client, _ = node
-    import grandpa.workflow.triggers as triggers
+    import grandpa.actions.workflow.triggers as triggers
 
     monkeypatch.setattr(triggers, "TriggerStore", MagicMock(side_effect=OSError))
     body = client.get("/v1/workflows").json()
@@ -120,8 +120,8 @@ def test_headless_app_lists_workflows(node, monkeypatch):
 
 def test_headless_chat_never_tries_pc_actions(node, monkeypatch):
     client, engine = node
-    import grandpa.file_assistant as file_assistant
-    import grandpa.local as local
+    import grandpa.actions.file_assistant as file_assistant
+    import grandpa.actions.local as local
 
     boom = MagicMock(side_effect=AssertionError("must not run on the node"))
     monkeypatch.setattr(local, "handle_local_action", boom)
@@ -249,7 +249,7 @@ def _bridge(client: TestClient) -> httpx.MockTransport:
 
 
 def test_remote_engine_end_to_end(store):
-    from grandpa.core.types import Message, Role
+    from grandpa.platform.core.types import Message, Role
 
     pc_engine = _engine("Namaste from the PC")
     pc = _pc(store, pc_engine, device_llm=True)
@@ -279,7 +279,7 @@ def test_remote_engine_end_to_end(store):
 
 
 def test_remote_engine_reports_a_refusal(store):
-    from grandpa.core.types import Message, Role
+    from grandpa.platform.core.types import Message, Role
 
     pc = _pc(store, _engine(), device_llm=False)
     remote = RemotePCEngine(
@@ -290,7 +290,7 @@ def test_remote_engine_reports_a_refusal(store):
 
 
 def test_remote_engine_unreachable_pc():
-    from grandpa.core.types import Message, Role
+    from grandpa.platform.core.types import Message, Role
 
     def down(request):
         raise httpx.ConnectError("no route", request=request)
@@ -336,7 +336,7 @@ def test_pc_token_env_then_store(monkeypatch):
 def test_cli_headless_without_pc_url_says_the_fix(monkeypatch):
     from click.testing import CliRunner
 
-    from grandpa.cli.server_cmd import server
+    from grandpa.interface.cli.server_cmd import server
 
     monkeypatch.delenv("GRANDPA_PC_URL", raising=False)
     result = CliRunner().invoke(server, ["--headless"])
@@ -347,8 +347,8 @@ def test_cli_headless_without_pc_url_says_the_fix(monkeypatch):
 def test_cli_headless_starts_a_headless_app(monkeypatch):
     from click.testing import CliRunner
 
-    import grandpa.server.app as app_module
-    from grandpa.cli import server_cmd
+    import grandpa.platform.server.app as app_module
+    from grandpa.interface.cli import server_cmd
 
     monkeypatch.setenv("GRANDPA_PC_URL", "http://pc.lan:8000")
     monkeypatch.setenv("GRANDPA_PC_TOKEN", "gp_dev_cli")
@@ -376,8 +376,8 @@ def test_cli_headless_starts_a_headless_app(monkeypatch):
 def test_cli_pair_shows_the_token_once_without_a_secure_store(monkeypatch):
     from click.testing import CliRunner
 
-    import grandpa.security.secret_store as secret_store
-    from grandpa.cli import server_cmd
+    import grandpa.platform.security.secret_store as secret_store
+    from grandpa.interface.cli import server_cmd
 
     insecure = MagicMock()
     insecure.secure = False
@@ -409,6 +409,6 @@ def _dumps(data) -> bytes:
 
 
 def test_device_llm_can_be_set_from_the_cli():
-    from grandpa.core.config import validate_config_key
+    from grandpa.platform.core.config import validate_config_key
 
     assert validate_config_key("server.device_llm") is bool

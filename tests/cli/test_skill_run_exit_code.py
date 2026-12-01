@@ -17,7 +17,7 @@ from dataclasses import dataclass, field
 import pytest
 from click.testing import CliRunner
 
-from grandpa.cli import cli
+from grandpa.interface.cli import cli
 
 pytestmark = pytest.mark.core
 
@@ -45,7 +45,7 @@ class _Manager:
 @pytest.fixture
 def manager(monkeypatch):
     def install(result: _Result):
-        from grandpa.cli import skill_cmd
+        from grandpa.interface.cli import skill_cmd
 
         monkeypatch.setattr(skill_cmd, "_get_manager", lambda **_: _Manager(result))
         monkeypatch.setattr(
@@ -87,7 +87,7 @@ def test_a_successful_skill_run_still_exits_zero(manager) -> None:
 
 def test_an_unknown_skill_still_exits_non_zero(monkeypatch) -> None:
     """The path that already exited 1 must keep doing so."""
-    from grandpa.cli import skill_cmd
+    from grandpa.interface.cli import skill_cmd
 
     class _Missing:
         unavailable_tools: dict = {}

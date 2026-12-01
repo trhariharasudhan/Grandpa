@@ -25,7 +25,7 @@ from datetime import datetime, timedelta
 import pytest
 from click.testing import CliRunner
 
-from grandpa.cli import cli
+from grandpa.interface.cli import cli
 
 pytestmark = pytest.mark.core
 
@@ -37,7 +37,7 @@ def home(tmp_path, monkeypatch):
 
 
 def _one_shot(message: str = "one shot", minutes: int = 120):
-    from grandpa.reminders import ReminderStore
+    from grandpa.actions.reminders import ReminderStore
 
     return ReminderStore().create(
         message, datetime.now().astimezone() + timedelta(minutes=minutes)
@@ -45,7 +45,7 @@ def _one_shot(message: str = "one shot", minutes: int = 120):
 
 
 def _recurring(text: str = "water the plants"):
-    from grandpa.task_scheduler import SchedulerStore
+    from grandpa.actions.task_scheduler import SchedulerStore
 
     return SchedulerStore().add_reminder(text, "every day at 17:00")
 
@@ -78,7 +78,7 @@ def test_cancelling_an_id_that_list_printed_succeeds(home) -> None:
 
 def test_a_cancelled_recurring_reminder_is_actually_disabled(home) -> None:
     """``enabled`` had never been written 0 by any code path."""
-    from grandpa.task_scheduler import SchedulerStore
+    from grandpa.actions.task_scheduler import SchedulerStore
 
     recurring = _recurring()
 
@@ -126,7 +126,7 @@ def test_clear_all_names_the_recurring_reminders_in_its_confirmation(home) -> No
 
 def test_clear_all_actually_removes_the_recurring_reminders(home) -> None:
     """It said "all reminders" and left them, which is the command lying."""
-    from grandpa.task_scheduler import SchedulerStore
+    from grandpa.actions.task_scheduler import SchedulerStore
 
     _one_shot()
     _recurring("first")
@@ -139,7 +139,7 @@ def test_clear_all_actually_removes_the_recurring_reminders(home) -> None:
 
 def test_clear_without_all_leaves_recurring_alone(home) -> None:
     """``clear`` with no flags prunes finished one-shots. Nothing else."""
-    from grandpa.task_scheduler import SchedulerStore
+    from grandpa.actions.task_scheduler import SchedulerStore
 
     _recurring()
 
@@ -181,7 +181,7 @@ def test_the_task_scheduler_really_cannot_deliver_a_reminder() -> None:
     """Pinned, so the advice above cannot drift back to the wrong command."""
     import inspect
 
-    from grandpa.scheduler.scheduler import TaskScheduler
+    from grandpa.platform.scheduler.scheduler import TaskScheduler
 
     assert "reminder" not in inspect.getsource(TaskScheduler).lower()
 
@@ -210,7 +210,7 @@ def test_run_due_delivers_a_reminder_that_is_days_overdue(home) -> None:
     A reminder three days overdue was marked failed and never delivered, which
     with the scheduler off by default was every reminder.
     """
-    from grandpa.reminders import ReminderStore
+    from grandpa.actions.reminders import ReminderStore
 
     store = ReminderStore()
     reminder = store.create(
@@ -227,7 +227,7 @@ def test_run_due_delivers_a_reminder_that_is_days_overdue(home) -> None:
 
 def test_a_late_delivery_is_recorded_durably_under_grandpa_home(home) -> None:
     """A daemon's stdout goes nowhere. The log is how it reaches a person."""
-    from grandpa.reminders import ReminderStore
+    from grandpa.actions.reminders import ReminderStore
 
     ReminderStore().create(
         "call Arjun", datetime.now().astimezone() - timedelta(hours=3)
@@ -253,7 +253,7 @@ def test_a_late_delivery_is_recorded_durably_under_grandpa_home(home) -> None:
 
 
 def test_the_scheduler_database_follows_grandpa_home(tmp_path, monkeypatch) -> None:
-    from grandpa.task_scheduler import default_scheduler_db
+    from grandpa.actions.task_scheduler import default_scheduler_db
 
     monkeypatch.setenv("GRANDPA_HOME", str(tmp_path / "first"))
     assert default_scheduler_db() == tmp_path / "first" / "scheduler.db"
@@ -264,7 +264,7 @@ def test_the_scheduler_database_follows_grandpa_home(tmp_path, monkeypatch) -> N
 
 
 def test_the_reminder_database_follows_grandpa_home(tmp_path, monkeypatch) -> None:
-    from grandpa.reminders import default_reminder_db
+    from grandpa.actions.reminders import default_reminder_db
 
     monkeypatch.setenv("GRANDPA_HOME", str(tmp_path / "first"))
     assert default_reminder_db() == tmp_path / "first" / "reminders.db"
@@ -282,8 +282,8 @@ def test_neither_store_binds_its_path_as_a_default_argument() -> None:
     """
     import inspect
 
-    from grandpa.reminders import ReminderStore
-    from grandpa.task_scheduler import SchedulerStore
+    from grandpa.actions.reminders import ReminderStore
+    from grandpa.actions.task_scheduler import SchedulerStore
 
     for store in (ReminderStore, SchedulerStore):
         default = inspect.signature(store.__init__).parameters["db_path"].default
@@ -292,8 +292,8 @@ def test_neither_store_binds_its_path_as_a_default_argument() -> None:
 
 def test_the_two_stores_are_still_separate_files(tmp_path, monkeypatch) -> None:
     """The split is deliberate: a due time and a schedule are different things."""
-    from grandpa.reminders import default_reminder_db
-    from grandpa.task_scheduler import default_scheduler_db
+    from grandpa.actions.reminders import default_reminder_db
+    from grandpa.actions.task_scheduler import default_scheduler_db
 
     monkeypatch.setenv("GRANDPA_HOME", str(tmp_path))
 
@@ -321,7 +321,7 @@ def test_the_command_the_user_actually_typed_works(home) -> None:
 
 def test_in_takes_the_phrase_as_the_message_verbatim(home) -> None:
     """No parsing, so there is no phrasing to know."""
-    from grandpa.reminders import ReminderStore
+    from grandpa.actions.reminders import ReminderStore
 
     CliRunner().invoke(cli, ["reminders", "add", "call amma", "--in", "2m"])
 
@@ -330,7 +330,7 @@ def test_in_takes_the_phrase_as_the_message_verbatim(home) -> None:
 
 
 def test_in_sets_the_due_time_from_now(home) -> None:
-    from grandpa.reminders import ReminderStore
+    from grandpa.actions.reminders import ReminderStore
 
     before = datetime.now().astimezone()
     CliRunner().invoke(cli, ["reminders", "add", "call amma", "--in", "10m"])
@@ -355,7 +355,7 @@ def test_in_sets_the_due_time_from_now(home) -> None:
     ],
 )
 def test_the_durations_a_person_would_type(text: str, seconds: int) -> None:
-    from grandpa.reminder_parser import parse_duration
+    from grandpa.actions.reminder_parser import parse_duration
 
     assert parse_duration(text).total_seconds() == seconds
 
@@ -364,7 +364,7 @@ def test_the_durations_a_person_would_type(text: str, seconds: int) -> None:
 def test_an_unusable_duration_is_refused_with_a_reason(text: str) -> None:
     """Including a bare number: "--in 5" could be seconds or minutes, and
     guessing is worse than asking."""
-    from grandpa.reminder_parser import ReminderParseError, parse_duration
+    from grandpa.actions.reminder_parser import ReminderParseError, parse_duration
 
     with pytest.raises(ReminderParseError):
         parse_duration(text)
@@ -376,7 +376,7 @@ def test_seconds_are_supported_although_the_phrase_parser_has_no_seconds(home) -
     Seconds matter here because verifying delivery needs a reminder due in about
     a minute, and that was impossible before.
     """
-    from grandpa.reminder_parser import (
+    from grandpa.actions.reminder_parser import (
         ReminderParseError,
         parse_duration,
         parse_reminder_phrase,
@@ -419,7 +419,7 @@ def test_a_reminder_made_with_in_is_picked_up_when_its_time_comes(home) -> None:
     asking it directly proves the reminder --in created is well formed for
     delivery rather than merely stored.
     """
-    from grandpa.reminders import ReminderStore
+    from grandpa.actions.reminders import ReminderStore
 
     CliRunner().invoke(cli, ["reminders", "add", "call amma", "--in", "2m"])
     store = ReminderStore()

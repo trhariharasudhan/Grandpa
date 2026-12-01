@@ -7,8 +7,8 @@ from unittest import mock
 
 from click.testing import CliRunner
 
-from grandpa.cli import cli
-from grandpa.cli.init_cmd import _next_steps_text
+from grandpa.interface.cli import cli
+from grandpa.interface.cli.init_cmd import _next_steps_text
 
 _NO_DOWNLOAD = "--no-download"
 
@@ -17,9 +17,9 @@ def _invoke_init(tmp_path: Path, *args: str, input_text: str | None = None):
     config_dir = tmp_path / ".grandpa"
     config_path = config_dir / "config.toml"
     with (
-        mock.patch("grandpa.cli.init_cmd.DEFAULT_CONFIG_DIR", config_dir),
-        mock.patch("grandpa.cli.init_cmd.DEFAULT_CONFIG_PATH", config_path),
-        mock.patch("grandpa.cli.init_cmd.PrivacyScanner"),
+        mock.patch("grandpa.interface.cli.init_cmd.DEFAULT_CONFIG_DIR", config_dir),
+        mock.patch("grandpa.interface.cli.init_cmd.DEFAULT_CONFIG_PATH", config_path),
+        mock.patch("grandpa.interface.cli.init_cmd.PrivacyScanner"),
     ):
         result = CliRunner().invoke(
             cli,
@@ -63,10 +63,10 @@ def test_init_download_calls_ollama(tmp_path: Path) -> None:
     config_dir = tmp_path / ".grandpa"
     config_path = config_dir / "config.toml"
     with (
-        mock.patch("grandpa.cli.init_cmd.DEFAULT_CONFIG_DIR", config_dir),
-        mock.patch("grandpa.cli.init_cmd.DEFAULT_CONFIG_PATH", config_path),
-        mock.patch("grandpa.cli.init_cmd.ollama_pull", return_value=True) as pull,
-        mock.patch("grandpa.cli.init_cmd.PrivacyScanner"),
+        mock.patch("grandpa.interface.cli.init_cmd.DEFAULT_CONFIG_DIR", config_dir),
+        mock.patch("grandpa.interface.cli.init_cmd.DEFAULT_CONFIG_PATH", config_path),
+        mock.patch("grandpa.interface.cli.init_cmd.ollama_pull", return_value=True) as pull,
+        mock.patch("grandpa.interface.cli.init_cmd.PrivacyScanner"),
     ):
         result = CliRunner().invoke(
             cli,

@@ -19,7 +19,7 @@ from pathlib import Path
 
 import pytest
 
-from grandpa.tools.storage.dense import (
+from grandpa.actions.tools.storage.dense import (
     DenseMemory,
     MdChunk,
     chunk_markdown,

@@ -4,7 +4,7 @@ from pathlib import Path
 
 from fastapi.testclient import TestClient
 
-from grandpa.voice_service.service import (
+from grandpa.interface.voice_service.service import (
     DEFAULT_CFG_STRENGTH,
     DEFAULT_CPU_THREADS,
     DEFAULT_HOST,
@@ -103,7 +103,7 @@ def test_zero_cfg_is_passed_explicitly(tmp_path):
 
 def test_missing_f5_reports_not_ready(monkeypatch):
     monkeypatch.setattr(
-        "grandpa.voice_service.service.importlib.util.find_spec", lambda name: None
+        "grandpa.interface.voice_service.service.importlib.util.find_spec", lambda name: None
     )
     runtime = VoiceServiceRuntime()
 
@@ -121,7 +121,7 @@ def test_missing_reference_transcript_reports_not_ready(tmp_path, monkeypatch):
     reference = tmp_path / "reference.wav"
     reference.write_bytes(b"reference")
     monkeypatch.setattr(
-        "grandpa.voice_service.service.importlib.util.find_spec", lambda name: object()
+        "grandpa.interface.voice_service.service.importlib.util.find_spec", lambda name: object()
     )
     runtime = VoiceServiceRuntime(
         reference_audio=str(reference),
@@ -136,7 +136,7 @@ def test_missing_reference_transcript_reports_not_ready(tmp_path, monkeypatch):
 
 def test_unavailable_service_refuses_synthesis(monkeypatch):
     monkeypatch.setattr(
-        "grandpa.voice_service.service.importlib.util.find_spec", lambda name: None
+        "grandpa.interface.voice_service.service.importlib.util.find_spec", lambda name: None
     )
     runtime = VoiceServiceRuntime()
     runtime.initialize()

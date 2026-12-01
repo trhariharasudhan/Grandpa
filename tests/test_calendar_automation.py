@@ -7,20 +7,20 @@ from types import SimpleNamespace
 
 import pytest
 
-from grandpa.calendar import (
+from grandpa.actions.calendar import (
     CalendarAction,
     CalendarAuthManager,
     CalendarAutomation,
     CalendarEventSummary,
     CalendarParser,
 )
-from grandpa.calendar.auth import CalendarAuthStatus
-from grandpa.calendar.safety import CalendarSafetyPolicy
-from grandpa.cli.chat_cmd import _handle_calendar_slash_command
-from grandpa.cli.doctor_cmd import _check_calendar_readiness
-from grandpa.cli.slash_commands import get_command
-from grandpa.voice.assistant import VoiceCommandProcessor
-from grandpa.voice.operator import (
+from grandpa.actions.calendar.auth import CalendarAuthStatus
+from grandpa.actions.calendar.safety import CalendarSafetyPolicy
+from grandpa.interface.cli.chat_cmd import _handle_calendar_slash_command
+from grandpa.interface.cli.doctor_cmd import _check_calendar_readiness
+from grandpa.interface.cli.slash_commands import get_command
+from grandpa.interface.voice.assistant import VoiceCommandProcessor
+from grandpa.interface.voice.operator import (
     execute_voice_operator_intent,
     parse_voice_operator_command,
 )
@@ -138,7 +138,7 @@ def test_safety_redacts_event_text_and_requires_write_confirmation() -> None:
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.calendar.automation.CalendarAutomation.execute"
+    reason="reaches the real grandpa.actions.calendar.automation.CalendarAutomation.execute"
 )
 def test_read_events_and_freebusy_are_direct() -> None:
     automation = CalendarAutomation(client=FakeCalendarClient())
@@ -154,7 +154,7 @@ def test_read_events_and_freebusy_are_direct() -> None:
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.calendar.automation.CalendarAutomation.execute"
+    reason="reaches the real grandpa.actions.calendar.automation.CalendarAutomation.execute"
 )
 def test_create_update_delete_require_confirmation() -> None:
     automation = CalendarAutomation(client=FakeCalendarClient())
@@ -169,7 +169,7 @@ def test_create_update_delete_require_confirmation() -> None:
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.calendar.automation.CalendarAutomation.execute"
+    reason="reaches the real grandpa.actions.calendar.automation.CalendarAutomation.execute"
 )
 def test_confirmed_write_actions_execute_through_client() -> None:
     client = FakeCalendarClient()
@@ -188,7 +188,7 @@ def test_confirmed_write_actions_execute_through_client() -> None:
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.calendar.automation.CalendarAutomation.execute"
+    reason="reaches the real grandpa.actions.calendar.automation.CalendarAutomation.execute"
 )
 def test_auto_accept_invitations_are_blocked() -> None:
     automation = CalendarAutomation(client=FakeCalendarClient())
@@ -208,7 +208,7 @@ def test_calendar_slash_command_routes_through_safe_facade(
         calls.append(text)
         return SimpleNamespace(message="Calendar today shown.")
 
-    monkeypatch.setattr("grandpa.calendar.handle_calendar_command", fake_handle)
+    monkeypatch.setattr("grandpa.actions.calendar.handle_calendar_command", fake_handle)
 
     assert _handle_calendar_slash_command("/calendar today") == "Calendar today shown."
     assert calls == ["calendar today"]
@@ -226,7 +226,7 @@ def test_voice_assistant_routes_calendar_without_llm(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setattr(
-        "grandpa.calendar.handle_calendar_command",
+        "grandpa.actions.calendar.handle_calendar_command",
         lambda _text: SimpleNamespace(
             should_fallback=False,
             message="No calendar events found.",
@@ -250,7 +250,7 @@ def test_voice_operator_routes_calendar_commands(
     assert intent.kind == "calendar"
 
     monkeypatch.setattr(
-        "grandpa.calendar.handle_calendar_command",
+        "grandpa.actions.calendar.handle_calendar_command",
         lambda _text: SimpleNamespace(
             status="handled",
             message="Free time:\n- 2 PM",
@@ -295,7 +295,7 @@ def test_doctor_reports_unconfigured_calendar_as_optional(
                 client_secret_path=tmp_path / "secret.json",
             )
 
-    monkeypatch.setattr("grandpa.calendar.CalendarAuthManager", FakeAuth)
+    monkeypatch.setattr("grandpa.actions.calendar.CalendarAuthManager", FakeAuth)
 
     result = _check_calendar_readiness()
 

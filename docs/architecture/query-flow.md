@@ -149,8 +149,8 @@ for ek, model_ids in all_models.items():
 If no model was explicitly specified, the router policy selects one:
 
 ```python
-from grandpa.learning import ensure_registered
-from grandpa.learning.router import build_routing_context
+from grandpa.brain.learning import ensure_registered
+from grandpa.brain.learning.router import build_routing_context
 ensure_registered()  # Ensure learning policies are registered
 
 policy_key = router_policy or config.learning.routing.policy

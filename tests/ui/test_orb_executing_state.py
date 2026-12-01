@@ -14,8 +14,8 @@ from pathlib import Path
 
 import pytest
 
-from grandpa.core.events import EventType, get_event_bus, reset_event_bus
-from grandpa.ui.bridge import BridgeReply
+from grandpa.interface.ui.bridge import BridgeReply
+from grandpa.platform.core.events import EventType, get_event_bus, reset_event_bus
 
 pytestmark = pytest.mark.core
 
@@ -133,7 +133,7 @@ def test_the_chase_is_indeterminate_because_the_signal_is() -> None:
     reason."""
     import ast
 
-    source = Path("src/grandpa/action_layer/executor.py").read_text(encoding="utf-8")
+    source = Path("src/grandpa/actions/action_layer/executor.py").read_text(encoding="utf-8")
     tree = ast.parse(source)
     announcements = [
         node.args[0].value

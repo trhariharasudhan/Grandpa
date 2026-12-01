@@ -2,17 +2,17 @@
 
 from unittest.mock import patch
 
-from grandpa.core.config import GrandpaConfig
+from grandpa.platform.core.config import GrandpaConfig
 
 
 def test_get_speech_backend_explicit():
     """Explicit backend selection works."""
-    from grandpa.speech._discovery import get_speech_backend
+    from grandpa.interface.speech._discovery import get_speech_backend
 
     config = GrandpaConfig()
     config.speech.backend = "faster-whisper"
 
-    with patch("grandpa.speech._discovery._create_backend") as mock_create:
+    with patch("grandpa.interface.speech._discovery._create_backend") as mock_create:
         mock_backend = type(
             "MockBackend",
             (),
@@ -30,7 +30,7 @@ def test_get_speech_backend_explicit():
 
 def test_get_speech_backend_returns_none_if_nothing_available():
     """Returns None when no backend can be created."""
-    from grandpa.speech._discovery import get_speech_backend
+    from grandpa.interface.speech._discovery import get_speech_backend
 
     config = GrandpaConfig()
     config.speech.backend = "nonexistent"
@@ -41,6 +41,6 @@ def test_get_speech_backend_returns_none_if_nothing_available():
 
 def test_auto_discovery_priority():
     """Auto mode tries backends in priority order."""
-    from grandpa.speech._discovery import DISCOVERY_ORDER
+    from grandpa.interface.speech._discovery import DISCOVERY_ORDER
 
     assert DISCOVERY_ORDER == ["faster-whisper"]

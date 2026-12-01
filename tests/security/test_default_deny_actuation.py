@@ -55,7 +55,7 @@ def test_the_lists_are_not_empty() -> None:
 
 def test_a_denied_implementation_raises_through_broad_except() -> None:
     """The denial is a BaseException, so friendly error handling cannot eat it."""
-    from grandpa.desktop.control.power import PowerControlService
+    from grandpa.actions.desktop.control.power import PowerControlService
 
     with pytest.raises(ActuationDenied):
         try:

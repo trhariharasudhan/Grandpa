@@ -6,12 +6,12 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from grandpa.agents._stubs import AgentContext
-from grandpa.agents.native_react import NativeReActAgent
-from grandpa.core.events import EventBus, EventType
-from grandpa.core.registry import AgentRegistry
-from grandpa.core.types import Conversation, Message, Role, ToolResult
-from grandpa.tools._stubs import BaseTool, ToolSpec
+from grandpa.actions.tools._stubs import BaseTool, ToolSpec
+from grandpa.brain.agents._stubs import AgentContext
+from grandpa.brain.agents.native_react import NativeReActAgent
+from grandpa.platform.core.events import EventBus, EventType
+from grandpa.platform.core.registry import AgentRegistry
+from grandpa.platform.core.types import Conversation, Message, Role, ToolResult
 
 # ---------------------------------------------------------------------------
 # Helpers

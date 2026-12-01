@@ -15,15 +15,15 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from grandpa.action_layer import loop
-from grandpa.action_layer.catalogue import get
-from grandpa.action_layer.loop import (
+from grandpa.actions.action_layer import loop
+from grandpa.actions.action_layer.catalogue import get
+from grandpa.actions.action_layer.loop import (
     DEFAULT_STEP_LIMIT,
     LoopResult,
     ToolsUnsupportedError,
     run,
 )
-from grandpa.action_layer.model import Origin
+from grandpa.actions.action_layer.model import Origin
 
 
 @pytest.fixture(autouse=True)
@@ -116,7 +116,7 @@ def test_a_single_action_can_be_offered(monkeypatch: pytest.MonkeyPatch) -> None
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.files.executor.FileExecutor.execute"
+    reason="reaches the real grandpa.actions.files.executor.FileExecutor.execute"
 )
 def test_a_multi_step_chain_runs_in_order_and_feeds_results_back(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path

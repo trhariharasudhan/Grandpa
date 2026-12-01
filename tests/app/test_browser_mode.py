@@ -8,9 +8,14 @@ from pathlib import Path
 
 import pytest
 
-from grandpa.app import window as app_window
-from grandpa.app.window import BROWSER_METHODS, AppApi, browser_dispatch, save_upload
-from grandpa.ui.avatar_server import parse_api
+from grandpa.interface.app import window as app_window
+from grandpa.interface.app.window import (
+    BROWSER_METHODS,
+    AppApi,
+    browser_dispatch,
+    save_upload,
+)
+from grandpa.interface.ui.avatar_server import parse_api
 
 WEB = Path(app_window.WEB_DIR)
 
@@ -87,7 +92,7 @@ websockets = pytest.importorskip("websockets")
 def test_a_tab_calls_the_api_and_gets_only_its_own_answer() -> None:
     from websockets.sync.client import connect
 
-    from grandpa.ui.avatar_server import AvatarServer
+    from grandpa.interface.ui.avatar_server import AvatarServer
 
     seen: list[tuple[str, list]] = []
 
@@ -113,7 +118,7 @@ def test_a_tab_calls_the_api_and_gets_only_its_own_answer() -> None:
 def test_the_orb_server_offers_no_api() -> None:
     from websockets.sync.client import connect
 
-    from grandpa.ui.avatar_server import AvatarServer
+    from grandpa.interface.ui.avatar_server import AvatarServer
 
     sent: list[str] = []
     server = AvatarServer(on_send=sent.append)

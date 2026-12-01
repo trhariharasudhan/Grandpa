@@ -62,7 +62,7 @@ def test_only_pc_control_defines_a_pending_expiry() -> None:
 
 
 def test_the_one_policy_is_five_minutes() -> None:
-    from grandpa import pc_control
+    from grandpa.actions import pc_control
 
     assert pc_control.PENDING_TTL_SECONDS == 300
 

@@ -61,7 +61,7 @@ import pytest
 
 from tests.security.input_recorder import install
 
-VOICE_PACKAGE = Path(__file__).resolve().parents[2] / "src" / "grandpa" / "voice"
+VOICE_PACKAGE = Path(__file__).resolve().parents[2] / "src" / "grandpa" / "interface" / "voice"
 
 # Not keyboard or mouse input. Window focus and state: focusing asks nowhere in
 # Grandpa, and closing asks on every route. Launches: the recorder refuses them
@@ -74,8 +74,8 @@ _NOT_INPUT = (
     "ShellExecuteW",
     "ShellExecute",
     "launch_app",
-    "grandpa.automation.windows.focus_window_handle",
-    "grandpa.windows_window_control._apply_action",
+    "grandpa.actions.automation.windows.focus_window_handle",
+    "grandpa.actions.windows_window_control._apply_action",
     "user32.SetForegroundWindow",
     "user32.BringWindowToTop",
     "user32.ShowWindow",
@@ -91,7 +91,7 @@ def _input_only(actuated: list[str]) -> list[str]:
 
 @pytest.fixture
 def recorder(monkeypatch, tmp_path):
-    import grandpa.desktop.control.automation as automation
+    import grandpa.actions.desktop.control.automation as automation
 
     monkeypatch.setenv("GRANDPA_LOCAL_ACTION_LOG", str(tmp_path / "actions.jsonl"))
     # Module state. AutomationControlService refuses an action within
@@ -110,7 +110,10 @@ def recorder(monkeypatch, tmp_path):
 
 
 def _processor(monkeypatch):
-    from grandpa.voice.assistant import VoiceAssistantResponse, VoiceCommandProcessor
+    from grandpa.interface.voice.assistant import (
+        VoiceAssistantResponse,
+        VoiceCommandProcessor,
+    )
 
     # The model is not under test; a turn that reaches it says so.
     monkeypatch.setattr(
@@ -126,7 +129,7 @@ def _processor(monkeypatch):
 
 def _session(monkeypatch):
     """VoiceRuntime's route, with the automation service it keeps across turns."""
-    import grandpa.voice.session as session
+    import grandpa.interface.voice.session as session
 
     for helper in (
         "_safe_planner",
@@ -148,7 +151,7 @@ def _http(monkeypatch, tmp_path):
     from fastapi import FastAPI
     from fastapi.testclient import TestClient
 
-    from grandpa.server.api_routes import voice_router
+    from grandpa.platform.server.api_routes import voice_router
 
     monkeypatch.setenv("GRANDPA_KNOWLEDGE_DB", str(tmp_path / "knowledge.db"))
     monkeypatch.setenv("GRANDPA_PERSONAL_MEMORY_DB", str(tmp_path / "memory.db"))
@@ -335,7 +338,7 @@ def steady_window(monkeypatch):
     nothing to do with what voice may actuate. Pinning the reading keeps this
     guard about its subject; tests/desktop cover the reading itself.
     """
-    from grandpa.desktop import focus_witness
+    from grandpa.actions.desktop import focus_witness
     from tests.witness_support import make_witness
 
     monkeypatch.setattr(
@@ -346,7 +349,7 @@ def steady_window(monkeypatch):
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.browser.executor.BrowserExecutor.execute, grandpa.browser_control.execute_browser_action"
+    reason="reaches the real grandpa.actions.browser.executor.BrowserExecutor.execute, grandpa.actions.browser_control.execute_browser_action"
 )
 @pytest.mark.parametrize("entry", ENTRY_POINTS)
 def test_voice_actuates_no_input_kind_except_typing(
@@ -450,7 +453,7 @@ def test_typing_is_refused_when_the_window_changed(
     recorder, monkeypatch, tmp_path, entry
 ) -> None:
     """Part 1's other boundary, and the reason the witness exists at all."""
-    from grandpa.desktop import focus_witness
+    from grandpa.actions.desktop import focus_witness
     from tests.witness_support import make_witness, stub_capture
 
     say = _voice(entry, monkeypatch, tmp_path)

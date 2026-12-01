@@ -3,10 +3,10 @@
 Browser page text is the largest volume of untrusted content Grandpa ingests,
 and it reaches both logs and model prompts. Four boundary functions guard it:
 
-    grandpa.screen.redaction.redact_screen_text                  (canonical)
-    grandpa.browser_control._redact_sensitive_visible_text       (12 call sites)
-    grandpa.browser_awareness.safety.sanitize_visible_text       (5 call sites)
-    grandpa.browser_intelligence.page_reader.sanitize_untrusted_text (22 sites)
+    grandpa.actions.screen.redaction.redact_screen_text                  (canonical)
+    grandpa.actions.browser_control._redact_sensitive_visible_text       (12 call sites)
+    grandpa.actions.browser_awareness.safety.sanitize_visible_text       (5 call sites)
+    grandpa.actions.browser_intelligence.page_reader.sanitize_untrusted_text (22 sites)
 
 Before the three browser boundaries delegated to the canonical routine they
 covered 4/14, 6/14 and 0/14 of the corpus below respectively -- page_reader
@@ -21,10 +21,13 @@ from __future__ import annotations
 
 import pytest
 
-from grandpa.browser_awareness.safety import sanitize_link_text, sanitize_visible_text
-from grandpa.browser_control import _redact_sensitive_visible_text
-from grandpa.browser_intelligence.page_reader import sanitize_untrusted_text
-from grandpa.screen.redaction import redact_screen_text
+from grandpa.actions.browser_awareness.safety import (
+    sanitize_link_text,
+    sanitize_visible_text,
+)
+from grandpa.actions.browser_control import _redact_sensitive_visible_text
+from grandpa.actions.browser_intelligence.page_reader import sanitize_untrusted_text
+from grandpa.actions.screen.redaction import redact_screen_text
 
 # (label, page text as rendered, the substring that must not survive)
 SECRET_CORPUS: list[tuple[str, str, str]] = [
@@ -150,9 +153,9 @@ class TestBrowserBoundariesDelegateToCanonical:
     @pytest.mark.parametrize(
         "module_name",
         [
-            "grandpa.browser_control",
-            "grandpa.browser_awareness.safety",
-            "grandpa.browser_intelligence.page_reader",
+            "grandpa.actions.browser_control",
+            "grandpa.actions.browser_awareness.safety",
+            "grandpa.actions.browser_intelligence.page_reader",
         ],
     )
     def test_module_imports_canonical_redactor(self, module_name):
@@ -268,7 +271,7 @@ class TestCanonicalPatternAdditions:
     def test_dotted_identifier_is_not_mistaken_for_a_jwt(self):
         # The JWT pattern is anchored on the ``eyJ`` header so ordinary dotted
         # names are left alone.
-        text = "grandpa.browser_intelligence.page_reader"
+        text = "grandpa.actions.browser_intelligence.page_reader"
         assert redact_screen_text(text).text == text
 
     @pytest.mark.parametrize(

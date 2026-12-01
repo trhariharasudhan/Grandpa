@@ -15,7 +15,7 @@ from pathlib import Path
 
 import pytest
 
-from grandpa.cli.voice_cmd import voice
+from grandpa.interface.cli.voice_cmd import voice
 
 pytestmark = pytest.mark.core
 

@@ -8,16 +8,16 @@ faiss = pytest.importorskip("faiss")
 
 import numpy as np  # noqa: E402
 
-from grandpa.core.events import (  # noqa: E402
+from grandpa.actions.tools.storage._stubs import RetrievalResult  # noqa: E402
+from grandpa.actions.tools.storage.embeddings import Embedder  # noqa: E402
+from grandpa.actions.tools.storage.faiss_backend import (  # noqa: E402
+    FAISSMemory,
+)
+from grandpa.platform.core.events import (  # noqa: E402
     EventBus,
     EventType,
 )
-from grandpa.core.registry import MemoryRegistry  # noqa: E402
-from grandpa.tools.storage._stubs import RetrievalResult  # noqa: E402
-from grandpa.tools.storage.embeddings import Embedder  # noqa: E402
-from grandpa.tools.storage.faiss_backend import (  # noqa: E402
-    FAISSMemory,
-)
+from grandpa.platform.core.registry import MemoryRegistry  # noqa: E402
 
 # ------------------------------------------------------------------
 # Fake embedder (avoids sentence-transformers dependency)
@@ -164,7 +164,7 @@ def test_event_bus_store():
     bus = EventBus(record_history=True)
     backend = _make_backend()
 
-    import grandpa.tools.storage.faiss_backend as mod
+    import grandpa.actions.tools.storage.faiss_backend as mod
 
     original = mod.get_event_bus
     mod.get_event_bus = lambda: bus
@@ -184,7 +184,7 @@ def test_event_bus_retrieve():
     backend = _make_backend()
     backend.store("searchable content for events")
 
-    import grandpa.tools.storage.faiss_backend as mod
+    import grandpa.actions.tools.storage.faiss_backend as mod
 
     original = mod.get_event_bus
     mod.get_event_bus = lambda: bus

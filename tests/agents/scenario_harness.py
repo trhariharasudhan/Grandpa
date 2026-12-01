@@ -5,10 +5,10 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any
 
-from grandpa.agents.executor import AgentExecutor
-from grandpa.agents.manager import AgentManager
-from grandpa.agents.scheduler import AgentScheduler
-from grandpa.core.events import EventBus
+from grandpa.brain.agents.executor import AgentExecutor
+from grandpa.brain.agents.manager import AgentManager
+from grandpa.brain.agents.scheduler import AgentScheduler
+from grandpa.platform.core.events import EventBus
 from tests.agents.fake_engine import FakeEngine
 
 

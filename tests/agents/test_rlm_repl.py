@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from grandpa.agents.rlm_repl import RLMRepl
+from grandpa.brain.agents.rlm_repl import RLMRepl
 
 
 class TestRLMReplBasics:

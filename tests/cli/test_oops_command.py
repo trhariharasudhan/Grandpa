@@ -14,8 +14,8 @@ from pathlib import Path
 import pytest
 from click.testing import CliRunner
 
-from grandpa.cli import cli
-from grandpa.diagnostics import oops as store
+from grandpa.interface.cli import cli
+from grandpa.platform.diagnostics import oops as store
 
 pytestmark = pytest.mark.core
 
@@ -144,7 +144,7 @@ def test_the_breadcrumb_comes_from_clicks_parse_not_the_process(home) -> None:
     import inspect
     import textwrap
 
-    from grandpa.cli import cli as group
+    from grandpa.interface.cli import cli as group
 
     source = inspect.getsource(group.callback)
     tree = ast.parse(textwrap.dedent(source))
@@ -219,7 +219,7 @@ def test_it_does_not_ask_an_engine_whether_it_is_healthy(home) -> None:
     assert "speech_output" not in inspect.getsource(store).replace(
         "oops", ""
     ) or True  # the import itself is the thing that would cost the time
-    assert "from grandpa.voice.speech_output" not in inspect.getsource(store)
+    assert "from grandpa.interface.voice.speech_output" not in inspect.getsource(store)
 
 
 # --- 3. redaction -----------------------------------------------------------------
@@ -431,7 +431,7 @@ def test_a_note_logged_as_the_first_command_still_carries_context(home) -> None:
 
 def test_the_summary_reads_the_durable_fields_not_only_the_breadcrumbs(home) -> None:
     """Pinned as a property of the summary, independent of the CLI."""
-    from grandpa.diagnostics.oops import NOT_RECORDED, context_summary
+    from grandpa.platform.diagnostics.oops import NOT_RECORDED, context_summary
 
     context = {
         "version": "1.0.1",
@@ -457,7 +457,7 @@ def test_the_summary_reads_the_durable_fields_not_only_the_breadcrumbs(home) -> 
 
 def test_the_breadcrumbs_still_reach_the_summary_when_present(home) -> None:
     """The old behaviour was not wrong, only incomplete."""
-    from grandpa.diagnostics.oops import context_summary
+    from grandpa.platform.diagnostics.oops import context_summary
 
     summary = context_summary(
         {
@@ -476,7 +476,7 @@ def test_the_breadcrumbs_still_reach_the_summary_when_present(home) -> None:
 
 def test_an_overdue_reminder_count_reaches_the_summary(home) -> None:
     """Because "my reminder never arrived" is a common note, and this answers it."""
-    from grandpa.diagnostics.oops import context_summary
+    from grandpa.platform.diagnostics.oops import context_summary
 
     summary = context_summary(
         {"version": "1.0.1", "reminders": {"pending": 3, "overdue": 2}}
@@ -495,7 +495,7 @@ def test_total_collection_failure_says_so(home) -> None:
     written both stored "unavailable", so every collector failing looked exactly
     like an ordinary quiet first run.
     """
-    from grandpa.diagnostics.oops import (
+    from grandpa.platform.diagnostics.oops import (
         COLLECTOR_FAILED,
         collection_failed,
         context_summary,
@@ -522,7 +522,7 @@ def test_total_collection_failure_says_so(home) -> None:
 
 def test_a_quiet_first_run_is_not_reported_as_a_failure(home) -> None:
     """The other half: absent breadcrumbs must not read as broken code."""
-    from grandpa.diagnostics.oops import NOT_RECORDED, collection_failed
+    from grandpa.platform.diagnostics.oops import NOT_RECORDED, collection_failed
 
     quiet = {
         "version": "1.0.1",
@@ -534,7 +534,7 @@ def test_a_quiet_first_run_is_not_reported_as_a_failure(home) -> None:
 
 
 def test_one_failed_collector_is_named_rather_than_dropped(home) -> None:
-    from grandpa.diagnostics.oops import COLLECTOR_FAILED, context_summary
+    from grandpa.platform.diagnostics.oops import COLLECTOR_FAILED, context_summary
 
     summary = context_summary(
         {"version": "1.0.1", "models": {COLLECTOR_FAILED: "OSError"}}
@@ -546,7 +546,7 @@ def test_one_failed_collector_is_named_rather_than_dropped(home) -> None:
 
 def test_a_collector_that_raises_is_marked_as_failed_not_as_absent(home, monkeypatch) -> None:
     """The distinction the fix turns on."""
-    from grandpa.diagnostics import oops as module
+    from grandpa.platform.diagnostics import oops as module
 
     monkeypatch.setattr(
         module, "_models", lambda: (_ for _ in ()).throw(RuntimeError("boom"))

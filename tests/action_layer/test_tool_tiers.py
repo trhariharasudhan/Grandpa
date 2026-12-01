@@ -13,7 +13,7 @@ import json
 
 import pytest
 
-from grandpa.action_layer.catalogue import (
+from grandpa.actions.action_layer.catalogue import (
     CATALOGUE,
     CORE_ACTIONS,
     CORE_DOMAINS,
@@ -23,7 +23,7 @@ from grandpa.action_layer.catalogue import (
     get,
     loadable_domains,
 )
-from grandpa.action_layer.tool_schema import (
+from grandpa.actions.action_layer.tool_schema import (
     LOAD_TOOLS,
     as_tool_definitions,
     core_tool_definitions,
@@ -213,7 +213,7 @@ def test_one_domain_costs_far_less_than_the_rest_of_the_catalogue() -> None:
 @pytest.mark.parametrize("spec", CATALOGUE, ids=lambda spec: spec.name)
 def test_tiering_changes_no_action_s_behaviour(spec) -> None:
     """A deferred action is the same action when it arrives."""
-    from grandpa.action_layer.tool_schema import as_tool_definition
+    from grandpa.actions.action_layer.tool_schema import as_tool_definition
 
     rendered = as_tool_definition(spec)
     domain = domain_of(spec.name)
@@ -253,8 +253,8 @@ def test_executor_only_schema_keys_are_not_sent_to_the_model() -> None:
 
 def test_the_executor_still_rejects_an_unknown_parameter() -> None:
     """Proof that dropping additionalProperties changed no behaviour."""
-    from grandpa.action_layer.executor import execute
-    from grandpa.action_layer.model import ActionRequest
+    from grandpa.actions.action_layer.executor import execute
+    from grandpa.actions.action_layer.model import ActionRequest
 
     result = execute(
         ActionRequest("volume_up", {"nonsense": 1}, requires_confirmation=False)
@@ -265,8 +265,8 @@ def test_the_executor_still_rejects_an_unknown_parameter() -> None:
 
 
 def test_a_required_parameter_is_still_required() -> None:
-    from grandpa.action_layer.executor import execute
-    from grandpa.action_layer.model import ActionRequest
+    from grandpa.actions.action_layer.executor import execute
+    from grandpa.actions.action_layer.model import ActionRequest
 
     result = execute(ActionRequest("open_app", {}, requires_confirmation=False))
 

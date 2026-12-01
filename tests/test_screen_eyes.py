@@ -12,16 +12,16 @@ import pytest
 from click.testing import CliRunner
 from PIL import Image
 
-import grandpa.screen_awareness as sa
-from grandpa.screen import eyes
-from grandpa.screen.errors import SensitiveScreenDetectedError
-from grandpa.screen.models import (
+import grandpa.actions.screen_awareness as sa
+from grandpa.actions.screen import eyes
+from grandpa.actions.screen.errors import SensitiveScreenDetectedError
+from grandpa.actions.screen.models import (
     OcrResult,
     ScreenCommandResult,
     ScreenDescription,
     ScreenshotResult,
 )
-from grandpa.screen.service import ScreenVisionService
+from grandpa.actions.screen.service import ScreenVisionService
 
 
 class FakeEyes:
@@ -56,7 +56,7 @@ def screenshot(tmp_path):
     return path
 
 
-# --- grandpa.screen.eyes ------------------------------------------------------
+# --- grandpa.actions.screen.eyes ------------------------------------------------------
 
 
 def test_look_returns_the_models_summary(screenshot):
@@ -192,7 +192,7 @@ def _patch_screen(monkeypatch, shot, *, title="Weather - Chrome", text=""):
 
 
 def _patch_model(monkeypatch, fake):
-    import grandpa.vision.local_model as local_model
+    import grandpa.actions.vision.local_model as local_model
 
     monkeypatch.setattr(local_model, "analyze_image_with_local_model", fake)
 
@@ -298,7 +298,7 @@ def _service(look):
 
 
 def test_service_describe_adds_the_eyes_summary(monkeypatch):
-    import grandpa.screen.service as service_module
+    import grandpa.actions.screen.service as service_module
 
     monkeypatch.setattr(service_module, "_optional_active_window", lambda: None)
     monkeypatch.setattr(service_module, "list_windows", lambda: [])
@@ -315,7 +315,7 @@ def test_service_describe_adds_the_eyes_summary(monkeypatch):
 
 
 def test_service_describe_refuses_when_eyes_says_sensitive(monkeypatch):
-    import grandpa.screen.service as service_module
+    import grandpa.actions.screen.service as service_module
 
     monkeypatch.setattr(service_module, "_optional_active_window", lambda: None)
     monkeypatch.setattr(service_module, "list_windows", lambda: [])
@@ -326,7 +326,7 @@ def test_service_describe_refuses_when_eyes_says_sensitive(monkeypatch):
 
 
 def test_service_without_eyes_is_unchanged(monkeypatch):
-    import grandpa.screen.service as service_module
+    import grandpa.actions.screen.service as service_module
 
     monkeypatch.setattr(service_module, "_optional_active_window", lambda: None)
     monkeypatch.setattr(service_module, "list_windows", lambda: [])
@@ -337,11 +337,11 @@ def test_service_without_eyes_is_unchanged(monkeypatch):
 def test_cli_describe_wires_eyes_and_no_eyes_turns_it_off():
     from unittest.mock import patch
 
-    from grandpa.cli.screen_cmd import screen
+    from grandpa.interface.cli.screen_cmd import screen
 
     service = Mock()
     service.describe.return_value = ScreenCommandResult("handled", "Grandpa sees: x")
-    with patch("grandpa.cli.screen_cmd._service", return_value=service) as factory:
+    with patch("grandpa.interface.cli.screen_cmd._service", return_value=service) as factory:
         result = CliRunner().invoke(screen, ["describe"])
         assert result.exit_code == 0
         assert factory.call_args.kwargs["eyes"] is eyes.look

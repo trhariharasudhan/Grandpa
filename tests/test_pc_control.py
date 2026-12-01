@@ -9,11 +9,11 @@ from types import SimpleNamespace
 
 import pytest
 
-from grandpa import pc_control
-from grandpa.desktop_context import DesktopContextResult
-from grandpa.pc_control import run_local_action
-from grandpa.windows_app_resolver import AppResolution
-from grandpa.windows_window_control import WindowControlResult
+from grandpa.actions import pc_control
+from grandpa.actions.desktop_context import DesktopContextResult
+from grandpa.actions.pc_control import run_local_action
+from grandpa.actions.windows_app_resolver import AppResolution
+from grandpa.actions.windows_window_control import WindowControlResult
 
 
 @pytest.fixture(autouse=True)
@@ -58,11 +58,11 @@ def test_app_open_command_dry_run():
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.desktop.control.applications.ApplicationControlService.execute"
+    reason="reaches the real grandpa.actions.desktop.control.applications.ApplicationControlService.execute"
 )
 def test_installed_app_detection(monkeypatch):
     monkeypatch.setattr(
-        "grandpa.windows_app_resolver.resolve_app", lambda _app: _found_app("chrome")
+        "grandpa.actions.windows_app_resolver.resolve_app", lambda _app: _found_app("chrome")
     )
 
     result = run_local_action({"action_type": "detect_app", "target": "chrome"})
@@ -72,21 +72,21 @@ def test_installed_app_detection(monkeypatch):
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.desktop.control.applications.ApplicationControlService.execute"
+    reason="reaches the real grandpa.actions.desktop.control.applications.ApplicationControlService.execute"
 )
 def test_vscode_opens_with_project_path_argument(monkeypatch, tmp_path: Path):
     project = tmp_path / "Grandpa"
     project.mkdir()
     launch_calls = []
     monkeypatch.setattr(
-        "grandpa.windows_app_resolver.resolve_app", lambda _app: _found_app("vscode")
+        "grandpa.actions.windows_app_resolver.resolve_app", lambda _app: _found_app("vscode")
     )
 
     def fake_launch_app(name, *, args=None):
         launch_calls.append((name, args))
         return _found_app("vscode")
 
-    monkeypatch.setattr("grandpa.windows_app_resolver.launch_app", fake_launch_app)
+    monkeypatch.setattr("grandpa.actions.windows_app_resolver.launch_app", fake_launch_app)
 
     result = run_local_action(
         {
@@ -101,15 +101,15 @@ def test_vscode_opens_with_project_path_argument(monkeypatch, tmp_path: Path):
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.desktop.control.applications.ApplicationControlService.execute"
+    reason="reaches the real grandpa.actions.desktop.control.applications.ApplicationControlService.execute"
 )
 def test_vscode_invalid_project_path_is_rejected(monkeypatch, tmp_path: Path):
     missing = tmp_path / "missing"
     monkeypatch.setattr(
-        "grandpa.windows_app_resolver.resolve_app", lambda _app: _found_app("vscode")
+        "grandpa.actions.windows_app_resolver.resolve_app", lambda _app: _found_app("vscode")
     )
     monkeypatch.setattr(
-        "grandpa.windows_app_resolver.launch_app",
+        "grandpa.actions.windows_app_resolver.launch_app",
         lambda *args, **kwargs: (_ for _ in ()).throw(
             AssertionError("should not launch")
         ),
@@ -129,15 +129,15 @@ def test_vscode_invalid_project_path_is_rejected(monkeypatch, tmp_path: Path):
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.desktop.control.applications.ApplicationControlService.execute"
+    reason="reaches the real grandpa.actions.desktop.control.applications.ApplicationControlService.execute"
 )
 def test_vscode_protected_project_path_is_blocked(monkeypatch, tmp_path: Path):
     project = tmp_path / "Grandpa"
     project.mkdir()
     monkeypatch.setattr(
-        "grandpa.windows_app_resolver.resolve_app", lambda _app: _found_app("vscode")
+        "grandpa.actions.windows_app_resolver.resolve_app", lambda _app: _found_app("vscode")
     )
-    monkeypatch.setattr("grandpa.pc_control._is_protected_path", lambda _path: True)
+    monkeypatch.setattr("grandpa.actions.pc_control._is_protected_path", lambda _path: True)
 
     result = run_local_action(
         {
@@ -201,19 +201,19 @@ def test_portable_protected_paths_are_blocked(path: Path):
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.desktop.control.applications.ApplicationControlService.execute"
+    reason="reaches the real grandpa.actions.desktop.control.applications.ApplicationControlService.execute"
 )
 def test_normal_vscode_open_still_uses_no_project_argument(monkeypatch):
     launch_calls = []
     monkeypatch.setattr(
-        "grandpa.windows_app_resolver.resolve_app", lambda _app: _found_app("vscode")
+        "grandpa.actions.windows_app_resolver.resolve_app", lambda _app: _found_app("vscode")
     )
 
     def fake_launch_app(name, *, args=None):
         launch_calls.append((name, args))
         return _found_app("vscode")
 
-    monkeypatch.setattr("grandpa.windows_app_resolver.launch_app", fake_launch_app)
+    monkeypatch.setattr("grandpa.actions.windows_app_resolver.launch_app", fake_launch_app)
 
     result = run_local_action({"action_type": "open_app", "target": "vscode"})
 
@@ -222,7 +222,7 @@ def test_normal_vscode_open_still_uses_no_project_argument(monkeypatch):
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.desktop.control.applications.ApplicationControlService.execute"
+    reason="reaches the real grandpa.actions.desktop.control.applications.ApplicationControlService.execute"
 )
 def test_blocked_unknown_app():
     result = run_local_action({"action_type": "open_app", "target": "unknown browser"})
@@ -241,11 +241,11 @@ def test_close_app_dry_run():
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.desktop.control.windows.WindowControlService.execute"
+    reason="reaches the real grandpa.actions.desktop.control.windows.WindowControlService.execute"
 )
 def test_window_action_no_window_found(monkeypatch):
     monkeypatch.setattr(
-        "grandpa.windows_window_control.control_window",
+        "grandpa.actions.windows_window_control.control_window",
         lambda _action, _target: WindowControlResult(
             "not_found", "focus", "notepad", "I could not find an open Notepad window."
         ),
@@ -259,7 +259,7 @@ def test_window_action_no_window_found(monkeypatch):
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.desktop.control.power.PowerControlService.execute_volume"
+    reason="reaches the real grandpa.actions.desktop.control.power.PowerControlService.execute_volume"
 )
 def test_volume_action_mocked(monkeypatch):
     calls: list[str] = []
@@ -297,7 +297,7 @@ def _without_brightness_backend(monkeypatch):
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.desktop.control.power.PowerControlService.execute_volume"
+    reason="reaches the real grandpa.actions.desktop.control.power.PowerControlService.execute_volume"
 )
 def test_volume_set_missing_backend_is_graceful(monkeypatch):
     monkeypatch.setattr(pc_control.sys, "platform", "win32")
@@ -313,7 +313,7 @@ def test_volume_set_missing_backend_is_graceful(monkeypatch):
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.desktop.control.power.PowerControlService.execute_brightness"
+    reason="reaches the real grandpa.actions.desktop.control.power.PowerControlService.execute_brightness"
 )
 def test_brightness_unsupported_path(monkeypatch):
     _without_brightness_backend(monkeypatch)
@@ -325,7 +325,7 @@ def test_brightness_unsupported_path(monkeypatch):
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.desktop.control.power.PowerControlService.execute_brightness"
+    reason="reaches the real grandpa.actions.desktop.control.power.PowerControlService.execute_brightness"
 )
 def test_brightness_get_reports_a_real_level_when_the_backend_is_there(monkeypatch):
     """The other half, now that the backend can actually be installed.
@@ -356,7 +356,7 @@ def test_brightness_get_reports_a_real_level_when_the_backend_is_there(monkeypat
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.desktop.control.power.PowerControlService.execute_brightness"
+    reason="reaches the real grandpa.actions.desktop.control.power.PowerControlService.execute_brightness"
 )
 def test_brightness_set_is_allowed_but_truthful_when_unsupported(monkeypatch):
     # Never drive the real display from a test: it dimmed the developer's
@@ -370,11 +370,11 @@ def test_brightness_set_is_allowed_but_truthful_when_unsupported(monkeypatch):
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.desktop.control.monitors.MonitorControlService.execute"
+    reason="reaches the real grandpa.actions.desktop.control.monitors.MonitorControlService.execute"
 )
 def test_multi_monitor_detection(monkeypatch):
     monkeypatch.setattr(
-        "grandpa.desktop_context.list_monitors",
+        "grandpa.actions.desktop_context.list_monitors",
         lambda: DesktopContextResult(
             True,
             "Detected 2 monitors.",
@@ -410,11 +410,11 @@ def test_multi_monitor_detection(monkeypatch):
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.desktop.control.diagnostics.DesktopDiagnosticsService.execute"
+    reason="reaches the real grandpa.actions.desktop.control.diagnostics.DesktopDiagnosticsService.execute"
 )
 def test_active_process_awareness(monkeypatch):
     monkeypatch.setattr(
-        "grandpa.desktop_context.get_active_process",
+        "grandpa.actions.desktop_context.get_active_process",
         lambda: DesktopContextResult(
             True,
             "Active process: notepad.exe.",
@@ -437,7 +437,7 @@ def test_active_process_awareness(monkeypatch):
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.desktop.control.clipboard.ClipboardControlService.execute"
+    reason="reaches the real grandpa.actions.desktop.control.clipboard.ClipboardControlService.execute"
 )
 def test_clipboard_read_write_mocked(monkeypatch):
     clipboard = {"value": ""}
@@ -463,7 +463,7 @@ def test_clipboard_read_write_mocked(monkeypatch):
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.desktop.control.clipboard.ClipboardControlService.execute"
+    reason="reaches the real grandpa.actions.desktop.control.clipboard.ClipboardControlService.execute"
 )
 def test_clipboard_inspect_and_history_are_metadata_only(monkeypatch):
     clipboard = {"value": "https://example.com/private-token"}
@@ -487,7 +487,7 @@ def test_clipboard_inspect_and_history_are_metadata_only(monkeypatch):
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.files.executor.FileExecutor.execute"
+    reason="reaches the real grandpa.actions.files.executor.FileExecutor.execute"
 )
 def test_safe_file_create_rename_move_copy(tmp_path):
     source = tmp_path / "note.txt"
@@ -589,7 +589,7 @@ def test_mouse_drag_dry_run():
 def test_protected_active_window_blocks_automation(monkeypatch):
     monkeypatch.setattr(pc_control.sys, "platform", "win32")
     monkeypatch.setattr(
-        "grandpa.desktop_context.active_window_is_protected", lambda: True
+        "grandpa.actions.desktop_context.active_window_is_protected", lambda: True
     )
 
     result = run_local_action({"action_type": "keyboard_type", "target": "hello"})
@@ -599,11 +599,11 @@ def test_protected_active_window_blocks_automation(monkeypatch):
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.desktop.control.diagnostics.DesktopDiagnosticsService.execute"
+    reason="reaches the real grandpa.actions.desktop.control.diagnostics.DesktopDiagnosticsService.execute"
 )
 def test_desktop_session_summary(monkeypatch):
     monkeypatch.setattr(
-        "grandpa.desktop_context.desktop_session_summary",
+        "grandpa.actions.desktop_context.desktop_session_summary",
         lambda: DesktopContextResult(
             True,
             "Detected 1 monitor. Active process: chrome.exe.",
@@ -622,11 +622,11 @@ def test_desktop_session_summary(monkeypatch):
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.desktop.control.diagnostics.DesktopDiagnosticsService.execute"
+    reason="reaches the real grandpa.actions.desktop.control.diagnostics.DesktopDiagnosticsService.execute"
 )
 def test_pc_control_diagnostics_contains_richer_sections(monkeypatch):
     monkeypatch.setattr(
-        "grandpa.desktop_context.pc_control_diagnostics",
+        "grandpa.actions.desktop_context.pc_control_diagnostics",
         lambda: {
             "monitors": {"supported": True, "count": 1},
             "active_process": {"supported": True},
@@ -675,7 +675,7 @@ def _approval_code(action_id: str) -> str:
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.files.executor.FileExecutor.execute"
+    reason="reaches the real grandpa.actions.files.executor.FileExecutor.execute"
 )
 def test_approval_approve_reject_flow(tmp_path):
     target = tmp_path / "delete-me.txt"
@@ -694,7 +694,7 @@ def test_approval_approve_reject_flow(tmp_path):
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.files.executor.FileExecutor.execute"
+    reason="reaches the real grandpa.actions.files.executor.FileExecutor.execute"
 )
 def test_approval_requires_out_of_band_code(tmp_path):
     """An action_id alone must not authorise execution."""
@@ -739,7 +739,7 @@ def test_pending_listing_does_not_leak_approval_code(tmp_path):
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.files.executor.FileExecutor.execute"
+    reason="reaches the real grandpa.actions.files.executor.FileExecutor.execute"
 )
 def test_duplicate_approval_does_not_execute_twice(tmp_path):
     target = tmp_path / "delete-me.txt"
@@ -881,7 +881,7 @@ def test_emergency_stop_cancels_pending_actions(tmp_path):
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.desktop.control.clipboard.ClipboardControlService.execute"
+    reason="reaches the real grandpa.actions.desktop.control.clipboard.ClipboardControlService.execute"
 )
 def test_audit_log_schema_redacts_clipboard(monkeypatch):
     monkeypatch.setitem(
@@ -904,7 +904,7 @@ def test_audit_log_schema_redacts_clipboard(monkeypatch):
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.desktop.control.clipboard.ClipboardControlService.execute"
+    reason="reaches the real grandpa.actions.desktop.control.clipboard.ClipboardControlService.execute"
 )
 def test_recent_audit_entries_are_redacted(monkeypatch):
     monkeypatch.setitem(

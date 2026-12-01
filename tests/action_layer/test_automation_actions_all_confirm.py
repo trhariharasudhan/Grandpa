@@ -29,7 +29,7 @@ from __future__ import annotations
 
 import pytest
 
-from grandpa.action_layer import catalogue
+from grandpa.actions.action_layer import catalogue
 
 pytestmark = pytest.mark.core
 
@@ -85,7 +85,7 @@ def test_synthetic_input_is_exactly_the_automation_set() -> None:
     this test ever disagreed about which actions are synthetic input, one of them
     would be protecting a set nobody else believed in.
     """
-    from grandpa.natural_actions import _is_synthetic_input
+    from grandpa.brain.natural_actions import _is_synthetic_input
 
     for action in automation_actions():
         assert _is_synthetic_input(catalogue.get(action)) is True, action

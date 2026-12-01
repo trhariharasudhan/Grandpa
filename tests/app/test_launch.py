@@ -8,7 +8,7 @@ import sys
 
 import pytest
 
-from grandpa.app import launch
+from grandpa.interface.app import launch
 
 
 @pytest.fixture(autouse=True)

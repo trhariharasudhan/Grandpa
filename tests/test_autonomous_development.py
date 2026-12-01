@@ -8,11 +8,11 @@ from pathlib import Path
 import click.testing
 import pytest
 
-from grandpa.agent.development.engine import ContinuationEngine
-from grandpa.agent.development.tracker import ProjectStateTracker
-from grandpa.agent.runtime import AgentRuntime
-from grandpa.cli.project_cmd import project_group
-from grandpa.memory.service import MemoryService
+from grandpa.brain.agent.development.engine import ContinuationEngine
+from grandpa.brain.agent.development.tracker import ProjectStateTracker
+from grandpa.brain.agent.runtime import AgentRuntime
+from grandpa.interface.cli.project_cmd import project_group
+from grandpa.memory.core.service import MemoryService
 
 
 @pytest.fixture
@@ -186,10 +186,10 @@ def test_cli_commands(temp_workspace, setup_memory) -> None:
     tracker.start_milestone("Milestone A")
 
     # We monkeypatch the _get_project_path inside click tests
-    import grandpa.cli.project_cmd
+    import grandpa.interface.cli.project_cmd
 
-    original_path_getter = grandpa.cli.project_cmd._get_project_path
-    grandpa.cli.project_cmd._get_project_path = lambda: str(temp_workspace)
+    original_path_getter = grandpa.interface.cli.project_cmd._get_project_path
+    grandpa.interface.cli.project_cmd._get_project_path = lambda: str(temp_workspace)
 
     try:
         # 1. Status Command
@@ -222,4 +222,4 @@ def test_cli_commands(temp_workspace, setup_memory) -> None:
         assert res.exit_code == 0
         assert "Resuming project" in res.output
     finally:
-        grandpa.cli.project_cmd._get_project_path = original_path_getter
+        grandpa.interface.cli.project_cmd._get_project_path = original_path_getter

@@ -84,8 +84,8 @@ def _snapshot() -> dict[str, bool]:
     time. Collection happens before the fixtures, so this is the one point
     where the real registry is populated.
     """
-    from grandpa.core.registry import ToolRegistry
-    from grandpa.tools import load_builtin_tools
+    from grandpa.actions.tools import load_builtin_tools
+    from grandpa.platform.core.registry import ToolRegistry
 
     load_builtin_tools()
     flags: dict[str, bool] = {}
@@ -153,7 +153,7 @@ def test_no_unaudited_tool_is_registered() -> None:
         "memory_retrieve",
         "memory_search",
         # The knowledge tools, newly registered: their modules shipped and
-        # declared these ids, but none was in grandpa.tools._BUILTINS, so nothing
+        # declared these ids, but none was in grandpa.actions.tools._BUILTINS, so nothing
         # could reach them and personal_deep_research.toml named three tools that
         # did not resolve. Read-only, and knowledge_sql's is enforced rather than
         # documented: it refuses anything that does not start with SELECT and
@@ -183,8 +183,11 @@ def test_a_user_skill_step_cannot_name_a_tool() -> None:
     Tool names are not in it, so a step naming ``shell_exec`` resolves to
     nothing -- and is treated as acting, so it cannot even be saved silently.
     """
-    from grandpa.skill_builder.validator import validate_workflow_steps
-    from grandpa.skills.registry import ensure_default_skills_registered, get_skill
+    from grandpa.skills.runtime.registry import (
+        ensure_default_skills_registered,
+        get_skill,
+    )
+    from grandpa.skills.skill_builder.validator import validate_workflow_steps
 
     ensure_default_skills_registered()
     for tool_name in ("file_write", "http_request", "apply_patch"):
@@ -208,8 +211,8 @@ def test_tier_three_writes_only_under_grandpa_home(monkeypatch, tmp_path) -> Non
     home.mkdir()
     monkeypatch.setenv("GRANDPA_HOME", str(home))
 
-    from grandpa.tools.memory_manage import MemoryManageTool
-    from grandpa.tools.user_profile_manage import UserProfileManageTool
+    from grandpa.actions.tools.memory_manage import MemoryManageTool
+    from grandpa.actions.tools.user_profile_manage import UserProfileManageTool
 
     owned = {
         "memory_manage": MemoryManageTool()._memory_path,
@@ -230,7 +233,7 @@ def test_tier_three_writes_only_under_grandpa_home(monkeypatch, tmp_path) -> Non
 def test_the_tier_three_backend_tools_do_nothing_without_one() -> None:
     """The other four own no path: unconfigured, they write nowhere at all."""
     # Built directly: conftest empties the registry before every test.
-    from grandpa.tools.knowledge_tools import KGAddEntityTool, KGAddRelationTool
+    from grandpa.actions.tools.knowledge_tools import KGAddEntityTool, KGAddRelationTool
 
     for tool in (KGAddEntityTool(), KGAddRelationTool()):
         result = tool.execute(entity_id="x", name="x", source="a", target="b")

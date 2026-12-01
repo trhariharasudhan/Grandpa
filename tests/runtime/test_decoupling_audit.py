@@ -5,12 +5,15 @@ from __future__ import annotations
 from typing import Optional
 from unittest.mock import MagicMock, patch
 
-from grandpa.browser_intelligence.models import PageContent
-from grandpa.browser_intelligence.summarizer import LocalPageSummarizer
-from grandpa.cli.chat_cmd import _get_available_models
-from grandpa.cli.input_ui import _installed_models, _model_preview_options
-from grandpa.connectors.embeddings import BaseEmbedder
-from grandpa.intelligence.grandpa_models import GRANDPA_MODEL_ROLES, get_model_role
+from grandpa.actions.browser_intelligence.models import PageContent
+from grandpa.actions.browser_intelligence.summarizer import LocalPageSummarizer
+from grandpa.brain.intelligence.grandpa_models import (
+    GRANDPA_MODEL_ROLES,
+    get_model_role,
+)
+from grandpa.interface.cli.chat_cmd import _get_available_models
+from grandpa.interface.cli.input_ui import _installed_models, _model_preview_options
+from grandpa.memory.connectors.embeddings import BaseEmbedder
 
 
 class SyntheticEmbedder(BaseEmbedder):
@@ -87,7 +90,7 @@ class TestApplicationDecoupling:
         )
 
         with patch(
-            "grandpa.engine.get_engine", return_value=("mock_engine", mock_engine)
+            "grandpa.brain.engine.get_engine", return_value=("mock_engine", mock_engine)
         ):
             result = summarizer.summarize_page(page)
             assert result == "This is a summarized page."

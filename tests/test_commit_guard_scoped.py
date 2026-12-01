@@ -61,7 +61,7 @@ def repo(tmp_path: Path) -> Path:
 
 
 def test_package_change_needs_its_tests_and_the_smoke(repo):
-    need = required_tests(["src/grandpa/memory/store.py"], repo)
+    need = required_tests(["src/grandpa/memory/core/store.py"], repo)
     assert need == frozenset({"tests/memory", SMOKE_PATH})
 
 
@@ -70,7 +70,7 @@ def test_docs_only_change_needs_only_the_smoke(repo):
 
 
 def test_top_level_module_maps_to_its_test_files(repo):
-    need = required_tests(["src/grandpa/reminders.py"], repo)
+    need = required_tests(["src/grandpa/actions/reminders.py"], repo)
     assert need == frozenset({"tests/test_reminders.py", SMOKE_PATH})
 
 
@@ -100,7 +100,7 @@ def test_other_top_level_dirs_map_to_tests_of_the_same_name(repo):
         "tests/actuation_guard.py",
         "tests/verification_plugin.py",
         "tests/fixtures/sample.json",
-        "src/grandpa/kernel/baseline.py",  # no tests/kernel in this repo fixture
+        "src/grandpa/brain/kernel/baseline.py",  # no tests/kernel in this repo fixture
         "src/grandpa/nothing_tests_this.py",
     ],
 )

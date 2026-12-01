@@ -6,14 +6,14 @@ from pathlib import Path
 
 import pytest
 
-from grandpa.core.events import EventType, get_event_bus, reset_event_bus
-from grandpa.files.automation import FileAutomation, handle_file_automation
-from grandpa.files.executor import FileExecutor
-from grandpa.files.models import FileOperationResult
-from grandpa.files.parser import FileParser
-from grandpa.kernel import files as kernel_files
-from grandpa.kernel.errors import ToolArgumentValidationError
-from grandpa.kernel.files import SearchFilesExecutor, SearchFilesToolDefinition
+from grandpa.actions.files.automation import FileAutomation, handle_file_automation
+from grandpa.actions.files.executor import FileExecutor
+from grandpa.actions.files.models import FileOperationResult
+from grandpa.actions.files.parser import FileParser
+from grandpa.brain.kernel import files as kernel_files
+from grandpa.brain.kernel.errors import ToolArgumentValidationError
+from grandpa.brain.kernel.files import SearchFilesExecutor, SearchFilesToolDefinition
+from grandpa.platform.core.events import EventType, get_event_bus, reset_event_bus
 
 
 def _legacy_search(command: str, root: Path) -> FileOperationResult:
@@ -52,7 +52,7 @@ def test_public_file_automation_signatures_remain_compatible():
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.files.executor.FileExecutor.execute"
+    reason="reaches the real grandpa.actions.files.executor.FileExecutor.execute"
 )
 @pytest.mark.parametrize(
     "command",
@@ -77,7 +77,7 @@ def test_search_results_match_legacy_executor(tmp_path, command):
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.files.executor.FileExecutor.execute"
+    reason="reaches the real grandpa.actions.files.executor.FileExecutor.execute"
 )
 def test_latest_search_matches_legacy_path_and_message(tmp_path):
     first = tmp_path / "screenshot-old.png"
@@ -105,7 +105,7 @@ def test_search_preserves_spaces_and_unicode(tmp_path, name):
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.files.executor.FileExecutor.execute"
+    reason="reaches the real grandpa.actions.files.executor.FileExecutor.execute"
 )
 def test_search_accepts_file_as_existing_legacy_root(tmp_path):
     target = tmp_path / "single.txt"

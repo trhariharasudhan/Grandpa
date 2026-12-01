@@ -18,8 +18,8 @@ from __future__ import annotations
 
 import pytest
 
-from grandpa.skill_builder import SkillValidationError, create_user_skill
-from grandpa.skill_builder.storage import UserSkillStore
+from grandpa.skills.skill_builder import SkillValidationError, create_user_skill
+from grandpa.skills.skill_builder.storage import UserSkillStore
 
 # A step that types. Registered MEDIUM, approval_required -- and declaring
 # itself LOW, exactly as the probe did.
@@ -129,10 +129,10 @@ def test_the_phrase_path_asks_the_person_in_front_of_it(monkeypatch) -> None:
     templates happen not to need one.
     """
     monkeypatch.setattr(
-        "grandpa.skill_builder.builder.template_steps_for_name",
+        "grandpa.skills.skill_builder.builder.template_steps_for_name",
         lambda _name: [dict(TYPING_STEP)],
     )
-    from grandpa.local.parsers import _parse_user_skill_action
+    from grandpa.actions.local.parsers import _parse_user_skill_action
 
     asked: list[str] = []
 
@@ -160,8 +160,11 @@ def test_a_stored_skill_that_can_still_be_saved_runs_only_its_own_action() -> No
     validator existed would look on disk, and the skill is then triggered
     through its own runtime path.
     """
-    from grandpa.skill_builder.execution import register_user_skills, run_user_skill
-    from grandpa.skill_builder.storage import UserSkillStore
+    from grandpa.skills.skill_builder.execution import (
+        register_user_skills,
+        run_user_skill,
+    )
+    from grandpa.skills.skill_builder.storage import UserSkillStore
 
     store = UserSkillStore()
     saved = store.create(

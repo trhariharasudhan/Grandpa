@@ -7,17 +7,14 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-import grandpa.local.audit
-import grandpa.local.permissions
-import grandpa.local.router as local_actions
-import grandpa.voice.speech_output as speech_output
-from grandpa.local_action_approvals import LocalActionApprovalStore
-from grandpa.memory.context import ConversationContextBuilder
-from grandpa.memory.conversation import MAX_CONVERSATION_MESSAGES, ConversationSession
-from grandpa.reminders import ReminderStore
-from grandpa.server.api_routes import conversation_router, voice_router
-from grandpa.speech._stubs import TranscriptionResult
-from grandpa.voice import (
+import grandpa.actions.local.audit
+import grandpa.actions.local.permissions
+import grandpa.actions.local.router as local_actions
+import grandpa.interface.voice.speech_output as speech_output
+from grandpa.actions.local_action_approvals import LocalActionApprovalStore
+from grandpa.actions.reminders import ReminderStore
+from grandpa.interface.speech._stubs import TranscriptionResult
+from grandpa.interface.voice import (
     SpeechInputEngine,
     SpeechInputResult,
     SpeechOutputEngine,
@@ -27,10 +24,19 @@ from grandpa.voice import (
     WakeWordConfig,
     WakeWordDetector,
 )
-from grandpa.voice.conversation_mode import ConversationModeSession
-from grandpa.voice.history import VOICE_HISTORY_LIMIT, VoiceCommandHistoryStore
-from grandpa.voice.loop import VoiceLoopSession
-from grandpa.voice.wake_word import DEFAULT_WAKE_PHRASE, WakeWordSession
+from grandpa.interface.voice.conversation_mode import ConversationModeSession
+from grandpa.interface.voice.history import (
+    VOICE_HISTORY_LIMIT,
+    VoiceCommandHistoryStore,
+)
+from grandpa.interface.voice.loop import VoiceLoopSession
+from grandpa.interface.voice.wake_word import DEFAULT_WAKE_PHRASE, WakeWordSession
+from grandpa.memory.core.context import ConversationContextBuilder
+from grandpa.memory.core.conversation import (
+    MAX_CONVERSATION_MESSAGES,
+    ConversationSession,
+)
+from grandpa.platform.server.api_routes import conversation_router, voice_router
 
 pytestmark = [pytest.mark.core]
 
@@ -43,7 +49,7 @@ def voice_client(tmp_path, monkeypatch):
     approval_store = LocalActionApprovalStore(tmp_path / "approvals.db")
     reminder_store = ReminderStore(tmp_path / "reminders.db")
     monkeypatch.setattr(
-        grandpa.local.audit, "LocalActionApprovalStore", lambda: approval_store
+        grandpa.actions.local.audit, "LocalActionApprovalStore", lambda: approval_store
     )
     app = FastAPI()
     app.state.reminder_store = reminder_store
@@ -91,7 +97,7 @@ def test_speech_input_accepts_existing_transcript():
 
 def test_voice_runtime_reports_missing_speech_dependency(monkeypatch):
     monkeypatch.setattr(
-        "grandpa.voice.speech_input.importlib.util.find_spec", lambda _name: None
+        "grandpa.interface.voice.speech_input.importlib.util.find_spec", lambda _name: None
     )
     runtime = VoiceRuntime()
 
@@ -127,9 +133,9 @@ def test_voice_listen_api_accepts_browser_transcript(voice_client):
 def test_voice_listen_api_audio_missing_dependency_is_friendly(
     monkeypatch, voice_client
 ):
-    monkeypatch.setattr("grandpa.voice.session._RUNTIME", None)
+    monkeypatch.setattr("grandpa.interface.voice.session._RUNTIME", None)
     monkeypatch.setattr(
-        "grandpa.voice.speech_input.importlib.util.find_spec", lambda _name: None
+        "grandpa.interface.voice.speech_input.importlib.util.find_spec", lambda _name: None
     )
 
     response = voice_client.post(
@@ -147,9 +153,9 @@ def test_voice_listen_api_invalid_audio_is_friendly(monkeypatch, voice_client):
         def transcribe(self, *_args, **_kwargs):
             raise RuntimeError("invalid audio data")
 
-    monkeypatch.setattr("grandpa.voice.session._RUNTIME", None)
+    monkeypatch.setattr("grandpa.interface.voice.session._RUNTIME", None)
     monkeypatch.setattr(
-        "grandpa.voice.speech_input.importlib.util.find_spec", lambda _name: object()
+        "grandpa.interface.voice.speech_input.importlib.util.find_spec", lambda _name: object()
     )
     monkeypatch.setattr(
         SpeechInputEngine, "_create_backend", lambda _self: InvalidAudioBackend()
@@ -166,7 +172,7 @@ def test_voice_listen_api_invalid_audio_is_friendly(monkeypatch, voice_client):
 
 def test_voice_stt_status_endpoint_reports_model(monkeypatch, voice_client):
     monkeypatch.setattr(
-        "grandpa.voice.speech_input.importlib.util.find_spec", lambda _name: object()
+        "grandpa.interface.voice.speech_input.importlib.util.find_spec", lambda _name: object()
     )
 
     response = voice_client.get("/v1/voice/stt/status")
@@ -196,7 +202,7 @@ def test_speech_input_successful_local_whisper_transcription(monkeypatch):
             )
 
     monkeypatch.setattr(
-        "grandpa.voice.speech_input.importlib.util.find_spec", lambda _name: object()
+        "grandpa.interface.voice.speech_input.importlib.util.find_spec", lambda _name: object()
     )
     monkeypatch.setattr(
         SpeechInputEngine, "_create_backend", lambda _self: FakeBackend()
@@ -224,7 +230,7 @@ def test_speech_input_missing_model_is_friendly(monkeypatch):
             raise RuntimeError("model not found")
 
     monkeypatch.setattr(
-        "grandpa.voice.speech_input.importlib.util.find_spec", lambda _name: object()
+        "grandpa.interface.voice.speech_input.importlib.util.find_spec", lambda _name: object()
     )
     monkeypatch.setattr(
         SpeechInputEngine, "_create_backend", lambda _self: MissingModelBackend()
@@ -272,7 +278,7 @@ def test_voice_runtime_does_not_mislabel_programming_errors():
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.desktop.control.diagnostics.DesktopDiagnosticsService.execute"
+    reason="reaches the real grandpa.actions.desktop.control.diagnostics.DesktopDiagnosticsService.execute"
 )
 def test_voice_runtime_normal_mocked_input_still_works(monkeypatch, tmp_path):
     monkeypatch.setenv("GRANDPA_KNOWLEDGE_DB", str(tmp_path / "knowledge.db"))
@@ -343,7 +349,7 @@ def test_voice_speak_falls_back_to_print_only_when_tts_missing(monkeypatch):
 def test_voice_runtime_speak_mocked_success():
     class ReadyOutput:
         def speak(self, text, **_kwargs):
-            from grandpa.voice import SpeechOutputResult
+            from grandpa.interface.voice import SpeechOutputResult
 
             return SpeechOutputResult("completed", "mock_tts", "spoken", text)
 
@@ -383,7 +389,7 @@ def test_voice_runtime_command_text_path_does_not_bypass_action_permissions():
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.desktop.control.diagnostics.DesktopDiagnosticsService.execute"
+    reason="reaches the real grandpa.actions.desktop.control.diagnostics.DesktopDiagnosticsService.execute"
 )
 def test_voice_runtime_routes_read_only_command(monkeypatch, tmp_path):
     monkeypatch.setenv("GRANDPA_KNOWLEDGE_DB", str(tmp_path / "knowledge.db"))
@@ -410,7 +416,7 @@ def test_voice_runtime_wake_gate():
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.desktop.control.diagnostics.DesktopDiagnosticsService.execute"
+    reason="reaches the real grandpa.actions.desktop.control.diagnostics.DesktopDiagnosticsService.execute"
 )
 def test_voice_api_routes(monkeypatch, tmp_path):
     monkeypatch.setenv("GRANDPA_KNOWLEDGE_DB", str(tmp_path / "knowledge.db"))
@@ -471,7 +477,7 @@ def test_voice_command_routes_desktop_action_to_confirmation(voice_client, tmp_p
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.desktop.control.windows.WindowControlService.execute"
+    reason="reaches the real grandpa.actions.desktop.control.windows.WindowControlService.execute"
 )
 def test_voice_command_refuses_synthetic_input(voice_client, monkeypatch):
     """Keys and mouse need someone who can be asked; the voice API is not."""
@@ -502,13 +508,13 @@ def test_voice_command_confirmed_desktop_action_executes_with_mocked_automation(
     # Mirrors the real signature: execute_parsed_action forwards the caller's
     # confirm callback down to execute_automation_spec.
     def fake_execute_automation(spec: str, *, confirm_callback=None):
-        from grandpa.desktop.control.automation import AutomationResult
+        from grandpa.actions.desktop.control.automation import AutomationResult
 
         calls.append(spec)
         return AutomationResult("handled", spec, "Typed hello.", "Typed hello.")
 
     monkeypatch.setattr(
-        "grandpa.local.execute.execute_automation_spec",
+        "grandpa.actions.local.execute.execute_automation_spec",
         fake_execute_automation,
     )
 
@@ -526,7 +532,7 @@ def test_voice_command_confirmed_desktop_action_executes_with_mocked_automation(
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.pc_control._execute_open_folder"
+    reason="reaches the real grandpa.actions.pc_control._execute_open_folder"
 )
 def test_voice_confirm_token_executes_the_action(monkeypatch, voice_client, tmp_path):
     monkeypatch.setattr(local_actions.sys, "platform", "win32")
@@ -549,7 +555,7 @@ def test_voice_confirm_token_executes_the_action(monkeypatch, voice_client, tmp_
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.pc_control._execute_open_folder"
+    reason="reaches the real grandpa.actions.pc_control._execute_open_folder"
 )
 def test_voice_confirm_token_cannot_be_reused(monkeypatch, voice_client, tmp_path):
     monkeypatch.setattr(local_actions.sys, "platform", "win32")
@@ -592,7 +598,7 @@ def test_voice_command_blocked_command_returns_blocked(voice_client):
 
 def test_voice_command_reminder_creates_reminder(monkeypatch, voice_client):
     monkeypatch.setattr(
-        "grandpa.reminder_parser.default_reminder_timezone",
+        "grandpa.actions.reminder_parser.default_reminder_timezone",
         lambda: UTC,
     )
 
@@ -1187,7 +1193,7 @@ def test_voice_command_updates_active_conversation_mode(voice_client):
 
 
 def test_voice_command_does_not_update_expired_conversation_mode(voice_client):
-    from grandpa.voice.conversation_mode import ConversationModeSession
+    from grandpa.interface.voice.conversation_mode import ConversationModeSession
 
     expired = ConversationModeSession(timeout_seconds=1)
     expired.start()
@@ -1239,7 +1245,7 @@ def test_voice_api_unrelated_runtime_error_is_not_mislabeled(monkeypatch):
         def capture(self, **_kwargs):
             raise RuntimeError("unexpected bug")
 
-    monkeypatch.setattr("grandpa.voice.get_voice_runtime", lambda: BuggyRuntime())
+    monkeypatch.setattr("grandpa.interface.voice.get_voice_runtime", lambda: BuggyRuntime())
     app = FastAPI()
     app.include_router(voice_router)
     client = TestClient(app, raise_server_exceptions=False)

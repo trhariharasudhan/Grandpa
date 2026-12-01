@@ -7,14 +7,14 @@ from pathlib import Path
 
 import pytest
 
-from grandpa.core.types import TelemetryRecord
-from grandpa.telemetry.aggregator import (
+from grandpa.platform.core.types import TelemetryRecord
+from grandpa.platform.telemetry.aggregator import (
     AggregatedStats,
     EngineStats,
     ModelStats,
     TelemetryAggregator,
 )
-from grandpa.telemetry.store import TelemetryStore
+from grandpa.platform.telemetry.store import TelemetryStore
 
 
 def _make_record(

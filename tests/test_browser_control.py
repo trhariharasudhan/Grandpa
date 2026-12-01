@@ -7,13 +7,13 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from grandpa.browser_control import (
+from grandpa.actions.browser_control import (
     BrowserContextStore,
     execute_browser_action,
     extract_dom_snapshot,
     get_visible_browser_context,
 )
-from grandpa.server.routes import router
+from grandpa.platform.server.routes import router
 
 
 @pytest.fixture(autouse=True)
@@ -48,9 +48,9 @@ def test_visible_context_uses_explicit_local_dom_payload(monkeypatch):
         "headings": ["Welcome"],
         "visible_text": "Welcome. This page explains safe browser context.",
     }
-    monkeypatch.setattr("grandpa.browser_control.sys.platform", "win32")
+    monkeypatch.setattr("grandpa.actions.browser_control.sys.platform", "win32")
     monkeypatch.setattr(
-        "grandpa.browser_control._active_window_title",
+        "grandpa.actions.browser_control._active_window_title",
         lambda: "Example Page - Google Chrome",
     )
     monkeypatch.setenv("GRANDPA_BROWSER_CONTEXT_JSON", json.dumps(payload))
@@ -65,9 +65,9 @@ def test_visible_context_uses_explicit_local_dom_payload(monkeypatch):
 
 
 def test_visible_context_requires_visible_browser(monkeypatch):
-    monkeypatch.setattr("grandpa.browser_control.sys.platform", "win32")
+    monkeypatch.setattr("grandpa.actions.browser_control.sys.platform", "win32")
     monkeypatch.setattr(
-        "grandpa.browser_control._active_window_title", lambda: "Notes - Notepad"
+        "grandpa.actions.browser_control._active_window_title", lambda: "Notes - Notepad"
     )
 
     context = get_visible_browser_context()
@@ -77,13 +77,13 @@ def test_visible_context_requires_visible_browser(monkeypatch):
 
 
 def test_background_browser_is_not_used_when_notepad_is_foreground(monkeypatch):
-    monkeypatch.setattr("grandpa.browser_control.sys.platform", "win32")
+    monkeypatch.setattr("grandpa.actions.browser_control.sys.platform", "win32")
     monkeypatch.setattr(
-        "grandpa.browser_control._active_window_title", lambda: "Notes - Notepad"
+        "grandpa.actions.browser_control._active_window_title", lambda: "Notes - Notepad"
     )
     process_lookup = MagicMock(return_value="chrome.exe")
     monkeypatch.setattr(
-        "grandpa.browser_control._get_process_name_for_hwnd", process_lookup
+        "grandpa.actions.browser_control._get_process_name_for_hwnd", process_lookup
     )
 
     context = get_visible_browser_context()
@@ -93,17 +93,17 @@ def test_background_browser_is_not_used_when_notepad_is_foreground(monkeypatch):
 
 
 def test_foreground_browser_process_is_used_when_title_is_empty(monkeypatch):
-    monkeypatch.setattr("grandpa.browser_control.sys.platform", "win32")
-    monkeypatch.setattr("grandpa.browser_control._active_window_title", lambda: "")
+    monkeypatch.setattr("grandpa.actions.browser_control.sys.platform", "win32")
+    monkeypatch.setattr("grandpa.actions.browser_control._active_window_title", lambda: "")
     monkeypatch.setattr(
-        "grandpa.windows_window_control._get_foreground_window", lambda: 123
+        "grandpa.actions.windows_window_control._get_foreground_window", lambda: 123
     )
     monkeypatch.setattr(
-        "grandpa.windows_window_control._get_window_title",
+        "grandpa.actions.windows_window_control._get_window_title",
         lambda _hwnd: "Chrome application",
     )
     monkeypatch.setattr(
-        "grandpa.browser_control._get_process_name_for_hwnd", lambda _hwnd: "chrome.exe"
+        "grandpa.actions.browser_control._get_process_name_for_hwnd", lambda _hwnd: "chrome.exe"
     )
 
     context = get_visible_browser_context()
@@ -113,9 +113,9 @@ def test_foreground_browser_process_is_used_when_title_is_empty(monkeypatch):
 
 
 def test_summary_requires_dom_text(monkeypatch):
-    monkeypatch.setattr("grandpa.browser_control.sys.platform", "win32")
+    monkeypatch.setattr("grandpa.actions.browser_control.sys.platform", "win32")
     monkeypatch.setattr(
-        "grandpa.browser_control._active_window_title",
+        "grandpa.actions.browser_control._active_window_title",
         lambda: "Example - Google Chrome",
     )
     monkeypatch.delenv("GRANDPA_BROWSER_CONTEXT_JSON", raising=False)
@@ -127,9 +127,9 @@ def test_summary_requires_dom_text(monkeypatch):
 
 
 def test_summary_uses_visible_text(monkeypatch):
-    monkeypatch.setattr("grandpa.browser_control.sys.platform", "win32")
+    monkeypatch.setattr("grandpa.actions.browser_control.sys.platform", "win32")
     monkeypatch.setattr(
-        "grandpa.browser_control._active_window_title",
+        "grandpa.actions.browser_control._active_window_title",
         lambda: "Example - Google Chrome",
     )
     monkeypatch.setenv(
@@ -176,9 +176,9 @@ def test_browser_context_store_records_recent_activity(tmp_path):
 
 
 def test_browser_diagnostics_reports_visible_context(monkeypatch):
-    monkeypatch.setattr("grandpa.browser_control.sys.platform", "win32")
+    monkeypatch.setattr("grandpa.actions.browser_control.sys.platform", "win32")
     monkeypatch.setattr(
-        "grandpa.browser_control._active_window_title", lambda: "Docs - Google Chrome"
+        "grandpa.actions.browser_control._active_window_title", lambda: "Docs - Google Chrome"
     )
     monkeypatch.setenv(
         "GRANDPA_BROWSER_CONTEXT_JSON",
@@ -203,9 +203,9 @@ def test_browser_diagnostics_reports_visible_context(monkeypatch):
 
 
 def test_visible_context_redacts_sensitive_values(monkeypatch):
-    monkeypatch.setattr("grandpa.browser_control.sys.platform", "win32")
+    monkeypatch.setattr("grandpa.actions.browser_control.sys.platform", "win32")
     monkeypatch.setattr(
-        "grandpa.browser_control._active_window_title",
+        "grandpa.actions.browser_control._active_window_title",
         lambda: "Checkout - Google Chrome",
     )
     monkeypatch.setenv(
@@ -236,9 +236,9 @@ def test_visible_context_redacts_sensitive_values(monkeypatch):
 
 
 def test_summary_uses_explicit_visible_context(monkeypatch):
-    monkeypatch.setattr("grandpa.browser_control.sys.platform", "win32")
+    monkeypatch.setattr("grandpa.actions.browser_control.sys.platform", "win32")
     monkeypatch.setattr(
-        "grandpa.browser_control._active_window_title",
+        "grandpa.actions.browser_control._active_window_title",
         lambda: "Grandpa Docs - Google Chrome",
     )
     monkeypatch.setenv(
@@ -259,9 +259,9 @@ def test_summary_uses_explicit_visible_context(monkeypatch):
 
 
 def test_links_and_buttons_use_visible_context(monkeypatch):
-    monkeypatch.setattr("grandpa.browser_control.sys.platform", "win32")
+    monkeypatch.setattr("grandpa.actions.browser_control.sys.platform", "win32")
     monkeypatch.setattr(
-        "grandpa.browser_control._active_window_title",
+        "grandpa.actions.browser_control._active_window_title",
         lambda: "Grandpa Docs - Google Chrome",
     )
     monkeypatch.setenv(
@@ -286,7 +286,7 @@ def test_links_and_buttons_use_visible_context(monkeypatch):
 
 
 def test_missing_visible_context_fallback(monkeypatch):
-    monkeypatch.setattr("grandpa.browser_control.sys.platform", "linux")
+    monkeypatch.setattr("grandpa.actions.browser_control.sys.platform", "linux")
 
     result = execute_browser_action("summary", "visible")
 
@@ -295,9 +295,9 @@ def test_missing_visible_context_fallback(monkeypatch):
 
 
 def test_browser_context_route_uses_local_visible_context(monkeypatch):
-    monkeypatch.setattr("grandpa.browser_control.sys.platform", "win32")
+    monkeypatch.setattr("grandpa.actions.browser_control.sys.platform", "win32")
     monkeypatch.setattr(
-        "grandpa.browser_control._active_window_title",
+        "grandpa.actions.browser_control._active_window_title",
         lambda: "Route Page - Microsoft Edge",
     )
     monkeypatch.setenv(

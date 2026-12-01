@@ -17,8 +17,12 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from grandpa.cli import doctor_cmd
-from grandpa.cli.doctor_cmd import _active_launcher, _check_launcher, _probe_executable
+from grandpa.interface.cli import doctor_cmd
+from grandpa.interface.cli.doctor_cmd import (
+    _active_launcher,
+    _check_launcher,
+    _probe_executable,
+)
 
 REPO = Path(__file__).resolve().parents[2]
 REPO_CMD = REPO / "grandpa.cmd"

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from grandpa.app import manage
+from grandpa.interface.app import manage
 
 
 class MemoryStore:
@@ -35,7 +35,7 @@ def _home(tmp_path, monkeypatch):
     monkeypatch.setenv("GRANDPA_MCP_CONFIG", str(tmp_path / "mcp.toml"))
     backend = MemoryStore()
     monkeypatch.setattr(
-        "grandpa.security.secret_store.default_backend", lambda: backend
+        "grandpa.platform.security.secret_store.default_backend", lambda: backend
     )
     return backend
 
@@ -104,7 +104,7 @@ def test_a_connector_keeps_its_key_out_of_the_file(tmp_path, _home) -> None:
     assert server["env"] == ["GITHUB_PERSONAL_ACCESS_TOKEN"]
 
     # the key reaches the server's environment only when it starts
-    from grandpa.mcp.servers import load_settings, server_environment
+    from grandpa.platform.mcp.servers import load_settings, server_environment
 
     env = server_environment(load_settings().servers["github"])
     assert env["GITHUB_PERSONAL_ACCESS_TOKEN"] == "ghp_secret"
@@ -126,7 +126,7 @@ def test_a_missing_key_stops_the_server_with_a_clear_message(tmp_path) -> None:
         '[servers.gh]\ncommand = "npx"\nenv = { TOKEN = "secret:mcp.gh.TOKEN" }\n',
         encoding="utf-8",
     )
-    from grandpa.mcp.servers import load_settings, server_environment
+    from grandpa.platform.mcp.servers import load_settings, server_environment
 
     with pytest.raises(RuntimeError, match="missing"):
         server_environment(load_settings().servers["gh"])
@@ -144,7 +144,7 @@ def test_a_provider_key_goes_to_the_secret_store(tmp_path, _home) -> None:
     groq = status["providers"][0]
     assert groq["has_key"] is True and "api_key" not in groq  # the key never comes back
 
-    from grandpa.engine.cloud import client_for, cloud_model_names
+    from grandpa.brain.engine.cloud import client_for, cloud_model_names
 
     assert cloud_model_names() == ["@groq/llama-3.3-70b-versatile"]
     client, name = client_for("@groq/llama-3.3-70b-versatile")

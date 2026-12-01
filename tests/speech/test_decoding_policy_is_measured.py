@@ -24,8 +24,8 @@ from __future__ import annotations
 
 import pytest
 
-from grandpa.speech.faster_whisper import build_transcription_options
-from grandpa.speech.vocabulary import build_initial_prompt
+from grandpa.interface.speech.faster_whisper import build_transcription_options
+from grandpa.interface.speech.vocabulary import build_initial_prompt
 
 pytestmark = pytest.mark.core
 
@@ -146,8 +146,8 @@ def test_the_default_model_is_base_en_not_the_multilingual_base() -> None:
     better still (0.087) but costs 2.85x latency and is recommended in the
     documentation rather than imposed.
     """
-    from grandpa.core.config import SpeechConfig
-    from grandpa.voice.config import load_voice_assistant_config
+    from grandpa.interface.voice.config import load_voice_assistant_config
+    from grandpa.platform.core.config import SpeechConfig
 
     assert SpeechConfig().model == "base.en"
     assert load_voice_assistant_config().stt_model == "base.en"
@@ -160,14 +160,14 @@ def test_small_en_is_not_imposed_as_the_default() -> None:
     synthetic corpus reproduced, so recommending it with the numbers is
     supportable and changing what everyone loads is not.
     """
-    from grandpa.voice.config import load_voice_assistant_config
+    from grandpa.interface.voice.config import load_voice_assistant_config
 
     assert load_voice_assistant_config().stt_model != "small.en"
 
 
 def test_a_non_english_language_does_not_get_an_english_only_model() -> None:
     """An .en model cannot transcribe French at all, whatever was configured."""
-    from grandpa.voice.config import load_voice_assistant_config
+    from grandpa.interface.voice.config import load_voice_assistant_config
 
     assert load_voice_assistant_config(language="fr").stt_model == "base"
     assert (
@@ -177,14 +177,14 @@ def test_a_non_english_language_does_not_get_an_english_only_model() -> None:
 
 
 def test_english_variants_keep_the_english_only_model() -> None:
-    from grandpa.voice.config import load_voice_assistant_config
+    from grandpa.interface.voice.config import load_voice_assistant_config
 
     for code in ("en", "en-GB", "EN", "en-US"):
         assert load_voice_assistant_config(language=code).stt_model == "base.en", code
 
 
 def test_an_explicit_multilingual_model_is_left_alone() -> None:
-    from grandpa.voice.config import load_voice_assistant_config
+    from grandpa.interface.voice.config import load_voice_assistant_config
 
     assert load_voice_assistant_config(model="base").stt_model == "base"
     assert load_voice_assistant_config(model="small").stt_model == "small"
@@ -194,12 +194,12 @@ def test_the_model_can_be_changed_without_editing_code() -> None:
     """Three routes, because the measured fix is a model choice."""
     import inspect
 
-    from grandpa.voice import config as voice_config
+    from grandpa.interface.voice import config as voice_config
 
     source = inspect.getsource(voice_config.load_voice_assistant_config)
     assert "GRANDPA_VOICE_STT_MODEL" in source
     # The --model flag, on the commands where accuracy is judged.
-    from grandpa.cli.voice_cmd import voice
+    from grandpa.interface.cli.voice_cmd import voice
 
     for command in ("accuracy-test", "push-to-talk"):
         names = {

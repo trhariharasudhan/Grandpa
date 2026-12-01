@@ -6,7 +6,8 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from grandpa.memory.intelligence import (
+from grandpa.brain.planner.engine import analyze_request
+from grandpa.memory.core.intelligence import (
     build_relationship_graph,
     calculate_memory_relevance,
     cluster_memory_topics,
@@ -15,10 +16,9 @@ from grandpa.memory.intelligence import (
     score_memory_importance,
     summarize_memory_profile,
 )
-from grandpa.memory_context import MemoryStore, handle_memory_command
-from grandpa.planner.engine import analyze_request
-from grandpa.server.routes import router
-from grandpa.skills.registry import (
+from grandpa.memory.memory_context import MemoryStore, handle_memory_command
+from grandpa.platform.server.routes import router
+from grandpa.skills.runtime.registry import (
     clear_skills,
     ensure_default_skills_registered,
     execute_skill,
@@ -80,7 +80,7 @@ def test_ranked_context_and_profile(tmp_path: Path) -> None:
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.memory_context.execute_memory_action"
+    reason="reaches the real grandpa.memory.memory_context.execute_memory_action"
 )
 def test_memory_commands_use_intelligence(tmp_path: Path) -> None:
     store = _store(tmp_path)
@@ -104,7 +104,7 @@ def test_planner_uses_memory_intelligence(tmp_path: Path, monkeypatch) -> None:
         )
 
     monkeypatch.setattr(
-        "grandpa.memory.intelligence.ranked_memory_context", fake_ranked
+        "grandpa.memory.core.intelligence.ranked_memory_context", fake_ranked
     )
 
     analysis = analyze_request("research Python tutorials and summarize them")
@@ -115,7 +115,7 @@ def test_planner_uses_memory_intelligence(tmp_path: Path, monkeypatch) -> None:
 
 def test_memory_skills(tmp_path: Path, monkeypatch) -> None:
     store = _store(tmp_path)
-    monkeypatch.setattr("grandpa.memory_context.MemoryStore", lambda: store)
+    monkeypatch.setattr("grandpa.memory.memory_context.MemoryStore", lambda: store)
     clear_skills()
     ensure_default_skills_registered()
 
@@ -130,7 +130,7 @@ def test_memory_skills(tmp_path: Path, monkeypatch) -> None:
 
 def test_memory_intelligence_api(tmp_path: Path, monkeypatch) -> None:
     store = _store(tmp_path)
-    monkeypatch.setattr("grandpa.memory_context.MemoryStore", lambda: store)
+    monkeypatch.setattr("grandpa.memory.memory_context.MemoryStore", lambda: store)
     app = FastAPI()
     app.include_router(router)
     client = TestClient(app)

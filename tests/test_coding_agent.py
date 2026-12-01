@@ -5,13 +5,13 @@ import json
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from grandpa.coding.architecture_analysis import analyze_architecture
-from grandpa.coding.dependency_analysis import analyze_dependencies
-from grandpa.coding.diagnostics import coding_diagnostics
-from grandpa.coding.project_scanner import detect_project, scan_projects
-from grandpa.coding.repository_analysis import analyze_repository
-from grandpa.server.api_routes import coding_router
-from grandpa.skills.registry import (
+from grandpa.brain.coding.architecture_analysis import analyze_architecture
+from grandpa.brain.coding.dependency_analysis import analyze_dependencies
+from grandpa.brain.coding.diagnostics import coding_diagnostics
+from grandpa.brain.coding.project_scanner import detect_project, scan_projects
+from grandpa.brain.coding.repository_analysis import analyze_repository
+from grandpa.platform.server.api_routes import coding_router
+from grandpa.skills.runtime.registry import (
     ensure_default_skills_registered,
     execute_skill,
     get_skill,

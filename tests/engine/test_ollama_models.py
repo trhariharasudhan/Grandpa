@@ -8,10 +8,10 @@ import httpx
 import pytest
 import respx
 
-from grandpa.core.registry import EngineRegistry
-from grandpa.core.types import Message, Role
-from grandpa.engine._base import EngineConnectionError
-from grandpa.engine.ollama import OllamaEngine
+from grandpa.brain.engine._base import EngineConnectionError
+from grandpa.brain.engine.ollama import OllamaEngine
+from grandpa.platform.core.registry import EngineRegistry
+from grandpa.platform.core.types import Message, Role
 
 OLLAMA_HOST = "http://testhost:11434"
 NEW_MODELS = ["gpt-oss:120b", "qwen3:8b", "glm-4.7-flash", "trinity-mini"]

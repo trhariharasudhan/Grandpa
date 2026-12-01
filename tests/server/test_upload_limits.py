@@ -5,7 +5,7 @@ from __future__ import annotations
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from grandpa.server.upload_router import (
+from grandpa.platform.server.upload_router import (
     _MAX_PASTE_CHARS,
     _MAX_UPLOAD_BYTES,
     _MAX_UPLOAD_FILES,

@@ -26,7 +26,7 @@ Grandpa looks for plugins in:
   you, and event handlers (which run in the background) have nobody to ask, so
   anything needing a yes is refused there.
 - **The code check.** Before loading, Grandpa reads the plugin's code and
-  refuses it if it imports Grandpa's internals (anything but `grandpa.plugins`),
+  refuses it if it imports Grandpa's internals (anything but `grandpa.platform.plugins`),
   uses `eval`/`exec`/dynamic imports or hidden `__dunder__` attributes, or uses
   processes, the network or file deletion without the matching permission.
   This check is best-effort: plugin code runs inside Grandpa's process, so
@@ -84,7 +84,7 @@ greeting = "Hello"
 Every function gets `ctx` first, then the tool's parameters:
 
 ```python
-from grandpa.plugins import ActionResult
+from grandpa.platform.plugins import ActionResult
 
 def greet(ctx, name):
     return f"{ctx.config['greeting']}, {name}!"

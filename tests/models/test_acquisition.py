@@ -11,21 +11,23 @@ import pytest
 import respx
 from click.testing import CliRunner
 
-from grandpa.cli.model import model  # `grandpa models` is an alias of this group
-from grandpa.core.registry import ModelRegistry
-from grandpa.core.types import ModelSpec
-from grandpa.models.manager import NativeModelManager, discover_native_models
-from grandpa.models.security import (
+from grandpa.brain.models.manager import NativeModelManager, discover_native_models
+from grandpa.brain.models.security import (
     ChecksumMismatchError,
     ModelSecurityError,
     validate_gguf_filename,
     validate_safe_destination_path,
     verify_sha256,
 )
-from grandpa.models.source import (
+from grandpa.brain.models.source import (
     HuggingFaceModelSource,
     ResolvedModelArtifact,
 )
+from grandpa.interface.cli.model import (
+    model,  # `grandpa models` is an alias of this group
+)
+from grandpa.platform.core.registry import ModelRegistry
+from grandpa.platform.core.types import ModelSpec
 
 
 class TestModelSecurity:
@@ -282,7 +284,7 @@ class TestCLIModelAcquisition:
         download_url = "https://huggingface.co/test/repo/resolve/main/model.gguf"
         respx.get(download_url).respond(status_code=200, content=content)
 
-        monkeypatch.setattr("grandpa.core.config.DEFAULT_CONFIG_DIR", tmp_path)
+        monkeypatch.setattr("grandpa.platform.core.config.DEFAULT_CONFIG_DIR", tmp_path)
 
         result = self.runner.invoke(
             model,
@@ -305,7 +307,7 @@ class TestCLIModelAcquisition:
         gguf_file = models_dir / "target-model.gguf"
         gguf_file.write_bytes(b"GGUF")
 
-        monkeypatch.setattr("grandpa.core.config.DEFAULT_CONFIG_DIR", tmp_path)
+        monkeypatch.setattr("grandpa.platform.core.config.DEFAULT_CONFIG_DIR", tmp_path)
 
         result = self.runner.invoke(
             model,

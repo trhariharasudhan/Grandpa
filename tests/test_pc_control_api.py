@@ -7,8 +7,8 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from grandpa import pc_control
-from grandpa.server.routes import router
+from grandpa.actions import pc_control
+from grandpa.platform.server.routes import router
 
 
 @pytest.fixture(autouse=True)
@@ -91,7 +91,7 @@ def test_local_action_endpoint_approval_reject_flow(client: TestClient, tmp_path
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.files.executor.FileExecutor.execute"
+    reason="reaches the real grandpa.actions.files.executor.FileExecutor.execute"
 )
 def test_local_action_endpoint_approval_execute_flow(
     client: TestClient, tmp_path: Path
@@ -144,7 +144,7 @@ def test_local_action_endpoint_emergency_stop_cancels_pending(
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.desktop.control.clipboard.ClipboardControlService.execute"
+    reason="reaches the real grandpa.actions.desktop.control.clipboard.ClipboardControlService.execute"
 )
 def test_local_action_audit_endpoint_returns_redacted_entries(
     client: TestClient, monkeypatch

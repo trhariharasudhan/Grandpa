@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import pytest
 
-from grandpa.core.registry import ModelRegistry
-from grandpa.core.types import ModelSpec, Quantization
+from grandpa.platform.core.registry import ModelRegistry
+from grandpa.platform.core.types import ModelSpec, Quantization
 
 
 @pytest.fixture(autouse=True)

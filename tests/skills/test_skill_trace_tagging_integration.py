@@ -13,12 +13,12 @@ from __future__ import annotations
 
 import json
 
-from grandpa.core.events import EventBus
-from grandpa.core.types import StepType, ToolCall, ToolResult
-from grandpa.skills.executor import SkillExecutor
-from grandpa.skills.tool_adapter import SkillTool
-from grandpa.skills.types import SkillManifest
-from grandpa.tools._stubs import BaseTool, ToolExecutor, ToolSpec
+from grandpa.actions.tools._stubs import BaseTool, ToolExecutor, ToolSpec
+from grandpa.platform.core.events import EventBus
+from grandpa.platform.core.types import StepType, ToolCall, ToolResult
+from grandpa.skills.runtime.executor import SkillExecutor
+from grandpa.skills.runtime.tool_adapter import SkillTool
+from grandpa.skills.runtime.types import SkillManifest
 
 
 class TestSkillTraceTaggingEndToEnd:
@@ -33,7 +33,7 @@ class TestSkillTraceTaggingEndToEnd:
             nonlocal captured_metadata
             captured_metadata = event.data.get("metadata", {})
 
-        from grandpa.core.events import EventType
+        from grandpa.platform.core.events import EventType
 
         bus.subscribe(EventType.TOOL_CALL_END, _on_tool_end)
 
@@ -61,7 +61,7 @@ class TestSkillTraceTaggingEndToEnd:
 
     def test_trace_collector_writes_metadata_to_step(self) -> None:
         """A real TraceCollector populates TraceStep.metadata from the event."""
-        from grandpa.traces.collector import TraceCollector
+        from grandpa.platform.traces.collector import TraceCollector
 
         bus = EventBus(record_history=True)
 
@@ -81,7 +81,7 @@ class TestSkillTraceTaggingEndToEnd:
             agent_id = "stub"
 
             def run(self, query, context=None, **kwargs):
-                from grandpa.agents._stubs import AgentResult
+                from grandpa.brain.agents._stubs import AgentResult
 
                 tool_executor.execute(
                     ToolCall(
@@ -147,7 +147,7 @@ class TestEventMetadataIsJsonSafe:
     """
 
     def test_event_metadata_excludes_non_json_objects(self):
-        from grandpa.core.events import EventType
+        from grandpa.platform.core.events import EventType
 
         bus = EventBus(record_history=True)
         captured: dict = {}
@@ -180,7 +180,7 @@ class TestEventMetadataIsJsonSafe:
 
     def test_skill_metadata_still_present_after_filtering(self):
         """The JSON-safe filter must NOT drop legitimate skill metadata."""
-        from grandpa.core.events import EventType
+        from grandpa.platform.core.events import EventType
 
         bus = EventBus(record_history=True)
         captured: dict = {}

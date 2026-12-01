@@ -114,7 +114,7 @@ def _script_targets(command: str) -> list[str]:
 
     Nothing when the command is ``python -m something``: then the positional
     arguments belong to that module, not to python. ``python -m ruff check
-    src/grandpa/tools/_stubs.py`` lints a file, and an earlier version of this
+    src/grandpa/actions/tools/_stubs.py`` lints a file, and an earlier version of this
     read it as running one -- the third false positive this hook produced, and
     the third reason it now knows the difference between a path and a program.
     """

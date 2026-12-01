@@ -21,7 +21,7 @@ action; here, they cannot name the privilege.
 
 from __future__ import annotations
 
-from grandpa.skills.executor import (
+from grandpa.skills.runtime.executor import (
     PRIVILEGE_ARGUMENTS,
     _without_privilege_arguments,
 )
@@ -45,7 +45,7 @@ def test_a_stored_step_cannot_turn_read_only_off() -> None:
 
 def test_the_forced_value_is_what_db_query_then_refuses() -> None:
     """End to end: the forcing is only useful if the tool acts on it."""
-    from grandpa.tools.db_query import DatabaseQueryTool
+    from grandpa.actions.tools.db_query import DatabaseQueryTool
 
     cleaned = _without_privilege_arguments("db_query", DESTRUCTIVE)
     result = DatabaseQueryTool().execute(**cleaned)
@@ -59,7 +59,7 @@ def test_an_interactive_caller_is_not_governed_by_this() -> None:
     assert PRIVILEGE_ARGUMENTS["db_query"] == {"read_only": True}
     # Nothing here touches DatabaseQueryTool's own signature: a caller that is
     # present can still pass read_only=False, and db_query will honour it.
-    from grandpa.tools.db_query import DatabaseQueryTool
+    from grandpa.actions.tools.db_query import DatabaseQueryTool
 
     spec = DatabaseQueryTool().spec
     assert "read_only" in spec.parameters["properties"]
@@ -86,7 +86,7 @@ def test_the_executor_applies_it_to_every_step() -> None:
     """
     import inspect
 
-    from grandpa.skills.executor import SkillExecutor
+    from grandpa.skills.runtime.executor import SkillExecutor
 
     source = inspect.getsource(SkillExecutor.run)
 

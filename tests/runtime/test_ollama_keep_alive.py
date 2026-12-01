@@ -11,12 +11,12 @@ from __future__ import annotations
 import pytest
 from rich.console import Console
 
-from grandpa.core.config import GrandpaConfig
-from grandpa.runtime.ollama_adapter import (
+from grandpa.brain.runtime.ollama_adapter import (
     DEFAULT_KEEP_ALIVE,
     OllamaBackendAdapter,
     resolve_keep_alive,
 )
+from grandpa.platform.core.config import GrandpaConfig
 
 
 @pytest.fixture(autouse=True)
@@ -40,7 +40,7 @@ def test_precedence_is_env_then_caller_then_default(
 
 
 def test_the_config_field_reaches_the_adapter() -> None:
-    from grandpa.engine._discovery import _make_engine
+    from grandpa.brain.engine._discovery import _make_engine
 
     config = GrandpaConfig()
     config.engine.ollama.keep_alive = "45m"
@@ -49,7 +49,7 @@ def test_the_config_field_reaches_the_adapter() -> None:
 
 
 def test_an_empty_config_value_means_the_default() -> None:
-    from grandpa.engine._discovery import _make_engine
+    from grandpa.brain.engine._discovery import _make_engine
 
     config = GrandpaConfig()
     assert config.engine.ollama.keep_alive == ""
@@ -133,7 +133,7 @@ def _tools(count: int) -> list[dict]:
 
 
 def test_a_cold_model_is_announced(capsys: pytest.CaptureFixture) -> None:
-    from grandpa.cli._tool_loop import warn_if_cold
+    from grandpa.interface.cli._tool_loop import warn_if_cold
 
     warned = warn_if_cold(
         Console(force_terminal=False), _Engine([]), "grandpa-brain:latest", _tools(50)
@@ -148,7 +148,7 @@ def test_a_cold_model_is_announced(capsys: pytest.CaptureFixture) -> None:
 
 
 def test_a_loaded_model_says_nothing(capsys: pytest.CaptureFixture) -> None:
-    from grandpa.cli._tool_loop import warn_if_cold
+    from grandpa.interface.cli._tool_loop import warn_if_cold
 
     warned = warn_if_cold(
         Console(force_terminal=False),
@@ -163,7 +163,7 @@ def test_a_loaded_model_says_nothing(capsys: pytest.CaptureFixture) -> None:
 
 def test_a_backend_that_cannot_be_probed_says_nothing() -> None:
     """The notice is a courtesy, never a failure."""
-    from grandpa.cli._tool_loop import warn_if_cold
+    from grandpa.interface.cli._tool_loop import warn_if_cold
 
     assert warn_if_cold(Console(), object(), "m", _tools(5)) is False
 
@@ -172,7 +172,7 @@ def test_the_estimate_grows_with_the_catalogue(
     capsys: pytest.CaptureFixture,
 ) -> None:
     """The point being made: the wait is the tool definitions, not the model."""
-    from grandpa.cli._tool_loop import warn_if_cold
+    from grandpa.interface.cli._tool_loop import warn_if_cold
 
     warn_if_cold(Console(force_terminal=False), _Engine([]), "m", _tools(10))
     small = capsys.readouterr().out

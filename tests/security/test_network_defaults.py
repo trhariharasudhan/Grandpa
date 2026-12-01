@@ -11,19 +11,19 @@ class TestServerConfigDefaults:
     """ServerConfig should bind to loopback by default."""
 
     def test_default_host_is_loopback(self) -> None:
-        from grandpa.core.config import ServerConfig
+        from grandpa.platform.core.config import ServerConfig
 
         cfg = ServerConfig()
         assert cfg.host == "127.0.0.1"
 
     def test_default_port_unchanged(self) -> None:
-        from grandpa.core.config import ServerConfig
+        from grandpa.platform.core.config import ServerConfig
 
         cfg = ServerConfig()
         assert cfg.port == 8000
 
     def test_cors_origins_default(self) -> None:
-        from grandpa.core.config import ServerConfig
+        from grandpa.platform.core.config import ServerConfig
 
         cfg = ServerConfig()
         assert isinstance(cfg.cors_origins, list)
@@ -35,7 +35,7 @@ class TestSecurityConfigDefaults:
     """SecurityConfig should default to redact mode with rate limiting."""
 
     def test_default_mode_is_redact(self) -> None:
-        from grandpa.core.config import SecurityConfig
+        from grandpa.platform.core.config import SecurityConfig
 
         cfg = SecurityConfig()
         assert cfg.mode == "redact"
@@ -46,7 +46,7 @@ class TestSecurityConfigDefaults:
         They are gone rather than left looking configurable; a config still
         setting one gets a warning instead of a silent no-op.
         """
-        from grandpa.core.config import REMOVED_CONFIG_KEYS, SecurityConfig
+        from grandpa.platform.core.config import REMOVED_CONFIG_KEYS, SecurityConfig
 
         cfg = SecurityConfig()
         for name in (
@@ -60,7 +60,7 @@ class TestSecurityConfigDefaults:
             assert f"security.{name}" in REMOVED_CONFIG_KEYS
 
     def test_profile_default_empty(self) -> None:
-        from grandpa.core.config import SecurityConfig
+        from grandpa.platform.core.config import SecurityConfig
 
         cfg = SecurityConfig()
         assert cfg.profile == ""
@@ -85,7 +85,7 @@ class TestNonLoopbackAuthEnforcement:
 
     def test_non_loopback_requires_key(self) -> None:
         starlette = pytest.importorskip("starlette")  # noqa: F841
-        from grandpa.server.auth_middleware import check_bind_safety
+        from grandpa.platform.server.auth_middleware import check_bind_safety
 
         try:
             check_bind_safety("0.0.0.0", api_key="")
@@ -95,7 +95,7 @@ class TestNonLoopbackAuthEnforcement:
 
     def test_non_loopback_with_key_ok(self) -> None:
         starlette = pytest.importorskip("starlette")  # noqa: F841
-        from grandpa.server.auth_middleware import check_bind_safety
+        from grandpa.platform.server.auth_middleware import check_bind_safety
 
         check_bind_safety("0.0.0.0", api_key="oj_sk_test123")
 
@@ -109,7 +109,7 @@ class TestCORSConfiguration:
 
         from fastapi.testclient import TestClient
 
-        from grandpa.server.app import create_app
+        from grandpa.platform.server.app import create_app
 
         mock_engine = MagicMock()
         mock_engine.health.return_value = True
@@ -149,7 +149,7 @@ class TestCORSConfiguration:
 
         from fastapi.testclient import TestClient
 
-        from grandpa.server.app import create_app
+        from grandpa.platform.server.app import create_app
 
         mock_engine = MagicMock()
         mock_engine.health.return_value = True

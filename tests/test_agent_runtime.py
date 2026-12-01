@@ -8,17 +8,17 @@ from pathlib import Path
 import click.testing
 import pytest
 
-from grandpa.agent.context import build_context, classify_intent
-from grandpa.agent.executor import AgentExecutor
-from grandpa.agent.models import (
+from grandpa.brain.agent.context import build_context, classify_intent
+from grandpa.brain.agent.executor import AgentExecutor
+from grandpa.brain.agent.models import (
     AgentGoal,
     AgentIntent,
     AgentStep,
     StepStatus,
 )
-from grandpa.agent.verifier import StepVerifier
-from grandpa.cli.agent_run_cmd import agent_group
-from grandpa.memory.service import MemoryService
+from grandpa.brain.agent.verifier import StepVerifier
+from grandpa.interface.cli.agent_run_cmd import agent_group
+from grandpa.memory.core.service import MemoryService
 
 
 @pytest.fixture(autouse=True)

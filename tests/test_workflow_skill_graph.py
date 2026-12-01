@@ -4,8 +4,8 @@ import json
 import sqlite3
 import time
 
-from grandpa import smart_automation
-from grandpa.skills.runtime import SkillResult
+from grandpa.actions import smart_automation
+from grandpa.skills.runtime.runtime import SkillResult
 
 
 def test_old_raw_workflow_still_loads_and_safe_step_converts(tmp_path):
@@ -67,7 +67,7 @@ def test_planner_workflow_creates_skill_graph_steps(tmp_path):
 
 
 def test_skill_execution_failure_marks_step_failed_truthfully(tmp_path, monkeypatch):
-    import grandpa.skills.registry as registry
+    import grandpa.skills.runtime.registry as registry
 
     def fail_skill(*_args, **_kwargs):
         return SkillResult(

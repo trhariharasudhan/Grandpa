@@ -9,14 +9,14 @@ class TestProfileExpansion:
     """Profiles should pre-fill security and server config fields."""
 
     def test_personal_profile_sets_redact(self) -> None:
-        from grandpa.core.config import SecurityConfig, apply_security_profile
+        from grandpa.platform.core.config import SecurityConfig, apply_security_profile
 
         cfg = SecurityConfig(profile="personal")
         apply_security_profile(cfg, None)
         assert cfg.mode == "redact"
 
     def test_server_profile_sets_block(self) -> None:
-        from grandpa.core.config import (
+        from grandpa.platform.core.config import (
             SecurityConfig,
             ServerConfig,
             apply_security_profile,
@@ -29,14 +29,14 @@ class TestProfileExpansion:
         assert server_cfg.host == "0.0.0.0"
 
     def test_explicit_override_beats_profile(self) -> None:
-        from grandpa.core.config import SecurityConfig, apply_security_profile
+        from grandpa.platform.core.config import SecurityConfig, apply_security_profile
 
         cfg = SecurityConfig(profile="server", mode="warn")
         apply_security_profile(cfg, None, overrides={"mode"})
         assert cfg.mode == "warn"
 
     def test_empty_profile_is_noop(self) -> None:
-        from grandpa.core.config import SecurityConfig, apply_security_profile
+        from grandpa.platform.core.config import SecurityConfig, apply_security_profile
 
         cfg = SecurityConfig()
         original_mode = cfg.mode
@@ -44,7 +44,7 @@ class TestProfileExpansion:
         assert cfg.mode == original_mode
 
     def test_unknown_profile_raises(self) -> None:
-        from grandpa.core.config import SecurityConfig, apply_security_profile
+        from grandpa.platform.core.config import SecurityConfig, apply_security_profile
 
         cfg = SecurityConfig(profile="nonexistent")
         with pytest.raises(ValueError, match="Unknown security profile"):

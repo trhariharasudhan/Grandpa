@@ -42,7 +42,7 @@ pytest`), `grandpa`, `grandpa chat`, `grandpa orb`, `grandpa app` and
 | A1 | Remove `rust/` and `_rust_bridge.py` (never built, nothing calls it) | Done |
 | A2 | Remove platform-only commands nothing else uses: `serve`, `server`, `start/stop/restart/status`, `registry`, `tool`, `operators`, `vault`, `quickstart`, `self-update`, `scan`, `telemetry`, `sdk.py` | Planned |
 | A3 | Untangle the chat path from `mcp`, `agents`, `learning`, `system`, `traces`, then remove what is left unused | Planned |
-| B  | Move the remaining folders into the six groups above; update imports and tests | Planned |
+| B  | Move the remaining folders into the six groups above; update imports and tests | Done |
 | C  | Rewrite the remaining inherited files that are kept (`core/config.py`, `core/registry.py`, `core/events.py`, `engine/`, `security/`) as Grandpa's own | Planned |
 | D  | When no inherited file is left: update `NOTICE` and `LICENSE` (check with a lawyer first) | Planned |
 | E  | Grandpa's own skills: one format that Grandpa runs and that also guides development work | Planned |

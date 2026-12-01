@@ -1,6 +1,9 @@
 from pathlib import Path
 
-from grandpa.commands.context_resolver import SafeContextResolver, is_protected_path
+from grandpa.interface.commands.context_resolver import (
+    SafeContextResolver,
+    is_protected_path,
+)
 
 
 def test_project_path_resolution(tmp_path: Path) -> None:

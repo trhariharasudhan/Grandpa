@@ -19,8 +19,8 @@ import json
 import pytest
 from click.testing import CliRunner
 
-from grandpa.cli import cli
-from grandpa.memory.recall_test import (
+from grandpa.interface.cli import cli
+from grandpa.memory.core.recall_test import (
     FACTS,
     QUERIES,
     QueryOutcome,
@@ -42,11 +42,11 @@ def _backends_registered():
     test_backend_resolution.py for the same reason; this is a property of
     the suite, not of the command.
     """
-    from grandpa.core.registry import MemoryRegistry
-    from grandpa.tools.storage import load_storage_backends
-    from grandpa.tools.storage.dense import DenseMemory
-    from grandpa.tools.storage.hybrid import HybridMemory
-    from grandpa.tools.storage.sqlite import SQLiteMemory
+    from grandpa.actions.tools.storage import load_storage_backends
+    from grandpa.actions.tools.storage.dense import DenseMemory
+    from grandpa.actions.tools.storage.hybrid import HybridMemory
+    from grandpa.actions.tools.storage.sqlite import SQLiteMemory
+    from grandpa.platform.core.registry import MemoryRegistry
 
     load_storage_backends()
     MemoryRegistry.register_or_replace("sqlite", SQLiteMemory)
@@ -55,8 +55,8 @@ def _backends_registered():
 
 
 def _backend(tmp_path):
-    from grandpa.core.registry import MemoryRegistry
-    from grandpa.tools.storage.sqlite import SQLiteMemory
+    from grandpa.actions.tools.storage.sqlite import SQLiteMemory
+    from grandpa.platform.core.registry import MemoryRegistry
 
     if not MemoryRegistry.contains("sqlite"):
         MemoryRegistry.register_value("sqlite", SQLiteMemory)
@@ -258,7 +258,7 @@ def test_it_does_not_touch_the_real_memory_store(tmp_path, monkeypatch) -> None:
 
     leaked = list(tmp_path.rglob("memory.db"))
     for path in leaked:
-        from grandpa.tools.storage.sqlite import SQLiteMemory
+        from grandpa.actions.tools.storage.sqlite import SQLiteMemory
 
         store = SQLiteMemory(db_path=str(path))
         try:

@@ -4,12 +4,12 @@ from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta
 
-from grandpa.reminders import (
+from grandpa.actions.reminders import (
     NotificationResult,
     ReminderSchedulerService,
     ReminderStore,
 )
-from grandpa.ui.reminder_voice import OrbReminderNotifier
+from grandpa.interface.ui.reminder_voice import OrbReminderNotifier
 
 
 class Controller:
@@ -55,5 +55,5 @@ def test_a_toast_alone_still_counts_and_nothing_at_all_fails() -> None:
 def test_the_orb_starts_the_reminders() -> None:
     from pathlib import Path
 
-    source = Path("src/grandpa/cli/avatar_cmd.py").read_text(encoding="utf-8")
+    source = Path("src/grandpa/interface/cli/avatar_cmd.py").read_text(encoding="utf-8")
     assert "start_reminders(controller)" in source and "reminders.stop(" in source

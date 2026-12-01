@@ -21,7 +21,7 @@ import sys
 import time
 from pathlib import Path
 
-from grandpa.tools.storage.dense import (
+from grandpa.actions.tools.storage.dense import (
     DenseMemory,
     MdChunk,
     chunk_markdown,

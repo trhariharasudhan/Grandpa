@@ -20,7 +20,7 @@ from __future__ import annotations
 
 import pytest
 
-from grandpa.voice.accuracy_stats import (
+from grandpa.interface.voice.accuracy_stats import (
     difference_is_meaningful,
     load_history,
     models_in,
@@ -249,7 +249,7 @@ def test_no_history_reads_as_empty_rather_than_raising(tmp_path) -> None:
 def test_the_history_lives_under_grandpa_home(tmp_path, monkeypatch) -> None:
     monkeypatch.setenv("GRANDPA_HOME", str(tmp_path))
 
-    from grandpa.voice.accuracy_stats import history_path
+    from grandpa.interface.voice.accuracy_stats import history_path
 
     assert history_path().is_relative_to(tmp_path)
 
@@ -273,8 +273,8 @@ def test_a_rate_without_an_interval_prints_compactly() -> None:
 def test_the_report_states_what_the_sample_can_settle(tmp_path, monkeypatch) -> None:
     monkeypatch.setenv("GRANDPA_HOME", str(tmp_path))
 
-    from grandpa.cli.voice_cmd import _print_accuracy_report
-    from grandpa.voice.accuracy import AccuracyReport, PhraseScore
+    from grandpa.interface.cli.voice_cmd import _print_accuracy_report
+    from grandpa.interface.voice.accuracy import AccuracyReport, PhraseScore
 
     report = AccuracyReport(
         model="small.en",

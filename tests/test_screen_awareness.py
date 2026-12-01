@@ -6,8 +6,8 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-import grandpa.screen_awareness as screen_awareness
-from grandpa.server.routes import router
+import grandpa.actions.screen_awareness as screen_awareness
+from grandpa.platform.server.routes import router
 
 
 def test_active_window_unsupported_off_windows(monkeypatch):
@@ -185,7 +185,7 @@ def test_ocr_text_is_redacted_before_anyone_sees_it(monkeypatch, tmp_path) -> No
     path did not, and it is the one chat's "read my screen" uses, so a password
     manager or a terminal with a key in it was described verbatim.
     """
-    import grandpa.screen_awareness as sa
+    import grandpa.actions.screen_awareness as sa
 
     # A real file the test owns. The path used to be the bare string "shot.png",
     # and the code under test deletes the screenshot once it has been read -- so a
@@ -226,7 +226,7 @@ def test_a_credential_screen_is_not_described_at_all(monkeypatch, tmp_path) -> N
     <repo>/shot.png. With a real file under tmp_path there is nothing outside the
     sandbox to delete.
     """
-    import grandpa.screen_awareness as sa
+    import grandpa.actions.screen_awareness as sa
 
     shot = tmp_path / "shot.png"
     shot.write_bytes(b"not really a png")
@@ -278,7 +278,7 @@ def recorded_grabs(monkeypatch):
 
 
 def _window(monkeypatch, title: str) -> None:
-    import grandpa.screen_awareness as sa
+    import grandpa.actions.screen_awareness as sa
 
     monkeypatch.setattr(
         sa,
@@ -289,7 +289,7 @@ def _window(monkeypatch, title: str) -> None:
 
 @pytest.mark.skipif(sys.platform != "win32", reason="capture is Windows-only")
 def test_a_credential_window_is_not_grabbed(monkeypatch, temp_home, recorded_grabs):
-    import grandpa.screen_awareness as sa
+    import grandpa.actions.screen_awareness as sa
 
     _window(monkeypatch, "Windows Security")
 
@@ -304,7 +304,7 @@ def test_a_credential_window_is_not_grabbed(monkeypatch, temp_home, recorded_gra
 def test_a_screen_sensitive_only_by_its_text_is_captured_then_removed(
     monkeypatch, temp_home, recorded_grabs
 ):
-    import grandpa.screen_awareness as sa
+    import grandpa.actions.screen_awareness as sa
 
     _window(monkeypatch, "Some App")
     monkeypatch.setattr(
@@ -318,10 +318,10 @@ def test_a_screen_sensitive_only_by_its_text_is_captured_then_removed(
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.screen_awareness.capture_screen_answer"
+    reason="reaches the real grandpa.actions.screen_awareness.capture_screen_answer"
 )
 def test_a_refusal_is_reported_as_blocked_not_handled(monkeypatch) -> None:
-    import grandpa.screen_awareness as sa
+    import grandpa.actions.screen_awareness as sa
 
     monkeypatch.setattr(
         sa,

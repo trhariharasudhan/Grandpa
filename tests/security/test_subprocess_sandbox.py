@@ -8,7 +8,7 @@ import tempfile
 
 import pytest
 
-from grandpa.security.subprocess_sandbox import (
+from grandpa.platform.security.subprocess_sandbox import (
     build_safe_env,
     kill_process_tree,
     run_sandboxed,

@@ -8,9 +8,9 @@ from pathlib import Path
 
 import pytest
 
-from grandpa.connectors.store import KnowledgeStore
-from grandpa.core.registry import ToolRegistry
-from grandpa.tools.knowledge_search import KnowledgeSearchTool
+from grandpa.actions.tools.knowledge_search import KnowledgeSearchTool
+from grandpa.memory.connectors.store import KnowledgeStore
+from grandpa.platform.core.registry import ToolRegistry
 
 # ---------------------------------------------------------------------------
 # Fixture
@@ -116,11 +116,11 @@ class TestKnowledgeSearchTool:
         which was true and was the reason the tool was useless: the registry
         builds tools with no arguments and nothing injected a store, so every
         caller that did not construct it by hand got that sentence. The tool was
-        also absent from ``grandpa.tools._BUILTINS``, so no manifest could reach
+        also absent from ``grandpa.actions.tools._BUILTINS``, so no manifest could reach
         it at all -- ``personal_deep_research`` names it and three of its four
         tools did not resolve.
         """
-        import grandpa.core.config as config_module
+        import grandpa.platform.core.config as config_module
 
         monkeypatch.setattr(config_module, "DEFAULT_CONFIG_DIR", tmp_path)
 
@@ -150,7 +150,7 @@ class TestKnowledgeSearchTool:
         plain import won't re-execute the ``@ToolRegistry.register`` decorator,
         so we explicitly reload the module.
         """
-        mod_name = "grandpa.tools.knowledge_search"
+        mod_name = "grandpa.actions.tools.knowledge_search"
         if mod_name in sys.modules:
             importlib.reload(sys.modules[mod_name])
         else:
@@ -161,7 +161,7 @@ class TestKnowledgeSearchTool:
 
 def test_tool_uses_two_stage_retriever(tmp_path: Path) -> None:
     """KnowledgeSearchTool delegates to TwoStageRetriever when supplied."""
-    from grandpa.connectors.retriever import TwoStageRetriever
+    from grandpa.memory.connectors.retriever import TwoStageRetriever
 
     store = KnowledgeStore(db_path=str(tmp_path / "ts_test.db"))
     store.store(

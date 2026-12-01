@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from grandpa.learning.routing.complexity import (
+from grandpa.brain.learning.routing.complexity import (
     ComplexityQueryAnalyzer,
     ComplexityResult,
     adjust_tokens_for_model,

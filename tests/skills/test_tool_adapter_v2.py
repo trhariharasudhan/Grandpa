@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
-from grandpa.core.types import ToolResult
-from grandpa.skills.executor import SkillExecutor
-from grandpa.skills.tool_adapter import SkillTool
-from grandpa.skills.types import SkillManifest, SkillStep
-from grandpa.tools._stubs import BaseTool, ToolExecutor, ToolSpec
+from grandpa.actions.tools._stubs import BaseTool, ToolExecutor, ToolSpec
+from grandpa.platform.core.types import ToolResult
+from grandpa.skills.runtime.executor import SkillExecutor
+from grandpa.skills.runtime.tool_adapter import SkillTool
+from grandpa.skills.runtime.types import SkillManifest, SkillStep
 
 
 class EchoTool(BaseTool):

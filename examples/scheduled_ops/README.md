@@ -80,8 +80,8 @@ uv run python examples/scheduled_ops/gym_scheduler.py --register --gym "Planet F
 This uses `TaskScheduler` and `SchedulerStore` directly:
 
 ```python
-from grandpa.scheduler import TaskScheduler
-from grandpa.scheduler.store import SchedulerStore
+from grandpa.platform.scheduler import TaskScheduler
+from grandpa.platform.scheduler.store import SchedulerStore
 
 store = SchedulerStore()
 scheduler = TaskScheduler(store)

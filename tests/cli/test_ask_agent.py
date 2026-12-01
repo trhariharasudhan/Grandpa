@@ -9,12 +9,12 @@ from unittest.mock import MagicMock, patch
 import pytest
 from click.testing import CliRunner
 
-from grandpa.agents._stubs import AgentContext, AgentResult, ToolUsingAgent
-from grandpa.cli import cli
-from grandpa.core.types import ToolCall, ToolResult
-from grandpa.tools._stubs import BaseTool, ToolSpec
+from grandpa.actions.tools._stubs import BaseTool, ToolSpec
+from grandpa.brain.agents._stubs import AgentContext, AgentResult, ToolUsingAgent
+from grandpa.interface.cli import cli
+from grandpa.platform.core.types import ToolCall, ToolResult
 
-_ask_mod = importlib.import_module("grandpa.cli.ask")
+_ask_mod = importlib.import_module("grandpa.interface.cli.ask")
 
 
 def _mock_engine(content="Hello from engine"):
@@ -34,9 +34,9 @@ def _mock_engine(content="Hello from engine"):
 
 def _register_agents():
     """Re-register agents after registry clear."""
-    from grandpa.agents.orchestrator import OrchestratorAgent
-    from grandpa.agents.simple import SimpleAgent
-    from grandpa.core.registry import AgentRegistry
+    from grandpa.brain.agents.orchestrator import OrchestratorAgent
+    from grandpa.brain.agents.simple import SimpleAgent
+    from grandpa.platform.core.registry import AgentRegistry
 
     for name, cls in [
         ("simple", SimpleAgent),
@@ -48,12 +48,12 @@ def _register_agents():
 
 def _register_tools():
     """Re-register tools after registry clear."""
-    from grandpa.core.registry import ToolRegistry
-    from grandpa.tools.calculator import CalculatorTool
-    from grandpa.tools.file_read import FileReadTool
-    from grandpa.tools.llm_tool import LLMTool
-    from grandpa.tools.retrieval import RetrievalTool
-    from grandpa.tools.think import ThinkTool
+    from grandpa.actions.tools.calculator import CalculatorTool
+    from grandpa.actions.tools.file_read import FileReadTool
+    from grandpa.actions.tools.llm_tool import LLMTool
+    from grandpa.actions.tools.retrieval import RetrievalTool
+    from grandpa.actions.tools.think import ThinkTool
+    from grandpa.platform.core.registry import ToolRegistry
 
     for name, cls in [
         ("calculator", CalculatorTool),
@@ -107,8 +107,8 @@ class _EngineSetup:
 
 @pytest.fixture
 def agent_setup():
-    from grandpa.core.config import GrandpaConfig
-    from grandpa.core.registry import AgentRegistry, ToolRegistry
+    from grandpa.platform.core.config import GrandpaConfig
+    from grandpa.platform.core.registry import AgentRegistry, ToolRegistry
 
     engine = _mock_engine("unused")
     config = GrandpaConfig()
@@ -152,7 +152,7 @@ def mock_setup():
         patch.object(_ask_mod, "register_builtin_models"),
         patch.object(_ask_mod, "merge_discovered_models"),
     ):
-        from grandpa.core.config import GrandpaConfig
+        from grandpa.platform.core.config import GrandpaConfig
 
         mock_cfg.return_value = GrandpaConfig()
         mock_ge.return_value = ("mock", engine)
@@ -236,7 +236,7 @@ class TestAskAgentOption:
     ):
         """When config's ``default_agent`` is blank and --agent is omitted,
         the original direct-to-engine path is preserved."""
-        from grandpa.core.config import GrandpaConfig
+        from grandpa.platform.core.config import GrandpaConfig
 
         cfg = GrandpaConfig()
         cfg.agent.default_agent = ""
@@ -293,8 +293,8 @@ class TestAskAgentOption:
 
 class TestBuildTools:
     def test_build_calculator(self, mock_setup):
-        from grandpa.cli.ask import _build_tools
-        from grandpa.core.config import GrandpaConfig
+        from grandpa.interface.cli.ask import _build_tools
+        from grandpa.platform.core.config import GrandpaConfig
 
         _register_tools()
         config = GrandpaConfig()
@@ -303,8 +303,8 @@ class TestBuildTools:
         assert tools[0].tool_id == "calculator"
 
     def test_build_think(self, mock_setup):
-        from grandpa.cli.ask import _build_tools
-        from grandpa.core.config import GrandpaConfig
+        from grandpa.interface.cli.ask import _build_tools
+        from grandpa.platform.core.config import GrandpaConfig
 
         _register_tools()
         config = GrandpaConfig()
@@ -313,24 +313,24 @@ class TestBuildTools:
         assert tools[0].tool_id == "think"
 
     def test_build_unknown_tool_skipped(self, mock_setup):
-        from grandpa.cli.ask import _build_tools
-        from grandpa.core.config import GrandpaConfig
+        from grandpa.interface.cli.ask import _build_tools
+        from grandpa.platform.core.config import GrandpaConfig
 
         config = GrandpaConfig()
         tools = _build_tools(["nonexistent"], config, mock_setup, "test-model")
         assert len(tools) == 0
 
     def test_build_empty_names(self, mock_setup):
-        from grandpa.cli.ask import _build_tools
-        from grandpa.core.config import GrandpaConfig
+        from grandpa.interface.cli.ask import _build_tools
+        from grandpa.platform.core.config import GrandpaConfig
 
         config = GrandpaConfig()
         tools = _build_tools(["", " "], config, mock_setup, "test-model")
         assert len(tools) == 0
 
     def test_build_multiple_tools(self, mock_setup):
-        from grandpa.cli.ask import _build_tools
-        from grandpa.core.config import GrandpaConfig
+        from grandpa.interface.cli.ask import _build_tools
+        from grandpa.platform.core.config import GrandpaConfig
 
         _register_tools()
         config = GrandpaConfig()
@@ -350,7 +350,7 @@ class TestPersonaFilesReachModel:
         self, runner, monkeypatch, tmp_path
     ):
         """SOUL.md content must appear in the system message sent to the engine."""
-        from grandpa.core.config import GrandpaConfig
+        from grandpa.platform.core.config import GrandpaConfig
 
         # Write a SOUL.md with a unique sentinel string we can grep for
         soul = tmp_path / "SOUL.md"
@@ -405,7 +405,7 @@ class TestPersonaFilesReachModel:
     ):
         """OrchestratorAgent's __init__ doesn't accept ``prompt_builder``;
         the wiring must skip it silently rather than crash."""
-        from grandpa.core.config import GrandpaConfig
+        from grandpa.platform.core.config import GrandpaConfig
 
         soul = tmp_path / "SOUL.md"
         soul.write_text("ORCH_PERSONA_SENTINEL", encoding="utf-8")

@@ -4,14 +4,14 @@ from __future__ import annotations
 
 from unittest import mock
 
-from grandpa.core.config import GrandpaConfig
-from grandpa.core.registry import EngineRegistry
-from grandpa.engine._base import InferenceEngine
-from grandpa.engine._discovery import (
+from grandpa.brain.engine._base import InferenceEngine
+from grandpa.brain.engine._discovery import (
     discover_engines,
     discover_models,
     get_engine,
 )
+from grandpa.platform.core.config import GrandpaConfig
+from grandpa.platform.core.registry import EngineRegistry
 
 
 class _FakeEngine(InferenceEngine):
@@ -53,7 +53,7 @@ class TestDiscoverEngines:
 
         cfg = GrandpaConfig()
         with mock.patch(
-            "grandpa.engine._discovery._make_engine",
+            "grandpa.brain.engine._discovery._make_engine",
             side_effect=lambda k, c: _FakeEngine(healthy=(k == "healthy")),
         ):
             result = discover_engines(cfg)
@@ -67,7 +67,7 @@ class TestDiscoverEngines:
         cfg = GrandpaConfig()
         cfg.engine.default = "b"
         with mock.patch(
-            "grandpa.engine._discovery._make_engine",
+            "grandpa.brain.engine._discovery._make_engine",
             side_effect=lambda k, c: _FakeEngine(healthy=True),
         ):
             result = discover_engines(cfg)
@@ -94,7 +94,7 @@ class TestGetEngine:
             return _FakeEngine(healthy=(k == "good"))
 
         with mock.patch(
-            "grandpa.engine._discovery._make_engine",
+            "grandpa.brain.engine._discovery._make_engine",
             side_effect=_make,
         ):
             result = get_engine(cfg)
@@ -117,7 +117,7 @@ class TestGetEngine:
             return _FakeEngine(healthy=(k == "running"))
 
         with mock.patch(
-            "grandpa.engine._discovery._make_engine",
+            "grandpa.brain.engine._discovery._make_engine",
             side_effect=_make,
         ):
             # Explicit key "requested" is unhealthy, but "running" is healthy

@@ -5,11 +5,11 @@ import json
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from grandpa.server.api_routes import release_gate_router
+from grandpa.platform.server.api_routes import release_gate_router
 
 
 def test_release_gate_status_not_run(monkeypatch, tmp_path):
-    import grandpa.release_gate as release_gate
+    import grandpa.platform.release_gate as release_gate
 
     monkeypatch.setattr(release_gate, "REPORT_PATH", tmp_path / "missing.json")
 
@@ -20,7 +20,7 @@ def test_release_gate_status_not_run(monkeypatch, tmp_path):
 
 
 def test_release_gate_api_reads_latest_report(monkeypatch, tmp_path):
-    import grandpa.release_gate as release_gate
+    import grandpa.platform.release_gate as release_gate
 
     report = tmp_path / "final-release-gate.json"
     report.write_text(

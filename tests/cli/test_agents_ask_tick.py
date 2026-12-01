@@ -15,13 +15,13 @@ from unittest.mock import MagicMock
 import pytest
 from click.testing import CliRunner
 
-import grandpa.agents as agents_package
-from grandpa.agents.executor import AgentExecutor
-from grandpa.agents.manager import AgentManager
-from grandpa.cli import cli
-from grandpa.core.events import EventBus
+import grandpa.brain.agents as agents_package
+from grandpa.brain.agents.executor import AgentExecutor
+from grandpa.brain.agents.manager import AgentManager
+from grandpa.interface.cli import cli
+from grandpa.platform.core.events import EventBus
 
-agent_cmd = importlib.import_module("grandpa.cli.agent_cmd")
+agent_cmd = importlib.import_module("grandpa.interface.cli.agent_cmd")
 
 
 @pytest.fixture
@@ -48,9 +48,9 @@ def wired(monkeypatch, tmp_path):
     # load_builtin_agents() call re-imports them, exactly as in a fresh CLI.
     monkeypatch.setattr(agents_package, "_builtins_loaded", False)
     for name in agents_package._BUILTINS:
-        monkeypatch.delitem(sys.modules, f"grandpa.agents.{name}", raising=False)
+        monkeypatch.delitem(sys.modules, f"grandpa.brain.agents.{name}", raising=False)
     # The executor retries failed ticks after 10s and 20s; don't wait in tests.
-    monkeypatch.setattr("grandpa.agents.executor.time.sleep", lambda _seconds: None)
+    monkeypatch.setattr("grandpa.brain.agents.executor.time.sleep", lambda _seconds: None)
     monkeypatch.setattr(agent_cmd, "_get_manager", lambda: manager)
     monkeypatch.setattr(
         agent_cmd,

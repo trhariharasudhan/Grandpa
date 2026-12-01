@@ -109,8 +109,8 @@ def main(
 def _register_task(gym: str) -> None:
     """Register this script as a recurring scheduled task."""
     try:
-        from grandpa.scheduler import TaskScheduler
-        from grandpa.scheduler.store import SchedulerStore
+        from grandpa.platform.scheduler import TaskScheduler
+        from grandpa.platform.scheduler.store import SchedulerStore
 
         store = SchedulerStore()
         scheduler = TaskScheduler(store)

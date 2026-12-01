@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from grandpa.skills.parser import SkillParseError, SkillParser
+from grandpa.skills.runtime.parser import SkillParseError, SkillParser
 
 
 class TestStrictRequiredFields:

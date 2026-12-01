@@ -7,8 +7,8 @@ from typing import Any, Dict, List
 
 import pytest
 
-from grandpa.core.types import Message, Role
-from grandpa.engine._stubs import InferenceEngine, StreamChunk
+from grandpa.brain.engine._stubs import InferenceEngine, StreamChunk
+from grandpa.platform.core.types import Message, Role
 
 
 class TestStreamChunk:

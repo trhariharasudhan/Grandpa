@@ -23,9 +23,9 @@ from __future__ import annotations
 
 import inspect
 
-from grandpa.cli import chat_cmd
-from grandpa.cli.theme import ACCENT, CHAT_THEME, INLINE_CODE, TEXT_ACCENT
-from grandpa.core.types import CONVERSATION_WINDOW_MESSAGES, Message, Role
+from grandpa.interface.cli import chat_cmd
+from grandpa.interface.cli.theme import ACCENT, CHAT_THEME, INLINE_CODE, TEXT_ACCENT
+from grandpa.platform.core.types import CONVERSATION_WINDOW_MESSAGES, Message, Role
 
 
 def _exchange(count: int) -> list[Message]:
@@ -137,7 +137,7 @@ def test_the_panel_windows_to_the_same_number() -> None:
     constant now governs both, so a follow-up behaves the same whichever
     surface asked it.
     """
-    from grandpa.voice import assistant as voice_assistant
+    from grandpa.interface.voice import assistant as voice_assistant
 
     source = inspect.getsource(voice_assistant.VoiceCommandProcessor)
 
@@ -153,7 +153,7 @@ def test_the_panel_windows_to_the_same_number() -> None:
 
 
 def test_the_banner_does_not_name_the_runtime_vendor() -> None:
-    from grandpa.cli import interactive_tui
+    from grandpa.interface.cli import interactive_tui
 
     source = inspect.getsource(interactive_tui.render_startup_header)
 
@@ -170,7 +170,7 @@ def test_diagnostics_still_name_the_runtime() -> None:
     This project already has a bug where a model is told it is a different
     model. The surfaces whose job is to report reality must keep doing it.
     """
-    from grandpa.cli import interactive_tui
+    from grandpa.interface.cli import interactive_tui
 
     for function in (interactive_tui._doctor, interactive_tui._config):
         assert "engine_name" in inspect.getsource(function), (

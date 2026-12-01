@@ -12,7 +12,7 @@ from unittest.mock import patch
 
 import pytest
 
-from grandpa.cli._install_detect import (
+from grandpa.interface.cli._install_detect import (
     NO_DISTRIBUTION_REASON,
     InstallInfo,
     detect_install,
@@ -87,7 +87,7 @@ def test_unknown_install_offers_no_upgrade(tmp_path, monkeypatch):
 
 def test_missing_grandpa_file_offers_no_upgrade(monkeypatch):
     """grandpa unimportable / no __file__ — must not guess at an upgrade."""
-    with patch("grandpa.cli._install_detect.Path") as mock_path:
+    with patch("grandpa.interface.cli._install_detect.Path") as mock_path:
         mock_path.side_effect = Exception("boom")
         info = detect_install()
     assert info.kind == "unknown"

@@ -16,8 +16,8 @@ from unittest.mock import MagicMock, patch
 import pytest
 from click.testing import CliRunner
 
-from grandpa.cli._install_detect import NO_DISTRIBUTION_REASON, InstallInfo
-from grandpa.cli.self_update_cmd import self_update
+from grandpa.interface.cli._install_detect import NO_DISTRIBUTION_REASON, InstallInfo
+from grandpa.interface.cli.self_update_cmd import self_update
 
 #: Install shapes with no verified upgrade source.
 UNSUPPORTED_KINDS = ["pypi", "uv-tool", "unknown"]
@@ -38,7 +38,7 @@ def _mock_info(kind: str = "editable-git") -> InstallInfo:
 
 def _patched(kind: str):
     return patch(
-        "grandpa.cli.self_update_cmd.detect_install",
+        "grandpa.interface.cli.self_update_cmd.detect_install",
         return_value=_mock_info(kind),
     )
 
@@ -59,7 +59,7 @@ def test_check_flag_prints_command_and_exits_clean():
 def test_check_does_not_invoke_subprocess():
     with (
         _patched("editable-git"),
-        patch("grandpa.cli.self_update_cmd.subprocess.run") as mock_run,
+        patch("grandpa.interface.cli.self_update_cmd.subprocess.run") as mock_run,
     ):
         CliRunner().invoke(self_update, ["--check"])
     mock_run.assert_not_called()
@@ -70,7 +70,7 @@ def test_editable_git_uses_shell_true():
     with (
         _patched("editable-git"),
         patch(
-            "grandpa.cli.self_update_cmd.subprocess.run",
+            "grandpa.interface.cli.self_update_cmd.subprocess.run",
             return_value=MagicMock(returncode=0),
         ) as mock_run,
     ):
@@ -86,7 +86,7 @@ def test_failed_upgrade_propagates_exit_code():
     with (
         _patched("editable-git"),
         patch(
-            "grandpa.cli.self_update_cmd.subprocess.run",
+            "grandpa.interface.cli.self_update_cmd.subprocess.run",
             return_value=MagicMock(returncode=3),
         ),
     ):
@@ -97,7 +97,7 @@ def test_failed_upgrade_propagates_exit_code():
 def test_decline_confirmation_exits_nonzero():
     with (
         _patched("editable-git"),
-        patch("grandpa.cli.self_update_cmd.subprocess.run") as mock_run,
+        patch("grandpa.interface.cli.self_update_cmd.subprocess.run") as mock_run,
     ):
         result = CliRunner().invoke(self_update, input="n\n")
     assert result.exit_code == 1
@@ -119,7 +119,7 @@ def test_unsupported_install_refuses_and_runs_nothing(kind):
     """
     with (
         _patched(kind),
-        patch("grandpa.cli.self_update_cmd.subprocess.run") as mock_run,
+        patch("grandpa.interface.cli.self_update_cmd.subprocess.run") as mock_run,
     ):
         result = CliRunner().invoke(self_update, ["-y"])
     assert result.exit_code == 1
@@ -131,7 +131,7 @@ def test_unsupported_install_refuses_and_runs_nothing(kind):
 def test_unsupported_install_check_flag_explains_without_failing(kind):
     with (
         _patched(kind),
-        patch("grandpa.cli.self_update_cmd.subprocess.run") as mock_run,
+        patch("grandpa.interface.cli.self_update_cmd.subprocess.run") as mock_run,
     ):
         result = CliRunner().invoke(self_update, ["--check"])
     assert result.exit_code == 0
@@ -146,7 +146,7 @@ def test_self_update_never_installs_the_pypi_grandpa_package(kind, argv):
     with (
         _patched(kind),
         patch(
-            "grandpa.cli.self_update_cmd.subprocess.run",
+            "grandpa.interface.cli.self_update_cmd.subprocess.run",
             return_value=MagicMock(returncode=0),
         ) as mock_run,
     ):

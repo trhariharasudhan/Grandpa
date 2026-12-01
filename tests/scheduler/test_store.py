@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from grandpa.scheduler.store import SchedulerStore
+from grandpa.platform.scheduler.store import SchedulerStore
 
 
 @pytest.fixture()

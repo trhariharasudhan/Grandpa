@@ -1,4 +1,4 @@
-from grandpa.intelligence.grandpa_models import (
+from grandpa.brain.intelligence.grandpa_models import (
     DEFAULT_MODEL_TAG,
     EMBEDDING_MODEL_TAG,
     SMALL_MACHINE_MODEL_TAG,

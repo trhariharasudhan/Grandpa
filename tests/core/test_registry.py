@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from grandpa.core.registry import (
+from grandpa.platform.core.registry import (
     EngineRegistry,
     ModelRegistry,
     RouterPolicyRegistry,

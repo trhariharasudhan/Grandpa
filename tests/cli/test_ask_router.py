@@ -7,9 +7,9 @@ from unittest import mock
 
 from click.testing import CliRunner
 
-from grandpa.cli import cli
+from grandpa.interface.cli import cli
 
-_ask_mod = importlib.import_module("grandpa.cli.ask")
+_ask_mod = importlib.import_module("grandpa.interface.cli.ask")
 
 
 def _mock_engine():
@@ -34,8 +34,8 @@ def _register_agents():
     so ``Grandpa ask "..."`` (without ``--agent``) routes through SimpleAgent.
     Without this re-registration, that path raises ``Unknown agent: simple``.
     """
-    from grandpa.agents.simple import SimpleAgent
-    from grandpa.core.registry import AgentRegistry
+    from grandpa.brain.agents.simple import SimpleAgent
+    from grandpa.platform.core.registry import AgentRegistry
 
     if not AgentRegistry.contains("simple"):
         AgentRegistry.register_value("simple", SimpleAgent)

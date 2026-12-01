@@ -22,11 +22,11 @@ scripts/verify_confirmation_enforcement.py    5 PASS, 0 FAIL, 1 SKIP
 grandpa --help                                50 listed; 52 in cli.commands
 grandpa doctor                                read in full
 grandpa skill list / do / reminders list / memory --help / status
-python -m grandpa  and  python -m grandpa.cli
+python -m grandpa  and  python -m grandpa.interface.cli
 ollama list                                   15 models
 load_config() and load_voice_assistant_config() read field by field
-grandpa.action_layer.catalogue.CATALOGUE       167 ActionSpec entries
-grandpa.cli.slash_commands.SLASH_COMMANDS      36 entries, `implemented` flag read
+grandpa.actions.action_layer.catalogue.CATALOGUE       167 ActionSpec entries
+grandpa.interface.cli.slash_commands.SLASH_COMMANDS      36 entries, `implemented` flag read
 ```
 
 Test counts by area, from one collection pass:
@@ -132,7 +132,7 @@ available".
 
 **Known broken:** `python -m grandpa` fails with *"No module named
 grandpa.__main__"* — there is no `src/grandpa/__main__.py`.
-`python -m grandpa.cli --version` works and prints `Grandpa, version 1.0.1`.
+`python -m grandpa.interface.cli --version` works and prints `Grandpa, version 1.0.1`.
 
 `grandpa do` is the sharpest edge in the CLI: see §1 of
 [§4](#4-what-someone-else-hits-first).

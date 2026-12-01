@@ -33,7 +33,7 @@ LOCAL_API_URLS = [
 
 
 def _tool():
-    from grandpa.tools.http_request import HttpRequestTool
+    from grandpa.actions.tools.http_request import HttpRequestTool
 
     return HttpRequestTool()
 
@@ -52,7 +52,7 @@ def test_the_refusal_happens_before_any_socket_is_opened(monkeypatch) -> None:
     Both backends are replaced: the Rust one, and the urllib path the pure
     Python fallback uses. If either is reached, the test says which.
     """
-    import grandpa.tools.http_request as module
+    import grandpa.actions.tools.http_request as module
 
     def _no(*_args, **_kwargs):
         raise AssertionError("a request was sent to a loopback address")
@@ -74,7 +74,7 @@ def test_the_tool_actually_consults_the_guard(monkeypatch) -> None:
     for loopback would pass every other test here while leaving every other
     private address reachable.
     """
-    import grandpa.tools.http_request as module
+    import grandpa.actions.tools.http_request as module
 
     asked: list[str] = []
 
@@ -92,7 +92,7 @@ def test_the_tool_actually_consults_the_guard(monkeypatch) -> None:
 
 def test_the_guard_still_rejects_loopback() -> None:
     """The one-line property the report's conclusion rested on."""
-    from grandpa.security.ssrf import check_ssrf
+    from grandpa.platform.security.ssrf import check_ssrf
 
     for url in (
         "http://127.0.0.1:8000/",
@@ -110,7 +110,7 @@ def test_every_tool_that_fetches_a_url_consults_the_guard() -> None:
     """
     import inspect
 
-    from grandpa.tools import browser, http_request, web_search
+    from grandpa.actions.tools import browser, http_request, web_search
 
     for module in (http_request, web_search, browser):
         assert "check_ssrf" in inspect.getsource(module), (

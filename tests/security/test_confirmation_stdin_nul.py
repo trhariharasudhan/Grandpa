@@ -17,7 +17,7 @@ from pathlib import Path
 import pytest
 
 import grandpa
-from grandpa.cli import ask as ask_module
+from grandpa.interface.cli import ask as ask_module
 
 _SRC = str(Path(grandpa.__file__).resolve().parents[1])
 
@@ -40,7 +40,7 @@ def _run_with_devnull_stdin(code: str) -> subprocess.CompletedProcess:
 @pytest.mark.real_actions(reason="reaches the real subprocess.Popen")
 def test_devnull_stdin_is_not_interactive() -> None:
     proc = _run_with_devnull_stdin(
-        "import sys; from grandpa.cli._tty import stdin_is_interactive;"
+        "import sys; from grandpa.interface.cli._tty import stdin_is_interactive;"
         " sys.stdout.write(repr(stdin_is_interactive()))"
     )
     assert proc.returncode == 0, proc.stderr
@@ -50,7 +50,7 @@ def test_devnull_stdin_is_not_interactive() -> None:
 @pytest.mark.real_actions(reason="reaches the real subprocess.Popen")
 def test_ask_installs_no_prompt_callback_when_stdin_is_devnull() -> None:
     proc = _run_with_devnull_stdin(
-        "import sys; from grandpa.cli.ask import _resolve_confirm_callback;"
+        "import sys; from grandpa.interface.cli.ask import _resolve_confirm_callback;"
         " sys.stdout.write(repr(_resolve_confirm_callback(False)))"
     )
     assert proc.returncode == 0, proc.stderr
@@ -60,7 +60,7 @@ def test_ask_installs_no_prompt_callback_when_stdin_is_devnull() -> None:
 
 
 def test_ask_prompt_treats_eof_as_no(monkeypatch) -> None:
-    import grandpa.cli._tty as tty
+    import grandpa.interface.cli._tty as tty
 
     monkeypatch.setattr(tty, "stdin_is_interactive", lambda: True)
 

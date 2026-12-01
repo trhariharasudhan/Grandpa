@@ -3,11 +3,11 @@ from __future__ import annotations
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from grandpa.agents.runtime import list_agent_tasks, run_agent_goal
-from grandpa.local import handle_local_action
-from grandpa.mcp import execute_tool, list_tools
-from grandpa.planner import analyze_request, build_execution_plan, classify_goal
-from grandpa.server.api_routes import (
+from grandpa.actions.local import handle_local_action
+from grandpa.brain.agents.runtime import list_agent_tasks, run_agent_goal
+from grandpa.brain.planner import analyze_request, build_execution_plan, classify_goal
+from grandpa.platform.mcp import execute_tool, list_tools
+from grandpa.platform.server.api_routes import (
     agent_runtime_router,
     mcp_router,
     planner_router,
@@ -56,7 +56,7 @@ def test_mcp_bridge_lists_and_executes_runtime_tool(monkeypatch):
     # The desktop runtime skills reach the action layer now, not
     # pc_control, so the stand-in replaces the layer runner.
     monkeypatch.setattr(
-        "grandpa.desktop.layer_runner.run_through_the_layer", fake_desktop_action
+        "grandpa.actions.desktop.layer_runner.run_through_the_layer", fake_desktop_action
     )
     tools = list_tools()
     assert any(tool["name"] == "desktop.summary" for tool in tools)

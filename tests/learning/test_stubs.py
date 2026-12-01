@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from grandpa.learning._stubs import RoutingContext
+from grandpa.brain.learning._stubs import RoutingContext
 
 
 class TestRoutingContext:

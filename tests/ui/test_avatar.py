@@ -17,9 +17,8 @@ from pathlib import Path
 
 import pytest
 
-from grandpa.core.events import EventBus, EventType
-from grandpa.ui.avatar_controller import AvatarController, state_for_reply
-from grandpa.ui.avatar_states import (
+from grandpa.interface.ui.avatar_controller import AvatarController, state_for_reply
+from grandpa.interface.ui.avatar_states import (
     MAX_INBOUND_TEXT,
     STATE_COLOURS,
     AvatarState,
@@ -28,7 +27,7 @@ from grandpa.ui.avatar_states import (
     encode,
     parse_inbound,
 )
-from grandpa.ui.avatar_window import (
+from grandpa.interface.ui.avatar_window import (
     COLLAPSED,
     EXPANDED,
     INDEX,
@@ -37,6 +36,7 @@ from grandpa.ui.avatar_window import (
     connect_script,
     run_window,
 )
+from grandpa.platform.core.events import EventBus, EventType
 
 pytestmark = pytest.mark.core
 
@@ -86,7 +86,7 @@ def test_the_eight_states_from_the_spec() -> None:
 
 
 def test_every_state_has_a_colour_from_the_bubble_palette() -> None:
-    from grandpa.ui import palette
+    from grandpa.interface.ui import palette
 
     assert set(STATE_COLOURS) == set(AvatarState)
     assert STATE_COLOURS[AvatarState.ERROR] == palette.RED_ERROR
@@ -256,7 +256,7 @@ websockets = pytest.importorskip("websockets")
 
 @pytest.fixture
 def running():
-    from grandpa.cli.avatar_cmd import build
+    from grandpa.interface.cli.avatar_cmd import build
 
     bridge = FakeBridge(Reply("It is 10:52."))
     controller, server = build(bridge)
@@ -322,7 +322,7 @@ def test_a_page_with_the_token_chats_and_sees_states(running) -> None:
 
 
 def test_the_orb_and_the_app_share_one_icon_set() -> None:
-    from grandpa.app.window import WEB_DIR as APP_WEB
+    from grandpa.interface.app.window import WEB_DIR as APP_WEB
 
     assert (WEB_DIR / "icons.js").read_text(encoding="utf-8") == (
         APP_WEB / "icons.js"
@@ -331,7 +331,7 @@ def test_the_orb_and_the_app_share_one_icon_set() -> None:
 
 def test_no_emoji_in_the_pages() -> None:
     """Captain's rule: line icons, never emoji."""
-    from grandpa.app.window import WEB_DIR as APP_WEB
+    from grandpa.interface.app.window import WEB_DIR as APP_WEB
 
     for folder in (WEB_DIR, APP_WEB):
         for path in folder.glob("*.*"):
@@ -347,7 +347,7 @@ def test_no_emoji_in_the_pages() -> None:
 
 
 def test_hold_to_talk_records_while_held_and_routes_the_words() -> None:
-    from grandpa.cli.avatar_cmd import HoldToTalk
+    from grandpa.interface.cli.avatar_cmd import HoldToTalk
 
     class Probe:
         def __init__(self):
@@ -522,7 +522,7 @@ def test_quit_closes_only_the_orb_window() -> None:
 
 
 def test_open_app_can_only_start_the_app(monkeypatch) -> None:
-    from grandpa.app import launch
+    from grandpa.interface.app import launch
 
     started: list = []
     monkeypatch.setattr(launch, "running_pid", lambda name: None)
@@ -580,7 +580,7 @@ def test_the_window_is_frameless_on_top_and_gets_the_address_after_load() -> Non
 def test_the_command_is_registered() -> None:
     from click.testing import CliRunner
 
-    from grandpa.cli import cli
+    from grandpa.interface.cli import cli
 
     result = CliRunner().invoke(cli, ["avatar", "--help"])
     assert result.exit_code == 0, result.output
@@ -592,8 +592,8 @@ def test_the_voices_load_only_after_the_server_is_up(monkeypatch) -> None:
     server miss its start deadline: "The avatar server did not start in time"."""
     from click.testing import CliRunner
 
-    from grandpa.cli import avatar_cmd
-    from grandpa.ui import avatar_character, avatar_window, lipsync
+    from grandpa.interface.cli import avatar_cmd
+    from grandpa.interface.ui import avatar_character, avatar_window, lipsync
 
     order: list[str] = []
 
@@ -646,8 +646,8 @@ def test_the_orb_is_ring_only_unless_the_character_is_asked_for(monkeypatch) -> 
     """The 3D character is on hold: by default only the ring is shown."""
     from click.testing import CliRunner
 
-    from grandpa.cli import avatar_cmd
-    from grandpa.ui import avatar_window, lipsync
+    from grandpa.interface.cli import avatar_cmd
+    from grandpa.interface.ui import avatar_window, lipsync
 
     reasons: list[str] = []
 
@@ -692,7 +692,7 @@ def test_the_ring_is_one_colour_per_state() -> None:
 
 
 def test_the_app_header_orb_follows_the_state_colour() -> None:
-    from grandpa.app.window import WEB_DIR as APP_WEB
+    from grandpa.interface.app.window import WEB_DIR as APP_WEB
 
     css = (APP_WEB / "app.css").read_text(encoding="utf-8")
     assert "conic-gradient" not in css
@@ -701,8 +701,8 @@ def test_the_app_header_orb_follows_the_state_colour() -> None:
 
 def test_the_ring_is_grandpa_orb_and_avatar_is_the_3d_feature(monkeypatch) -> None:
     """Captain: "grandpa orb" for the ring; "avatar" is a separate feature."""
-    from grandpa.app.launch import PROGRAMS
-    from grandpa.cli import avatar_cmd, cli
+    from grandpa.interface.app.launch import PROGRAMS
+    from grandpa.interface.cli import avatar_cmd, cli
 
     calls: list[dict] = []
     monkeypatch.setattr(avatar_cmd.avatar, "callback", lambda **kw: calls.append(kw))

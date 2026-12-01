@@ -14,8 +14,8 @@ from __future__ import annotations
 
 import pytest
 
-from grandpa.speech.faster_whisper import build_transcription_options
-from grandpa.speech.vocabulary import (
+from grandpa.interface.speech.faster_whisper import build_transcription_options
+from grandpa.interface.speech.vocabulary import (
     APPLICATION_VOCABULARY,
     DEFAULT_USER_VOCABULARY,
     ENV_VARIABLE,
@@ -39,7 +39,7 @@ def _no_inherited_vocabulary(monkeypatch, tmp_path_factory):
 
     Tests that want a config write over this with ``_write_config``.
     """
-    from grandpa.core import config as core_config
+    from grandpa.platform.core import config as core_config
 
     monkeypatch.delenv(ENV_VARIABLE, raising=False)
     absent = tmp_path_factory.mktemp("no-config") / "config.toml"
@@ -47,7 +47,7 @@ def _no_inherited_vocabulary(monkeypatch, tmp_path_factory):
 
 
 def _write_config(tmp_path, monkeypatch, body: str):
-    from grandpa.core import config as core_config
+    from grandpa.platform.core import config as core_config
 
     path = tmp_path / "config.toml"
     path.write_text(body, encoding="utf-8")
@@ -157,7 +157,7 @@ def test_a_wrongly_typed_setting_falls_back(tmp_path, monkeypatch) -> None:
 
 
 def test_a_missing_config_file_falls_back(tmp_path, monkeypatch) -> None:
-    from grandpa.core import config as core_config
+    from grandpa.platform.core import config as core_config
 
     monkeypatch.setattr(
         core_config, "DEFAULT_CONFIG_PATH", tmp_path / "nothing-here.toml"

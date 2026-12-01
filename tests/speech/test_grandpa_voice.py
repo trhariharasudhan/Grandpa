@@ -6,12 +6,12 @@ from unittest.mock import patch
 
 import pytest
 
-from grandpa.core.registry import TTSRegistry
-from grandpa.speech.grandpa_voice_tts import (
+from grandpa.interface.speech.grandpa_voice_tts import (
     GrandpaVoiceTTSBackend,
     GrandpaVoiceUnavailableError,
 )
-from grandpa.speech.kokoro_tts import KokoroTTSBackend
+from grandpa.interface.speech.kokoro_tts import KokoroTTSBackend
+from grandpa.platform.core.registry import TTSRegistry
 
 
 @pytest.fixture(autouse=True)
@@ -36,7 +36,7 @@ def test_available_voices():
     assert backend.available_voices() == ["grandpa"]
 
 
-@patch("grandpa.speech.local_voice.f5_engine.LocalVoiceServiceClient")
+@patch("grandpa.interface.speech.local_voice.f5_engine.LocalVoiceServiceClient")
 def test_synthesize_success(mock_client_class):
     """Test successful synthesis using mocked client."""
     mock_client = mock_client_class.return_value
@@ -53,7 +53,7 @@ def test_synthesize_success(mock_client_class):
     assert mock_client_class.call_args.kwargs["synthesis_timeout_seconds"] == 600.0
 
 
-@patch("grandpa.speech.local_voice.f5_engine.LocalVoiceServiceClient")
+@patch("grandpa.interface.speech.local_voice.f5_engine.LocalVoiceServiceClient")
 def test_health_check(mock_client_class):
     """Test health check online and offline states."""
     mock_client = mock_client_class.return_value
@@ -67,7 +67,7 @@ def test_health_check(mock_client_class):
     assert backend.health() is False
 
 
-@patch("grandpa.speech.local_voice.f5_engine.LocalVoiceServiceClient")
+@patch("grandpa.interface.speech.local_voice.f5_engine.LocalVoiceServiceClient")
 def test_synthesize_service_failure(mock_client_class):
     """Verify synthesis failure raises RuntimeError."""
     mock_client = mock_client_class.return_value

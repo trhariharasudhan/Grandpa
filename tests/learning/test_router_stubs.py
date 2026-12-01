@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import pytest
 
-from grandpa.core.types import RoutingContext
-from grandpa.learning._stubs import QueryAnalyzer, RouterPolicy
-from grandpa.learning.routing.router import DefaultQueryAnalyzer
+from grandpa.brain.learning._stubs import QueryAnalyzer, RouterPolicy
+from grandpa.brain.learning.routing.router import DefaultQueryAnalyzer
+from grandpa.platform.core.types import RoutingContext
 
 
 class _DummyRouter(RouterPolicy):

@@ -112,7 +112,7 @@ def test_the_product_speech_path_is_denied() -> None:
     Patching a library is only worth something if the product's own path reaches
     it. This calls ``_speak_with_pyttsx3`` the way ``SpeechOutputEngine`` does.
     """
-    from grandpa.voice.speech_output import _speak_with_pyttsx3
+    from grandpa.interface.voice.speech_output import _speak_with_pyttsx3
 
     with pytest.raises(ActuationDenied):
         _speak_with_pyttsx3("this must never be audible", voice="", rate=0)

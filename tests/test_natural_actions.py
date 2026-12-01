@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 
-from grandpa.natural_actions import MIGRATED, request_for, run_parsed
+from grandpa.brain.natural_actions import MIGRATED, request_for, run_parsed
 
 
 @pytest.fixture(autouse=True)
@@ -20,7 +20,7 @@ def _audit_log(tmp_path, monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def test_every_migrated_shape_names_a_catalogued_action() -> None:
-    from grandpa.action_layer.catalogue import get
+    from grandpa.actions.action_layer.catalogue import get
 
     for shape, value in MIGRATED.items():
         name, parameters = value(shape[1]) if callable(value) else value
@@ -44,7 +44,7 @@ def test_an_app_lookup_by_name_asks_the_same_resolver() -> None:
 def test_a_dry_run_describes_and_performs_nothing(monkeypatch) -> None:
     called: list[str] = []
     monkeypatch.setattr(
-        "grandpa.action_layer.executor.execute",
+        "grandpa.actions.action_layer.executor.execute",
         lambda *a, **k: called.append("executed"),
     )
 
@@ -57,23 +57,23 @@ def test_a_dry_run_describes_and_performs_nothing(monkeypatch) -> None:
 
 def test_the_dangerous_text_guard_still_runs_first() -> None:
     """The catalogue has no text-level refusal, so it must stay in front."""
-    from grandpa.local import handle_local_action
+    from grandpa.actions.local import handle_local_action
 
     assert handle_local_action("delete my registry").status == "blocked"
     assert handle_local_action("show my password").status == "blocked"
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.desktop.control.diagnostics.DesktopDiagnosticsService.execute"
+    reason="reaches the real grandpa.actions.desktop.control.diagnostics.DesktopDiagnosticsService.execute"
 )
 def test_a_migrated_phrase_is_performed_by_the_layer(monkeypatch) -> None:
-    from grandpa.local import handle_local_action
+    from grandpa.actions.local import handle_local_action
 
     monkeypatch.setattr(
-        "grandpa.desktop.control.diagnostics.system_info_message",
+        "grandpa.actions.desktop.control.diagnostics.system_info_message",
         lambda: "Basic system info: probe",
     )
-    from grandpa.desktop.control.diagnostics import system_info_message
+    from grandpa.actions.desktop.control.diagnostics import system_info_message
 
     assert system_info_message() == "Basic system info: probe", "mock did not hold"
 
@@ -88,7 +88,7 @@ def test_a_migrated_phrase_is_performed_by_the_layer(monkeypatch) -> None:
 
 @pytest.fixture
 def window_calls(monkeypatch):
-    import grandpa.windows_window_control as wc
+    import grandpa.actions.windows_window_control as wc
 
     calls: list[tuple[str, str]] = []
 
@@ -107,10 +107,10 @@ def window_calls(monkeypatch):
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.desktop.control.windows.WindowControlService.execute"
+    reason="reaches the real grandpa.actions.desktop.control.windows.WindowControlService.execute"
 )
 def test_focusing_a_window_does_not_ask(window_calls) -> None:
-    from grandpa.local import handle_local_action
+    from grandpa.actions.local import handle_local_action
 
     result = handle_local_action("switch to chrome")
 
@@ -120,7 +120,7 @@ def test_focusing_a_window_does_not_ask(window_calls) -> None:
 
 def test_closing_asks_inline_and_no_closes_nothing(window_calls) -> None:
     """The pending store used to hold this; the layer asks on the spot."""
-    from grandpa.local import handle_local_action
+    from grandpa.actions.local import handle_local_action
 
     result = handle_local_action("close notepad", confirm=lambda *_: False)
 
@@ -129,10 +129,10 @@ def test_closing_asks_inline_and_no_closes_nothing(window_calls) -> None:
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.desktop.control.windows.WindowControlService.execute"
+    reason="reaches the real grandpa.actions.desktop.control.windows.WindowControlService.execute"
 )
 def test_closing_proceeds_on_yes(window_calls) -> None:
-    from grandpa.local import handle_local_action
+    from grandpa.actions.local import handle_local_action
 
     result = handle_local_action("close notepad", confirm=lambda *_: True)
 
@@ -142,7 +142,7 @@ def test_closing_proceeds_on_yes(window_calls) -> None:
 
 def test_closing_task_manager_is_refused_without_asking(window_calls) -> None:
     """A refusal that asks first is a yes that does nothing."""
-    from grandpa.local import handle_local_action
+    from grandpa.actions.local import handle_local_action
 
     asked: list[str] = []
     result = handle_local_action(
@@ -176,7 +176,7 @@ def test_a_dry_run_of_an_action_that_does_not_ask_is_handled() -> None:
 
 @pytest.fixture
 def launches(monkeypatch):
-    import grandpa.windows_app_resolver as resolver
+    import grandpa.actions.windows_app_resolver as resolver
     from tests.security.input_recorder import install
 
     rec = install(monkeypatch)
@@ -214,12 +214,12 @@ def _launched(rec) -> list[str]:
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.desktop.control.applications.ApplicationControlService.execute"
+    reason="reaches the real grandpa.actions.desktop.control.applications.ApplicationControlService.execute"
 )
 @pytest.mark.parametrize("phrase", ["open chrome", "launch edge"])
 def test_starting_a_browser_with_no_one_to_ask_starts_nothing(launches, phrase) -> None:
     """Hole: local_actions called launch_app itself, around the browser rule."""
-    from grandpa.local import handle_local_action
+    from grandpa.actions.local import handle_local_action
 
     result = handle_local_action(phrase)
 
@@ -228,11 +228,11 @@ def test_starting_a_browser_with_no_one_to_ask_starts_nothing(launches, phrase) 
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.desktop.control.applications.ApplicationControlService.execute"
+    reason="reaches the real grandpa.actions.desktop.control.applications.ApplicationControlService.execute"
 )
 @pytest.mark.parametrize("phrase", ["open chrome", "launch edge"])
 def test_starting_a_browser_asks_and_no_starts_nothing(launches, phrase) -> None:
-    from grandpa.local import handle_local_action
+    from grandpa.actions.local import handle_local_action
 
     asked: list[str] = []
     handle_local_action(phrase, confirm=lambda spec, _t: asked.append(spec) or False)
@@ -242,10 +242,10 @@ def test_starting_a_browser_asks_and_no_starts_nothing(launches, phrase) -> None
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.desktop.control.applications.ApplicationControlService.execute"
+    reason="reaches the real grandpa.actions.desktop.control.applications.ApplicationControlService.execute"
 )
 def test_starting_a_browser_on_yes_launches_it(launches) -> None:
-    from grandpa.local import handle_local_action
+    from grandpa.actions.local import handle_local_action
 
     handle_local_action("open chrome", confirm=lambda *_a: True)
 
@@ -253,10 +253,10 @@ def test_starting_a_browser_on_yes_launches_it(launches) -> None:
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.desktop.control.applications.ApplicationControlService.execute"
+    reason="reaches the real grandpa.actions.desktop.control.applications.ApplicationControlService.execute"
 )
 def test_voice_cannot_start_a_browser(launches) -> None:
-    from grandpa.local import handle_local_action
+    from grandpa.actions.local import handle_local_action
 
     handle_local_action("open chrome", deferred_origin="voice")
     handle_local_action("yes", deferred_origin="voice")
@@ -265,10 +265,10 @@ def test_voice_cannot_start_a_browser(launches) -> None:
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.desktop.control.applications.ApplicationControlService.execute"
+    reason="reaches the real grandpa.actions.desktop.control.applications.ApplicationControlService.execute"
 )
 def test_an_ordinary_app_starts_without_asking(launches) -> None:
-    from grandpa.local import handle_local_action
+    from grandpa.actions.local import handle_local_action
 
     asked: list[str] = []
     handle_local_action(
@@ -289,7 +289,7 @@ def test_an_ordinary_app_starts_without_asking(launches) -> None:
 )
 def test_a_protected_folder_is_refused_before_anyone_is_asked(launches, folder) -> None:
     """Hole: local_actions staged it, and opened it on a yes."""
-    from grandpa.local import handle_local_action
+    from grandpa.actions.local import handle_local_action
 
     asked: list[str] = []
     result = handle_local_action(
@@ -302,8 +302,8 @@ def test_a_protected_folder_is_refused_before_anyone_is_asked(launches, folder) 
 
 
 def test_a_protected_folder_is_not_staged_for_voice(launches) -> None:
-    from grandpa import pc_control
-    from grandpa.local import handle_local_action
+    from grandpa.actions import pc_control
+    from grandpa.actions.local import handle_local_action
 
     result = handle_local_action(
         f"open {Path.home() / '.ssh'}", deferred_origin="voice"
@@ -317,11 +317,11 @@ def test_a_protected_folder_is_not_staged_for_voice(launches) -> None:
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.pc_control._execute_open_folder"
+    reason="reaches the real grandpa.actions.pc_control._execute_open_folder"
 )
 def test_an_unknown_folder_still_asks(launches, tmp_path) -> None:
     """open_folder alone would not ask; local_actions did, and still does."""
-    from grandpa.local import handle_local_action
+    from grandpa.actions.local import handle_local_action
 
     asked: list[str] = []
     declined = handle_local_action(
@@ -336,7 +336,7 @@ def test_an_unknown_folder_still_asks(launches, tmp_path) -> None:
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.pc_control._execute_open_folder"
+    reason="reaches the real grandpa.actions.pc_control._execute_open_folder"
 )
 def test_a_folder_the_old_rule_trusted_opens_without_asking(launches, tmp_path) -> None:
     """Without require_consent, open_folder opens an ordinary folder unasked.
@@ -371,7 +371,7 @@ def _opened(rec) -> list[str]:
 
 @pytest.mark.parametrize(("phrase", "address"), NAVIGATION, ids=lambda v: v.split()[0])
 def test_navigating_with_no_one_to_ask_opens_nothing(launches, phrase, address) -> None:
-    from grandpa.local import handle_local_action
+    from grandpa.actions.local import handle_local_action
 
     result = handle_local_action(phrase)
 
@@ -380,13 +380,13 @@ def test_navigating_with_no_one_to_ask_opens_nothing(launches, phrase, address) 
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.browser.executor.BrowserExecutor.execute"
+    reason="reaches the real grandpa.actions.browser.executor.BrowserExecutor.execute"
 )
 @pytest.mark.parametrize(("phrase", "address"), NAVIGATION, ids=lambda v: v.split()[0])
 def test_navigating_shows_the_address_and_no_opens_nothing(
     launches, phrase, address
 ) -> None:
-    from grandpa.local import handle_local_action
+    from grandpa.actions.local import handle_local_action
 
     asked: list[str] = []
     handle_local_action(phrase, confirm=lambda spec, _t: asked.append(spec) or False)
@@ -397,13 +397,13 @@ def test_navigating_shows_the_address_and_no_opens_nothing(
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.browser.executor.BrowserExecutor.execute"
+    reason="reaches the real grandpa.actions.browser.executor.BrowserExecutor.execute"
 )
 @pytest.mark.parametrize(("phrase", "address"), NAVIGATION, ids=lambda v: v.split()[0])
 def test_navigating_on_yes_opens_exactly_that_address(
     launches, phrase, address
 ) -> None:
-    from grandpa.local import handle_local_action
+    from grandpa.actions.local import handle_local_action
 
     handle_local_action(phrase, confirm=lambda *_a: True)
 
@@ -411,10 +411,10 @@ def test_navigating_on_yes_opens_exactly_that_address(
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.browser.executor.BrowserExecutor.execute"
+    reason="reaches the real grandpa.actions.browser.executor.BrowserExecutor.execute"
 )
 def test_voice_navigation_waits_for_its_own_yes(launches) -> None:
-    from grandpa.local import handle_local_action
+    from grandpa.actions.local import handle_local_action
 
     staged = handle_local_action("open example.com", deferred_origin="voice")
     assert staged.status == "requires_confirmation"
@@ -428,15 +428,15 @@ def test_voice_navigation_waits_for_its_own_yes(launches) -> None:
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.browser.executor.BrowserExecutor.execute"
+    reason="reaches the real grandpa.actions.browser.executor.BrowserExecutor.execute"
 )
 def test_a_trusted_domain_opens_without_asking(launches, monkeypatch) -> None:
-    import grandpa.local.router as local_actions
+    import grandpa.actions.local.router as local_actions
 
     # tools.browser.trusted_domains, as both local_actions and the browser
     # domain read it.
     monkeypatch.setattr(
-        "grandpa.browser.safety.configured_trusted_domains",
+        "grandpa.actions.browser.safety.configured_trusted_domains",
         lambda *_a, **_k: ("example.com",),
     )
     asked: list[str] = []

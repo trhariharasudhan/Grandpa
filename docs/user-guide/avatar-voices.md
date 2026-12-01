@@ -30,7 +30,7 @@ ElevenLabs. To keep everything on this PC, leave the key unset or set
 3. Test it:
 
    ```powershell
-   uv run python -m grandpa.speech.elevenlabs_tts "Hello Captain, this is Grandpa."
+   uv run python -m grandpa.interface.speech.elevenlabs_tts "Hello Captain, this is Grandpa."
    ```
 
 4. Start the avatar: `uv run --extra avatar --extra piper --extra tamil-voice python -m grandpa avatar`.

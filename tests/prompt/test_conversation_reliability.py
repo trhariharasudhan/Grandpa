@@ -4,8 +4,11 @@ from __future__ import annotations
 
 import pytest
 
-from grandpa.core.types import Message, Role
-from grandpa.prompt.identity import ensure_grandpa_identity, resolve_identity_response
+from grandpa.brain.prompt.identity import (
+    ensure_grandpa_identity,
+    resolve_identity_response,
+)
+from grandpa.platform.core.types import Message, Role
 
 
 @pytest.mark.parametrize(

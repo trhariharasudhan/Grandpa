@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from grandpa.core.config import (
+from grandpa.platform.core.config import (
     GrandpaConfig,
     HardwareInfo,
     IntelligenceConfig,
@@ -150,7 +150,7 @@ def test_minimal_toml_uses_requested_loopback_host() -> None:
 
 def test_removed_config_keys_are_not_fields() -> None:
     """Inert options were removed, not left looking configurable."""
-    from grandpa.core.config import REMOVED_CONFIG_KEYS, GrandpaConfig
+    from grandpa.platform.core.config import REMOVED_CONFIG_KEYS, GrandpaConfig
 
     cfg = GrandpaConfig()
     for dotted in REMOVED_CONFIG_KEYS:
@@ -162,8 +162,11 @@ def test_removed_config_key_in_toml_warns_instead_of_silently_dropping(
     tmp_path: Path, monkeypatch
 ) -> None:
     """_apply_toml_section ignores unknown keys, so removal needs a warning."""
-    import grandpa.core.config as config_module
-    from grandpa.core.config import consume_config_recovery_warnings, load_config
+    import grandpa.platform.core.config as config_module
+    from grandpa.platform.core.config import (
+        consume_config_recovery_warnings,
+        load_config,
+    )
 
     config_path = tmp_path / "config.toml"
     config_path.write_text(
@@ -182,7 +185,7 @@ def test_removed_config_key_in_toml_warns_instead_of_silently_dropping(
 
 def test_security_profiles_only_set_live_keys() -> None:
     """A profile must not advertise behaviour it cannot deliver."""
-    from grandpa.core.config import (
+    from grandpa.platform.core.config import (
         _SECURITY_PROFILES,
         SecurityConfig,
         ServerConfig,
@@ -203,8 +206,8 @@ def test_dotenv_files_are_not_loaded(tmp_path: Path, monkeypatch) -> None:
     README step that told users to copy it were removed rather than adding a
     second configuration mechanism.
     """
-    import grandpa.core.config as config_module
-    from grandpa.core.config import load_config
+    import grandpa.platform.core.config as config_module
+    from grandpa.platform.core.config import load_config
 
     monkeypatch.chdir(tmp_path)
     (tmp_path / ".env").write_text(
@@ -218,7 +221,7 @@ def test_dotenv_files_are_not_loaded(tmp_path: Path, monkeypatch) -> None:
 
     assert os.environ.get("GRANDPA_API_KEY") is None
 
-    from grandpa.server.auth_middleware import api_key_from_env
+    from grandpa.platform.server.auth_middleware import api_key_from_env
 
     assert api_key_from_env() == ""
 

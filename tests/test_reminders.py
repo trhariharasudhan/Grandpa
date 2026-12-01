@@ -5,14 +5,14 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from grandpa.reminders import (
+from grandpa.actions.reminders import (
     NotificationResult,
     ReminderSchedulerService,
     ReminderStore,
     WindowsToastNotifier,
 )
-from grandpa.scheduler_daemon import BackgroundSchedulerDaemon
-from grandpa.task_scheduler import SchedulerStore
+from grandpa.actions.scheduler_daemon import BackgroundSchedulerDaemon
+from grandpa.actions.task_scheduler import SchedulerStore
 
 pytestmark = pytest.mark.core
 
@@ -169,7 +169,7 @@ def test_a_late_delivery_says_how_late_it_is(tmp_path):
 
         def notify(self, reminder):
             self.messages.append(reminder.message)
-            from grandpa.reminders import NotificationResult
+            from grandpa.actions.reminders import NotificationResult
 
             return NotificationResult(True, "delivered", "ok")
 
@@ -190,7 +190,7 @@ def test_an_on_time_reminder_is_not_annotated(tmp_path):
 
         def notify(self, reminder):
             self.messages.append(reminder.message)
-            from grandpa.reminders import NotificationResult
+            from grandpa.actions.reminders import NotificationResult
 
             return NotificationResult(True, "delivered", "ok")
 
@@ -205,7 +205,7 @@ def test_an_on_time_reminder_is_not_annotated(tmp_path):
 def test_the_lateness_wording_scales(tmp_path):
     from datetime import timedelta
 
-    from grandpa.reminders import describe_lateness
+    from grandpa.actions.reminders import describe_lateness
 
     assert describe_lateness(timedelta(minutes=2)) == ""
     assert describe_lateness(timedelta(minutes=10)) == ""
@@ -327,7 +327,7 @@ def test_application_startup_starts_and_shutdown_stops_scheduler(monkeypatch):
 
     from fastapi.testclient import TestClient
 
-    from grandpa.server.app import create_app
+    from grandpa.platform.server.app import create_app
 
     class FakeDaemon:
         instances: list["FakeDaemon"] = []
@@ -348,7 +348,7 @@ def test_application_startup_starts_and_shutdown_stops_scheduler(monkeypatch):
             return {"running": self.started and not self.stopped}
 
     monkeypatch.setattr(
-        "grandpa.scheduler_daemon.BackgroundSchedulerDaemon", FakeDaemon
+        "grandpa.actions.scheduler_daemon.BackgroundSchedulerDaemon", FakeDaemon
     )
     engine = MagicMock()
     engine.health.return_value = True
@@ -360,7 +360,7 @@ def test_application_startup_starts_and_shutdown_stops_scheduler(monkeypatch):
         assert FakeDaemon.instances[-1].stopped is False
 
     assert FakeDaemon.instances[-1].stopped is True
-    from grandpa.devices.notifications import PhoneReminderNotifier
+    from grandpa.interface.devices.notifications import PhoneReminderNotifier
 
     notifier = FakeDaemon.instances[-1].kwargs["reminder_notifier"]
     assert isinstance(notifier, PhoneReminderNotifier)
@@ -370,9 +370,9 @@ def test_missing_windows_notification_backend_gives_setup_guidance(
     monkeypatch, tmp_path
 ):
     reminder = _store(tmp_path).create("notify me", _at())
-    monkeypatch.setattr("grandpa.reminders.platform.system", lambda: "Windows")
+    monkeypatch.setattr("grandpa.actions.reminders.platform.system", lambda: "Windows")
     monkeypatch.setattr(
-        "grandpa.reminders.importlib.util.find_spec", lambda _name: None
+        "grandpa.actions.reminders.importlib.util.find_spec", lambda _name: None
     )
 
     result = WindowsToastNotifier().notify(reminder)

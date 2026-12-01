@@ -14,13 +14,13 @@ from __future__ import annotations
 
 import pytest
 
-from grandpa.speech.faster_whisper import (
+from grandpa.interface.speech.faster_whisper import (
     _MIN_UNIQUE_RATIO,
     _MIN_VARIETY_WORDS,
     _is_hallucinated_repetition,
     build_transcription_options,
 )
-from grandpa.voice.accuracy import (
+from grandpa.interface.voice.accuracy import (
     CAPTURE_FAILURES,
     MODEL_DOWNLOAD_MB,
     AccuracyReport,
@@ -61,7 +61,7 @@ def test_the_command_warms_the_model_before_showing_a_phrase() -> None:
     """
     import inspect
 
-    from grandpa.cli import voice_cmd
+    from grandpa.interface.cli import voice_cmd
 
     source = inspect.getsource(voice_cmd.accuracy_test.callback)
     warm_at = source.index("warm_transcriber(")
@@ -77,7 +77,7 @@ def test_the_command_warms_the_model_before_showing_a_phrase() -> None:
 def test_the_wait_is_named_with_a_size_before_it_starts() -> None:
     import inspect
 
-    from grandpa.cli import voice_cmd
+    from grandpa.interface.cli import voice_cmd
 
     source = inspect.getsource(voice_cmd.accuracy_test.callback)
 
@@ -237,7 +237,7 @@ def test_capture_failures_are_not_scored() -> None:
 
 
 def test_the_failure_reasons_are_the_ones_the_session_reports() -> None:
-    from grandpa.voice.push_to_talk import PushToTalkSession  # noqa: F401
+    from grandpa.interface.voice.push_to_talk import PushToTalkSession  # noqa: F401
 
     assert CAPTURE_FAILURES == {"no_audio", "too_short", "cancelled"}
 
@@ -340,7 +340,7 @@ def test_an_all_failures_run_says_it_measured_nothing() -> None:
 
 def _abandoned() -> AccuracyReport:
     """Requested three, read none. The shape of both live attempts."""
-    from grandpa.voice.accuracy import DEFAULT_PHRASES
+    from grandpa.interface.voice.accuracy import DEFAULT_PHRASES
 
     return AccuracyReport(
         model="base.en", requested=3, skipped=list(DEFAULT_PHRASES[:3])
@@ -396,7 +396,7 @@ def test_a_complete_short_run_has_no_reason_against_it() -> None:
 
 def test_the_abandoned_run_still_prints_a_report(capsys) -> None:
     """It printed one line. The user needs to know what it did not measure."""
-    from grandpa.cli.voice_cmd import _print_accuracy_report
+    from grandpa.interface.cli.voice_cmd import _print_accuracy_report
 
     _print_accuracy_report(_abandoned(), as_json=False)
     out = capsys.readouterr().out
@@ -411,7 +411,7 @@ def test_the_abandoned_json_carries_null_rather_than_zero(capsys) -> None:
     """The exact artefact the user was handed, asserted on the real printer."""
     import json
 
-    from grandpa.cli.voice_cmd import _print_accuracy_report
+    from grandpa.interface.cli.voice_cmd import _print_accuracy_report
 
     _print_accuracy_report(_abandoned(), as_json=True)
     data = json.loads(capsys.readouterr().out)
@@ -428,7 +428,7 @@ def test_the_abandoned_json_carries_null_rather_than_zero(capsys) -> None:
 
 
 def _accuracy_option(name: str):
-    from grandpa.cli.voice_cmd import voice
+    from grandpa.interface.cli.voice_cmd import voice
 
     command = voice.get_command(None, "accuracy-test")
     return next(p for p in command.params if p.name == name)
@@ -444,7 +444,7 @@ def test_the_help_says_how_to_get_the_whole_list() -> None:
 
 def test_zero_means_every_phrase() -> None:
     """``if count:`` -- 0 falls through to the full list rather than slicing."""
-    from grandpa.voice.accuracy import DEFAULT_PHRASES
+    from grandpa.interface.voice.accuracy import DEFAULT_PHRASES
 
     lines = DEFAULT_PHRASES
     count = 0
@@ -461,7 +461,7 @@ def test_the_default_sample_is_worth_scoring() -> None:
     six words, three of them a proper noun. Too coarse to settle base.en
     against small.en, which is the only reason this command exists.
     """
-    from grandpa.voice.accuracy import DEFAULT_PHRASES
+    from grandpa.interface.voice.accuracy import DEFAULT_PHRASES
 
     first_three = DEFAULT_PHRASES[:3]
     words = sum(len(phrase.split()) for phrase in first_three)
@@ -474,7 +474,7 @@ def test_the_default_sample_is_worth_scoring() -> None:
 
 def test_the_name_phrases_are_still_in_the_list() -> None:
     """Moved to the end, not removed: --count 0 still settles the name case."""
-    from grandpa.voice.accuracy import DEFAULT_PHRASES
+    from grandpa.interface.voice.accuracy import DEFAULT_PHRASES
 
     assert sum(1 for phrase in DEFAULT_PHRASES if NAME in phrase) == 2
     assert len(DEFAULT_PHRASES) == 10

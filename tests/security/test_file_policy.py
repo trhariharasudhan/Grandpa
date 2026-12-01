@@ -4,7 +4,10 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from grandpa.security.file_policy import filter_sensitive_paths, is_sensitive_file
+from grandpa.platform.security.file_policy import (
+    filter_sensitive_paths,
+    is_sensitive_file,
+)
 
 
 class TestIsSensitiveFile:

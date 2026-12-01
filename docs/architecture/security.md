@@ -209,5 +209,5 @@ The default path is `~/.grandpa/audit.db`, configurable via `security.audit_log_
 ## See Also
 
 - [User Guide: Security](../user-guide/security.md) — how to configure and use the security system
-- [API Reference: Security](../api-reference/grandpa/security/index.md) — complete class and function signatures
+- [API Reference: Security](../api-reference/grandpa/platform/security/index.md) — complete class and function signatures
 - [Architecture: Query Flow](query-flow.md) — where security sits in the overall request lifecycle

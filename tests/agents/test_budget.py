@@ -1,7 +1,7 @@
-from grandpa.agents._stubs import AgentResult
-from grandpa.agents.executor import AgentExecutor
-from grandpa.agents.manager import AgentManager
-from grandpa.core.events import EventBus, EventType
+from grandpa.brain.agents._stubs import AgentResult
+from grandpa.brain.agents.executor import AgentExecutor
+from grandpa.brain.agents.manager import AgentManager
+from grandpa.platform.core.events import EventBus, EventType
 
 
 def test_budget_exceeded_sets_status(tmp_path):

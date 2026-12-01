@@ -8,8 +8,8 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from grandpa.scheduler.scheduler import ScheduledTask, TaskScheduler
-from grandpa.scheduler.store import SchedulerStore
+from grandpa.platform.scheduler.scheduler import ScheduledTask, TaskScheduler
+from grandpa.platform.scheduler.store import SchedulerStore
 
 
 @pytest.fixture()

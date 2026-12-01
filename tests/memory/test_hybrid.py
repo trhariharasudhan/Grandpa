@@ -5,13 +5,13 @@ from __future__ import annotations
 import uuid
 from typing import Any, Dict, List, Optional
 
-from grandpa.core.events import EventBus, EventType
-from grandpa.core.registry import MemoryRegistry
-from grandpa.tools.storage._stubs import MemoryBackend, RetrievalResult
-from grandpa.tools.storage.hybrid import (
+from grandpa.actions.tools.storage._stubs import MemoryBackend, RetrievalResult
+from grandpa.actions.tools.storage.hybrid import (
     HybridMemory,
     reciprocal_rank_fusion,
 )
+from grandpa.platform.core.events import EventBus, EventType
+from grandpa.platform.core.registry import MemoryRegistry
 
 # -- Fake in-memory backend for testing -----------------------------------
 
@@ -194,7 +194,7 @@ def test_clear_both():
 def test_event_bus_store():
     bus = EventBus(record_history=True)
     hybrid = _make_hybrid()
-    import grandpa.tools.storage.hybrid as mod
+    import grandpa.actions.tools.storage.hybrid as mod
 
     original = mod.get_event_bus
     mod.get_event_bus = lambda: bus
@@ -211,7 +211,7 @@ def test_event_bus_retrieve():
     bus = EventBus(record_history=True)
     hybrid = _make_hybrid()
     hybrid.store("retrievable content here")
-    import grandpa.tools.storage.hybrid as mod
+    import grandpa.actions.tools.storage.hybrid as mod
 
     original = mod.get_event_bus
     mod.get_event_bus = lambda: bus

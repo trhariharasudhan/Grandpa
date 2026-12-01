@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import pytest
 
-from grandpa.speech.faster_whisper import is_stock_whisper_phrase
-from grandpa.speech.vocabulary import build_initial_prompt
+from grandpa.interface.speech.faster_whisper import is_stock_whisper_phrase
+from grandpa.interface.speech.vocabulary import build_initial_prompt
 
 
 @pytest.mark.parametrize(

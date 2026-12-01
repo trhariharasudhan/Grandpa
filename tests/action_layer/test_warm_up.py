@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from grandpa.action_layer import loop
+from grandpa.actions.action_layer import loop
 
 
 class RecordingEngine:

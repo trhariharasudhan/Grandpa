@@ -1,14 +1,14 @@
 # Where Everything Is
 
 A map of the repository: what each folder is for, so you can find a thing by
-its job. Updated 2026-11-26.
+its job.
 
 ## Top level
 
 | Folder / file | What it is |
 | --- | --- |
 | `src/grandpa/` | **All of Grandpa's Python code.** Map below. |
-| `tests/` | Automated tests, mirroring `src/grandpa/` folder by folder. |
+| `tests/` | Automated tests. |
 | `docs/` | Documentation. Map below. |
 | `scripts/` | Install, setup and maintenance scripts (e.g. `install_launcher.ps1`). |
 | `assets/` | Brand: logo, icons, images. |
@@ -28,70 +28,19 @@ packages), `.uv-cache`, `runtime/`, `_scratch/`, `.grandpa/`.
 
 ## `src/grandpa/`: the code, by job
 
-The folders below are grouped by what they do. (They all still sit side by
-side in `src/grandpa/`; moving them into group folders is planned, see the
-end of this page.)
+Six folders, one job each. Updated 2026-12-01.
 
-### 1. What you see and talk to (the "frontend")
+| Folder | Job | Inside |
+| --- | --- | --- |
+| `interface/` | Everything you see and talk to | `cli/` (every `grandpa ...` command, chat engine in `cli/chat_cmd.py`), `tui/` (full-screen terminal), `app/` (desktop app, page in `app/web/`), `ui/` (the orb, page in `ui/avatar_web/`), `voice/` + `speech/` (mic, wake word, speech in and out), `commands/` (`grandpa do`), `devices/` (paired phones), `tray.py` |
+| `brain/` | Thinking and deciding | `runtime/` + `engine/` (talking to models through Ollama), `intelligence/` + `models/` (Grandpa's models), `prompt/` (how he talks), `planner/`, `router/`, `agents/`, `agent/`, `kernel/`, `coding/` |
+| `actions/` | Doing things on the PC | `action_layer/` (**the one list of everything Grandpa can do**, with each action's risk), `desktop/`, `apps/`, `browser*/`, `files/`, `downloads/`, `screen/`, `vision/`, `web_search/`, `gmail/`, `calendar/`, `tools/`, `workflow/`, `projects/`, `reminders.py`, `pc_control.py`, `handlers/` (older action routes) |
+| `memory/` | Remembering | `core/` (what Grandpa remembers about you), `knowledge/` (your documents), `notes/`, `profile.py`, `connectors/`, `sessions/` |
+| `platform/` | Foundations | `core/` (settings, shared types, events), `security/` (safety checks, audit log), `server/` (local API), `mcp/`, `plugins/`, `diagnostics/` (`grandpa doctor`), `services/` |
+| `skills/` | Grandpa's skills | `runtime/` (loading and running skills), `skill_builder/` |
 
-| Folder | Job |
-| --- | --- |
-| `app/` | The desktop app (`grandpa app`): chat window, settings, phone pairing. Its page is in `app/web/`. |
-| `ui/` | The orb ring (`grandpa orb`), "Hey Grandpa", reminders said aloud. Page in `ui/avatar_web/`. |
-| `tui/` | The full-screen terminal chat (`grandpa` with no arguments). |
-| `cli/` | Every `grandpa ...` command, and the chat engine (`cli/chat_cmd.py`). |
-| `server/` | The local API server (`grandpa serve`). |
-| `voice/`, `speech/` | Microphone, wake word, speech to text, text to speech. |
-| `tray.py` | The system tray icon. |
-
-### 2. The brain
-
-| Folder | Job |
-| --- | --- |
-| `engine/`, `runtime/` | Talking to the AI models (Ollama on your PC, or a cloud key). |
-| `intelligence/`, `models/` | Which models exist, Grandpa's own models. |
-| `prompt/` | Grandpa's personality and rules (how he talks). |
-| `planner/` | Breaking a long request into steps. |
-| `agent/`, `agents/`, `operators/`, `workflow/` | Multi-step and background agents. |
-| `router/`, `learning/` | Deciding which part should handle a request. |
-
-### 3. Doing things on the PC (actions)
-
-| Folder | Job |
-| --- | --- |
-| `action_layer/` | **The single list of everything Grandpa can do**, with each action's risk and whether it asks first. |
-| `actions/`, `local/` | Older action paths behind the action layer. |
-| `desktop/`, `apps/` | Open/close apps, windows, volume, brightness, power. |
-| `browser/`, `browser_awareness/`, `browser_intelligence/` | Control and read the web browser. |
-| `files/`, `downloads/`, `notes/` | Files, the Downloads folder, notes. |
-| `screen/`, `vision/` | Reading the screen. |
-| `automation/` | Clicking and typing on screen, carefully. |
-| `web_search/` | Searching the web. |
-| `gmail/`, `calendar/` | Google mail and calendar (optional). |
-| `tools/`, `skills/`, `skill_builder/`, `mcp/`, `plugins/` | Tools, skills, MCP connectors and plugins. |
-
-### 4. Remembering (the "database" side)
-
-| Folder | Job |
-| --- | --- |
-| `memory/` | What Grandpa remembers about you. |
-| `knowledge/`, `connectors/` | Your documents, searchable. |
-| `reminders.py`, `scheduler/` | Reminders and scheduled tasks (SQLite). |
-| `sessions/`, `traces/`, `telemetry/` | Conversation sessions, logs, usage records. |
-
-### 5. Safety and the foundation
-
-| Folder | Job |
-| --- | --- |
-| `security/` | Safety checks, audit log, blocked actions. |
-| `core/` | Settings (`core/config.py`), shared types, events, yes/no reading, "never claim a fake done". |
-| `kernel/`, `system/`, `services/` | How requests run end to end. |
-| `devices/` | Paired phones. |
-| `diagnostics/` | `grandpa doctor` and health checks. |
-
-The loose `.py` files directly in `src/grandpa/` (38 of them, e.g.
-`pc_control.py`, `natural_actions.py`, `reminders.py`) are older modules that
-belong to one of the groups above.
+Some folders inside these groups are inherited code that is being removed or
+rewritten; the list and the order are in `restructure-plan.md`.
 
 ## `docs/`
 
@@ -105,10 +54,3 @@ belong to one of the groups above.
 | `docs/development/` | For working on the code (this page). |
 | `docs/testing/` | Test checklists. |
 | `docs/release/` | Release notes and process. |
-
-## Planned: group the code folders
-
-Moving the folders above into real group folders (`src/grandpa/interface/`,
-`src/grandpa/brain/`, `src/grandpa/actions/`, `src/grandpa/data/`,
-`src/grandpa/foundation/`) touches thousands of import lines, so it is done in
-steps, one group at a time, with the tests run after each step. Status: TBD.

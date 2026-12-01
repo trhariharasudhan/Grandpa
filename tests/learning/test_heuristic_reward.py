@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import pytest
 
-from grandpa.learning._stubs import RoutingContext
-from grandpa.learning.routing.heuristic_reward import HeuristicRewardFunction
+from grandpa.brain.learning._stubs import RoutingContext
+from grandpa.brain.learning.routing.heuristic_reward import HeuristicRewardFunction
 
 
 class TestHeuristicRewardFunction:

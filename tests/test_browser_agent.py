@@ -5,7 +5,7 @@ import json
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from grandpa.browser.agent import (
+from grandpa.actions.browser.agent import (
     BrowserAgentStore,
     browser_agent_diagnostics,
     download_plan,
@@ -16,15 +16,18 @@ from grandpa.browser.agent import (
     search_web_plan,
     summarize_current_page,
 )
-from grandpa.server.routes import router
-from grandpa.skills.registry import ensure_default_skills_registered, execute_skill
-from grandpa.skills.runtime import SkillExecutionContext
+from grandpa.platform.server.routes import router
+from grandpa.skills.runtime.registry import (
+    ensure_default_skills_registered,
+    execute_skill,
+)
+from grandpa.skills.runtime.runtime import SkillExecutionContext
 
 
 def _visible_context(monkeypatch) -> None:
-    monkeypatch.setattr("grandpa.browser_control.sys.platform", "win32")
+    monkeypatch.setattr("grandpa.actions.browser_control.sys.platform", "win32")
     monkeypatch.setattr(
-        "grandpa.browser_control._active_window_title",
+        "grandpa.actions.browser_control._active_window_title",
         lambda: "Grandpa Docs - Google Chrome",
     )
     monkeypatch.setenv(

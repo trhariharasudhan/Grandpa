@@ -5,13 +5,13 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Iterator, Optional
 
-from grandpa.connectors._stubs import (
+from grandpa.memory.connectors._stubs import (
     Attachment,
     BaseConnector,
     Document,
     SyncStatus,
 )
-from grandpa.core.registry import ConnectorRegistry
+from grandpa.platform.core.registry import ConnectorRegistry
 
 
 class FakeConnector(BaseConnector):

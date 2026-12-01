@@ -4,15 +4,21 @@ from __future__ import annotations
 
 from unittest.mock import MagicMock
 
-from grandpa.agents._stubs import (
+from grandpa.actions.tools._stubs import BaseTool, ToolSpec
+from grandpa.brain.agents._stubs import (
     AgentContext,
     AgentResult,
     BaseAgent,
     ToolUsingAgent,
 )
-from grandpa.core.events import EventBus, EventType
-from grandpa.core.types import Conversation, Message, Role, ToolCall, ToolResult
-from grandpa.tools._stubs import BaseTool, ToolSpec
+from grandpa.platform.core.events import EventBus, EventType
+from grandpa.platform.core.types import (
+    Conversation,
+    Message,
+    Role,
+    ToolCall,
+    ToolResult,
+)
 
 # ---------------------------------------------------------------------------
 # Concrete subclass for testing
@@ -163,11 +169,11 @@ class TestBuildMessages:
         assert messages[1].role == Role.USER
 
     def test_empty_config_default_no_system_message(self, monkeypatch):
-        from grandpa.core.config import GrandpaConfig
+        from grandpa.platform.core.config import GrandpaConfig
 
         empty_cfg = GrandpaConfig()
         empty_cfg.agent.default_system_prompt = ""
-        monkeypatch.setattr("grandpa.agents._stubs.load_config", lambda: empty_cfg)
+        monkeypatch.setattr("grandpa.brain.agents._stubs.load_config", lambda: empty_cfg)
 
         engine = MagicMock()
         agent = _ConcreteAgent(engine, "m")

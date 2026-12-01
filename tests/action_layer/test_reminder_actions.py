@@ -16,11 +16,11 @@ from pathlib import Path
 
 import pytest
 
-from grandpa.action_layer.catalogue import CATALOGUE, Binding, get
-from grandpa.action_layer.executor import execute
-from grandpa.action_layer.model import ActionRequest, Origin, RiskLevel
-from grandpa.reminders import REMINDER_ACTIONS, parse_reminder_intent
-from grandpa.task_scheduler import SCHEDULER_ACTIONS, parse_scheduler_command
+from grandpa.actions.action_layer.catalogue import CATALOGUE, Binding, get
+from grandpa.actions.action_layer.executor import execute
+from grandpa.actions.action_layer.model import ActionRequest, Origin, RiskLevel
+from grandpa.actions.reminders import REMINDER_ACTIONS, parse_reminder_intent
+from grandpa.actions.task_scheduler import SCHEDULER_ACTIONS, parse_scheduler_command
 
 REMINDER_SPECS = tuple(
     spec for spec in CATALOGUE if spec.binding is Binding.REMINDER_ACTION
@@ -32,15 +32,15 @@ SCHEDULER_SPECS = tuple(
 
 @pytest.fixture(autouse=True)
 def stores(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    from grandpa.reminders import ReminderStore
-    from grandpa.task_scheduler import SchedulerStore
+    from grandpa.actions.reminders import ReminderStore
+    from grandpa.actions.task_scheduler import SchedulerStore
 
     monkeypatch.setattr(
-        "grandpa.reminders.ReminderStore",
+        "grandpa.actions.reminders.ReminderStore",
         lambda *a, **k: ReminderStore(tmp_path / "reminders.db"),
     )
     monkeypatch.setattr(
-        "grandpa.task_scheduler.SchedulerStore",
+        "grandpa.actions.task_scheduler.SchedulerStore",
         lambda *a, **k: SchedulerStore(tmp_path / "scheduler.db"),
     )
     monkeypatch.setenv("GRANDPA_LOCAL_ACTION_LOG", str(tmp_path / "actions.jsonl"))
@@ -73,10 +73,10 @@ def test_every_scheduler_action_is_catalogued() -> None:
 
 def test_they_point_at_their_own_domains() -> None:
     assert {spec.implementation for spec in REMINDER_SPECS} == {
-        "grandpa.reminders.execute_reminder_action"
+        "grandpa.actions.reminders.execute_reminder_action"
     }
     assert {spec.implementation for spec in SCHEDULER_SPECS} == {
-        "grandpa.task_scheduler.execute_scheduler_action"
+        "grandpa.actions.task_scheduler.execute_scheduler_action"
     }
 
 
@@ -84,13 +84,13 @@ def test_they_point_at_their_own_domains() -> None:
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.reminders.execute_reminder_action"
+    reason="reaches the real grandpa.actions.reminders.execute_reminder_action"
 )
 def test_create_then_list_then_cancel(monkeypatch: pytest.MonkeyPatch) -> None:
     from datetime import UTC
 
     monkeypatch.setattr(
-        "grandpa.reminder_parser.default_reminder_timezone", lambda: UTC
+        "grandpa.actions.reminder_parser.default_reminder_timezone", lambda: UTC
     )
 
     created = act("reminder_create", subject="remind me in 30 minutes to drink water")
@@ -111,7 +111,7 @@ def test_a_phrase_with_no_time_is_not_a_reminder() -> None:
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.reminders.execute_reminder_action"
+    reason="reaches the real grandpa.actions.reminders.execute_reminder_action"
 )
 def test_cancelling_something_that_is_not_there_says_so() -> None:
     result = act("reminder_cancel", subject="no-such-id")
@@ -124,7 +124,7 @@ def test_cancelling_something_that_is_not_there_says_so() -> None:
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.task_scheduler.execute_scheduler_action"
+    reason="reaches the real grandpa.actions.task_scheduler.execute_scheduler_action"
 )
 def test_create_list_disable_and_enable_a_routine() -> None:
     created = act("routine_create_morning")
@@ -142,7 +142,7 @@ def test_create_list_disable_and_enable_a_routine() -> None:
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.task_scheduler.execute_scheduler_action"
+    reason="reaches the real grandpa.actions.task_scheduler.execute_scheduler_action"
 )
 def test_a_routine_of_unsafe_actions_is_refused() -> None:
     result = act("routine_set_morning", targets="format the disk")
@@ -174,8 +174,8 @@ def test_remind_me_at_a_time_is_no_longer_read_as_daily() -> None:
 
 def test_the_two_reminder_kinds_are_separate_actions_on_separate_stores() -> None:
     """Not a cosmetic split: they are different databases."""
-    from grandpa.reminders import DEFAULT_REMINDER_DB
-    from grandpa.task_scheduler import DEFAULT_SCHEDULER_DB
+    from grandpa.actions.reminders import DEFAULT_REMINDER_DB
+    from grandpa.actions.task_scheduler import DEFAULT_SCHEDULER_DB
 
     assert DEFAULT_REMINDER_DB != DEFAULT_SCHEDULER_DB
     assert get("reminder_create").implementation != (
@@ -184,7 +184,7 @@ def test_the_two_reminder_kinds_are_separate_actions_on_separate_stores() -> Non
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.task_scheduler.execute_scheduler_action"
+    reason="reaches the real grandpa.actions.task_scheduler.execute_scheduler_action"
 )
 def test_a_recurring_reminder_lands_in_the_scheduler_store(tmp_path: Path) -> None:
     result = act("routine_create_reminder", text="stretch", schedule="hourly")

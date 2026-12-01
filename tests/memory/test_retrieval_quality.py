@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import pytest
 
-from grandpa.core.registry import MemoryRegistry
-from grandpa.tools.storage.sqlite import SQLiteMemory
+from grandpa.actions.tools.storage.sqlite import SQLiteMemory
+from grandpa.platform.core.registry import MemoryRegistry
 
 # ---------------------------------------------------------------------------
 # Shared corpus
@@ -39,7 +39,7 @@ def _make_sqlite(tmp_path):
 
 def _make_bm25():
     bm25_mod = pytest.importorskip(
-        "grandpa.tools.storage.bm25",
+        "grandpa.actions.tools.storage.bm25",
         exc_type=ImportError,
     )
     BM25Memory = bm25_mod.BM25Memory

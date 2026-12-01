@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from unittest.mock import MagicMock
 
-from grandpa.agents.native_react import REACT_SYSTEM_PROMPT, NativeReActAgent
+from grandpa.brain.agents.native_react import REACT_SYSTEM_PROMPT, NativeReActAgent
 
 
 class _StubEngine:
@@ -74,8 +74,8 @@ class TestRunAgentForwardsExamples:
         agent_kwargs when the agent class has accepts_tools=True."""
         from unittest.mock import patch
 
-        from grandpa.agents._stubs import AgentResult
-        from grandpa.system import GrandpaSystem
+        from grandpa.brain.agents._stubs import AgentResult
+        from grandpa.platform.system import GrandpaSystem
 
         captured_kwargs: dict = {}
 
@@ -109,7 +109,7 @@ class TestRunAgentForwardsExamples:
         system._mcp_clients = []
 
         with patch(
-            "grandpa.core.registry.AgentRegistry.get",
+            "grandpa.platform.core.registry.AgentRegistry.get",
             return_value=_CapturingAgent,
         ):
             system._run_agent(

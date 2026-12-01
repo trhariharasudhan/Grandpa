@@ -24,7 +24,7 @@ def test_grandpa_doctor_smoke_without_optional_services() -> None:
     )
 
     result = subprocess.run(
-        [sys.executable, "-m", "grandpa.cli", "doctor"],
+        [sys.executable, "-m", "grandpa.interface.cli", "doctor"],
         cwd=Path(__file__).resolve().parents[1],
         env=env,
         capture_output=True,

@@ -12,8 +12,8 @@ from pathlib import Path
 
 import pytest
 
-from grandpa.speech import elevenlabs_tts as el
-from grandpa.ui import lipsync
+from grandpa.interface.speech import elevenlabs_tts as el
+from grandpa.interface.ui import lipsync
 
 pytestmark = pytest.mark.core
 
@@ -170,7 +170,7 @@ def test_staying_local_ignores_the_key(monkeypatch) -> None:
 
 
 def test_the_backend_is_registered() -> None:
-    from grandpa.core.registry import TTSRegistry
+    from grandpa.platform.core.registry import TTSRegistry
 
     if "elevenlabs" not in TTSRegistry.keys():  # conftest clears registries
         TTSRegistry.register("elevenlabs")(el.ElevenLabsTTSBackend)
@@ -178,13 +178,13 @@ def test_the_backend_is_registered() -> None:
 
 
 def test_the_command_line_runs_without_a_double_registration(monkeypatch) -> None:
-    """``python -m grandpa.speech.elevenlabs_tts`` used to crash on import."""
+    """``python -m grandpa.interface.speech.elevenlabs_tts`` used to crash on import."""
     import runpy
     import sys
 
     monkeypatch.setattr(sys, "argv", ["elevenlabs_tts"])
     with pytest.raises(SystemExit) as done:
-        runpy.run_module("grandpa.speech.elevenlabs_tts", run_name="__main__")
+        runpy.run_module("grandpa.interface.speech.elevenlabs_tts", run_name="__main__")
     assert done.value.code == 2  # usage, not ValueError
 
 

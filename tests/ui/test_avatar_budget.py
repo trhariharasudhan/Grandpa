@@ -17,8 +17,8 @@ from types import SimpleNamespace
 import pytest
 from click.testing import CliRunner
 
-from grandpa.cli.avatar_cmd import avatar, budget_watch, build
-from grandpa.ui.avatar_budget import (
+from grandpa.interface.cli.avatar_cmd import avatar, budget_watch, build
+from grandpa.interface.ui.avatar_budget import (
     GPU_BUDGET_PCT,
     RAM_BUDGET_MB,
     STRIKES,
@@ -31,9 +31,9 @@ from grandpa.ui.avatar_budget import (
     sample_window,
     window_processes,
 )
-from grandpa.ui.avatar_controller import RING_ONLY_NOTE, AvatarController
-from grandpa.ui.avatar_states import ChatMessage, ModeMessage, encode
-from grandpa.ui.avatar_window import WEB_DIR
+from grandpa.interface.ui.avatar_controller import RING_ONLY_NOTE, AvatarController
+from grandpa.interface.ui.avatar_states import ChatMessage, ModeMessage, encode
+from grandpa.interface.ui.avatar_window import WEB_DIR
 
 pytestmark = pytest.mark.core
 

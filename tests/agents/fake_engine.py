@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any, AsyncIterator, Dict, List
 
-from grandpa.engine._stubs import InferenceEngine
+from grandpa.brain.engine._stubs import InferenceEngine
 
 
 class FakeEngine(InferenceEngine):

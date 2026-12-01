@@ -16,7 +16,7 @@ import numpy as np
 import pytest
 from click.testing import CliRunner
 
-from grandpa.voice import wake_engine as we
+from grandpa.interface.voice import wake_engine as we
 
 pytestmark = pytest.mark.core
 
@@ -174,7 +174,7 @@ def test_wav_is_resampled_to_16k_mono(tmp_path: Path):
 
 
 def test_cli_test_reports_false_triggers(tmp_path: Path, monkeypatch):
-    from grandpa.cli.wake_cmd import wake
+    from grandpa.interface.cli.wake_cmd import wake
 
     path = tmp_path / "tv.wav"
     _write_wav(path, np.zeros(we.SAMPLE_RATE * 6, dtype=np.int16), we.SAMPLE_RATE)
@@ -195,7 +195,7 @@ def test_cli_test_reports_false_triggers(tmp_path: Path, monkeypatch):
 
 
 def test_cli_explains_a_missing_model(monkeypatch, tmp_path):
-    from grandpa.cli.wake_cmd import wake
+    from grandpa.interface.cli.wake_cmd import wake
 
     monkeypatch.setattr(we, "DEFAULT_MODEL_DIR", tmp_path)
     monkeypatch.setattr(we, "REPO_MODEL_DIR", tmp_path)

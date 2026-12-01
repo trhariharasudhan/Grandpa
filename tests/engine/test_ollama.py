@@ -9,15 +9,15 @@ import httpx
 import pytest
 import respx
 
-from grandpa.core.registry import EngineRegistry
-from grandpa.core.types import Message, Role
-from grandpa.engine._base import (
+from grandpa.brain.engine._base import (
     EngineConnectionError,
     EngineModelLoadError,
     EngineModelNotFoundError,
     EngineModelPullError,
 )
-from grandpa.engine.ollama import OllamaEngine, normalize_ollama_host
+from grandpa.brain.engine.ollama import OllamaEngine, normalize_ollama_host
+from grandpa.platform.core.registry import EngineRegistry
+from grandpa.platform.core.types import Message, Role
 
 
 @pytest.fixture()

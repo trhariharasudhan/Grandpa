@@ -18,7 +18,7 @@ import sys
 
 import pytest
 
-from grandpa.tools.shell_exec import (
+from grandpa.actions.tools.shell_exec import (
     _MAX_OUTPUT_BYTES,
     _MAX_TIMEOUT,
     ShellExecTool,
@@ -43,10 +43,10 @@ def _echo_env(var: str) -> str:
 
 class TestShellExecTool:
     def test_not_registered_via_tools_package_import(self):
-        import grandpa.tools as tools_pkg
-        from grandpa.core.registry import ToolRegistry
+        import grandpa.actions.tools as tools_pkg
+        from grandpa.platform.core.registry import ToolRegistry
 
-        sys.modules.pop("grandpa.tools.shell_exec", None)
+        sys.modules.pop("grandpa.actions.tools.shell_exec", None)
         importlib.reload(tools_pkg)
 
         assert not ToolRegistry.contains("shell_exec")

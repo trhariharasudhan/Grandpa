@@ -5,9 +5,9 @@ from __future__ import annotations
 import time
 from pathlib import Path
 
-from grandpa.core.events import EventBus, EventType
-from grandpa.core.types import TelemetryRecord
-from grandpa.telemetry.store import TelemetryStore
+from grandpa.platform.core.events import EventBus, EventType
+from grandpa.platform.core.types import TelemetryRecord
+from grandpa.platform.telemetry.store import TelemetryStore
 
 
 class TestTelemetryStore:

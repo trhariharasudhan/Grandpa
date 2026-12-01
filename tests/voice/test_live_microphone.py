@@ -27,7 +27,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from grandpa.voice.live_capture import (
+from grandpa.interface.voice.live_capture import (
     MAX_PREROLL_CHUNKS,
     PREROLL_SECONDS,
     LiveMicrophone,
@@ -144,7 +144,7 @@ def test_nothing_in_the_module_can_write_a_file() -> None:
     rather than about one code path. ``open``, ``write_bytes``, ``write_text``,
     a ``Path`` being built, ``tempfile`` -- any of them would be a way for 300
     milliseconds of someone's kitchen to end up on a disk."""
-    source = Path("src/grandpa/voice/live_capture.py").read_text(encoding="utf-8")
+    source = Path("src/grandpa/interface/voice/live_capture.py").read_text(encoding="utf-8")
     tree = ast.parse(source)
 
     forbidden_calls = {
@@ -183,7 +183,7 @@ def test_nothing_in_the_module_can_write_a_file() -> None:
 
 def test_no_log_line_carries_audio() -> None:
     """A logger given the buffer would put it in a file just as surely."""
-    source = Path("src/grandpa/voice/live_capture.py").read_text(encoding="utf-8")
+    source = Path("src/grandpa/interface/voice/live_capture.py").read_text(encoding="utf-8")
     tree = ast.parse(source)
     logging_calls = [
         node.lineno
@@ -373,7 +373,7 @@ def _radial_bands(alpha, share: float = 0.5):
 
 
 def test_the_config_key_exists_and_defaults_to_held_open() -> None:
-    from grandpa.core.config import VoiceConfig
+    from grandpa.platform.core.config import VoiceConfig
 
     assert VoiceConfig().live_microphone is True
 
@@ -384,7 +384,7 @@ def test_the_config_key_is_settable_through_config_set() -> None:
     validates against."""
     from dataclasses import fields
 
-    from grandpa.core.config import VoiceConfig
+    from grandpa.platform.core.config import VoiceConfig
 
     assert "live_microphone" in {field.name for field in fields(VoiceConfig)}
 
@@ -479,7 +479,7 @@ def test_it_satisfies_the_contract_the_hold_path_calls() -> None:
     is why this drops into the controller's capture slot untouched."""
     import inspect
 
-    from grandpa.voice.microphone import MicrophoneCapture
+    from grandpa.interface.voice.microphone import MicrophoneCapture
 
     live = inspect.signature(LiveMicrophone.capture).parameters
     demand = inspect.signature(MicrophoneCapture.capture).parameters

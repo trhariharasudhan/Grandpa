@@ -1,6 +1,6 @@
 """Tests for suggest_action helper."""
 
-from grandpa.agents.errors import FatalError, RetryableError, suggest_action
+from grandpa.brain.agents.errors import FatalError, RetryableError, suggest_action
 
 
 def test_suggest_action_rate_limit():

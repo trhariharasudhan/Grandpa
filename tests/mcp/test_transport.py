@@ -9,16 +9,16 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from grandpa.mcp.protocol import MCPRequest
-from grandpa.mcp.server import MCPServer
-from grandpa.mcp.transport import (
+from grandpa.actions.tools.calculator import CalculatorTool
+from grandpa.actions.tools.think import ThinkTool
+from grandpa.platform.mcp.protocol import MCPRequest
+from grandpa.platform.mcp.server import MCPServer
+from grandpa.platform.mcp.transport import (
     InProcessTransport,
     SSETransport,
     StdioTransport,
     StreamableHTTPTransport,
 )
-from grandpa.tools.calculator import CalculatorTool
-from grandpa.tools.think import ThinkTool
 
 
 @pytest.fixture

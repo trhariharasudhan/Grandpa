@@ -17,7 +17,7 @@ runtime_root = Path(__file__).resolve().parents[1]
 project_root = runtime_root.parent
 sys.path.insert(0, str(project_root / "src"))
 
-from grandpa.voice_service.post_processing import (
+from grandpa.interface.voice_service.post_processing import (
     CharacterVoiceSettings,
     FFmpegCharacterVoiceProcessor,
 )
@@ -183,7 +183,7 @@ def main():
     print(f"  Loudness: {raw_metrics['lufs']:.2f} LUFS")
     print(f"  True Peak: {raw_metrics['true_peak']:.2f} dBTP")
     
-    from grandpa.voice_service.post_processing import build_character_filters
+    from grandpa.interface.voice_service.post_processing import build_character_filters
     f_filters = build_character_filters(settings_f, sample_rate)
     g_filters = build_character_filters(settings_g, sample_rate)
 
