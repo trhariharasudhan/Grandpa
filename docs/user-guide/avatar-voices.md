@@ -62,7 +62,7 @@ The ElevenLabs clone lives on ElevenLabs' servers, so it stops working when the 
    uv run python scripts/odin/voice/make_voice_dataset.py --out D:\GrandpaVoice\achchuu --credits-left <left>
    ```
    You can run it again safely: lines that are already recorded are skipped.
-2. Train it on Colab with `notebooks/grandpa_voice_piper.ipynb` (T4 GPU, 5–7 hours; it resumes after a disconnect).
+2. Train it on Colab with `models/notebooks/grandpa_voice_piper.ipynb` (T4 GPU, 5–7 hours; it resumes after a disconnect).
 3. Copy `grandpa-achchuu.onnx` and `.onnx.json` to `~\.Grandpa\voices`, then set `GRANDPA_PIPER_VOICE=grandpa-achchuu`.
 
 The local voice runs on the CPU at about 0.13× real time on the Vivobook, and it needs no internet.

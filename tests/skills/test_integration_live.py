@@ -9,34 +9,13 @@ from __future__ import annotations
 import pytest
 
 from grandpa.platform.core.events import EventBus, EventType
-from grandpa.platform.system import SystemBuilder
 from grandpa.skills.runtime.manager import SkillManager
-from grandpa.skills.runtime.tool_adapter import SkillTool
 
 
 @pytest.mark.live
 class TestSkillSystemIntegration:
     """Integration tests verifying skills flow end-to-end with a real engine."""
 
-    def test_system_builder_discovers_skills(self):
-        """SystemBuilder.build() discovers installed skills and adds them to tools."""
-        system = SystemBuilder().engine("ollama").model("qwen3.5:4b").build()
-        try:
-            assert system.skill_manager is not None, "SkillManager should be created"
-            skill_names = system.skill_manager.skill_names()
-            assert len(skill_names) > 0, f"Should discover skills, got: {skill_names}"
-            print(f"  Discovered skills: {skill_names}")
-
-            # Verify skill tools are in the system tools list
-            skill_tools = [t for t in system.tools if isinstance(t, SkillTool)]
-            assert len(skill_tools) > 0, "Skill tools should be in system tools"
-            print(f"  Skill tools in system: {[t.spec.name for t in skill_tools]}")
-        finally:
-            if hasattr(system, "close"):
-                try:
-                    system.close()
-                except Exception:
-                    pass
 
     def test_skill_catalog_in_system_prompt(self):
         """The skill catalog XML should be generated correctly."""
@@ -81,43 +60,6 @@ class TestSkillSystemIntegration:
         # emit them, covered in TestSkillEventsAndTracing below)
         assert bus.history is not None
 
-    def test_agent_ask_with_skills_available(self):
-        """Agent can answer a query with skills available in the tool list."""
-        system = (
-            SystemBuilder()
-            .engine("ollama")
-            .model("qwen3.5:4b")
-            .tools(
-                [
-                    "think",
-                    "calculator",
-                ]
-            )
-            .build()
-        )
-        try:
-            # Skills should be auto-discovered and added
-            assert system.skill_manager is not None
-            skill_count = len(system.skill_manager.skill_names())
-            total_tools = len(system.tools)
-            print(f"  Skills: {skill_count}, Total tools: {total_tools}")
-
-            # The tools list should include both regular tools and skill tools
-            tool_names = [t.spec.name for t in system.tools]
-            print(f"  Tool names: {tool_names}")
-
-            # Ask a simple question — agent should work normally
-            result = system.ask("What is 2 + 2?")
-            assert "content" in result
-            content = result["content"]
-            assert "4" in content, f"Expected '4' in response, got: {content[:200]}"
-            print(f"  Agent response: {content[:200]}")
-        finally:
-            if hasattr(system, "close"):
-                try:
-                    system.close()
-                except Exception:
-                    pass
 
 
 @pytest.mark.live

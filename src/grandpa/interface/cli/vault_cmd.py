@@ -88,13 +88,13 @@ def migrate_all(store: SecretStore, console: Console) -> list[str]:
         return []
     from grandpa.actions.calendar.auth import CalendarAuthManager
     from grandpa.actions.gmail.auth import GmailAuthManager
-    from grandpa.interface.cli.serve import _resolve_api_key
     from grandpa.platform.core.config import load_config
+    from grandpa.platform.server.keys import saved_api_key
 
     moved: list[str] = []
     config = load_config()
     if config.server.auth.api_key.strip():
-        _resolve_api_key(config, console)
+        saved_api_key(config)
         if not load_config().server.auth.api_key.strip():
             moved.append("server API key")
     for label, manager in (

@@ -19,7 +19,6 @@ def _invoke_init(tmp_path: Path, *args: str, input_text: str | None = None):
     with (
         mock.patch("grandpa.interface.cli.init_cmd.DEFAULT_CONFIG_DIR", config_dir),
         mock.patch("grandpa.interface.cli.init_cmd.DEFAULT_CONFIG_PATH", config_path),
-        mock.patch("grandpa.interface.cli.init_cmd.PrivacyScanner"),
     ):
         result = CliRunner().invoke(
             cli,
@@ -66,7 +65,6 @@ def test_init_download_calls_ollama(tmp_path: Path) -> None:
         mock.patch("grandpa.interface.cli.init_cmd.DEFAULT_CONFIG_DIR", config_dir),
         mock.patch("grandpa.interface.cli.init_cmd.DEFAULT_CONFIG_PATH", config_path),
         mock.patch("grandpa.interface.cli.init_cmd.ollama_pull", return_value=True) as pull,
-        mock.patch("grandpa.interface.cli.init_cmd.PrivacyScanner"),
     ):
         result = CliRunner().invoke(
             cli,

@@ -231,13 +231,6 @@ class TestSkillToolPathIsWiredAsDescribed:
 
         assert "agents can invoke" in (tool_adapter.__doc__ or "")
 
-    def test_skill_tools_are_registered_into_the_system(self):
-        import inspect
-
-        from grandpa.platform.system import builder
-
-        source = inspect.getsource(builder)
-        assert "get_skill_tools" in source
 
 
 class TestNaturalLanguageFunnelStillTakesOnlyUserText:

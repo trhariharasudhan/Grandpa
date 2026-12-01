@@ -23,7 +23,7 @@ from fastapi.testclient import TestClient
 from grandpa.actions.action_layer.catalogue import get
 from grandpa.interface.cli import devices_cmd
 from grandpa.interface.devices import DeviceStore, approvals
-from grandpa.platform.server.auth_middleware import AuthMiddleware
+from grandpa.platform.server.access import ApiAccess
 from grandpa.platform.server.device_routes import router as device_router
 
 API_KEY = "gp_sk_test_master"
@@ -86,7 +86,7 @@ def _client(store, engine):
     app.state.engine = engine
     app.state.model = "scripted-model"
     app.include_router(device_router)
-    app.add_middleware(AuthMiddleware, api_key=API_KEY, device_store=store)
+    app.add_middleware(ApiAccess, api_key=API_KEY, device_lookup=store.authenticate)
     return TestClient(app)
 
 

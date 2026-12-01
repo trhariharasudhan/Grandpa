@@ -1,49 +1,15 @@
-name: Feature Request
-description: Propose a new feature or enhancement
-labels: ["type:feature"]
+name: Idea
+description: Something Grandpa should be able to do.
+labels: [idea]
 body:
-  - type: markdown
-    attributes:
-      value: |
-        For non-trivial changes, please open this issue for discussion before starting a PR. This saves everyone time by catching design issues early.
   - type: textarea
-    id: problem
+    id: idea
     attributes:
-      label: Problem Statement
-      description: What problem does this solve? Why is this needed?
+      label: What should Grandpa do
+      description: Say it the way you would ask Grandpa.
     validations:
       required: true
   - type: textarea
-    id: solution
+    id: why
     attributes:
-      label: Proposed Solution
-      description: Describe how you'd like this to work.
-    validations:
-      required: true
-  - type: dropdown
-    id: area
-    attributes:
-      label: Product Area
-      description: Which part of Grandpa does this touch?
-      options:
-        - Voice and Speech
-        - Windows Automation
-        - Screen and OCR
-        - Files and Processes
-        - Reminders and Scheduling
-        - Local Inference
-        - Safety and Security
-        - Personal Integrations
-        - Local API
-        - CLI
-        - Rust
-        - Other
-    validations:
-      required: true
-  - type: textarea
-    id: alternatives
-    attributes:
-      label: Alternatives Considered
-      description: Any alternative solutions or features you've considered.
-    validations:
-      required: false
+      label: Why it helps

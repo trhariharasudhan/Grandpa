@@ -27,7 +27,7 @@ from grandpa.platform.plugins.manifest import (
     read_manifest,
 )
 
-SAMPLE = Path(__file__).resolve().parents[2] / "plugins" / "hello"
+SAMPLE = Path(__file__).resolve().parents[2] / "examples" / "plugins" / "hello"
 
 CODE = """
 from grandpa.platform.plugins import ActionResult

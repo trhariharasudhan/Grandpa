@@ -94,11 +94,7 @@ def plugin_dirs() -> list[Path]:
         return [Path(p).expanduser() for p in override.split(os.pathsep) if p.strip()]
     from grandpa.platform.runtime_paths import grandpa_home
 
-    dirs = [grandpa_home() / "plugins"]
-    checkout = Path(__file__).resolve().parents[4] / "plugins"
-    if checkout.is_dir():
-        dirs.append(checkout)
-    return dirs
+    return [grandpa_home() / "plugins"]
 
 
 def state_path() -> Path:

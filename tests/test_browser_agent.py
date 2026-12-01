@@ -2,9 +2,6 @@ from __future__ import annotations
 
 import json
 
-from fastapi import FastAPI
-from fastapi.testclient import TestClient
-
 from grandpa.actions.browser.agent import (
     BrowserAgentStore,
     browser_agent_diagnostics,
@@ -16,7 +13,6 @@ from grandpa.actions.browser.agent import (
     search_web_plan,
     summarize_current_page,
 )
-from grandpa.platform.server.routes import router
 from grandpa.skills.runtime.registry import (
     ensure_default_skills_registered,
     execute_skill,
@@ -126,27 +122,6 @@ def test_browser_agent_skills_registered_and_execute(tmp_path, monkeypatch):
     assert search.status == "completed"
 
 
-def test_browser_agent_api_routes(tmp_path, monkeypatch):
-    monkeypatch.setenv("GRANDPA_BROWSER_DB", str(tmp_path / "browser.db"))
-    monkeypatch.setenv("GRANDPA_BROWSER_AGENT_DB", str(tmp_path / "agent.db"))
-    _visible_context(monkeypatch)
-    app = FastAPI()
-    app.include_router(router)
-    client = TestClient(app)
-
-    diagnostics = client.get("/v1/browser/agent/diagnostics")
-    planned = client.post(
-        "/v1/browser/agent/plan", json={"goal": "search Python tutorials"}
-    )
-    tasks = client.get("/v1/browser/agent/tasks")
-    task_id = planned.json()["task"]["task_id"]
-    task = client.get(f"/v1/browser/agent/tasks/{task_id}")
-
-    assert diagnostics.status_code == 200
-    assert planned.status_code == 200
-    assert tasks.status_code == 200
-    assert task.status_code == 200
-    assert task.json()["goal"] == "search Python tutorials"
 
 
 def test_store_lists_tasks(tmp_path):

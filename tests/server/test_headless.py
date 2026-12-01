@@ -25,8 +25,8 @@ from grandpa.brain.engine.remote import RemotePCEngine, pc_token
 from grandpa.brain.runtime.exceptions import RuntimeConnectionError
 from grandpa.interface.devices import DeviceStore
 from grandpa.platform.core.config import GrandpaConfig
+from grandpa.platform.server.access import ApiAccess
 from grandpa.platform.server.app import create_app
-from grandpa.platform.server.auth_middleware import AuthMiddleware
 from grandpa.platform.server.device_routes import router as device_router
 from grandpa.platform.server.headless import headless_allows
 
@@ -160,7 +160,7 @@ def _pc(store, engine, *, device_llm: bool):
     app.state.model = "qwen-pc"
     app.state.config = config
     app.include_router(device_router)
-    app.add_middleware(AuthMiddleware, api_key=API_KEY, device_store=store)
+    app.add_middleware(ApiAccess, api_key=API_KEY, device_lookup=store.authenticate)
     return TestClient(app)
 
 

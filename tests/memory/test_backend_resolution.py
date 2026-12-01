@@ -118,10 +118,6 @@ class TestRegistryConstruction:
 
 
 class TestBuilderBackendResolution:
-    def _builder(self):
-        from grandpa.platform.system.builder import SystemBuilder
-
-        return SystemBuilder.__new__(SystemBuilder)
 
     @pytest.mark.real_actions(reason="reaches the real subprocess.Popen")
     def test_sqlite_receives_configured_db_path(self, tmp_path):

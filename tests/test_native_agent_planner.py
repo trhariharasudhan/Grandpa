@@ -1,18 +1,9 @@
 from __future__ import annotations
 
-from fastapi import FastAPI
-from fastapi.testclient import TestClient
-
 from grandpa.actions.local import handle_local_action
 from grandpa.brain.agents.runtime import list_agent_tasks, run_agent_goal
 from grandpa.brain.planner import analyze_request, build_execution_plan, classify_goal
 from grandpa.platform.mcp import execute_tool, list_tools
-from grandpa.platform.server.api_routes import (
-    agent_runtime_router,
-    mcp_router,
-    planner_router,
-    skills_router,
-)
 
 
 def test_planner_classifies_and_builds_execution_graph():
@@ -84,35 +75,3 @@ def test_local_action_routes_multi_step_goal_to_planner():
     assert "desktop.summary" in result.message
 
 
-def test_planner_agent_mcp_api_routes():
-    app = FastAPI()
-    app.include_router(skills_router)
-    app.include_router(planner_router)
-    app.include_router(agent_runtime_router)
-    app.include_router(mcp_router)
-    client = TestClient(app)
-
-    diagnostics = client.get("/v1/planner/diagnostics")
-    assert diagnostics.status_code == 200
-    assert diagnostics.json()["planner"]["status"] == "ready"
-
-    analysis = client.post(
-        "/v1/planner/analyze", json={"request": "set up my coding workspace"}
-    )
-    assert analysis.status_code == 200
-    assert analysis.json()["workflow_suitable"] is True
-
-    task = client.post(
-        "/v1/agent/run",
-        json={"request": "research Python tutorials and summarize them"},
-    )
-    assert task.status_code == 200
-    assert task.json()["analysis"]["goal_class"] == "browser_research"
-
-    tasks = client.get("/v1/agent/tasks")
-    assert tasks.status_code == 200
-    assert tasks.json()["tasks"]
-
-    tools = client.get("/v1/mcp/tools")
-    assert tools.status_code == 200
-    assert any(tool["name"] == "desktop.summary" for tool in tools.json()["tools"])

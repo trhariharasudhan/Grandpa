@@ -1,64 +1,30 @@
-# Local API Server
+# Local API (`grandpa serve`)
 
-Grandpa includes an optional FastAPI server for trusted local clients.
+Phones and the home-server node talk to Grandpa through a small local API.
+You only need it for those; chat, the orb and the desktop app do not use it.
 
 ```powershell
 uv sync --extra server
-uv run grandpa serve --host 127.0.0.1 --port 8000
+grandpa serve                       # this PC only, 127.0.0.1:8000
+grandpa serve --host 0.0.0.0        # your Wi-Fi too (needs the key)
 ```
 
-Keep the host on `127.0.0.1`. Public network exposure is not part of the
-supported runtime.
+## Key
 
-## Authentication
+On first start `grandpa serve` makes a key and keeps it in the Windows secret
+store (`grandpa vault get server.api_key` shows it). Send it as
+`Authorization: Bearer <key>`. `GRANDPA_API_KEY` overrides it. Without a key
+(`--no-auth`) the server refuses any address other than this PC.
 
-The API is authenticated by default. Every route under `/v1` and `/api` can
-read personal memory or drive the desktop, and loopback alone does not isolate
-it — any process on the machine can reach it.
+## Routes
 
-On first run `grandpa serve` generates a key, prints it, and saves it to
-`~/.grandpa/config.toml` under `[server.auth] api_key`. Send it as a bearer
-token:
+| Route | Who | What |
+| --- | --- | --- |
+| `GET /health` | anyone | Is it up, which model. |
+| `GET /v1/models` | key | Models Grandpa can answer with. |
+| `POST /v1/chat/completions` | key | Model text only (OpenAI shape). No actions run. |
+| `POST /v1/devices/pair` | anyone with a pairing code | A phone trades the code from `grandpa devices pair` for its token. |
+| `/v1/devices/*` | key or phone token | The phone's command, voice, notifications and pending routes. |
+| `/v1/approvals/*` | key | See, approve or deny actions waiting for a yes. |
 
-```powershell
-curl -H "Authorization: Bearer gp_sk_..." http://127.0.0.1:8000/v1/models
-```
-
-`GET /health` is intentionally left open so liveness probes work.
-
-To pin a specific key instead, set `GRANDPA_API_KEY`. (`Grandpa_API_KEY` is the
-deprecated pre-rename spelling; it is still read, with a warning.)
-
-To serve without authentication — only on a machine where every local process
-is trusted — pass `--no-auth`.
-
-## Action Approvals
-
-Actions that require confirmation are staged, not executed, and the approval
-code is printed on the Grandpa console rather than returned in the HTTP
-response. Approving takes both the action id and that code:
-
-```powershell
-curl -X POST http://127.0.0.1:8000/api/local-action/<action_id>/approve `
-  -H "Authorization: Bearer gp_sk_..." `
-  -H "Content-Type: application/json" `
-  -d '{\"token\": \"<approval code>\"}'
-```
-
-This keeps the request channel and the approval channel separate: a client that
-stages an action cannot approve its own request.
-
-## Core Routes
-
-- `GET /health`: local health and engine state.
-- `POST /v1/chat/completions`: OpenAI-compatible local chat.
-- `GET /v1/models`: models visible through Ollama.
-- `GET /v1/info`: local runtime information.
-- `/api/local-action/*`: permission-aware local action flow.
-- `/v1/approvals/*`: pending action confirmation.
-- `/v1/screen/*`, `/v1/browser/*`, and `/v1/automation/*`: local diagnostics
-  and bounded assistant operations.
-
-The server does not serve a dashboard, public webhooks, research routes, or
-remote usage tracking. Authentication and approval policy remain required where
-configured.
+Approving a risky action is never possible with a phone token.

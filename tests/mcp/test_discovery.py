@@ -4,8 +4,6 @@ from __future__ import annotations
 
 from unittest.mock import MagicMock, patch
 
-import pytest
-
 from grandpa.actions.tools._stubs import ToolSpec
 
 
@@ -16,18 +14,6 @@ def _make_mock_tool(name: str) -> MagicMock:
     return tool
 
 
-@pytest.fixture
-def builder():
-    """Create a minimal SystemBuilder instance for testing _discover_external_mcp."""
-    from grandpa.platform.system import SystemBuilder
-
-    def _minimal_init(self):
-        self._mcp_clients = []
-
-    with patch.object(SystemBuilder, "__init__", _minimal_init):
-        instance = SystemBuilder.__new__(SystemBuilder)
-        instance.__init__()
-        return instance
 
 
 # Patch targets: the method uses local imports, so we patch the actual classes
@@ -36,7 +22,6 @@ _PATCH_HTTP = "grandpa.platform.mcp.transport.StreamableHTTPTransport"
 _PATCH_STDIO = "grandpa.platform.mcp.transport.StdioTransport"
 _PATCH_CLIENT = "grandpa.platform.mcp.client.MCPClient"
 _PATCH_PROVIDER = "grandpa.actions.tools.mcp_adapter.MCPToolProvider"
-_PATCH_LOGGER = "grandpa.platform.system.builder.logger"
 
 
 class TestDiscoverHTTPServer:
@@ -78,18 +63,6 @@ class TestDiscoverStdioServer:
         )
         assert len(result) == 1
         assert result[0].spec.name == "read_file"
-
-
-class TestDiscoverInvalidConfig:
-    @patch(_PATCH_LOGGER)
-    def test_no_url_no_command_returns_empty(self, mock_logger, builder):
-        """Config with neither 'url' nor 'command' should return [] and log warning."""
-        cfg = {"name": "broken-server"}
-        result = builder._discover_external_mcp(cfg)
-
-        assert result == []
-        mock_logger.warning.assert_called_once()
-        assert "neither" in mock_logger.warning.call_args[0][0].lower()
 
 
 class TestToolFiltering:

@@ -70,17 +70,13 @@ class TestCLI:
         assert result.exit_code == 0
         assert grandpa.__version__ in result.output
 
-    def test_ask_requires_query(self) -> None:
-        result = CliRunner().invoke(cli, ["ask"])
-        assert result.exit_code != 0
-
     def test_serve_needs_engine(self) -> None:
         """Serve requires a running engine; exits with error when none available."""
         result = CliRunner().invoke(cli, ["serve"])
         # Either exits with error (no engine) or succeeds (deps missing)
         # Both are valid states for testing
         out = result.output.lower()
-        assert result.exit_code != 0 or "not installed" in out or "no inference" in out
+        assert result.exit_code != 0 or "not installed" in out or "no model runtime" in out
 
     def test_model_subcommands_exist(self) -> None:
         result = CliRunner().invoke(cli, ["model", "--help"])
@@ -96,21 +92,6 @@ class TestCLI:
         assert "search" in result.output
         assert "stats" in result.output
 
-    def test_telemetry_subcommands_exist(self) -> None:
-        result = CliRunner().invoke(cli, ["telemetry", "--help"])
-        assert result.exit_code == 0
-        assert "stats" in result.output
-        assert "export" in result.output
-        assert "clear" in result.output
-
-    def test_scheduler_subcommands_exist(self) -> None:
-        result = CliRunner().invoke(cli, ["scheduler", "--help"])
-        assert result.exit_code == 0
-        assert "create" in result.output
-        assert "list" in result.output
-        assert "pause" in result.output
-        assert "resume" in result.output
-        assert "cancel" in result.output
 
     def test_core_commands_remain_registered(self) -> None:
         commands = set(cli.commands)
@@ -149,7 +130,6 @@ class TestCLI:
         with (
             mock.patch("grandpa.interface.cli.init_cmd.DEFAULT_CONFIG_DIR", config_dir),
             mock.patch("grandpa.interface.cli.init_cmd.DEFAULT_CONFIG_PATH", config_path),
-            mock.patch("grandpa.interface.cli.init_cmd.PrivacyScanner"),
         ):
             result = CliRunner().invoke(
                 cli, ["init", "--engine", "ollama", "--no-download"]

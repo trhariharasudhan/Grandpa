@@ -2,16 +2,12 @@ from __future__ import annotations
 
 from types import SimpleNamespace
 
-from fastapi import FastAPI
-from fastapi.testclient import TestClient
-
 from grandpa.brain.router import (
     analyze_intent,
     reset_router_diagnostics,
     route_local_intent,
     router_diagnostics,
 )
-from grandpa.platform.server.api_routes import intent_router
 from grandpa.skills.runtime.registry import clear_skills
 
 
@@ -102,18 +98,3 @@ def test_planner_routing_respects_disabled_memory_context(monkeypatch):
     assert observed["include_memory"] is False
 
 
-def test_router_api_analyzes_and_reports_diagnostics():
-    app = FastAPI()
-    app.include_router(intent_router)
-    client = TestClient(app)
-
-    analyzed = client.post(
-        "/v1/router/analyze", json={"request": "browser diagnostics"}
-    )
-    assert analyzed.status_code == 200
-    assert analyzed.json()["skill_name"] == "browser.diagnostics"
-
-    diagnostics = client.get("/v1/router/diagnostics")
-    assert diagnostics.status_code == 200
-    assert diagnostics.json()["status"] == "ready"
-    assert "browser diagnostics" in diagnostics.json()["skill_routes"]

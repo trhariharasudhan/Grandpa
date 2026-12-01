@@ -12,7 +12,6 @@ from rich.markup import escape
 from rich.panel import Panel
 
 from grandpa.interface.cli.model import find_model_spec, ollama_pull
-from grandpa.interface.cli.scan_cmd import PrivacyScanner
 from grandpa.platform.core.config import (
     DEFAULT_CONFIG_DIR,
     DEFAULT_CONFIG_PATH,
@@ -67,23 +66,6 @@ def _next_steps_text(engine: str, model: str = "") -> str:
         "\n"
         "  Run `grandpa doctor` to verify your setup."
     )
-
-
-def _quick_privacy_check(console: Console) -> None:
-    """Run critical privacy checks and print compact summary."""
-    scanner = PrivacyScanner()
-    results = scanner.run_quick()
-    if results:
-        console.print("  [bold]Privacy check:[/bold]")
-        for r in results:
-            if r.status == "ok":
-                console.print(f"  [green]\u2713[/green] {r.message}")
-            elif r.status == "warn":
-                console.print(f"  [yellow]![/yellow] {r.message}")
-            elif r.status == "fail":
-                console.print(f"  [red]\u2717[/red] {r.message}")
-    console.print()
-    console.print("  Run [cyan]Grandpa scan[/cyan] for a full environment audit.")
 
 
 def _do_download(engine: str, model: str, spec, console: Console) -> None:
@@ -314,8 +296,6 @@ def init(
                     f"    [bold]Grandpa model pull {model}[/bold]"
                 )
 
-    if not skip_scan:
-        _quick_privacy_check(console)
     console.print()
     console.print(
         Panel(

@@ -2,15 +2,11 @@ from __future__ import annotations
 
 import json
 
-from fastapi import FastAPI
-from fastapi.testclient import TestClient
-
 from grandpa.brain.coding.architecture_analysis import analyze_architecture
 from grandpa.brain.coding.dependency_analysis import analyze_dependencies
 from grandpa.brain.coding.diagnostics import coding_diagnostics
 from grandpa.brain.coding.project_scanner import detect_project, scan_projects
 from grandpa.brain.coding.repository_analysis import analyze_repository
-from grandpa.platform.server.api_routes import coding_router
 from grandpa.skills.runtime.registry import (
     ensure_default_skills_registered,
     execute_skill,
@@ -110,19 +106,3 @@ def test_coding_skills_registered() -> None:
     assert result.data["read_only"] is True
 
 
-def test_coding_api_routes() -> None:
-    app = FastAPI()
-    app.include_router(coding_router)
-    client = TestClient(app)
-
-    diagnostics = client.get("/v1/coding/diagnostics")
-    assert diagnostics.status_code == 200
-    assert diagnostics.json()["status"] == "ready"
-
-    summary = client.get("/v1/coding/project-summary")
-    assert summary.status_code == 200
-    assert summary.json()["read_only"] is True
-
-    dependencies = client.get("/v1/coding/dependencies")
-    assert dependencies.status_code == 200
-    assert dependencies.json()["read_only"] is True

@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import os
 from pathlib import Path
 
 import pytest
@@ -198,32 +197,6 @@ def test_security_profiles_only_set_live_keys() -> None:
         assert set(definition.get("server", {})) <= server_fields, name
 
 
-def test_dotenv_files_are_not_loaded(tmp_path: Path, monkeypatch) -> None:
-    """Grandpa configures from config.toml + the process environment only.
-
-    A `.env` file is not read: nothing in the codebase parses one and
-    python-dotenv is not a dependency. The misleading `.env.example` and the
-    README step that told users to copy it were removed rather than adding a
-    second configuration mechanism.
-    """
-    import grandpa.platform.core.config as config_module
-    from grandpa.platform.core.config import load_config
-
-    monkeypatch.chdir(tmp_path)
-    (tmp_path / ".env").write_text(
-        "GRANDPA_API_KEY=gp_sk_from_dotenv\n", encoding="utf-8"
-    )
-    monkeypatch.delenv("GRANDPA_API_KEY", raising=False)
-    monkeypatch.setattr(config_module, "DEFAULT_CONFIG_PATH", tmp_path / "config.toml")
-    monkeypatch.setattr(config_module, "DEFAULT_CONFIG_DIR", tmp_path)
-
-    load_config()
-
-    assert os.environ.get("GRANDPA_API_KEY") is None
-
-    from grandpa.platform.server.auth_middleware import api_key_from_env
-
-    assert api_key_from_env() == ""
 
 
 def test_repository_ships_no_dotenv_example() -> None:

@@ -6,20 +6,15 @@ own ``repeat_penalty`` of 1.08 and no ``top_p`` at all.
 
 from __future__ import annotations
 
-import importlib
 import json
 
 import httpx
 import respx
-from click.testing import CliRunner
 
 from grandpa.brain.agents.simple import SimpleAgent
 from grandpa.brain.engine.ollama import OllamaEngine
 from grandpa.brain.runtime.ollama_adapter import _generation_options
-from grandpa.interface.cli import cli
 from grandpa.platform.core.config import GrandpaConfig, IntelligenceConfig
-
-_ask_mod = importlib.import_module("grandpa.interface.cli.ask")
 
 HOST = "http://testhost:11434"
 REPLY = {
@@ -78,51 +73,5 @@ def test_agent_path_sends_config_top_p_to_ollama(monkeypatch) -> None:
     assert options["temperature"] == 0.2
 
 
-def test_ask_direct_path_sends_config_top_p_to_ollama(monkeypatch, tmp_path) -> None:
-    cfg = _config()
-    cfg.telemetry.db_path = str(tmp_path / "telemetry.db")
-    engine = OllamaEngine(host=HOST)
-    monkeypatch.setattr(_ask_mod, "load_config", lambda: cfg)
-    monkeypatch.setattr(_ask_mod, "get_engine", lambda *a, **kw: ("ollama", engine))
-    monkeypatch.setattr(_ask_mod, "discover_engines", lambda c: [("ollama", engine)])
-    monkeypatch.setattr(_ask_mod, "discover_models", lambda e: {"ollama": ["qwen3:8b"]})
-
-    with respx.mock(assert_all_called=False) as router:
-        route = router.post(f"{HOST}/api/chat").mock(
-            return_value=httpx.Response(200, json=REPLY)
-        )
-        router.route(host="testhost").mock(
-            return_value=httpx.Response(200, json={"models": []})
-        )
-        result = CliRunner().invoke(
-            cli,
-            ["ask", "--agent", "", "--no-context", "-m", "qwen3:8b", "What is 2+2?"],
-        )
-
-    assert result.exit_code == 0, result.output
-    assert route.called, "ask never sent a chat request to Ollama"
-    options = _sent_options(route)
-    assert options["top_p"] == 0.42
-    assert options["repeat_penalty"] == 1.31
 
 
-def test_sdk_direct_path_sends_config_top_p_to_ollama() -> None:
-    from unittest.mock import patch
-
-    from grandpa.platform.sdk import Grandpa
-
-    engine = OllamaEngine(host=HOST)
-    with respx.mock(assert_all_called=False) as router:
-        route = router.post(f"{HOST}/api/chat").mock(
-            return_value=httpx.Response(200, json=REPLY)
-        )
-        router.route(host="testhost").mock(
-            return_value=httpx.Response(200, json={"models": []})
-        )
-        with patch("grandpa.platform.sdk.get_engine", return_value=("ollama", engine)):
-            Grandpa(config=_config()).ask("hello", model="qwen3:8b", context=False)
-
-    assert route.called, "the SDK never sent a chat request to Ollama"
-    options = _sent_options(route)
-    assert options["top_p"] == 0.42
-    assert options["repeat_penalty"] == 1.31

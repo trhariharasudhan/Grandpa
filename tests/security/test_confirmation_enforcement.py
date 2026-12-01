@@ -20,10 +20,9 @@ argument reaching ``execute_automation``.
 
 from __future__ import annotations
 
-import importlib
 import inspect
 from typing import Any
-from unittest.mock import MagicMock, patch
+from unittest.mock import MagicMock
 
 import pytest
 from click.testing import CliRunner
@@ -32,9 +31,6 @@ from grandpa.actions.tools._stubs import BaseTool, ToolSpec
 from grandpa.brain.agents._stubs import AgentContext, AgentResult, ToolUsingAgent
 from grandpa.interface.cli import cli
 from grandpa.platform.core.types import ToolCall, ToolResult
-
-_ask_mod = importlib.import_module("grandpa.interface.cli.ask")
-_agent_cmd_mod = importlib.import_module("grandpa.interface.cli.agent_cmd")
 
 # Command the probe agent asks ``shell_exec`` to run. Set per-test so the
 # marker path lands inside pytest's tmp_path.
@@ -82,37 +78,6 @@ def _mock_engine() -> MagicMock:
     return engine
 
 
-@pytest.fixture
-def ask_setup():
-    """Patch engine discovery and register the shell probe agent."""
-    from grandpa.actions.tools.shell_exec import ShellExecTool
-    from grandpa.platform.core.config import GrandpaConfig
-    from grandpa.platform.core.registry import AgentRegistry, ToolRegistry
-
-    # conftest's autouse _clean_registries fixture empties the registries
-    # before every test, and load_builtin_tools() is a no-op once its
-    # module-level _builtins_loaded flag is set. Register explicitly, the
-    # same way tests/cli/test_ask_agent.py does.
-    ToolRegistry.register_or_replace("shell_exec", ShellExecTool)
-    AgentRegistry.register_or_replace("shell_probe_agent", _ShellProbeAgent)
-
-    engine = _mock_engine()
-    config = GrandpaConfig()
-    config.intelligence.default_model = "test-model"
-    config.agent.max_turns = 2
-    config.agent.context_from_memory = False
-
-    with (
-        patch.object(_ask_mod, "load_config", return_value=config),
-        patch.object(_ask_mod, "get_engine", return_value=("mock", engine)),
-        patch.object(_ask_mod, "discover_engines", return_value=[("mock", engine)]),
-        patch.object(
-            _ask_mod, "discover_models", return_value={"mock": ["test-model"]}
-        ),
-        patch.object(_ask_mod, "register_builtin_models"),
-        patch.object(_ask_mod, "merge_discovered_models"),
-    ):
-        yield config
 
 
 class TestAskShellExecConfirmation:
@@ -216,25 +181,6 @@ class _FakeManager:
 class TestAgentsAskConfirmation:
     """T3 — finding 7."""
 
-    def test_t3_agents_ask_does_not_auto_approve_by_default(self) -> None:
-        _GatedTool.executed.clear()
-        executor = _FakeAgentExecutor()
-
-        with (
-            patch.object(_agent_cmd_mod, "_get_manager", return_value=_FakeManager()),
-            patch.object(_agent_cmd_mod, "_resolve_agent_id", return_value="agent-1"),
-            patch.object(
-                _agent_cmd_mod,
-                "_get_scheduler_and_executor",
-                return_value=(None, executor, None),
-            ),
-        ):
-            result = CliRunner().invoke(cli, ["agents", "ask", "agent-1", "hello"])
-
-        assert not _GatedTool.executed, (
-            "`agents ask` auto-approved a confirmation-gated tool with no flags. "
-            f"CLI output:\n{result.output}"
-        )
 
 
 # ---------------------------------------------------------------------------

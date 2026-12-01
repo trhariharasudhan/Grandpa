@@ -1,8 +1,6 @@
 from __future__ import annotations
 
 import pytest
-from fastapi import FastAPI
-from fastapi.testclient import TestClient
 
 from grandpa.actions import pc_control
 from grandpa.actions.desktop.control import (
@@ -17,7 +15,6 @@ from grandpa.actions.windows_window_control import (
     NotepadDocumentTarget,
     WindowInfo,
 )
-from grandpa.platform.server.routes import router
 
 
 def test_desktop_control_registry_lists_domain_services():
@@ -132,15 +129,3 @@ def test_power_actions_still_require_approval(tmp_path, monkeypatch):
     assert result.approval_required is True
 
 
-def test_desktop_service_api_endpoints():
-    app = FastAPI()
-    app.include_router(router)
-    client = TestClient(app)
-
-    diagnostics = client.get("/v1/desktop/diagnostics")
-    services = client.get("/v1/desktop/services")
-
-    assert diagnostics.status_code == 200
-    assert services.status_code == 200
-    assert diagnostics.json()["service_count"] >= 7
-    assert services.json()["local_only"] is True

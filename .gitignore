@@ -1,172 +1,83 @@
-# Byte-compiled / optimized / DLL files
+# Python
 __pycache__/
 *.py[cod]
-*$py.class
-
-# Distribution / packaging
-dist/
-build/
 *.egg-info/
-*.egg
-
-# Virtual environments
+build/
+dist/
 .venv/
-/.venv311/
-/Grandpa/
 venv/
-env/
+.python-version
 
-# IDE
-.idea/
-.vscode/
-*.swp
-*.swo
-*~
-
-# Testing
+# Tools and caches
 .pytest_cache/
 .ruff_cache/
 .coverage
 htmlcov/
-
-# uv
 .uv-cache/
-# Note: uv.lock is intentionally tracked — it pins all transitive deps for reproducibility.
-# Uncomment the line below only if you deliberately choose not to commit the lock file.
-# uv.lock
-
-# OS
+.idea/
+.vscode/
+*.swp
 .DS_Store
 Thumbs.db
 
-# Secrets
+# Secrets and local settings: never committed
 .env
 .env.*
 !.env.example
-
-# Project
-*.sqlite
-*.db
-*.jsonl
-*.npz
-*.log
-/runtime/reports/
-/runtime/burnin/
-/runtime/**/*.jsonl
-/runtime/**/*.db
-/runtime/**/*.sqlite
-results/
-logs/
-traces/
-coding_task_*
-get-pip.py
-# Junk from mocked-path tests that write to their mock's __repr__ as a path
-MagicMock/
-
-# Auto-generated tree dump
-TREE_STRUCTURE.md
-
-# MkDocs build output
-site/
-
-# Worktrees
-.worktrees/
-
-# Claude plan artifacts
-docs/plans/
-docs/superpowers/
-.superpowers/
-
-# Claude Code project instructions (per-developer)
 CLAUDE.md
 .claude/*
-# ...except the project's own tool hooks, which have to travel with the
-# repository to be worth anything. A guard that lives only in one checkout is a
-# guard that a fresh clone does not have. Everything else under .claude/ stays
-# per-developer, including settings.local.json.
 !.claude/settings.json
+!.claude/skills/
 
-# NFS lock artifacts
-.nfs*
-**/.nfs*
-
-# Research output
-research_mining_*
-.python-version
-src/grandpa/channels/whatsapp_baileys_bridge/node_modules/
-
-# SQLite in-memory artifacts
+# Grandpa's own data belongs in ~/.grandpa; ignored here in case it lands in the tree
+.grandpa/
+/runtime/
+*.db
+*.sqlite
+*.jsonl
+*.log
+*.session.json
 :memory:
 
-# Dogfood reports (regenerated locally; not for VCS)
-dogfood_report*.md
-
-# Second Repos
-Inline/
+# Scratch and working notes
+_scratch/
 scratch/
+.worktrees/
+docs/plans/
+Claude outputs/
 
-# ---------------------------------------------------------------------------
-# Distillation runtime artifacts (defense in depth — these should always live
-# in ~/.grandpa/, never inside the source tree, but we ignore them here in
-# case GRANDPA_HOME is misconfigured during dev)
-# ---------------------------------------------------------------------------
-.grandpa/
-learning.db
-**/learning/sessions/
-**/learning/pending_review/
-**/learning/benchmarks/
-**/teacher_traces/
-*.session.json
+# Model weights and generated model files
+*.gguf
+*.npz
+/models/odin/
+/models/Modelfile.*.generated
 
-# Local runtime data.
-# NOTE: the leading slash anchors this to the repository root. Without it, Git
-# matches any directory named "runtime" at any depth — which silently excluded
-# the src/grandpa/brain/runtime/ source package (the ModelRuntime layer) from version
-# control. Keep every pattern in this block root-anchored.
-/runtime/
-
-# Local cloned-voice runtime artifacts
-# voice_runtime/rvc/source was previously an unregistered submodule gitlink
-# (mode 160000 with no .gitmodules), which made `git submodule status` fail on
-# every clone. The gitlink is removed; the upstream RVC checkout is a local
-# vendor drop and stays out of version control.
-voice_runtime/rvc/source/
+# Voice: training data, weights and downloaded tools stay on the PC
 voice_runtime/.venv/
+voice_runtime/rvc/source/
 voice_runtime/models_or_cache/
 voice_runtime/outputs/
 voice_runtime/logs/
+voice_runtime/tools/
 voice_runtime/references/*
 !voice_runtime/references/reference.example.toml
 voice_runtime/**/*.ckpt
 voice_runtime/**/*.pt
 voice_runtime/**/*.pth
 voice_runtime/**/*.safetensors
-# FFmpeg is fetched by voice_runtime/scripts/fetch_ffmpeg.py (checksum-pinned).
-voice_runtime/tools/
-
-# Generated tree dumps and the moved MODEL_NAMES stub
-/grandpa_tree.txt
-/grandpa_project_structure.txt
-/MODEL_NAMES.md
-
-# Personal voice-training datasets (scripts remain reviewable)
 voice_runtime/datasets/*/raw/
 voice_runtime/datasets/*/processed/
 voice_runtime/datasets/*/wavs/
 voice_runtime/datasets/*/metadata/
 voice_runtime/datasets/*/reports/
 
-# Odin model weights and the Modelfile create_odin1.ps1 generates (O3)
-*.gguf
-/models/odin/
-/models/Modelfile.*.generated
-
-# Blender build leftovers (A3b avatar)
+# Avatar and wake-word build leftovers
 assets/avatar/source/_preview/
+assets/avatar/source/_reference/
 assets/avatar/**/*.blend1
 assets/avatar/*.glb.bak
-assets/avatar/source/_reference/
-
-# B1: trained wake models stay local (docs/user-guide/wake-word.md)
 assets/wakeword/*.onnx
 assets/wakeword/*.tflite
+
+# WhatsApp bridge dependencies
+src/grandpa/actions/channels/whatsapp_baileys_bridge/node_modules/

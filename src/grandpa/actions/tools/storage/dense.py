@@ -8,8 +8,8 @@ L2-normalized matrix of document embeddings.
 Design notes
 ------------
 * **No persistence.** The index lives in memory and is rebuilt at
-  startup via :mod:`scripts.index_docs`. The docs corpus is small
-  (~700 chunks) so this is fine and keeps the implementation simple.
+  startup by whoever fills it. The corpora are small
+  so this is fine and keeps the implementation simple.
 * **Normalization happens at embed time**, not at query time. Storing
   unit vectors means retrieval is one ``docs @ query`` dot product.
 * **Store growth is amortized**: we keep a list of per-call embedding

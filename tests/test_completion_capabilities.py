@@ -4,10 +4,6 @@ import csv
 import zipfile
 from pathlib import Path
 
-import pytest
-from fastapi import FastAPI
-from fastapi.testclient import TestClient
-
 from grandpa.actions import (
     document_intelligence,
     office_productivity,
@@ -15,7 +11,6 @@ from grandpa.actions import (
 )
 from grandpa.brain import developer_assistant
 from grandpa.platform import security_safety
-from grandpa.platform.server.routes import router
 
 
 def _make_docx(path: Path, text: str) -> None:
@@ -155,18 +150,3 @@ def test_security_sensitive_memory_policy_and_redaction(tmp_path):
     assert security_safety.diagnostics(store)["health"]["score"] >= 70
 
 
-@pytest.mark.real_actions(reason="reaches the real subprocess.Popen")
-def test_completion_diagnostics_routes():
-    app = FastAPI()
-    app.include_router(router)
-    client = TestClient(app)
-
-    assert client.get("/v1/file-intelligence/diagnostics").status_code == 200
-    assert client.get("/v1/office/diagnostics").status_code == 200
-    assert client.get("/v1/automation/diagnostics").status_code == 200
-    assert client.get("/v1/developer/diagnostics").status_code == 200
-    assert client.get("/v1/security/diagnostics").status_code == 200
-    response = client.post(
-        "/v1/security/suspicious-action", json={"text": "shutdown computer"}
-    )
-    assert response.json()["suspicious"] is True

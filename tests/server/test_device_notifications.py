@@ -22,7 +22,7 @@ from grandpa.actions.reminders import NotificationResult, Reminder
 from grandpa.interface.devices import DeviceStore
 from grandpa.interface.devices import notifications as notes
 from grandpa.interface.devices.notifications import PhoneReminderNotifier
-from grandpa.platform.server.auth_middleware import AuthMiddleware
+from grandpa.platform.server.access import ApiAccess
 from grandpa.platform.server.device_routes import router as device_router
 
 API_KEY = "gp_sk_test_master"
@@ -37,7 +37,7 @@ def _client(store: DeviceStore) -> TestClient:
     app = FastAPI()
     app.state.device_store = store
     app.include_router(device_router)
-    app.add_middleware(AuthMiddleware, api_key=API_KEY, device_store=store)
+    app.add_middleware(ApiAccess, api_key=API_KEY, device_lookup=store.authenticate)
     return TestClient(app)
 
 

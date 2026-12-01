@@ -13,7 +13,7 @@ Grandpa is **local-first**: the models, chats and memory live on the user's PC. 
 ## 1. Own model (before login and server)
 - Keep fine-tuning Grandpa's models on Colab (Mini first). Goal: reliable tool calls in English, Tamil and Thanglish on a CPU laptop.
 - Measure, don't guess: the speed tables in `grandpa doctor` plus a fixed test set of 50 real requests (open an app, set a reminder, answer from a file, ask before a risky action).
-- The voice too: finish the Piper training (`notebooks/grandpa_voice_piper_v4`), so Grandpa speaks in **his own voice**. Today he uses the stock Piper voice `en_GB-alan-medium`, plus Meta's MMS voice for Tamil.
+- The voice too: finish the Piper training (`models/notebooks/grandpa_voice_piper_v4`), so Grandpa speaks in **his own voice**. Today he uses the stock Piper voice `en_GB-alan-medium`, plus Meta's MMS voice for Tamil.
 
 ## 2. Own server: "Grandpa Cloud" (small, cheap, no GPU)
 | Need | Recommended | Why |

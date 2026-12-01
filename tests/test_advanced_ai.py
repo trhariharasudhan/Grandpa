@@ -1,11 +1,7 @@
 from __future__ import annotations
 
-from fastapi import FastAPI
-from fastapi.testclient import TestClient
-
 from grandpa.brain.advanced_ai import build_plan, choose_model, classify_task
 from grandpa.platform.core.types import Message
-from grandpa.platform.server.routes import router
 
 
 class FakeEngine:
@@ -28,14 +24,6 @@ class FakeEngine:
         }
 
 
-def _client(engine: FakeEngine | None = None) -> TestClient:
-    app = FastAPI()
-    app.include_router(router)
-    app.state.engine = engine or FakeEngine()
-    app.state.model = "qwen2.5:3b"
-    app.state.engine_name = "fake"
-    app.state.agent = None
-    return TestClient(app)
 
 
 def test_task_classifier_recognizes_major_capabilities():
@@ -96,40 +84,7 @@ def test_plan_decomposes_browser_workflow():
     assert plan.self_analysis
 
 
-def test_ai_diagnostics_route_returns_planner_summary():
-    response = _client().get("/v1/ai/diagnostics?query=summarize%20this%20webpage")
-
-    assert response.status_code == 200
-    payload = response.json()
-    assert payload["status"] == "ready"
-    assert payload["planner"]["enabled"] is True
-    assert payload["planner"]["last_plan"]["task_type"] == "browser"
 
 
-def test_ai_plan_route_is_read_only():
-    response = _client().post(
-        "/v1/ai/plan",
-        json={"query": "what is on my screen", "model": "missing-model"},
-    )
-
-    assert response.status_code == 200
-    payload = response.json()
-    assert payload["task_type"] == "screen"
-    assert payload["routing"]["selected_model"] == "qwen2.5:3b"
 
 
-def test_chat_route_uses_model_fallback():
-    engine = FakeEngine()
-    response = _client(engine).post(
-        "/v1/chat/completions",
-        json={
-            "model": "missing-model",
-            "messages": [{"role": "user", "content": "What is Python?"}],
-            "stream": False,
-        },
-    )
-
-    assert response.status_code == 200
-    payload = response.json()
-    assert payload["model"] == "qwen2.5:3b"
-    assert engine.calls == ["qwen2.5:3b"]

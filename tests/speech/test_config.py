@@ -26,11 +26,6 @@ def test_Grandpa_config_has_speech():
     assert cfg.speech.backend == "auto"
 
 
-def test_Grandpa_system_has_speech_backend():
-    """GrandpaSystem has a speech_backend attribute."""
-    from grandpa.platform.system import GrandpaSystem
-
-    assert "speech_backend" in GrandpaSystem.__dataclass_fields__
 
 
 def test_tts_config_defaults():

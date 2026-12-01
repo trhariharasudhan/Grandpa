@@ -4,8 +4,6 @@ import json
 from unittest.mock import MagicMock
 
 import pytest
-from fastapi import FastAPI
-from fastapi.testclient import TestClient
 
 from grandpa.actions.browser_control import (
     BrowserContextStore,
@@ -13,7 +11,6 @@ from grandpa.actions.browser_control import (
     extract_dom_snapshot,
     get_visible_browser_context,
 )
-from grandpa.platform.server.routes import router
 
 
 @pytest.fixture(autouse=True)
@@ -294,28 +291,3 @@ def test_missing_visible_context_fallback(monkeypatch):
     assert "available only on windows" in result.message.lower()
 
 
-def test_browser_context_route_uses_local_visible_context(monkeypatch):
-    monkeypatch.setattr("grandpa.actions.browser_control.sys.platform", "win32")
-    monkeypatch.setattr(
-        "grandpa.actions.browser_control._active_window_title",
-        lambda: "Route Page - Microsoft Edge",
-    )
-    monkeypatch.setenv(
-        "GRANDPA_BROWSER_CONTEXT_JSON",
-        json.dumps(
-            {
-                "title": "Route Page",
-                "url": "https://example.test",
-                "headings": ["Route Heading"],
-                "visible_text": "Route page text.",
-            }
-        ),
-    )
-    app = FastAPI()
-    app.include_router(router)
-    client = TestClient(app)
-
-    response = client.get("/v1/browser/context")
-
-    assert response.status_code == 200
-    assert response.json()["context"]["title"] == "Route Page"

@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-from unittest.mock import MagicMock
-
 from grandpa.brain.agents.native_react import REACT_SYSTEM_PROMPT, NativeReActAgent
 
 
@@ -67,61 +65,3 @@ class TestReactSystemPromptPlaceholder:
         assert "Input: q" in rendered
         assert "Output: a" in rendered
 
-
-class TestRunAgentForwardsExamples:
-    def test_run_agent_passes_examples_to_tool_using_agent(self):
-        """_run_agent injects system._skill_few_shot_examples into
-        agent_kwargs when the agent class has accepts_tools=True."""
-        from unittest.mock import patch
-
-        from grandpa.brain.agents._stubs import AgentResult
-        from grandpa.platform.system import GrandpaSystem
-
-        captured_kwargs: dict = {}
-
-        class _CapturingAgent:
-            accepts_tools = True
-
-            def __init__(self, engine, model, **kwargs):
-                captured_kwargs.update(kwargs)
-
-            def run(self, query, context=None, **kw):
-                return AgentResult(content="ok", turns=1)
-
-        # Build a minimal GrandpaSystem with the captured examples
-        system = GrandpaSystem.__new__(GrandpaSystem)
-        system.config = MagicMock()
-        system.config.intelligence.temperature = 0.0
-        system.config.intelligence.max_tokens = 100
-        system.config.agent.max_turns = 5
-        system.bus = MagicMock()
-        system.engine = MagicMock()
-        system.engine_key = "stub"
-        system.model = "stub"
-        system.tools = []
-        system.tool_executor = None
-        system.memory_backend = None
-        system.channel_backend = None
-        system.trace_store = None
-        system.capability_policy = None
-        system.session_store = None
-        system._skill_few_shot_examples = ["### research-skill\nInput: q\nOutput: a"]
-        system._mcp_clients = []
-
-        with patch(
-            "grandpa.platform.core.registry.AgentRegistry.get",
-            return_value=_CapturingAgent,
-        ):
-            system._run_agent(
-                query="test",
-                messages=[],
-                agent_name="capturing",
-                tool_names=None,
-                temperature=0.0,
-                max_tokens=100,
-            )
-
-        assert "skill_few_shot_examples" in captured_kwargs
-        assert captured_kwargs["skill_few_shot_examples"] == [
-            "### research-skill\nInput: q\nOutput: a"
-        ]

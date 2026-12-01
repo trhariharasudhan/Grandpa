@@ -10,14 +10,10 @@ its job.
 | `src/grandpa/` | **All of Grandpa's Python code.** Map below. |
 | `tests/` | Automated tests. |
 | `docs/` | Documentation. Map below. |
-| `scripts/` | Install, setup and maintenance scripts (e.g. `install_launcher.ps1`). |
+| `scripts/` | Install, setup and maintenance scripts (e.g. `install_launcher.ps1`); `scripts/docker/` has the home-server container. |
 | `assets/` | Brand: logo, icons, images. |
-| `configs/` | Example configuration files. |
-| `models/` | Recipes for Grandpa's local models (no downloaded weights). |
-| `notebooks/` | Colab/Kaggle notebooks for training Grandpa's own models. |
-| `plugins/` | Example plugins (`plugins/<name>/plugin.toml`). |
-| `examples/` | Small usage examples. |
-| `docker/` | Container files for the home server. |
+| `models/` | Recipes for Grandpa's local models (no downloaded weights); `models/notebooks/` trains them on Colab/Kaggle. |
+| `examples/` | Example workflows (`examples/workflows/`) and an example plugin (`examples/plugins/hello/`). |
 | `voice_runtime/` | Local voice models and tools (mostly downloaded, not in git). |
 | `grandpa.cmd` / `grandpa.sh` | Start Grandpa without the blocked `.exe` (Windows / Linux). |
 | `pyproject.toml`, `uv.lock` | Python package definition and locked versions. |

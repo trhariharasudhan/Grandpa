@@ -1,8 +1,5 @@
 from __future__ import annotations
 
-from fastapi import FastAPI
-from fastapi.testclient import TestClient
-
 from grandpa.actions.desktop.operator import (
     analyze_desktop_task,
     build_ui_navigation_plan,
@@ -10,7 +7,6 @@ from grandpa.actions.desktop.operator import (
     operator_diagnostics,
     recover_failed_action,
 )
-from grandpa.platform.server.api_routes import desktop_operator_router
 from grandpa.skills.runtime.registry import (
     ensure_default_skills_registered,
     execute_skill,
@@ -99,26 +95,6 @@ def test_operator_diagnostics_contract(monkeypatch, tmp_path) -> None:
     assert diagnostics["safety"]["blind_clicking_allowed"] is False
 
 
-def test_operator_api_routes(monkeypatch, tmp_path) -> None:
-    monkeypatch.setenv("GRANDPA_DESKTOP_OPERATOR_DB", str(tmp_path / "operator.db"))
-    app = FastAPI()
-    app.include_router(desktop_operator_router)
-    client = TestClient(app)
-
-    diagnostics = client.get("/v1/desktop/operator/diagnostics")
-    assert diagnostics.status_code == 200
-    assert diagnostics.json()["ready"] is True
-
-    plan = client.post(
-        "/v1/desktop/operator/plan",
-        json={"request": "summarize current desktop state", "persist": False},
-    )
-    assert plan.status_code == 200
-    assert plan.json()["task"]["status"] == "planned"
-
-    profiles = client.get("/v1/desktop/operator/profiles")
-    assert profiles.status_code == 200
-    assert profiles.json()["count"] >= 5
 
 
 def test_operator_skills_registered(monkeypatch, tmp_path) -> None:

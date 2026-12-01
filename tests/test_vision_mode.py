@@ -3,13 +3,10 @@ from __future__ import annotations
 from io import BytesIO
 
 import pytest
-from fastapi import FastAPI
-from fastapi.testclient import TestClient
 from PIL import Image
 
 from grandpa.actions.vision.analyzer import PLACEHOLDER_ANALYSIS
 from grandpa.actions.vision.session import VisionSession
-from grandpa.platform.server.api_routes import vision_router
 
 pytestmark = pytest.mark.core
 
@@ -39,12 +36,6 @@ def _mock_local_model_unavailable(monkeypatch: pytest.MonkeyPatch) -> None:
     )
 
 
-@pytest.fixture
-def vision_client(monkeypatch: pytest.MonkeyPatch) -> TestClient:
-    _mock_local_model_unavailable(monkeypatch)
-    app = FastAPI()
-    app.include_router(vision_router)
-    return TestClient(app)
 
 
 def _image_bytes(image_format: str = "PNG") -> bytes:
@@ -66,108 +57,16 @@ def test_vision_session_default_disabled(monkeypatch: pytest.MonkeyPatch) -> Non
     assert status["webcam_enabled"] is False
 
 
-def test_vision_enable_disable(vision_client: TestClient) -> None:
-    enabled = vision_client.post("/v1/vision/enable")
-    disabled = vision_client.post("/v1/vision/disable")
-
-    assert enabled.status_code == 200
-    assert enabled.json()["enabled"] is True
-    assert disabled.status_code == 200
-    assert disabled.json()["enabled"] is False
 
 
-def test_analyze_png_reads_dimensions(vision_client: TestClient) -> None:
-    response = vision_client.post(
-        "/v1/vision/analyze",
-        files={"image": ("sample.png", _image_bytes(), "image/png")},
-    )
-
-    payload = response.json()
-    assert response.status_code == 200
-    assert payload == {
-        "success": True,
-        "filename": "sample.png",
-        "width": 2,
-        "height": 3,
-        "format": "png",
-        "analysis": PLACEHOLDER_ANALYSIS,
-        "error": None,
-        "model_analysis": {
-            "available": False,
-            "model": None,
-            "analysis": "",
-            "error": "Ollama is not available. Start it with: ollama serve",
-        },
-    }
 
 
-def test_rejects_unsupported_image_type(vision_client: TestClient) -> None:
-    response = vision_client.post(
-        "/v1/vision/analyze",
-        files={"image": ("note.txt", b"hello", "text/plain")},
-    )
-
-    payload = response.json()
-    assert response.status_code == 200
-    assert payload["success"] is False
-    assert (
-        payload["error"]
-        == "Unsupported image type. Upload a PNG, JPG, JPEG, or WEBP image."
-    )
 
 
-def test_rejects_empty_image(vision_client: TestClient) -> None:
-    response = vision_client.post(
-        "/v1/vision/analyze",
-        files={"image": ("empty.png", b"", "image/png")},
-    )
-
-    payload = response.json()
-    assert response.status_code == 200
-    assert payload["success"] is False
-    assert payload["error"] == "Empty image file."
 
 
-def test_rejects_invalid_image(vision_client: TestClient) -> None:
-    response = vision_client.post(
-        "/v1/vision/analyze",
-        files={"image": ("broken.png", b"not an image", "image/png")},
-    )
-
-    payload = response.json()
-    assert response.status_code == 200
-    assert payload["success"] is False
-    assert payload["error"] == "Invalid image file."
 
 
-def test_status_shows_last_image_metadata(vision_client: TestClient) -> None:
-    vision_client.post(
-        "/v1/vision/analyze",
-        files={"image": ("sample.png", _image_bytes(), "image/png")},
-    )
-
-    status = vision_client.get("/v1/vision/status").json()
-
-    assert status["last_image_name"] == "sample.png"
-    assert status["last_image_size"] == {
-        "bytes": len(_image_bytes()),
-        "width": 2,
-        "height": 3,
-    }
-    assert status["last_format"] == "png"
-    assert status["last_analysis"] == PLACEHOLDER_ANALYSIS
-    assert status["last_error"] is None
-    assert "ocr" in status
-    assert isinstance(status["ocr"]["available"], bool)
-    assert status["local_model"] == {
-        "available": False,
-        "configured_model": None,
-        "fallback_models": ["grandpa-eyes", "llava:latest"],
-        "engine": "ollama",
-    }
-    assert status["live_capture"] is False
-    assert status["screen_capture_enabled"] is False
-    assert status["webcam_enabled"] is False
 
 
 def test_no_real_vision_model_or_live_capture_is_used(
@@ -190,159 +89,16 @@ def test_no_real_vision_model_or_live_capture_is_used(
     assert status["webcam_enabled"] is False
 
 
-def test_ocr_endpoint_with_valid_image_and_mocked_ocr(
-    vision_client: TestClient, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    import grandpa.actions.vision.ocr as ocr
-
-    monkeypatch.setattr(
-        ocr.util, "find_spec", lambda name: object() if name == "pytesseract" else None
-    )
-
-    class FakeTesseract:
-        @staticmethod
-        def image_to_string(_image: object) -> str:
-            return "Hello from image"
-
-    monkeypatch.setattr(ocr, "_load_pytesseract", lambda: FakeTesseract)
-
-    response = vision_client.post(
-        "/v1/vision/ocr",
-        files={"image": ("text.png", _image_bytes(), "image/png")},
-    )
-
-    payload = response.json()
-    assert response.status_code == 200
-    assert payload["ok"] is True
-    assert payload["filename"] == "text.png"
-    assert payload["mime_type"] == "image/png"
-    assert payload["width"] == 2
-    assert payload["height"] == 3
-    assert payload["ocr"] == {
-        "available": True,
-        "text": "Hello from image",
-        "engine": "pytesseract",
-        "error": None,
-    }
 
 
-def test_ocr_unavailable_path(
-    vision_client: TestClient, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    import grandpa.actions.vision.ocr as ocr
-
-    monkeypatch.setattr(ocr.util, "find_spec", lambda _name: None)
-
-    response = vision_client.post(
-        "/v1/vision/ocr",
-        files={"image": ("text.png", _image_bytes(), "image/png")},
-    )
-
-    payload = response.json()
-    assert response.status_code == 200
-    assert payload["ok"] is True
-    assert payload["ocr"]["available"] is False
-    assert payload["ocr"]["engine"] == "none"
-    assert (
-        payload["ocr"]["text"]
-        == "OCR is not available. Install OCR dependencies to extract text."
-    )
 
 
-def test_ocr_rejects_invalid_image(vision_client: TestClient) -> None:
-    response = vision_client.post(
-        "/v1/vision/ocr",
-        files={"image": ("broken.png", b"not an image", "image/png")},
-    )
-
-    payload = response.json()
-    assert response.status_code == 200
-    assert payload["ok"] is False
-    assert payload["ocr"]["available"] is False
-    assert payload["ocr"]["error"] == "Invalid image file."
 
 
-def test_ocr_rejects_empty_upload(vision_client: TestClient) -> None:
-    response = vision_client.post(
-        "/v1/vision/ocr",
-        files={"image": ("empty.png", b"", "image/png")},
-    )
-
-    payload = response.json()
-    assert response.status_code == 200
-    assert payload["ok"] is False
-    assert payload["ocr"]["available"] is False
-    assert payload["ocr"]["error"] == "Empty image file."
 
 
-def test_model_analysis_success_with_mocked_ollama(
-    vision_client: TestClient, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    import grandpa.actions.vision.session as vision_session
-
-    captured = {}
-
-    def fake_model(data: bytes, filename: str, mime_type: str, prompt: str):
-        captured["prompt"] = prompt
-        captured["filename"] = filename
-        captured["mime_type"] = mime_type
-        assert data
-        return {
-            "available": True,
-            "model": "grandpa-eyes",
-            "analysis": "A small test image.",
-            "error": None,
-        }
-
-    monkeypatch.setattr(vision_session, "analyze_image_with_local_model", fake_model)
-
-    response = vision_client.post(
-        "/v1/vision/analyze",
-        data={"prompt": "What is visible?"},
-        files={"image": ("sample.png", _image_bytes(), "image/png")},
-    )
-
-    payload = response.json()
-    assert response.status_code == 200
-    assert payload["model_analysis"] == {
-        "available": True,
-        "model": "grandpa-eyes",
-        "analysis": "A small test image.",
-        "error": None,
-    }
-    assert captured == {
-        "prompt": "What is visible?",
-        "filename": "sample.png",
-        "mime_type": "image/png",
-    }
 
 
-def test_model_analysis_uses_default_prompt(
-    vision_client: TestClient, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    import grandpa.actions.vision.session as vision_session
-    from grandpa.actions.vision.local_model import DEFAULT_VISION_PROMPT
-
-    captured = {}
-
-    def fake_model(_data: bytes, _filename: str, _mime_type: str, prompt: str | None):
-        captured["prompt"] = prompt
-        return {"available": False, "model": None, "analysis": "", "error": None}
-
-    monkeypatch.setattr(vision_session, "analyze_image_with_local_model", fake_model)
-
-    response = vision_client.post(
-        "/v1/vision/analyze",
-        files={"image": ("sample.png", _image_bytes(), "image/png")},
-    )
-
-    assert response.status_code == 200
-    assert captured["prompt"] == DEFAULT_VISION_PROMPT
-    assert response.json()["model_analysis"]["error"] is None
-    assert (
-        DEFAULT_VISION_PROMPT
-        == "Describe this image clearly and mention any visible text."
-    )
 
 
 def test_local_model_ollama_unavailable(monkeypatch: pytest.MonkeyPatch) -> None:

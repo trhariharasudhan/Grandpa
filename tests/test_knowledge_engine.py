@@ -1,8 +1,6 @@
 from __future__ import annotations
 
 import pytest
-from fastapi import FastAPI
-from fastapi.testclient import TestClient
 
 from grandpa.memory.knowledge.embeddings import (
     KnowledgeEmbedder,
@@ -15,7 +13,6 @@ from grandpa.memory.knowledge.engine import (
 )
 from grandpa.memory.knowledge.indexing import chunk_text, infer_tags, tokenize
 from grandpa.memory.knowledge.storage import KnowledgeStore
-from grandpa.platform.server.api_routes import knowledge_router
 from grandpa.skills.runtime.registry.core import get_skill
 from grandpa.skills.runtime.registry.defaults import ensure_default_skills_registered
 from grandpa.skills.runtime.runtime import SkillExecutionContext
@@ -197,39 +194,6 @@ def test_knowledge_skill_registration_and_execution(tmp_path, monkeypatch):
     assert status.data["embedding_count"] >= 1
 
 
-def test_knowledge_api_routes(tmp_path, monkeypatch):
-    monkeypatch.setenv("GRANDPA_KNOWLEDGE_DB", str(tmp_path / "knowledge.db"))
-    monkeypatch.setenv("GRANDPA_PERSONAL_MEMORY_DB", str(tmp_path / "memory.db"))
-    app = FastAPI()
-    app.include_router(knowledge_router)
-    client = TestClient(app)
-
-    imported = client.post(
-        "/v1/knowledge/import",
-        json={
-            "source": "manual:api",
-            "title": "API Knowledge",
-            "content": "Grandpa knowledge API stores local documents and retrieves them by keyword.",
-            "tags": ["api"],
-        },
-    )
-    assert imported.status_code == 200
-    document_id = imported.json()["document"]["document_id"]
-
-    assert client.get("/v1/knowledge/diagnostics").json()["document_count"] == 1
-    assert client.get("/v1/knowledge/search?q=keyword").json()["results"]
-    assert client.get("/v1/knowledge/semantic-search?q=keyword").json()["results"]
-    assert client.get("/v1/knowledge/context?q=keyword").json()["chunks"]
-    assert client.get("/v1/knowledge/embedding-status").json()["embedding_count"] >= 1
-    assert client.get("/v1/knowledge/documents").json()["documents"]
-    assert (
-        client.get(f"/v1/knowledge/document/{document_id}").json()["title"]
-        == "API Knowledge"
-    )
-    assert (
-        "summary"
-        in client.get(f"/v1/knowledge/summary?document_id={document_id}").json()
-    )
 
 
 def test_module_diagnostics_json_ready(tmp_path, monkeypatch):

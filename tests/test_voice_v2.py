@@ -4,15 +4,9 @@ import base64
 from datetime import UTC, datetime, timedelta
 
 import pytest
-from fastapi import FastAPI
-from fastapi.testclient import TestClient
 
-import grandpa.actions.local.audit
-import grandpa.actions.local.permissions
 import grandpa.actions.local.router as local_actions
 import grandpa.interface.voice.speech_output as speech_output
-from grandpa.actions.local_action_approvals import LocalActionApprovalStore
-from grandpa.actions.reminders import ReminderStore
 from grandpa.interface.speech._stubs import TranscriptionResult
 from grandpa.interface.voice import (
     SpeechInputEngine,
@@ -27,7 +21,6 @@ from grandpa.interface.voice import (
 from grandpa.interface.voice.conversation_mode import ConversationModeSession
 from grandpa.interface.voice.history import (
     VOICE_HISTORY_LIMIT,
-    VoiceCommandHistoryStore,
 )
 from grandpa.interface.voice.loop import VoiceLoopSession
 from grandpa.interface.voice.wake_word import DEFAULT_WAKE_PHRASE, WakeWordSession
@@ -36,30 +29,10 @@ from grandpa.memory.core.conversation import (
     MAX_CONVERSATION_MESSAGES,
     ConversationSession,
 )
-from grandpa.platform.server.api_routes import conversation_router, voice_router
 
 pytestmark = [pytest.mark.core]
 
 
-@pytest.fixture
-def voice_client(tmp_path, monkeypatch):
-    monkeypatch.setenv("GRANDPA_KNOWLEDGE_DB", str(tmp_path / "knowledge.db"))
-    monkeypatch.setenv("GRANDPA_PERSONAL_MEMORY_DB", str(tmp_path / "memory.db"))
-    monkeypatch.setenv("GRANDPA_KNOWLEDGE_EMBEDDING_MODE", "fallback")
-    approval_store = LocalActionApprovalStore(tmp_path / "approvals.db")
-    reminder_store = ReminderStore(tmp_path / "reminders.db")
-    monkeypatch.setattr(
-        grandpa.actions.local.audit, "LocalActionApprovalStore", lambda: approval_store
-    )
-    app = FastAPI()
-    app.state.reminder_store = reminder_store
-    app.state.voice_history_store = VoiceCommandHistoryStore(
-        tmp_path / "voice_history.db"
-    )
-    app.state.wake_word_session = WakeWordSession(tmp_path / "wake_word.json")
-    app.include_router(voice_router)
-    app.include_router(conversation_router)
-    return TestClient(app)
 
 
 def test_wake_word_detection_extracts_command():
@@ -415,44 +388,6 @@ def test_voice_runtime_wake_gate():
     assert result["ok"] is False
 
 
-@pytest.mark.real_actions(
-    reason="reaches the real grandpa.actions.desktop.control.diagnostics.DesktopDiagnosticsService.execute"
-)
-def test_voice_api_routes(monkeypatch, tmp_path):
-    monkeypatch.setenv("GRANDPA_KNOWLEDGE_DB", str(tmp_path / "knowledge.db"))
-    monkeypatch.setenv("GRANDPA_PERSONAL_MEMORY_DB", str(tmp_path / "memory.db"))
-    monkeypatch.setenv("GRANDPA_KNOWLEDGE_EMBEDDING_MODE", "fallback")
-    app = FastAPI()
-    app.include_router(voice_router)
-    client = TestClient(app)
-
-    assert client.get("/v1/voice/status").status_code == 200
-    assert client.post("/v1/voice/start").json()["status"] == "started"
-
-    missing_input = client.post("/v1/voice/listen", json={})
-    assert missing_input.status_code == 400
-    assert "No usable microphone was detected." in missing_input.json()["detail"]
-
-    listened = client.post(
-        "/v1/voice/listen", json={"text": "Hey Grandpa desktop summary"}
-    )
-    assert listened.status_code == 200
-    assert listened.json()["transcript"] == "Hey Grandpa desktop summary"
-
-    commanded = client.post(
-        "/v1/voice/command", json={"transcript": "Hey Grandpa desktop summary"}
-    )
-    assert commanded.status_code == 200
-    assert commanded.json()["command_text"] == "desktop summary"
-    assert commanded.json()["assistant_text"]
-
-    spoken = client.post(
-        "/v1/voice/speak", json={"text": "Grandpa voice ready.", "dry_run": True}
-    )
-    assert spoken.status_code == 200
-    assert spoken.json()["status"] == "dry_run"
-
-    assert client.post("/v1/voice/stop").json()["status"] == "stopped"
 
 
 def test_voice_command_routes_desktop_action_to_confirmation(voice_client, tmp_path):
@@ -1031,29 +966,6 @@ def test_voice_loop_simulate_wake_invalid_returns_to_waiting(tmp_path):
     assert result["mode"] == "waiting_for_wake_word"
 
 
-def test_voice_loop_simulate_command_routes_with_mocked_handler(tmp_path):
-    wake = WakeWordSession(tmp_path / "wake_word.json")
-    wake.enable()
-    routed: list[str] = []
-
-    def fake_router(transcript: str):
-        routed.append(transcript)
-        return {
-            "assistant_text": "Done.",
-            "action": {"type": "none", "status": "handled", "detail": "Done."},
-        }
-
-    loop = VoiceLoopSession(wake, command_router=fake_router)
-    loop.enable()
-    loop.start()
-    loop.simulate_wake("hey grandpa")
-
-    result = loop.simulate_command("what is my voice status")
-
-    assert routed == ["what is my voice status"]
-    assert result["mode"] == "waiting_for_wake_word"
-    assert result["last_command_transcript"] == "what is my voice status"
-    assert result["command"]["assistant_text"] == "Done."
 
 
 def test_voice_loop_api_cannot_start_if_wake_word_disabled(voice_client):
@@ -1225,32 +1137,5 @@ def test_conversation_mode_has_no_ollama_microphone_or_thread_dependency(
     assert status["background_thread"] is False
 
 
-def test_voice_api_returns_clean_expected_error_status(monkeypatch):
-    app = FastAPI()
-    app.include_router(voice_router)
-    client = TestClient(app)
-    monkeypatch.setattr(speech_output.importlib.util, "find_spec", lambda _name: None)
-
-    response = client.post("/v1/voice/speak", json={"text": "Hello"})
-
-    assert response.status_code == 200
-    body = response.json()
-    assert body["status"] == "fallback"
-    assert body["engine"] == "print_only"
-    assert "printed response only" in body["message"]
 
 
-def test_voice_api_unrelated_runtime_error_is_not_mislabeled(monkeypatch):
-    class BuggyRuntime:
-        def capture(self, **_kwargs):
-            raise RuntimeError("unexpected bug")
-
-    monkeypatch.setattr("grandpa.interface.voice.get_voice_runtime", lambda: BuggyRuntime())
-    app = FastAPI()
-    app.include_router(voice_router)
-    client = TestClient(app, raise_server_exceptions=False)
-
-    response = client.post("/v1/voice/listen", json={"text": "hello"})
-
-    assert response.status_code == 500
-    assert "Voice mode is not fully installed" not in response.text

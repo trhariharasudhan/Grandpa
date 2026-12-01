@@ -177,13 +177,6 @@ def test_the_warning_names_a_command_that_actually_delivers(home) -> None:
     assert "scheduler start" not in result.output
 
 
-def test_the_task_scheduler_really_cannot_deliver_a_reminder() -> None:
-    """Pinned, so the advice above cannot drift back to the wrong command."""
-    import inspect
-
-    from grandpa.platform.scheduler.scheduler import TaskScheduler
-
-    assert "reminder" not in inspect.getsource(TaskScheduler).lower()
 
 
 def test_the_warning_says_nothing_is_lost_by_waiting(home) -> None:

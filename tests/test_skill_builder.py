@@ -1,11 +1,8 @@
 from __future__ import annotations
 
 import pytest
-from fastapi import FastAPI
-from fastapi.testclient import TestClient
 
 from grandpa.actions.local import handle_local_action
-from grandpa.platform.server.api_routes import user_skills_router
 from grandpa.skills.runtime.registry import ensure_default_skills_registered, get_skill
 from grandpa.skills.skill_builder import (
     create_user_skill,
@@ -75,32 +72,6 @@ def test_run_user_skill_records_usage(monkeypatch, tmp_path) -> None:
     assert listed["success_count"] == 1
 
 
-def test_user_skill_api_routes(monkeypatch, tmp_path) -> None:
-    monkeypatch.setenv("GRANDPA_USER_SKILLS_DB", str(tmp_path / "user_skills.db"))
-    app = FastAPI()
-    app.include_router(user_skills_router)
-    client = TestClient(app)
-
-    created = client.post(
-        "/v1/user-skills/create", json={"name": "start coding session"}
-    )
-    assert created.status_code == 200
-    skill_id = created.json()["skill"]["skill_id"]
-
-    listed = client.get("/v1/user-skills")
-    assert listed.status_code == 200
-    assert listed.json()["count"] == 1
-
-    run = client.post(f"/v1/user-skills/{skill_id}/run", json={"dry_run": True})
-    assert run.status_code == 200
-    assert run.json()["status"] == "completed"
-
-    diag = client.get("/v1/user-skills/diagnostics")
-    assert diag.status_code == 200
-    assert diag.json()["status"] == "ready"
-
-    deleted = client.post(f"/v1/user-skills/{skill_id}/delete")
-    assert deleted.status_code == 200
 
 
 @pytest.mark.real_actions(

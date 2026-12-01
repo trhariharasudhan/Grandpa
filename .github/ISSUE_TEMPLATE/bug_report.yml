@@ -1,88 +1,27 @@
-name: Bug Report
-description: Report a bug or unexpected behavior
-labels: ["type:bug"]
+name: Something is broken
+description: Grandpa did the wrong thing, crashed, or did nothing.
+labels: [bug]
 body:
-  - type: markdown
-    attributes:
-      value: |
-        Thank you for reporting a bug! Please fill out the information below to help us investigate.
   - type: textarea
-    id: description
+    id: what
     attributes:
-      label: Description
-      description: A clear description of what the bug is.
-    validations:
-      required: true
-  - type: textarea
-    id: steps
-    attributes:
-      label: Steps to Reproduce
-      description: Steps to reproduce the behavior.
-      placeholder: |
-        1. Run `grandpa ask "..."`
-        2. See error...
+      label: What happened
+      description: What you said or typed, and what Grandpa did.
     validations:
       required: true
   - type: textarea
     id: expected
     attributes:
-      label: Expected Behavior
-      description: What you expected to happen.
+      label: What you expected
     validations:
       required: true
+  - type: input
+    id: command
+    attributes:
+      label: Command
+      placeholder: grandpa orb / grandpa chat / grandpa app / grandpa do ...
   - type: textarea
-    id: actual
+    id: doctor
     attributes:
-      label: Actual Behavior
-      description: What actually happened.
-    validations:
-      required: true
-  - type: dropdown
-    id: os
-    attributes:
-      label: Operating System
-      options:
-        - Windows
-        - Other
-    validations:
-      required: true
-  - type: dropdown
-    id: python
-    attributes:
-      label: Python Version
-      options:
-        - "3.10"
-        - "3.11"
-        - "3.12"
-        - "3.13"
-    validations:
-      required: true
-  - type: dropdown
-    id: hardware
-    attributes:
-      label: Hardware
-      options:
-        - CPU only
-        - AMD GPU
-        - NVIDIA GPU
-        - Other
-    validations:
-      required: true
-  - type: dropdown
-    id: engine
-    attributes:
-      label: Engine
-      description: Which inference engine are you using?
-      options:
-        - Ollama
-        - Other
-    validations:
-      required: false
-  - type: textarea
-    id: logs
-    attributes:
-      label: Logs / Traceback
-      description: Paste any relevant logs or traceback here.
-      render: shell
-    validations:
-      required: false
+      label: Output of `grandpa doctor`
+      render: text

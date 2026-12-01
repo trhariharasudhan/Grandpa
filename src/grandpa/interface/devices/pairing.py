@@ -16,7 +16,7 @@ What keeps it safe:
 * A code works once; pairing a second phone needs a second code.
 * Codes and tokens are stored as SHA-256 hashes and compared in constant time.
 * A device token is not the API key. It only opens the routes listed in
-  ``grandpa.platform.server.auth_middleware.DEVICE_ALLOWED_PATHS``; D2 widens that list
+  ``grandpa.platform.server.access.DEVICE_PATHS``; D2 widens that list
   one route at a time.
 * ``grandpa devices revoke <id>`` stops a token at once.
 * Every pairing step is written to the ``events`` table.

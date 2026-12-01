@@ -158,7 +158,6 @@ cli.add_command(
         short_help="Launch interactive menu.",
     )
 )
-cli.add_command(_lazy("ask", "grandpa.interface.cli.ask:ask", short_help="Ask Grandpa once."))
 cli.add_command(
     _lazy(
         "approve",
@@ -278,20 +277,6 @@ cli.add_command(
 cli.add_command(
     _lazy(
         "profile", "grandpa.interface.cli.profile_cmd:profile", short_help="Manage local profile."
-    )
-)
-cli.add_command(
-    _lazy(
-        "telemetry",
-        "grandpa.interface.cli.telemetry_cmd:telemetry",
-        short_help="Telemetry controls.",
-    )
-)
-cli.add_command(
-    _lazy(
-        "scheduler",
-        "grandpa.interface.cli.scheduler_cmd:scheduler",
-        short_help="Scheduled tasks.",
     )
 )
 cli.add_command(
@@ -417,9 +402,6 @@ cli.add_command(
     )
 )
 cli.add_command(
-    _lazy("agents", "grandpa.interface.cli.agent_cmd:agent", short_help="Manage agents.")
-)
-cli.add_command(
     _lazy(
         "agent",
         "grandpa.interface.cli.agent_run_cmd:agent_group",
@@ -458,37 +440,7 @@ cli.add_command(
     _lazy("vault", "grandpa.interface.cli.vault_cmd:vault", short_help="Manage vault secrets.")
 )
 cli.add_command(
-    _lazy(
-        "operators",
-        "grandpa.interface.cli.operators_cmd:operators",
-        short_help="Manage operators.",
-    )
-)
-cli.add_command(
-    _lazy(
-        "quickstart",
-        "grandpa.interface.cli.quickstart_cmd:quickstart",
-        short_help="Run quickstart.",
-    )
-)
-cli.add_command(_lazy("tool", "grandpa.interface.cli.tool_cmd:tool", short_help="Tool commands."))
-cli.add_command(
-    _lazy(
-        "registry", "grandpa.interface.cli.registry_cmd:registry", short_help="Registry commands."
-    )
-)
-cli.add_command(
     _lazy("config", "grandpa.interface.cli.config_cmd:config", short_help="Manage config.")
-)
-cli.add_command(
-    _lazy("scan", "grandpa.interface.cli.scan_cmd:scan", short_help="Run privacy scans.")
-)
-cli.add_command(
-    _lazy(
-        "self-update",
-        "grandpa.interface.cli.self_update_cmd:self_update",
-        short_help="Check for updates.",
-    )
 )
 cli.add_command(
     _lazy(

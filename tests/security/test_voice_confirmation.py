@@ -146,43 +146,19 @@ def _session(monkeypatch):
     )
 
 
-def _http(monkeypatch, tmp_path):
-    """/v1/voice/command with ``confirmed: true`` -- consent given up front."""
-    from fastapi import FastAPI
-    from fastapi.testclient import TestClient
-
-    from grandpa.platform.server.api_routes import voice_router
-
-    monkeypatch.setenv("GRANDPA_KNOWLEDGE_DB", str(tmp_path / "knowledge.db"))
-    monkeypatch.setenv("GRANDPA_PERSONAL_MEMORY_DB", str(tmp_path / "memory.db"))
-    monkeypatch.setenv("GRANDPA_KNOWLEDGE_EMBEDDING_MODE", "fallback")
-    app = FastAPI()
-    app.include_router(voice_router)
-    client = TestClient(app)
-
-    def say(text: str) -> str:
-        body = client.post(
-            "/v1/voice/command", json={"transcript": text, "confirmed": True}
-        ).json()
-        token = body.get("confirmation_token")
-        if token:
-            body = client.post(
-                "/v1/voice/confirm", json={"confirmation_token": token}
-            ).json()
-        return str(body.get("assistant_text") or body)
-
-    return say
 
 
-ENTRY_POINTS = ("processor", "session", "http")
+
+
+
+
+ENTRY_POINTS = ("processor", "session")
 
 
 def _voice(entry: str, monkeypatch, tmp_path):
     if entry == "processor":
         return _processor(monkeypatch)
-    if entry == "session":
-        return _session(monkeypatch)
-    return _http(monkeypatch, tmp_path)
+    return _session(monkeypatch)
 
 
 # --- a) outcome ------------------------------------------------------------------

@@ -7,7 +7,6 @@
 
 from __future__ import annotations
 
-import sqlite3
 from pathlib import Path
 
 import pytest
@@ -17,22 +16,6 @@ from grandpa.actions.files.paths import (
     safe_roots,
     user_folder_aliases,
 )
-from grandpa.platform.telemetry.aggregator import TelemetryAggregator
-
-
-def test_telemetry_works_on_a_home_that_never_recorded_anything(tmp_path) -> None:
-    aggregator = TelemetryAggregator(tmp_path / "telemetry.db")
-
-    try:
-        assert aggregator.record_count() == 0
-        assert aggregator.clear() == 0
-    finally:
-        aggregator.close()
-
-    tables = sqlite3.connect(tmp_path / "telemetry.db").execute(
-        "SELECT name FROM sqlite_master WHERE type='table'"
-    )
-    assert ("telemetry",) in tables.fetchall()
 
 
 def test_file_search_roots_have_no_hardcoded_project_path(

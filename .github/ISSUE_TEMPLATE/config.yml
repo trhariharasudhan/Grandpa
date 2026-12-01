@@ -1,5 +1,1 @@
-blank_issues_enabled: false
-contact_links:
-  - name: Ask a Question
-    url: https://github.com/trhariharasudhan/Grandpa/discussions
-    about: Use Discussions for questions and help
+blank_issues_enabled: true

@@ -3,11 +3,8 @@ from __future__ import annotations
 import sys
 
 import pytest
-from fastapi import FastAPI
-from fastapi.testclient import TestClient
 
 import grandpa.actions.screen_awareness as screen_awareness
-from grandpa.platform.server.routes import router
 
 
 def test_active_window_unsupported_off_windows(monkeypatch):
@@ -136,43 +133,6 @@ def test_describe_screen_builds_structured_context(monkeypatch, tmp_path):
     assert "Visible UI" in context.message
 
 
-def test_screen_diagnostics_route(monkeypatch):
-    app = FastAPI()
-    app.include_router(router)
-    monkeypatch.setattr(
-        screen_awareness,
-        "screen_diagnostics",
-        lambda: {
-            "platform": "win32",
-            "supported": True,
-            "active_window": {
-                "supported": True,
-                "title": "Demo",
-                "app_name": "Chrome",
-                "message": "",
-            },
-            "screenshot": {
-                "supported": True,
-                "backends": ["Pillow ImageGrab"],
-                "last_path": "",
-            },
-            "ocr": {
-                "available": False,
-                "backend": "unavailable",
-                "text": "",
-                "confidence": 0,
-                "lines": [],
-                "message": "",
-            },
-            "visible_window_count": 1,
-            "local_only": True,
-        },
-    )
-
-    response = TestClient(app).get("/v1/screen/diagnostics")
-
-    assert response.status_code == 200
-    assert response.json()["supported"] is True
 
 
 # --- the screen is redacted at the OCR boundary --------------------------------

@@ -7,7 +7,7 @@ on:
   pull_request:
     branches: [main]
     paths:
-      - "docker/**"
+      - "scripts/docker/**"
       - "pyproject.toml"
       - "src/grandpa/platform/server/**"
       - "src/grandpa/brain/engine/**"
@@ -16,7 +16,7 @@ on:
   push:
     branches: [main]
     paths:
-      - "docker/**"
+      - "scripts/docker/**"
       - "pyproject.toml"
       - "src/grandpa/platform/server/**"
       - "src/grandpa/brain/engine/**"
@@ -45,7 +45,7 @@ jobs:
         uses: docker/build-push-action@v6
         with:
           context: .
-          file: docker/headless.Dockerfile
+          file: scripts/docker/headless.Dockerfile
           platforms: linux/arm64
           load: true
           push: false

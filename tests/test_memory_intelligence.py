@@ -3,8 +3,6 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
-from fastapi import FastAPI
-from fastapi.testclient import TestClient
 
 from grandpa.brain.planner.engine import analyze_request
 from grandpa.memory.core.intelligence import (
@@ -17,7 +15,6 @@ from grandpa.memory.core.intelligence import (
     summarize_memory_profile,
 )
 from grandpa.memory.memory_context import MemoryStore, handle_memory_command
-from grandpa.platform.server.routes import router
 from grandpa.skills.runtime.registry import (
     clear_skills,
     ensure_default_skills_registered,
@@ -128,20 +125,3 @@ def test_memory_skills(tmp_path: Path, monkeypatch) -> None:
     assert topics.ok
 
 
-def test_memory_intelligence_api(tmp_path: Path, monkeypatch) -> None:
-    store = _store(tmp_path)
-    monkeypatch.setattr("grandpa.memory.memory_context.MemoryStore", lambda: store)
-    app = FastAPI()
-    app.include_router(router)
-    client = TestClient(app)
-
-    assert client.get("/v1/memory/profile").status_code == 200
-    prefs = client.get("/v1/memory/preferences")
-    graph = client.get("/v1/memory/relationships")
-    insights = client.get("/v1/memory/insights")
-    topics = client.get("/v1/memory/topics")
-
-    assert prefs.json()["count"] >= 3
-    assert graph.json()["nodes"]
-    assert insights.json()["status"] == "ready"
-    assert topics.json()["topics"]

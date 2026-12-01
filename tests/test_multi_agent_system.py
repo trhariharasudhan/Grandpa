@@ -2,9 +2,6 @@ from __future__ import annotations
 
 import json
 
-from fastapi import FastAPI
-from fastapi.testclient import TestClient
-
 from grandpa.brain.agents.context import build_shared_context
 from grandpa.brain.agents.orchestrator import (
     MultiAgentTaskStore,
@@ -18,7 +15,6 @@ from grandpa.brain.agents.registry import (
     list_agents,
     select_agents_for_goal,
 )
-from grandpa.platform.server.api_routes import agents_router
 
 
 def test_agent_registry_contains_expected_specialists():
@@ -85,32 +81,6 @@ def test_task_list_and_get_helpers_use_persistence(tmp_path, monkeypatch):
     assert loaded["events"]
 
 
-def test_multi_agent_api_routes(tmp_path, monkeypatch):
-    monkeypatch.setenv("GRANDPA_MULTI_AGENT_DB", str(tmp_path / "multi_agent.db"))
-    monkeypatch.setenv("GRANDPA_PERSONAL_MEMORY_DB", str(tmp_path / "memory.db"))
-    app = FastAPI()
-    app.include_router(agents_router)
-    client = TestClient(app)
-
-    diagnostics = client.get("/v1/agents/diagnostics")
-    assert diagnostics.status_code == 200
-    assert diagnostics.json()["ready"] is True
-
-    response = client.post(
-        "/v1/agents/orchestrate", json={"user_request": "collect diagnostics report"}
-    )
-    assert response.status_code == 200
-    payload = response.json()
-    assert payload["task_id"].startswith("mag_")
-    assert payload["outputs"]
-
-    tasks = client.get("/v1/agents/tasks")
-    assert tasks.status_code == 200
-    assert tasks.json()["tasks"]
-
-    detail = client.get(f"/v1/agents/tasks/{payload['task_id']}")
-    assert detail.status_code == 200
-    assert detail.json()["events"]
 
 
 def test_multi_agent_diagnostics_are_json_serializable(tmp_path):

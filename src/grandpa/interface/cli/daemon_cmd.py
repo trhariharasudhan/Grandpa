@@ -49,7 +49,6 @@ def _write_daemon_state(
     port: int,
     engine_key: str | None,
     model_name: str | None,
-    agent_name: str | None,
 ) -> None:
     path = _state_file()
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -59,7 +58,6 @@ def _write_daemon_state(
         "port": port,
         "engine": engine_key,
         "model": model_name,
-        "agent": agent_name,
         "started_at": time.time(),
     }
     temporary = path.with_suffix(".tmp")
@@ -274,13 +272,11 @@ def daemon() -> None:
 @click.option("--port", default=None, type=int, help="Port number.")
 @click.option("-e", "--engine", "engine_key", default=None, help="Engine backend.")
 @click.option("-m", "--model", "model_name", default=None, help="Default model.")
-@click.option("-a", "--agent", "agent_name", default=None, help="Agent type.")
 def start(
     host: str | None,
     port: int | None,
     engine_key: str | None,
     model_name: str | None,
-    agent_name: str | None,
 ) -> None:
     """Start the Grandpa server as a background daemon."""
     console = Console(stderr=True)
@@ -320,8 +316,6 @@ def start(
         cmd.extend(["--engine", engine_key])
     if model_name:
         cmd.extend(["--model", model_name])
-    if agent_name:
-        cmd.extend(["--agent", agent_name])
 
     # Start as background process
     DEFAULT_CONFIG_DIR.mkdir(parents=True, exist_ok=True)
@@ -339,7 +333,6 @@ def start(
         port=bind_port,
         engine_key=engine_key,
         model_name=model_name,
-        agent_name=agent_name,
     )
 
     console.print(
@@ -380,7 +373,6 @@ def restart(ctx: click.Context) -> None:
         port=state.get("port") if state else None,
         engine_key=state.get("engine") if state else None,
         model_name=state.get("model") if state else None,
-        agent_name=state.get("agent") if state else None,
     )
 
 

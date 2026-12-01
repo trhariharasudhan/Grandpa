@@ -66,7 +66,7 @@ the PC is back.
 ## Docker (arm64)
 
 ```bash
-docker build -f docker/headless.Dockerfile -t grandpa-headless .
+docker build -f scripts/docker/headless.Dockerfile -t grandpa-headless .
 echo "GRANDPA_PC_TOKEN=gp_dev_..." > grandpa.env    # from step 2
 docker run -d --name grandpa --restart unless-stopped -p 8000:8000 \
   -v grandpa-data:/data -e GRANDPA_PC_URL=http://192.168.1.20:8000 \

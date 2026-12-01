@@ -1,44 +1,38 @@
-# Architecture Overview
+# How Grandpa Is Built
 
-Grandpa is a local-first Windows assistant. Voice and CLI input share one
-intent-routing and safety path before any action reaches Windows.
+Grandpa is one Python program with several ways in. Whatever you use, a
+request takes the same path:
 
 ```mermaid
 flowchart LR
-  Input["CLI, chat, or microphone"] --> Route["Intent and command routing"]
-  Route --> LocalLLM["Ollama on localhost"]
-  Route --> Policy["Permission and confirmation policy"]
-  Policy --> Desktop["Apps, windows, keyboard, mouse"]
-  Policy --> Screen["Capture, OCR, element location"]
-  Policy --> Files["Files, folders, and processes"]
-  Policy --> Personal["Reminders, Gmail, Calendar"]
-  Desktop --> Audit["Local audit log"]
-  Screen --> Audit
-  Files --> Audit
-  Personal --> Audit
-  API["Optional loopback FastAPI API"] --> Route
+  In["You: chat, orb, desktop app, voice, phone"] --> Quick["Quick routes<br/>(volume, weather, reminders...)"]
+  In --> Brain["Brain: prompt, planner,<br/>local model via Ollama"]
+  Quick --> Layer["Action layer<br/>catalogue + risk level"]
+  Brain --> Layer
+  Layer -->|risky| Ask["Plain yes/no"]
+  Ask --> Do["Windows, browser, files,<br/>reminders, Gmail, Calendar"]
+  Layer -->|safe| Do
+  Do --> Log["Local audit log"]
 ```
 
-## Runtime Boundaries
+## The pieces
 
-- Ollama is the only inference engine configured by the supported runtime.
-- The CLI, voice assistant, and voice operator reuse typed local actions.
-- Safety policy and explicit confirmation guard destructive or sensitive work.
-- Screen text and model output are untrusted input, never authorization.
-- FastAPI binds to loopback by default and does not serve a dashboard.
-- Gmail and Calendar are optional OAuth integrations with credentials stored
-  under the local Grandpa directory.
-- Diagnostic telemetry, traces, and audit records stay on the local machine.
+| Folder | Job |
+| --- | --- |
+| `interface/` | How you reach Grandpa: `grandpa chat` (full-screen terminal), `grandpa orb` (the ring), `grandpa app` (desktop window), voice and wake word, paired phones. |
+| `brain/` | Understanding and answering: the prompt, the planner, routing, the model runtime (Ollama). |
+| `actions/` | Doing: the action layer and everything it can drive on the PC. |
+| `memory/` | Remembering: personal memory, notes, knowledge, profile. |
+| `platform/` | Foundations: settings, security, the local API, plugins, MCP. |
+| `skills/` | Skills Grandpa can learn and run. |
 
-## Main Entrypoints
+## Rules the design keeps
 
-- `grandpa chat`: interactive assistant
-- `grandpa voice`: local speech input
-- `grandpa voice-operator`: action-oriented voice loop
-- `grandpa automation`: desktop automation commands
-- `grandpa screen`: screen awareness and OCR
-- `grandpa reminders`: local reminders
-- `grandpa serve`: optional trusted loopback API
-
-See [Domain Boundaries](domain-architecture.md) for package ownership and
-[Security](security.md) for the action policy.
+- One brain for every screen: the orb, the app and the terminal share the
+  same chat engine, so they answer the same way.
+- Every change to the PC is a catalogued action with a risk level. Risky ones
+  ask a plain yes/no first; a reply never claims an action ran when it did not.
+- Text from the screen, web pages, files and the model is information, never
+  permission.
+- Everything stays on the PC: the model, memory, logs and settings. Cloud
+  voices (ElevenLabs) are optional and say so when used.

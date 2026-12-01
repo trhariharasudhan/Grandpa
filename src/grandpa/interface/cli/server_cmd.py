@@ -87,7 +87,6 @@ def _run_headless(
 
     from grandpa.brain.engine.remote import RemotePCEngine, pc_token
     from grandpa.platform.core.config import load_config
-    from grandpa.platform.core.events import EventBus
 
     if not pc_url:
         console.print(f"[red]No PC address.[/red] {_FIX_PC_URL}")
@@ -110,54 +109,26 @@ def _run_headless(
             "chat waits for it, the rest runs."
         )
 
-    memory_backend = None
-    try:
-        from grandpa.actions.tools.storage import load_storage_backends
+    from grandpa.platform.server.access import refuse_open_lan_bind
+    from grandpa.platform.server.app import create_app
+    from grandpa.platform.server.keys import make_api_key, saved_api_key
 
-        load_storage_backends()
-        from grandpa.platform.core.registry import MemoryRegistry
-
-        key = config.memory.default_backend
-        if MemoryRegistry.contains(key):
-            memory_backend = (
-                MemoryRegistry.create(key, db_path=config.memory.db_path)
-                if key == "sqlite"
-                else MemoryRegistry.create(key)
-            )
-            console.print("  Memory:  [cyan]active[/cyan]")
-    except Exception as exc:  # noqa: BLE001
-        logger.debug("Memory backend init failed: %s", exc)
-
-    from grandpa.interface.cli.serve import (
-        _generate_and_persist_api_key,
-        _resolve_api_key,
-    )
-    from grandpa.platform.server.auth_middleware import check_bind_safety
-
-    # Never unauthenticated: the node is meant to listen on the LAN.
-    api_key = _resolve_api_key(config, console) or _generate_and_persist_api_key(
-        console
-    )
+    # Never without a key: the node is meant to listen on the LAN.
+    api_key = saved_api_key(config) or make_api_key()[0]
     bind_host = host or config.server.host
     bind_port = port or config.server.port
-    check_bind_safety(bind_host, api_key=api_key, allow_insecure_bind=False)
-
-    from grandpa.platform.server.app import create_app
-
+    refuse_open_lan_bind(bind_host, api_key)
     app = create_app(
         engine,
         model or "pc",
-        bus=EventBus(record_history=False),
-        engine_name="pc",
         config=config,
-        memory_backend=memory_backend,
         api_key=api_key,
-        cors_origins=config.server.cors_origins,
+        cors_origins=list(config.server.cors_origins or []),
         headless=True,
     )
     console.print(
         "[green]Starting the Grandpa home server (headless)[/green]\n"
-        "  Serves:  chat, memory, scheduler, devices, workflows\n"
+        "  Serves:  devices, reminders, workflows\n"
         f"  URL:     [cyan]http://{bind_host}:{bind_port}[/cyan]"
     )
     import uvicorn

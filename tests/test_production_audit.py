@@ -2,11 +2,6 @@ from __future__ import annotations
 
 import json
 
-from fastapi import FastAPI
-from fastapi.testclient import TestClient
-
-from grandpa.platform.server.api_routes import audit_router
-
 
 def test_latest_production_audit_handles_missing_report(tmp_path, monkeypatch):
     import grandpa.platform.production_audit as audit
@@ -55,41 +50,3 @@ def test_production_audit_report_preserves_hardware_pending(tmp_path, monkeypatc
     )
 
 
-def test_production_audit_api_reads_latest_report(tmp_path, monkeypatch):
-    import grandpa.platform.production_audit as audit
-
-    report_path = tmp_path / "production-audit.json"
-    report_path.write_text(
-        json.dumps(
-            {
-                "overall_status": "READY_WITH_HARDWARE_PENDING",
-                "pass": True,
-                "score": 82,
-                "core_score": 100,
-                "readiness_verdict": "Core ready.",
-                "recommendation": "Validate hardware.",
-                "summary": {
-                    "validated": 1,
-                    "partially_validated": 0,
-                    "unvalidated": 1,
-                    "blocked": 0,
-                    "hardware_dependent": 1,
-                    "total": 2,
-                },
-                "feature_matrix": [],
-            }
-        ),
-        encoding="utf-8",
-    )
-    monkeypatch.setattr(audit, "JSON_REPORT", report_path)
-    app = FastAPI()
-    app.include_router(audit_router)
-    client = TestClient(app)
-
-    latest = client.get("/v1/audit/latest")
-    status = client.get("/v1/audit/status")
-
-    assert latest.status_code == 200
-    assert latest.json()["score"] == 82
-    assert status.status_code == 200
-    assert status.json()["core_score"] == 100

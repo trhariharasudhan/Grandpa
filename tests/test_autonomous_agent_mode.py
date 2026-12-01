@@ -3,8 +3,6 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
-from fastapi import FastAPI
-from fastapi.testclient import TestClient
 
 from grandpa.brain.agents.goal_mode import (
     AgentGoalStore,
@@ -14,7 +12,6 @@ from grandpa.brain.agents.goal_mode import (
     create_goal,
     goal_events,
 )
-from grandpa.platform.server.api_routes import agent_runtime_router
 
 
 @pytest.mark.real_actions(
@@ -96,32 +93,3 @@ def test_diagnostics(tmp_path: Path, monkeypatch) -> None:
     assert diagnostics["local_only"] is True
 
 
-@pytest.mark.real_actions(
-    reason="reaches the real grandpa.actions.browser_control.execute_browser_action"
-)
-def test_agent_goal_api(tmp_path: Path, monkeypatch) -> None:
-    monkeypatch.setenv("GRANDPA_AGENT_GOALS_DB", str(tmp_path / "goals.db"))
-    app = FastAPI()
-    app.include_router(agent_runtime_router)
-    client = TestClient(app)
-
-    created = client.post(
-        "/v1/agent/goals",
-        json={"user_request": "research Python tutorials and summarize them"},
-    )
-    assert created.status_code == 200
-    goal = created.json()
-    assert goal["goal_id"].startswith("goal_")
-
-    listed = client.get("/v1/agent/goals")
-    assert listed.status_code == 200
-    assert listed.json()["goals"]
-
-    detail = client.get(f"/v1/agent/goals/{goal['goal_id']}")
-    events = client.get(f"/v1/agent/goals/{goal['goal_id']}/events")
-    diagnostics = client.get("/v1/agent/diagnostics")
-
-    assert detail.status_code == 200
-    assert events.status_code == 200
-    assert events.json()["events"]
-    assert diagnostics.status_code == 200
