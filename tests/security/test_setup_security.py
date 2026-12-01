@@ -4,13 +4,13 @@ from __future__ import annotations
 
 from unittest.mock import MagicMock
 
-from grandpa.platform.core.config import (
+from grandpa.core.config import (
     CapabilitiesConfig,
     GrandpaConfig,
     SecurityConfig,
 )
-from grandpa.platform.core.events import EventBus
-from grandpa.platform.security import SecurityContext, setup_security
+from grandpa.core.events import EventBus
+from grandpa.core.security import SecurityContext, setup_security
 
 
 def _make_mock_engine() -> MagicMock:
@@ -36,7 +36,7 @@ def _make_config(*, enabled: bool = True, caps_enabled: bool = False) -> Grandpa
 
 class TestSetupSecurityEnabled:
     def test_returns_wrapped_engine(self) -> None:
-        from grandpa.platform.security.guardrails import GuardrailsEngine
+        from grandpa.core.security.guardrails import GuardrailsEngine
 
         engine = _make_mock_engine()
         bus = EventBus()

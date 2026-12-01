@@ -15,9 +15,9 @@ from unittest.mock import MagicMock, patch
 import pytest
 from click.testing import CliRunner
 
-from grandpa.actions.action_layer.catalogue import get
-from grandpa.interface.cli.chat_cmd import chat
-from grandpa.platform.core.config import GrandpaConfig
+from grandpa.backend.action_layer.catalogue import get
+from grandpa.core.config import GrandpaConfig
+from grandpa.frontend.cli.chat_cmd import chat
 
 PHRASE = "please take care of the thing we talked about earlier"
 
@@ -73,9 +73,9 @@ def _run_chat(engine: ScriptedModel, typed: str, *, tool_loop: bool = True):
     config.intelligence.default_model = "scripted-model"
     config.tools.chat_tool_loop = tool_loop
     with (
-        patch("grandpa.interface.cli.chat_cmd.load_config", return_value=config),
-        patch("grandpa.brain.engine.get_engine", return_value=("scripted", engine)),
-        patch("grandpa.brain.intelligence.register_builtin_models"),
+        patch("grandpa.frontend.cli.chat_cmd.load_config", return_value=config),
+        patch("grandpa.ai.engine.get_engine", return_value=("scripted", engine)),
+        patch("grandpa.ai.intelligence.register_builtin_models"),
     ):
         return CliRunner().invoke(
             chat, ["--model", "scripted-model", "--no-fullscreen"], input=typed

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from unittest.mock import MagicMock, patch
 
-from grandpa.actions.tools._stubs import ToolSpec
+from grandpa.backend.tools._stubs import ToolSpec
 
 
 def _make_mock_tool(name: str) -> MagicMock:
@@ -18,10 +18,10 @@ def _make_mock_tool(name: str) -> MagicMock:
 
 # Patch targets: the method uses local imports, so we patch the actual classes
 # in their source modules (which is where the local from-imports resolve to).
-_PATCH_HTTP = "grandpa.platform.mcp.transport.StreamableHTTPTransport"
-_PATCH_STDIO = "grandpa.platform.mcp.transport.StdioTransport"
-_PATCH_CLIENT = "grandpa.platform.mcp.client.MCPClient"
-_PATCH_PROVIDER = "grandpa.actions.tools.mcp_adapter.MCPToolProvider"
+_PATCH_HTTP = "grandpa.core.mcp.transport.StreamableHTTPTransport"
+_PATCH_STDIO = "grandpa.core.mcp.transport.StdioTransport"
+_PATCH_CLIENT = "grandpa.core.mcp.client.MCPClient"
+_PATCH_PROVIDER = "grandpa.backend.tools.mcp_adapter.MCPToolProvider"
 
 
 class TestDiscoverHTTPServer:

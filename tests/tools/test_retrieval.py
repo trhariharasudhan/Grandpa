@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from typing import Any, Dict, List, Optional
 
-from grandpa.actions.tools.retrieval import RetrievalTool
-from grandpa.actions.tools.storage._stubs import MemoryBackend, RetrievalResult
+from grandpa.backend.tools.retrieval import RetrievalTool
+from grandpa.backend.tools.storage._stubs import MemoryBackend, RetrievalResult
 
 
 class _FakeBackend(MemoryBackend):

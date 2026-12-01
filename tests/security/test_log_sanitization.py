@@ -9,7 +9,7 @@ class TestSanitizingFormatter:
     """SanitizingFormatter should redact secrets in log messages."""
 
     def test_redacts_openai_key(self) -> None:
-        from grandpa.interface.cli.log_config import SanitizingFormatter
+        from grandpa.frontend.cli.log_config import SanitizingFormatter
 
         fmt = SanitizingFormatter("%(message)s")
         record = logging.LogRecord(
@@ -26,7 +26,7 @@ class TestSanitizingFormatter:
         assert "[REDACTED" in result
 
     def test_redacts_aws_key(self) -> None:
-        from grandpa.interface.cli.log_config import SanitizingFormatter
+        from grandpa.frontend.cli.log_config import SanitizingFormatter
 
         fmt = SanitizingFormatter("%(message)s")
         record = logging.LogRecord(
@@ -42,7 +42,7 @@ class TestSanitizingFormatter:
         assert "AKIAIOSFODNN7EXAMPLE" not in result
 
     def test_clean_message_unchanged(self) -> None:
-        from grandpa.interface.cli.log_config import SanitizingFormatter
+        from grandpa.frontend.cli.log_config import SanitizingFormatter
 
         fmt = SanitizingFormatter("%(message)s")
         record = logging.LogRecord(
@@ -58,7 +58,7 @@ class TestSanitizingFormatter:
         assert result == "Server started on port 8000"
 
     def test_redacts_slack_token(self) -> None:
-        from grandpa.interface.cli.log_config import SanitizingFormatter
+        from grandpa.frontend.cli.log_config import SanitizingFormatter
 
         fmt = SanitizingFormatter("%(message)s")
         record = logging.LogRecord(

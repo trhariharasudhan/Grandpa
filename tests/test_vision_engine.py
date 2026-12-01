@@ -7,22 +7,22 @@ import pytest
 from click.testing import CliRunner
 from PIL import Image
 
-from grandpa.actions.automation.locator import HighlightOverlay
-from grandpa.actions.automation.models import (
+from grandpa.backend.automation.locator import HighlightOverlay
+from grandpa.backend.automation.models import (
     AutomationAction,
     AutomationResult,
     BoundingBox,
     LocatedElement,
 )
-from grandpa.actions.automation.planner import AutomationPlanner
-from grandpa.actions.automation.service import ScreenAutomationService
-from grandpa.actions.screen.capture import ScreenCapture
-from grandpa.actions.screen.models import OcrBlock, OcrResult
-from grandpa.actions.screen.ocr import _extract_blocks
-from grandpa.actions.vision.actions import VisualActionService
-from grandpa.actions.vision.graph import ElementGraphBuilder
-from grandpa.actions.vision.matcher import HybridElementMatcher
-from grandpa.actions.vision.models import (
+from grandpa.backend.automation.planner import AutomationPlanner
+from grandpa.backend.automation.service import ScreenAutomationService
+from grandpa.backend.screen.capture import ScreenCapture
+from grandpa.backend.screen.models import OcrBlock, OcrResult
+from grandpa.backend.screen.ocr import _extract_blocks
+from grandpa.backend.vision.actions import VisualActionService
+from grandpa.backend.vision.graph import ElementGraphBuilder
+from grandpa.backend.vision.matcher import HybridElementMatcher
+from grandpa.backend.vision.models import (
     ElementGraph,
     VisionBounds,
     VisionCaptureMetadata,
@@ -30,8 +30,8 @@ from grandpa.actions.vision.models import (
     VisionNode,
     VisionResult,
 )
-from grandpa.actions.vision.service import VisionEngine
-from grandpa.interface.cli.vision_cmd import vision
+from grandpa.backend.vision.service import VisionEngine
+from grandpa.frontend.cli.vision_cmd import vision
 
 
 def _metadata() -> VisionCaptureMetadata:
@@ -212,7 +212,7 @@ def test_screen_capture_supports_region_without_duplicate_backend(monkeypatch) -
             "mock",
         ),
     )
-    monkeypatch.setattr("grandpa.actions.screen.capture.list_monitors", lambda: [])
+    monkeypatch.setattr("grandpa.backend.screen.capture.list_monitors", lambda: [])
 
     result = capture.capture(region=(100, 200, 300, 400))
 
@@ -249,7 +249,7 @@ def test_ocr_preprocessing_coordinates_scale_back_to_source_image() -> None:
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.actions.vision.service.VisionEngine.describe"
+    reason="reaches the real grandpa.backend.vision.service.VisionEngine.describe"
 )
 def test_vision_describe_reports_dialog_loading_and_error() -> None:
     nodes = (
@@ -270,7 +270,7 @@ def test_vision_describe_reports_dialog_loading_and_error() -> None:
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.actions.vision.service.VisionEngine.describe"
+    reason="reaches the real grandpa.backend.vision.service.VisionEngine.describe"
 )
 def test_vision_describe_does_not_report_active_root_as_dialog() -> None:
     root = VisionNode("root", "window", name="Example", focused=True)

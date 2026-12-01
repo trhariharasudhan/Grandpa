@@ -7,10 +7,10 @@ from array import array
 
 import pytest
 
-from grandpa.interface.voice.device_manager import MicrophoneDevice
-from grandpa.interface.voice.errors import MicrophoneUnavailableError
-from grandpa.interface.voice.microphone import CapturedAudio, MicrophoneCapture
-from grandpa.interface.voice.vad import VoiceActivityConfig
+from grandpa.frontend.voice.device_manager import MicrophoneDevice
+from grandpa.frontend.voice.errors import MicrophoneUnavailableError
+from grandpa.frontend.voice.microphone import CapturedAudio, MicrophoneCapture
+from grandpa.frontend.voice.vad import VoiceActivityConfig
 
 
 class FakeRecording:
@@ -177,7 +177,7 @@ def test_microphone_capture_injects_sounddevice_into_device_manager(
 ) -> None:
     from unittest.mock import MagicMock
 
-    from grandpa.interface.voice.device_manager import MicrophoneDeviceManager
+    from grandpa.frontend.voice.device_manager import MicrophoneDeviceManager
 
     mock_sd = FakeSoundDevice({(16_000, 1)})
     mock_sd.query_devices = MagicMock(
@@ -219,7 +219,7 @@ def test_microphone_capture_injects_sounddevice_into_device_manager(
 def test_microphone_capture_uses_injected_device_manager(monkeypatch) -> None:
     from unittest.mock import MagicMock
 
-    from grandpa.interface.voice.device_manager import MicrophoneDeviceManager
+    from grandpa.frontend.voice.device_manager import MicrophoneDeviceManager
 
     mock_sd = FakeSoundDevice({(16_000, 1)})
     mock_manager = MicrophoneDeviceManager(mock_sd)

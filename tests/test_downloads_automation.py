@@ -9,19 +9,19 @@ from types import SimpleNamespace
 
 import pytest
 
-from grandpa.actions.downloads import (
+from grandpa.backend.downloads import (
     DownloadsAutomation,
     DownloadsParser,
     DownloadsScanner,
 )
-from grandpa.actions.downloads.automation import handle_downloads_command
-from grandpa.actions.downloads.safety import DownloadsSafetyError, DownloadsSafetyPolicy
-from grandpa.actions.downloads.scanner import classify_file
-from grandpa.interface.cli.chat_cmd import _handle_downloads_slash_command
-from grandpa.interface.cli.doctor_cmd import _check_downloads_readiness
-from grandpa.interface.cli.slash_commands import get_command
-from grandpa.interface.voice.assistant import VoiceCommandProcessor
-from grandpa.interface.voice.operator import (
+from grandpa.backend.downloads.automation import handle_downloads_command
+from grandpa.backend.downloads.safety import DownloadsSafetyError, DownloadsSafetyPolicy
+from grandpa.backend.downloads.scanner import classify_file
+from grandpa.frontend.cli.chat_cmd import _handle_downloads_slash_command
+from grandpa.frontend.cli.doctor_cmd import _check_downloads_readiness
+from grandpa.frontend.cli.slash_commands import get_command
+from grandpa.frontend.voice.assistant import VoiceCommandProcessor
+from grandpa.frontend.voice.operator import (
     execute_voice_operator_intent,
     parse_voice_operator_command,
 )
@@ -84,7 +84,7 @@ def test_scanner_detects_large_files_and_duplicates(tmp_path: Path) -> None:
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.actions.downloads.automation.DownloadsAutomation.execute"
+    reason="reaches the real grandpa.backend.downloads.automation.DownloadsAutomation.execute"
 )
 def test_open_latest_safe_file_and_block_executable(tmp_path: Path) -> None:
     opened: list[Path] = []
@@ -119,7 +119,7 @@ def test_open_latest_safe_file_and_block_executable(tmp_path: Path) -> None:
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.actions.downloads.automation.DownloadsAutomation.execute"
+    reason="reaches the real grandpa.backend.downloads.automation.DownloadsAutomation.execute"
 )
 def test_move_archive_organize_and_delete_require_confirmation(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
@@ -151,7 +151,7 @@ def test_move_archive_organize_and_delete_require_confirmation(
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.actions.downloads.automation.DownloadsAutomation.execute"
+    reason="reaches the real grandpa.backend.downloads.automation.DownloadsAutomation.execute"
 )
 def test_organize_downloads_by_file_type(tmp_path: Path) -> None:
     _file(tmp_path / "doc.pdf")
@@ -186,7 +186,7 @@ def test_downloads_slash_command_routes_through_safe_facade(
         calls.append(text)
         return SimpleNamespace(message="Downloads listed.")
 
-    monkeypatch.setattr("grandpa.actions.downloads.handle_downloads_command", fake_handle)
+    monkeypatch.setattr("grandpa.backend.downloads.handle_downloads_command", fake_handle)
 
     assert _handle_downloads_slash_command("/downloads recent") == "Downloads listed."
     assert calls == ["show recent downloads"]
@@ -204,7 +204,7 @@ def test_voice_assistant_routes_downloads_without_llm(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setattr(
-        "grandpa.actions.downloads.handle_downloads_command",
+        "grandpa.backend.downloads.handle_downloads_command",
         lambda _text: SimpleNamespace(
             should_fallback=False,
             message="Downloads listed.",
@@ -228,7 +228,7 @@ def test_voice_operator_routes_downloads_commands(
     assert intent.kind == "downloads"
 
     monkeypatch.setattr(
-        "grandpa.actions.downloads.handle_downloads_command",
+        "grandpa.backend.downloads.handle_downloads_command",
         lambda _text: SimpleNamespace(
             status="handled",
             message="Downloads listed.",
@@ -243,7 +243,7 @@ def test_voice_operator_routes_downloads_commands(
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.actions.downloads.automation.DownloadsAutomation.execute"
+    reason="reaches the real grandpa.backend.downloads.automation.DownloadsAutomation.execute"
 )
 def test_handle_downloads_command_uses_temp_scanner_only(tmp_path: Path) -> None:
     _file(tmp_path / "invoice.pdf")
@@ -261,7 +261,7 @@ def test_doctor_reports_downloads_ready(monkeypatch: pytest.MonkeyPatch) -> None
         def status(self):
             return "ready", "Downloads directory ready."
 
-    monkeypatch.setattr("grandpa.actions.downloads.DownloadsScanner", FakeScanner)
+    monkeypatch.setattr("grandpa.backend.downloads.DownloadsScanner", FakeScanner)
 
     result = _check_downloads_readiness()
 

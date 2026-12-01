@@ -8,9 +8,9 @@ from pathlib import Path
 import click.testing
 import pytest
 
-from grandpa.interface.cli.memory_cmd import memory
-from grandpa.memory.core.models import redact_sensitive
-from grandpa.memory.core.service import MemoryService
+from grandpa.database.core.models import redact_sensitive
+from grandpa.database.core.service import MemoryService
+from grandpa.frontend.cli.memory_cmd import memory
 
 
 @pytest.fixture(autouse=True)

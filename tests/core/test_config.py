@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from grandpa.platform.core.config import (
+from grandpa.core.config import (
     GrandpaConfig,
     HardwareInfo,
     IntelligenceConfig,
@@ -149,7 +149,7 @@ def test_minimal_toml_uses_requested_loopback_host() -> None:
 
 def test_removed_config_keys_are_not_fields() -> None:
     """Inert options were removed, not left looking configurable."""
-    from grandpa.platform.core.config import REMOVED_CONFIG_KEYS, GrandpaConfig
+    from grandpa.core.config import REMOVED_CONFIG_KEYS, GrandpaConfig
 
     cfg = GrandpaConfig()
     for dotted in REMOVED_CONFIG_KEYS:
@@ -161,8 +161,8 @@ def test_removed_config_key_in_toml_warns_instead_of_silently_dropping(
     tmp_path: Path, monkeypatch
 ) -> None:
     """_apply_toml_section ignores unknown keys, so removal needs a warning."""
-    import grandpa.platform.core.config as config_module
-    from grandpa.platform.core.config import (
+    import grandpa.core.config as config_module
+    from grandpa.core.config import (
         consume_config_recovery_warnings,
         load_config,
     )
@@ -184,7 +184,7 @@ def test_removed_config_key_in_toml_warns_instead_of_silently_dropping(
 
 def test_security_profiles_only_set_live_keys() -> None:
     """A profile must not advertise behaviour it cannot deliver."""
-    from grandpa.platform.core.config import (
+    from grandpa.core.config import (
         _SECURITY_PROFILES,
         SecurityConfig,
         ServerConfig,

@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from grandpa.platform.security.scanner import PIIScanner, SecretScanner
-from grandpa.platform.security.types import ThreatLevel
+from grandpa.core.security.scanner import PIIScanner, SecretScanner
+from grandpa.core.security.types import ThreatLevel
 
 # ---------------------------------------------------------------------------
 # SecretScanner tests

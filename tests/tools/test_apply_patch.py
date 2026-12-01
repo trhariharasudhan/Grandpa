@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from grandpa.actions.tools.apply_patch import ApplyPatchTool
+from grandpa.backend.tools.apply_patch import ApplyPatchTool
 
 
 class TestApplyPatchTool:

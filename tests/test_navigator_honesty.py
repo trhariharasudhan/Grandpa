@@ -11,7 +11,7 @@ from types import SimpleNamespace
 
 import pytest
 
-import grandpa.actions.browser_intelligence.navigator as navigator
+import grandpa.backend.browser_intelligence.navigator as navigator
 
 # planner/executor.py treats these statuses as a successful step.
 _SUCCESS_STATUSES = {"handled", "success"}

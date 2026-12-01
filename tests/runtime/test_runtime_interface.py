@@ -7,13 +7,13 @@ from typing import Any, Dict, List
 
 import pytest
 
-from grandpa.brain.runtime.adapter import BackendAdapter
-from grandpa.brain.runtime.interface import ModelRuntime, StreamChunk
-from grandpa.brain.runtime.manager import get_runtime
-from grandpa.brain.runtime.ollama_adapter import OllamaBackendAdapter
-from grandpa.platform.core.config import GrandpaConfig
-from grandpa.platform.core.registry import EngineRegistry
-from grandpa.platform.core.types import Message, Role
+from grandpa.ai.runtime.adapter import BackendAdapter
+from grandpa.ai.runtime.interface import ModelRuntime, StreamChunk
+from grandpa.ai.runtime.manager import get_runtime
+from grandpa.ai.runtime.ollama_adapter import OllamaBackendAdapter
+from grandpa.core.config import GrandpaConfig
+from grandpa.core.registry import EngineRegistry
+from grandpa.core.types import Message, Role
 
 
 class MockBackendAdapter(BackendAdapter):

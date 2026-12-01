@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import pytest
 
-from grandpa.interface.voice.microphone import CapturedAudio
+from grandpa.frontend.voice.microphone import CapturedAudio
 
 pytestmark = pytest.mark.core
 
@@ -29,7 +29,7 @@ class Recorder:
 
 def _report(**fields) -> str:
     """Drive the real reporter with a hand-built capture."""
-    from grandpa.interface.voice.cli_session import VoiceSession
+    from grandpa.frontend.voice.cli_session import VoiceSession
 
     session = object.__new__(VoiceSession)
     session.presenter = Recorder()

@@ -8,9 +8,9 @@ from pathlib import Path
 
 import pytest
 
-from grandpa.interface.app import phone
-from grandpa.interface.app.phone import PHONE_METHODS, DeviceRegistry
-from grandpa.interface.app.window import BROWSER_METHODS, WEB_DIR, AppApi
+from grandpa.frontend.app import phone
+from grandpa.frontend.app.phone import PHONE_METHODS, DeviceRegistry
+from grandpa.frontend.app.window import BROWSER_METHODS, WEB_DIR, AppApi
 
 
 class Clock:
@@ -124,7 +124,7 @@ websockets = pytest.importorskip("websockets")
 
 
 def _server(tmp_path):
-    from grandpa.interface.ui.avatar_server import AvatarServer
+    from grandpa.frontend.ui.avatar_server import AvatarServer
 
     reg, _ = registry(tmp_path)
     seen: list = []
@@ -201,7 +201,7 @@ def test_pairing_over_http_then_a_device_socket(tmp_path) -> None:
 def test_a_phone_cannot_open_the_pc_microphone(tmp_path) -> None:
     from websockets.sync.client import connect
 
-    from grandpa.interface.ui.avatar_server import AvatarServer
+    from grandpa.frontend.ui.avatar_server import AvatarServer
 
     reg, _ = registry(tmp_path)
     talks: list = []

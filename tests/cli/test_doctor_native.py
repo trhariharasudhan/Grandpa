@@ -9,11 +9,11 @@ from unittest.mock import MagicMock, patch
 import pytest
 from click.testing import CliRunner
 
-from grandpa.interface.cli.doctor_cmd import (
+from grandpa.core.config import GrandpaConfig
+from grandpa.frontend.cli.doctor_cmd import (
     _check_native_backend_diagnostics,
     doctor,
 )
-from grandpa.platform.core.config import GrandpaConfig
 
 
 class TestDoctorNativeDiagnostics:
@@ -86,7 +86,7 @@ class TestDoctorNativeDiagnostics:
         self, tmp_path: Path, monkeypatch
     ) -> None:
         runner = CliRunner()
-        monkeypatch.setattr("grandpa.platform.core.config.DEFAULT_CONFIG_DIR", tmp_path)
+        monkeypatch.setattr("grandpa.core.config.DEFAULT_CONFIG_DIR", tmp_path)
 
         result = runner.invoke(doctor, ["--json"])
         assert result.exit_code == 0

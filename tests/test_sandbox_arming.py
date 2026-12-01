@@ -102,7 +102,7 @@ def test_arming_points_grandpa_home_into_the_sandbox() -> None:
         from tests.sandbox import arm
 
         root = arm()
-        from grandpa.platform.runtime_paths import grandpa_home, runtime_path
+        from grandpa.core.runtime_paths import grandpa_home, runtime_path
 
         home = grandpa_home()
         knowledge = runtime_path("knowledge")

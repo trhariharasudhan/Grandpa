@@ -1,4 +1,4 @@
-"""Confirmation helpers for destructive CLI commands (grandpa.interface.cli._tty).
+"""Confirmation helpers for destructive CLI commands (grandpa.frontend.cli._tty).
 
 The end-to-end behaviour, typed at a real console, is covered in tests/e2e.
 """
@@ -8,7 +8,7 @@ from __future__ import annotations
 import click
 import pytest
 
-import grandpa.interface.cli._tty as tty
+import grandpa.frontend.cli._tty as tty
 
 
 def _no_prompt(*_args, **_kwargs):

@@ -36,11 +36,11 @@ from __future__ import annotations
 
 import pytest
 
-from grandpa.interface.voice.cli_session import (
+from grandpa.frontend.voice.cli_session import (
     MIN_TRANSCRIBE_VOICED_SECONDS,
     _too_thin_to_transcribe,
 )
-from grandpa.interface.voice.vad import VoiceActivityConfig, VoiceActivityDetector
+from grandpa.frontend.voice.vad import VoiceActivityConfig, VoiceActivityDetector
 
 pytestmark = pytest.mark.core
 
@@ -133,7 +133,7 @@ def test_the_shipped_default_is_the_measured_one() -> None:
     config from voice.config, so changing only the dataclass would have fixed
     nothing a user sees.
     """
-    from grandpa.interface.voice.config import load_voice_assistant_config
+    from grandpa.frontend.voice.config import load_voice_assistant_config
 
     assert VoiceActivityConfig().silence_seconds == 0.80
     assert load_voice_assistant_config().silence_timeout_seconds == 0.80

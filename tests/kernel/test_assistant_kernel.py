@@ -2,8 +2,8 @@ from __future__ import annotations
 
 from dataclasses import replace
 
-from grandpa.brain.kernel.assistant import AssistantKernel
-from grandpa.brain.kernel.compat import (
+from grandpa.ai.kernel.assistant import AssistantKernel
+from grandpa.ai.kernel.compat import (
     BasicRequestNormalizer,
     EventBusAuditSink,
     IdentityResponseRenderer,
@@ -12,13 +12,13 @@ from grandpa.brain.kernel.compat import (
     ListDirectoryPlanner,
     MetadataOnlyMemoryUpdater,
 )
-from grandpa.brain.kernel.files import (
+from grandpa.ai.kernel.files import (
     ListDirectoryExecutor,
     ListDirectoryPolicy,
     ListDirectoryVerifier,
     SingleToolRegistry,
 )
-from grandpa.brain.kernel.models import (
+from grandpa.ai.kernel.models import (
     AssistantRequest,
     AssistantSource,
     AuditStage,
@@ -30,7 +30,7 @@ from grandpa.brain.kernel.models import (
     VerificationResult,
     VerificationStatus,
 )
-from grandpa.platform.core.events import EventBus
+from grandpa.core.events import EventBus
 from tests.kernel.in_memory_confirmations import InMemoryConfirmationService
 
 

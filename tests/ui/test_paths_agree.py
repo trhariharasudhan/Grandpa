@@ -23,7 +23,7 @@ pytestmark = pytest.mark.core
 
 
 def _voice_config(**kwargs):
-    from grandpa.interface.voice.config import load_voice_assistant_config
+    from grandpa.frontend.voice.config import load_voice_assistant_config
 
     return load_voice_assistant_config(**kwargs)
 
@@ -43,8 +43,8 @@ def test_both_paths_share_one_options_builder() -> None:
     """So a decoder option cannot be changed for one path and not the other."""
     import inspect
 
-    from grandpa.interface.speech import faster_whisper
-    from grandpa.interface.voice import speech_to_text
+    from grandpa.frontend.speech import faster_whisper
+    from grandpa.frontend.voice import speech_to_text
 
     assert "build_transcription_options" in inspect.getsource(faster_whisper)
     # The bridge and the session both go through transcribe_trusted, which is
@@ -53,8 +53,8 @@ def test_both_paths_share_one_options_builder() -> None:
 
 
 def test_the_prompt_comes_from_the_shared_vocabulary() -> None:
-    from grandpa.interface.speech.faster_whisper import build_transcription_options
-    from grandpa.interface.speech.vocabulary import build_initial_prompt
+    from grandpa.frontend.speech.faster_whisper import build_transcription_options
+    from grandpa.frontend.speech.vocabulary import build_initial_prompt
 
     for trust in (True, False):
         options = build_transcription_options(trust_audio=trust)
@@ -63,7 +63,7 @@ def test_the_prompt_comes_from_the_shared_vocabulary() -> None:
 
 def test_both_paths_use_a_detector_that_refuses_nothing() -> None:
     """A capture difference would show up as a recognition difference."""
-    from grandpa.interface.voice.push_to_talk import (
+    from grandpa.frontend.voice.push_to_talk import (
         MAXIMUM_HOLD_SECONDS,
         hold_to_talk_vad_config,
     )
@@ -81,7 +81,7 @@ def test_the_bubble_honours_the_model_flag() -> None:
     So `grandpa bubble --model small.en` ran base.en and said nothing, which
     makes comparing two models in the bubble impossible.
     """
-    from grandpa.interface.ui.bridge import _default_transcriber
+    from grandpa.frontend.ui.bridge import _default_transcriber
 
     default = _default_transcriber()
     overridden = _default_transcriber("small.en")
@@ -91,7 +91,7 @@ def test_the_bubble_honours_the_model_flag() -> None:
 
 
 def test_the_bridge_passes_the_model_through() -> None:
-    from grandpa.interface.ui.bridge import InProcessBridge
+    from grandpa.frontend.ui.bridge import InProcessBridge
 
     bridge = InProcessBridge(model="small.en")
 
@@ -100,7 +100,7 @@ def test_the_bridge_passes_the_model_through() -> None:
 
 def test_an_injected_factory_still_wins_over_the_model() -> None:
     """Tests inject a double; the override must not take precedence over it."""
-    from grandpa.interface.ui.bridge import InProcessBridge
+    from grandpa.frontend.ui.bridge import InProcessBridge
 
     sentinel = object()
     bridge = InProcessBridge(model="small.en", transcriber_factory=lambda: sentinel)

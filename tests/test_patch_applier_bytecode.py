@@ -13,7 +13,7 @@ import os
 import py_compile
 from pathlib import Path
 
-from grandpa.brain.agent.execution.patch_applier import (
+from grandpa.ai.agent.execution.patch_applier import (
     drop_stale_bytecode,
     rollback_applied_backups,
 )

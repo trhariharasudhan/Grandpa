@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from grandpa.actions.tools.storage.chunking import ChunkConfig, chunk_text
+from grandpa.backend.tools.storage.chunking import ChunkConfig, chunk_text
 
 
 def test_empty_string_returns_empty():

@@ -38,8 +38,8 @@ from __future__ import annotations
 
 import pytest
 
-from grandpa.actions.action_layer.catalogue import AUTOMATION_IMPLEMENTATION, get
-from grandpa.brain.natural_actions import _BY_KIND, _PREFIXED, MIGRATED
+from grandpa.ai.natural_actions import _BY_KIND, _PREFIXED, MIGRATED
+from grandpa.backend.action_layer.catalogue import AUTOMATION_IMPLEMENTATION, get
 
 pytestmark = pytest.mark.core
 
@@ -120,7 +120,7 @@ def test_the_approved_shape_is_what_the_parser_actually_produces() -> None:
     Asserted against the parser rather than against a string, so renaming the
     spec shape breaks this rather than silently closing the route.
     """
-    from grandpa.actions.local.parsers import _normalise, _parse_automation_action
+    from grandpa.backend.local.parsers import _normalise, _parse_automation_action
 
     parsed = _parse_automation_action(_normalise("type hello"))
 
@@ -131,7 +131,7 @@ def test_the_approved_shape_is_what_the_parser_actually_produces() -> None:
 
 def test_the_approved_shape_resolves_through_request_for() -> None:
     """End to end through the real resolver, not the table directly."""
-    from grandpa.brain.natural_actions import request_for
+    from grandpa.ai.natural_actions import request_for
 
     mapped = request_for("automation", "type|hello there")
 
@@ -146,7 +146,7 @@ def test_the_chained_focus_and_type_shape_is_not_mapped() -> None:
     One catalogued action cannot honestly stand for a compound spec, and mapping
     it would let a single yes approve a focus change and a keystroke together.
     """
-    from grandpa.brain.natural_actions import request_for
+    from grandpa.ai.natural_actions import request_for
 
     assert request_for("automation", "focus|notepad||type|hello") is None
 
@@ -193,9 +193,9 @@ def test_v2_refuses_every_input_kind_it_does_not_yield() -> None:
     So this drives ``_execute`` directly, for every input kind, and requires a
     refusal rather than a pass-through for the ones out of scope.
     """
-    from grandpa.actions.automation.executor import INPUT_KINDS
-    from grandpa.actions.automation.models import AutomationAction
-    from grandpa.actions.automation.service import (
+    from grandpa.backend.automation.executor import INPUT_KINDS
+    from grandpa.backend.automation.models import AutomationAction
+    from grandpa.backend.automation.service import (
         YIELDS_TO_THE_LAYER,
         ScreenAutomationService,
     )
@@ -228,8 +228,8 @@ def test_v2_yields_exactly_what_the_layer_routes() -> None:
     * a kind the layer maps that V2 still refuses is a route that exists and
       cannot be reached, which is what this whole tranche was fixing.
     """
-    from grandpa.actions.automation.service import YIELDS_TO_THE_LAYER
-    from grandpa.brain.natural_actions import request_for
+    from grandpa.ai.natural_actions import request_for
+    from grandpa.backend.automation.service import YIELDS_TO_THE_LAYER
 
     for kind in YIELDS_TO_THE_LAYER:
         mapped = request_for("automation", f"{kind}|something")

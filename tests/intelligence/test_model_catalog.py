@@ -2,13 +2,13 @@
 
 from __future__ import annotations
 
-from grandpa.brain.intelligence.model_catalog import (
+from grandpa.ai.intelligence.model_catalog import (
     BUILTIN_MODELS,
     merge_discovered_models,
     register_builtin_models,
 )
-from grandpa.platform.core.registry import ModelRegistry
-from grandpa.platform.core.types import ModelSpec
+from grandpa.core.registry import ModelRegistry
+from grandpa.core.types import ModelSpec
 
 
 class TestRegisterBuiltinModels:

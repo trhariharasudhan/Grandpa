@@ -8,8 +8,8 @@ from __future__ import annotations
 
 import json
 
-from grandpa.brain.runtime.ollama_adapter import _generation_options
-from grandpa.platform.core.config import GrandpaConfig, IntelligenceConfig
+from grandpa.ai.runtime.ollama_adapter import _generation_options
+from grandpa.core.config import GrandpaConfig, IntelligenceConfig
 
 HOST = "http://testhost:11434"
 REPLY = {

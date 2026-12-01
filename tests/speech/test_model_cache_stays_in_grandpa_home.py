@@ -22,7 +22,7 @@ from pathlib import Path
 
 import pytest
 
-from grandpa.interface.speech.faster_whisper import model_cache_dir
+from grandpa.frontend.speech.faster_whisper import model_cache_dir
 
 pytestmark = pytest.mark.core
 
@@ -68,7 +68,7 @@ def test_whisper_is_built_with_a_download_root(monkeypatch, tmp_path) -> None:
     user's cache, so this asserts on the call the backend actually makes.
     """
     monkeypatch.setenv("GRANDPA_HOME", str(tmp_path / "home"))
-    from grandpa.interface.speech import faster_whisper as backend_module
+    from grandpa.frontend.speech import faster_whisper as backend_module
 
     captured: dict[str, object] = {}
 
@@ -93,7 +93,7 @@ def test_the_f5_cache_default_is_inside_grandpa_home(monkeypatch, tmp_path) -> N
     """The voice sidecar's model cache, which had the identical defect."""
     monkeypatch.setenv("GRANDPA_HOME", str(tmp_path / "home"))
     monkeypatch.delenv("GRANDPA_VOICE_MODEL_CACHE", raising=False)
-    from grandpa.interface.voice_service import service
+    from grandpa.frontend.voice_service import service
 
     captured: dict[str, object] = {}
 
@@ -119,7 +119,7 @@ def test_an_explicit_f5_cache_still_wins(monkeypatch, tmp_path) -> None:
     """Someone who set the variable chose that location; the default must not override it."""
     monkeypatch.setenv("GRANDPA_HOME", str(tmp_path / "home"))
     monkeypatch.setenv("GRANDPA_VOICE_MODEL_CACHE", str(tmp_path / "chosen"))
-    from grandpa.interface.voice_service import service
+    from grandpa.frontend.voice_service import service
 
     captured: dict[str, object] = {}
 

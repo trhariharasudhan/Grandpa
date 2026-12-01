@@ -4,13 +4,13 @@ import csv
 import zipfile
 from pathlib import Path
 
-from grandpa.actions import (
+from grandpa.ai import developer_assistant
+from grandpa.backend import (
     document_intelligence,
     office_productivity,
     smart_automation,
 )
-from grandpa.brain import developer_assistant
-from grandpa.platform import security_safety
+from grandpa.core import security_safety
 
 
 def _make_docx(path: Path, text: str) -> None:

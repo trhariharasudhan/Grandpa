@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from grandpa.brain.intelligence.model_catalog import BUILTIN_MODELS
+from grandpa.ai.intelligence.model_catalog import BUILTIN_MODELS
 
 
 def test_catalog_contains_recommended_qwen_tiers() -> None:

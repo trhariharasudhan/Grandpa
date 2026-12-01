@@ -1,6 +1,6 @@
 """Notes through the action layer: the first handler migrated off the waterfall.
 
-These go through :func:`grandpa.actions.action_layer.executor.execute` against a real
+These go through :func:`grandpa.backend.action_layer.executor.execute` against a real
 notes store in a temp directory, so what is being checked is the whole path --
 catalogue entry, parameter validation, confirmation, the notes binding, and the
 real files on disk.
@@ -13,10 +13,10 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from grandpa.actions.action_layer.catalogue import CATALOGUE, Binding, get
-from grandpa.actions.action_layer.executor import execute
-from grandpa.actions.action_layer.model import ActionRequest, Origin, RiskLevel
-from grandpa.memory.notes.models import NotesActionType
+from grandpa.backend.action_layer.catalogue import CATALOGUE, Binding, get
+from grandpa.backend.action_layer.executor import execute
+from grandpa.backend.action_layer.model import ActionRequest, Origin, RiskLevel
+from grandpa.database.notes.models import NotesActionType
 
 NOTES_ACTIONS = tuple(
     spec for spec in CATALOGUE if spec.binding is Binding.NOTES_ACTION
@@ -31,11 +31,11 @@ def notes_home(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     it as a default argument at definition time, so the module attribute is
     already spent. NotesAutomation builds the store, so that is where to inject.
     """
-    from grandpa.memory.notes.storage import NotesStore
+    from grandpa.database.notes.storage import NotesStore
 
     root = tmp_path / "notes"
     monkeypatch.setattr(
-        "grandpa.memory.notes.automation.NotesStore",
+        "grandpa.database.notes.automation.NotesStore",
         lambda safety=None: NotesStore(root, safety=safety),
     )
     monkeypatch.setenv("GRANDPA_LOCAL_ACTION_LOG", str(tmp_path / "actions.jsonl"))
@@ -68,7 +68,7 @@ def test_every_notes_action_the_parser_can_produce_is_catalogued() -> None:
 
 def test_they_all_point_at_the_existing_notes_implementation() -> None:
     assert {spec.implementation for spec in NOTES_ACTIONS} == {
-        "grandpa.memory.notes.automation.NotesAutomation.execute"
+        "grandpa.database.notes.automation.NotesAutomation.execute"
     }
 
 
@@ -76,7 +76,7 @@ def test_they_all_point_at_the_existing_notes_implementation() -> None:
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.memory.notes.automation.NotesAutomation.execute"
+    reason="reaches the real grandpa.database.notes.automation.NotesAutomation.execute"
 )
 def test_create_then_read_then_append_then_read(notes_home: Path) -> None:
     created = act("notes_create", title="Shopping", content="eggs")
@@ -95,7 +95,7 @@ def test_create_then_read_then_append_then_read(notes_home: Path) -> None:
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.memory.notes.automation.NotesAutomation.execute"
+    reason="reaches the real grandpa.database.notes.automation.NotesAutomation.execute"
 )
 def test_list_and_search_find_what_was_created() -> None:
     act("notes_create", title="Roof repair", content="call the builder")
@@ -110,7 +110,7 @@ def test_list_and_search_find_what_was_created() -> None:
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.memory.notes.automation.NotesAutomation.execute"
+    reason="reaches the real grandpa.database.notes.automation.NotesAutomation.execute"
 )
 def test_rename_archive_restore_and_pin(notes_home: Path) -> None:
     act("notes_create", title="Draft", content="x")
@@ -132,7 +132,7 @@ def test_rename_archive_restore_and_pin(notes_home: Path) -> None:
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.memory.notes.automation.NotesAutomation.execute"
+    reason="reaches the real grandpa.database.notes.automation.NotesAutomation.execute"
 )
 def test_tags_survive_the_trip_as_a_tuple() -> None:
     """NotesAction.tags is a tuple; JSON gives a list."""
@@ -152,7 +152,7 @@ def test_delete_is_high_risk_and_asks() -> None:
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.memory.notes.automation.NotesAutomation.execute"
+    reason="reaches the real grandpa.database.notes.automation.NotesAutomation.execute"
 )
 def test_delete_with_no_way_to_ask_keeps_the_note(notes_home: Path) -> None:
     act("notes_create", title="Keepsake", content="x")
@@ -164,7 +164,7 @@ def test_delete_with_no_way_to_ask_keeps_the_note(notes_home: Path) -> None:
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.memory.notes.automation.NotesAutomation.execute"
+    reason="reaches the real grandpa.database.notes.automation.NotesAutomation.execute"
 )
 def test_a_declined_delete_keeps_the_note(notes_home: Path) -> None:
     act("notes_create", title="Keepsake", content="x")
@@ -176,7 +176,7 @@ def test_a_declined_delete_keeps_the_note(notes_home: Path) -> None:
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.memory.notes.automation.NotesAutomation.execute"
+    reason="reaches the real grandpa.database.notes.automation.NotesAutomation.execute"
 )
 def test_an_approved_delete_removes_the_note(notes_home: Path) -> None:
     act("notes_create", title="Keepsake", content="x")
@@ -195,7 +195,7 @@ def test_an_approved_delete_removes_the_note(notes_home: Path) -> None:
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.memory.notes.automation.NotesAutomation.execute"
+    reason="reaches the real grandpa.database.notes.automation.NotesAutomation.execute"
 )
 def test_notes_is_never_asked_a_second_time(notes_home: Path) -> None:
     """The layer holds the consent, so notes must not re-prompt for it.
@@ -223,7 +223,7 @@ def test_a_missing_title_is_refused_before_notes_sees_it() -> None:
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.memory.notes.automation.NotesAutomation.execute"
+    reason="reaches the real grandpa.database.notes.automation.NotesAutomation.execute"
 )
 def test_a_note_that_does_not_exist_is_an_error_not_a_crash() -> None:
     result = act("notes_read", title="never written")
@@ -233,7 +233,7 @@ def test_a_note_that_does_not_exist_is_an_error_not_a_crash() -> None:
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.memory.notes.automation.NotesAutomation.execute"
+    reason="reaches the real grandpa.database.notes.automation.NotesAutomation.execute"
 )
 def test_the_action_is_audited_with_chat_as_the_origin(
     notes_home: Path, tmp_path: Path

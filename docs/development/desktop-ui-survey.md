@@ -39,11 +39,11 @@ main already made, and the CI that would have proved it is gone too.
 
 | thing | lines | works today? | reachable? | tested |
 | --- | --- | --- | --- | --- |
-| `src/grandpa/interface/tray.py` | 375 | **No** — needs `pystray`, which is not installed | `grandpa tray` | 24 tests |
-| `src/grandpa/interface/cli/interactive_tui.py` | 608 | Yes | via `grandpa chat` and slash commands, not its own command | 18 tests |
-| `src/grandpa/interface/cli/launcher.py` | 481 | Yes | `grandpa launcher` | 15 tests |
-| `src/grandpa/actions/apps/launcher.py` | 45 | Yes — app launching, not UI | used by `apps`/automation | covered |
-| `src/grandpa/actions/automation/locator.py` `_render_tk_overlay` | ~40 | **Yes** | via `automation` highlight actions | injected renderer |
+| `src/grandpa/frontend/tray.py` | 375 | **No** — needs `pystray`, which is not installed | `grandpa tray` | 24 tests |
+| `src/grandpa/frontend/cli/interactive_tui.py` | 608 | Yes | via `grandpa chat` and slash commands, not its own command | 18 tests |
+| `src/grandpa/frontend/cli/launcher.py` | 481 | Yes | `grandpa launcher` | 15 tests |
+| `src/grandpa/backend/apps/launcher.py` | 45 | Yes — app launching, not UI | used by `apps`/automation | covered |
+| `src/grandpa/backend/automation/locator.py` `_render_tk_overlay` | ~40 | **Yes** | via `automation` highlight actions | injected renderer |
 | `frontend/` | — | absent from main | — | — |
 
 Two findings matter more than the table.

@@ -9,8 +9,8 @@ import httpx
 from click.testing import CliRunner
 from rich.console import Console
 
-from grandpa.interface.cli import cli
-from grandpa.interface.cli.model import ollama_pull
+from grandpa.frontend.cli import cli
+from grandpa.frontend.cli.model import ollama_pull
 
 
 def test_ollama_pull_success() -> None:

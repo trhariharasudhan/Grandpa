@@ -9,8 +9,8 @@ from unittest.mock import patch
 import click
 from click.testing import CliRunner
 
-from grandpa.interface.cli import cli
-from grandpa.interface.cli.daemon_cmd import (
+from grandpa.frontend.cli import cli
+from grandpa.frontend.cli.daemon_cmd import (
     _read_daemon_state,
     _read_pid,
     _write_daemon_state,
@@ -34,14 +34,14 @@ class TestDaemonCommands:
 
     def test_stop_no_server(self) -> None:
         """``Grandpa stop`` when no PID file shows 'not running'."""
-        with patch("grandpa.interface.cli.daemon_cmd._read_pid", return_value=None):
+        with patch("grandpa.frontend.cli.daemon_cmd._read_pid", return_value=None):
             result = CliRunner().invoke(cli, ["stop"])
         assert result.exit_code != 0
         assert "No running server" in result.output
 
     def test_status_no_server(self) -> None:
         """``Grandpa status`` when no PID file shows 'not running'."""
-        with patch("grandpa.interface.cli.daemon_cmd._read_pid", return_value=None):
+        with patch("grandpa.frontend.cli.daemon_cmd._read_pid", return_value=None):
             result = CliRunner().invoke(cli, ["status"])
         assert result.exit_code == 0
         assert "not running" in result.output
@@ -51,8 +51,8 @@ class TestDaemonCommands:
         pid_file = tmp_path / "server.pid"
         pid_file.write_text("999999")
         with (
-            patch("grandpa.interface.cli.daemon_cmd._PID_FILE", pid_file),
-            patch("grandpa.interface.cli.daemon_cmd._pid_alive", return_value=False),
+            patch("grandpa.frontend.cli.daemon_cmd._PID_FILE", pid_file),
+            patch("grandpa.frontend.cli.daemon_cmd._pid_alive", return_value=False),
         ):
             result = CliRunner().invoke(cli, ["status"])
         assert result.exit_code == 0
@@ -62,7 +62,7 @@ class TestDaemonCommands:
     def test_read_pid_no_file(self, tmp_path: Path) -> None:
         """``_read_pid()`` returns None when no PID file exists."""
         with patch(
-            "grandpa.interface.cli.daemon_cmd._PID_FILE",
+            "grandpa.frontend.cli.daemon_cmd._PID_FILE",
             tmp_path / "nonexistent.pid",
         ):
             assert _read_pid() is None
@@ -71,9 +71,9 @@ class TestDaemonCommands:
         """Write a PID, then read it back (mock os.kill to succeed)."""
         pid_file = tmp_path / "server.pid"
         with (
-            patch("grandpa.interface.cli.daemon_cmd._PID_FILE", pid_file),
-            patch("grandpa.interface.cli.daemon_cmd.DEFAULT_CONFIG_DIR", tmp_path),
-            patch("grandpa.interface.cli.daemon_cmd._pid_alive", return_value=True),
+            patch("grandpa.frontend.cli.daemon_cmd._PID_FILE", pid_file),
+            patch("grandpa.frontend.cli.daemon_cmd.DEFAULT_CONFIG_DIR", tmp_path),
+            patch("grandpa.frontend.cli.daemon_cmd._pid_alive", return_value=True),
         ):
             _write_pid(12345)
             assert pid_file.exists()
@@ -83,7 +83,7 @@ class TestDaemonCommands:
         """Invalid PID file content is cleaned up as not running."""
         pid_file = tmp_path / "server.pid"
         pid_file.write_text("not-a-pid")
-        with patch("grandpa.interface.cli.daemon_cmd._PID_FILE", pid_file):
+        with patch("grandpa.frontend.cli.daemon_cmd._PID_FILE", pid_file):
             assert _read_pid() is None
         assert not pid_file.exists()
 
@@ -91,7 +91,7 @@ class TestDaemonCommands:
         """Zero and negative PIDs are invalid and should be cleaned up."""
         pid_file = tmp_path / "server.pid"
         pid_file.write_text("0")
-        with patch("grandpa.interface.cli.daemon_cmd._PID_FILE", pid_file):
+        with patch("grandpa.frontend.cli.daemon_cmd._PID_FILE", pid_file):
             assert _read_pid() is None
         assert not pid_file.exists()
 
@@ -100,8 +100,8 @@ class TestDaemonCommands:
         pid_file = tmp_path / "server.pid"
         pid_file.write_text("999999")
         with (
-            patch("grandpa.interface.cli.daemon_cmd._PID_FILE", pid_file),
-            patch("grandpa.interface.cli.daemon_cmd._pid_alive", return_value=False),
+            patch("grandpa.frontend.cli.daemon_cmd._PID_FILE", pid_file),
+            patch("grandpa.frontend.cli.daemon_cmd._pid_alive", return_value=False),
         ):
             assert _read_pid() is None
         assert not pid_file.exists()
@@ -112,9 +112,9 @@ class TestDaemonCommands:
     def test_status_shows_running(self) -> None:
         """``Grandpa status`` shows running info when PID exists."""
         with (
-            patch("grandpa.interface.cli.daemon_cmd._read_pid", return_value=9999),
+            patch("grandpa.frontend.cli.daemon_cmd._read_pid", return_value=9999),
             patch(
-                "grandpa.interface.cli.daemon_cmd.load_config",
+                "grandpa.frontend.cli.daemon_cmd.load_config",
                 return_value=_config(),
             ),
         ):
@@ -127,9 +127,9 @@ class TestDaemonCommands:
     def test_status_uses_persisted_custom_endpoint(self, tmp_path: Path) -> None:
         pid_file = tmp_path / "server.pid"
         with (
-            patch("grandpa.interface.cli.daemon_cmd._PID_FILE", pid_file),
-            patch("grandpa.interface.cli.daemon_cmd._read_pid", return_value=9999),
-            patch("grandpa.interface.cli.daemon_cmd.load_config", return_value=_config()),
+            patch("grandpa.frontend.cli.daemon_cmd._PID_FILE", pid_file),
+            patch("grandpa.frontend.cli.daemon_cmd._read_pid", return_value=9999),
+            patch("grandpa.frontend.cli.daemon_cmd.load_config", return_value=_config()),
         ):
             _write_daemon_state(
                 pid=9999,
@@ -145,7 +145,7 @@ class TestDaemonCommands:
         assert "http://127.0.0.1:18766" in result.output
 
     def test_daemon_state_round_trip(self, tmp_path: Path) -> None:
-        with patch("grandpa.interface.cli.daemon_cmd._PID_FILE", tmp_path / "server.pid"):
+        with patch("grandpa.frontend.cli.daemon_cmd._PID_FILE", tmp_path / "server.pid"):
             _write_daemon_state(
                 pid=123,
                 host="localhost",
@@ -170,10 +170,10 @@ class TestDaemonCommands:
             calls.append(kwargs)
 
         with (
-            patch("grandpa.interface.cli.daemon_cmd._PID_FILE", pid_file),
-            patch("grandpa.interface.cli.daemon_cmd._read_pid", return_value=4321),
-            patch("grandpa.interface.cli.daemon_cmd._terminate_pid"),
-            patch("grandpa.interface.cli.daemon_cmd.start", fake_start),
+            patch("grandpa.frontend.cli.daemon_cmd._PID_FILE", pid_file),
+            patch("grandpa.frontend.cli.daemon_cmd._read_pid", return_value=4321),
+            patch("grandpa.frontend.cli.daemon_cmd._terminate_pid"),
+            patch("grandpa.frontend.cli.daemon_cmd.start", fake_start),
         ):
             _write_daemon_state(
                 pid=4321,
@@ -192,8 +192,8 @@ class TestDaemonCommands:
     def test_start_already_running(self) -> None:
         """``Grandpa start`` exits with error when a server is already running."""
         with (
-            patch("grandpa.interface.cli.daemon_cmd._read_pid", return_value=42),
-            patch("grandpa.interface.cli.daemon_cmd.load_config", return_value=_config()),
+            patch("grandpa.frontend.cli.daemon_cmd._read_pid", return_value=42),
+            patch("grandpa.frontend.cli.daemon_cmd.load_config", return_value=_config()),
         ):
             result = CliRunner().invoke(cli, ["start"])
         assert result.exit_code != 0

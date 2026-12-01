@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-from grandpa.interface.voice.speech_output import SpeechOutputEngine
-from grandpa.platform.core.config import GrandpaConfig
-from grandpa.platform.core.registry import TTSRegistry
+from grandpa.core.config import GrandpaConfig
+from grandpa.core.registry import TTSRegistry
+from grandpa.frontend.voice.speech_output import SpeechOutputEngine
 
 
 def _config(backend: str = "grandpa_voice") -> GrandpaConfig:
@@ -17,7 +17,7 @@ def _config(backend: str = "grandpa_voice") -> GrandpaConfig:
 def test_grandpa_voice_healthy_is_selected(monkeypatch):
     monkeypatch.setattr(TTSRegistry.get("grandpa_voice"), "health", lambda self: True)
     monkeypatch.setattr(TTSRegistry.get("kokoro"), "health", lambda self: False)
-    monkeypatch.setattr("grandpa.platform.core.config.load_config", lambda: _config())
+    monkeypatch.setattr("grandpa.core.config.load_config", lambda: _config())
 
     engine = SpeechOutputEngine()
 

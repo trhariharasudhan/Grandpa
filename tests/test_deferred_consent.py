@@ -18,10 +18,10 @@ from __future__ import annotations
 
 import pytest
 
-from grandpa.actions import pc_control
-from grandpa.actions.desktop.kernel import approvals
-from grandpa.actions.local import handle_local_action
-from grandpa.brain.natural_actions import run_parsed
+from grandpa.ai.natural_actions import run_parsed
+from grandpa.backend import pc_control
+from grandpa.backend.desktop.kernel import approvals
+from grandpa.backend.local import handle_local_action
 
 
 @pytest.fixture(autouse=True)
@@ -31,7 +31,7 @@ def _audit_log(tmp_path, monkeypatch: pytest.MonkeyPatch) -> None:
 
 @pytest.fixture
 def closed(monkeypatch) -> list[tuple[str, str]]:
-    import grandpa.actions.windows_window_control as wc
+    import grandpa.backend.windows_window_control as wc
 
     calls: list[tuple[str, str]] = []
 
@@ -125,7 +125,7 @@ def test_a_dry_run_stages_nothing_even_when_opted_in(closed) -> None:
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.actions.desktop.control.windows.WindowControlService.execute"
+    reason="reaches the real grandpa.backend.desktop.control.windows.WindowControlService.execute"
 )
 def test_voice_stages_and_the_next_turn_yes_runs_it(closed) -> None:
     staged = handle_local_action("close notepad", deferred_origin="voice")
@@ -225,7 +225,7 @@ def _deferred_created_at() -> float:
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.actions.desktop.control.windows.WindowControlService.execute"
+    reason="reaches the real grandpa.backend.desktop.control.windows.WindowControlService.execute"
 )
 def test_one_yes_resolves_exactly_one_action(closed) -> None:
     handle_local_action("close notepad", deferred_origin="voice")

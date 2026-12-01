@@ -8,18 +8,18 @@ from pathlib import Path
 import pytest
 from click.testing import CliRunner
 
-from grandpa.actions.action_layer import catalogue
-from grandpa.actions.action_layer.catalogue import Binding, Confirmation
-from grandpa.actions.action_layer.executor import (
+from grandpa.backend.action_layer import catalogue
+from grandpa.backend.action_layer.catalogue import Binding, Confirmation
+from grandpa.backend.action_layer.executor import (
     CONFIRMATION_DECLINED,
     CONFIRMATION_REQUIRED,
     UNKNOWN_ACTION,
     execute,
 )
-from grandpa.actions.action_layer.model import ActionRequest, Origin, RiskLevel
-from grandpa.platform.mcp import servers
-from grandpa.platform.mcp.protocol import MCPResponse
-from grandpa.platform.mcp.servers import MCPHub, parse_settings
+from grandpa.backend.action_layer.model import ActionRequest, Origin, RiskLevel
+from grandpa.core.mcp import servers
+from grandpa.core.mcp.protocol import MCPResponse
+from grandpa.core.mcp.servers import MCPHub, parse_settings
 from tests.mcp.fake_stdio_server import TOOLS
 
 FAKE_SERVER = str(Path(__file__).with_name("fake_stdio_server.py"))
@@ -275,8 +275,8 @@ def test_disabled_server(runtime):
 
 
 def test_workflow_step_on_an_mcp_tool_still_asks(fake, tmp_path):
-    from grandpa.actions.workflow.engine import WorkflowEngine
-    from grandpa.actions.workflow.loader import load_yaml_workflow
+    from grandpa.backend.workflow.engine import WorkflowEngine
+    from grandpa.backend.workflow.loader import load_yaml_workflow
 
     path = tmp_path / "say.yaml"
     path.write_text(
@@ -349,7 +349,7 @@ def test_timeout_kills_the_server_and_the_next_call_restarts(
     reason="starts tests/mcp/fake_stdio_server.py, which only echoes JSON"
 )
 def test_cli_list_test_off_on(tmp_path, runtime, monkeypatch):
-    from grandpa.interface.cli.mcp_cmd import mcp
+    from grandpa.frontend.cli.mcp_cmd import mcp
 
     monkeypatch.setenv("GRANDPA_MCP_CONFIG", str(_stdio_settings(tmp_path)))
     servers.reset_hub(None)

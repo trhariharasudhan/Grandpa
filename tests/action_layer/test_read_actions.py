@@ -12,11 +12,11 @@ from pathlib import Path
 
 import pytest
 
-from grandpa.actions.action_layer.catalogue import LAYER_OWNED, get
-from grandpa.actions.action_layer.executor import execute
-from grandpa.actions.action_layer.model import ActionRequest, RiskLevel
-from grandpa.actions.files.executor import MAX_READ_BYTES, FileExecutor
-from grandpa.actions.files.models import FileAction
+from grandpa.backend.action_layer.catalogue import LAYER_OWNED, get
+from grandpa.backend.action_layer.executor import execute
+from grandpa.backend.action_layer.model import ActionRequest, RiskLevel
+from grandpa.backend.files.executor import MAX_READ_BYTES, FileExecutor
+from grandpa.backend.files.models import FileAction
 
 
 @pytest.fixture(autouse=True)
@@ -36,7 +36,7 @@ def readable_root(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     """
     root = tmp_path / "searchable"
     root.mkdir()
-    monkeypatch.setattr("grandpa.actions.files.paths.safe_roots", lambda *_a, **_k: (root,))
+    monkeypatch.setattr("grandpa.backend.files.paths.safe_roots", lambda *_a, **_k: (root,))
     return root
 
 
@@ -74,7 +74,7 @@ def test_every_read_action_is_low_risk_and_asks_nothing(action: str) -> None:
 
 @pytest.mark.parametrize("action", READ_ACTIONS)
 def test_every_read_action_resolves_to_something_callable(action: str) -> None:
-    from grandpa.actions.action_layer.executor import _resolve
+    from grandpa.backend.action_layer.executor import _resolve
 
     implementation, _owner = _resolve(get(action).implementation)
 
@@ -85,7 +85,7 @@ def test_every_read_action_resolves_to_something_callable(action: str) -> None:
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.actions.files.executor.FileExecutor.execute"
+    reason="reaches the real grandpa.backend.files.executor.FileExecutor.execute"
 )
 def test_a_file_in_a_searchable_root_reads_back(readable_root: Path) -> None:
     note = readable_root / "note.txt"
@@ -99,7 +99,7 @@ def test_a_file_in_a_searchable_root_reads_back(readable_root: Path) -> None:
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.actions.files.executor.FileExecutor.execute"
+    reason="reaches the real grandpa.backend.files.executor.FileExecutor.execute"
 )
 def test_a_file_outside_the_searchable_roots_is_refused(
     readable_root: Path, tmp_path: Path
@@ -121,7 +121,7 @@ def test_the_env_var_that_widens_file_search_widens_reading_too(
 ) -> None:
     """GRANDPA_FILE_SAFE_ROOTS is how a user opens a folder to file search, and
     reading follows the same setting rather than inventing its own."""
-    from grandpa.actions.files.paths import safe_roots
+    from grandpa.backend.files.paths import safe_roots
 
     extra = tmp_path / "opened-up"
     extra.mkdir()
@@ -131,7 +131,7 @@ def test_the_env_var_that_widens_file_search_widens_reading_too(
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.actions.files.executor.FileExecutor.execute"
+    reason="reaches the real grandpa.backend.files.executor.FileExecutor.execute"
 )
 def test_a_file_over_the_limit_is_refused_without_being_read(
     readable_root: Path,
@@ -147,7 +147,7 @@ def test_a_file_over_the_limit_is_refused_without_being_read(
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.actions.files.executor.FileExecutor.execute"
+    reason="reaches the real grandpa.backend.files.executor.FileExecutor.execute"
 )
 def test_the_ceiling_cannot_be_raised_by_asking(readable_root: Path) -> None:
     """max_bytes narrows the limit; it cannot widen it past MAX_READ_BYTES."""
@@ -165,7 +165,7 @@ def test_the_ceiling_cannot_be_raised_by_asking(readable_root: Path) -> None:
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.actions.files.executor.FileExecutor.execute"
+    reason="reaches the real grandpa.backend.files.executor.FileExecutor.execute"
 )
 def test_a_missing_file_says_so(readable_root: Path) -> None:
     result = execute(read_request("file_read", path=str(readable_root / "nope.txt")))
@@ -174,7 +174,7 @@ def test_a_missing_file_says_so(readable_root: Path) -> None:
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.actions.files.executor.FileExecutor.execute"
+    reason="reaches the real grandpa.backend.files.executor.FileExecutor.execute"
 )
 def test_a_binary_file_is_reported_not_mangled(readable_root: Path) -> None:
     binary = readable_root / "image.png"
@@ -195,7 +195,7 @@ def test_the_schema_rejects_a_negative_limit(readable_root: Path) -> None:
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.actions.desktop.control.power.PowerControlService.execute_volume_get"
+    reason="reaches the real grandpa.backend.desktop.control.power.PowerControlService.execute_volume_get"
 )
 def test_volume_get_reports_a_level_or_says_why_it_cannot() -> None:
     """pycaw is an optional backend. Either answer is honest; inventing is not."""

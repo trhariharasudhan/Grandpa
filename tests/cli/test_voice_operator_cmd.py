@@ -1,7 +1,7 @@
 import pytest
 from click.testing import CliRunner
 
-from grandpa.interface.cli import cli
+from grandpa.frontend.cli import cli
 
 
 # These two invoke the real ``voice-operator`` command without patching
@@ -34,7 +34,7 @@ def test_voice_operator_command_typed_fallback_action(monkeypatch) -> None:
 
         return Response()
 
-    monkeypatch.setattr("grandpa.interface.voice.operator.run_local_action", fake_runner)
+    monkeypatch.setattr("grandpa.frontend.voice.operator.run_local_action", fake_runner)
 
     result = CliRunner().invoke(
         cli, ["voice-operator", "--dry-run"], input="open notepad\nquit\n"
@@ -53,7 +53,7 @@ def test_voice_operator_typed_mode_does_not_call_microphone(monkeypatch) -> None
         return 0
 
     monkeypatch.setattr(
-        "grandpa.interface.cli.voice_operator_cmd.run_voice_operator_loop", fake_loop
+        "grandpa.frontend.cli.voice_operator_cmd.run_voice_operator_loop", fake_loop
     )
 
     result = CliRunner().invoke(cli, ["voice-operator", "--typed"])
@@ -70,7 +70,7 @@ def test_voice_operator_duration_option_is_parsed(monkeypatch) -> None:
         return 0
 
     monkeypatch.setattr(
-        "grandpa.interface.cli.voice_operator_cmd.run_voice_operator_loop", fake_loop
+        "grandpa.frontend.cli.voice_operator_cmd.run_voice_operator_loop", fake_loop
     )
 
     result = CliRunner().invoke(cli, ["voice-operator", "--duration", "7"])
@@ -87,7 +87,7 @@ def test_voice_operator_debug_option_is_parsed(monkeypatch) -> None:
         return 0
 
     monkeypatch.setattr(
-        "grandpa.interface.cli.voice_operator_cmd.run_voice_operator_loop", fake_loop
+        "grandpa.frontend.cli.voice_operator_cmd.run_voice_operator_loop", fake_loop
     )
 
     result = CliRunner().invoke(cli, ["voice-operator", "--debug"])

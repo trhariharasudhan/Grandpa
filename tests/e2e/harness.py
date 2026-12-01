@@ -300,7 +300,7 @@ def run_python(
 
 
 def run_cli(sandbox: Sandbox, args: list[str], **kwargs) -> CliRun:
-    return run_python(sandbox, ["-m", "grandpa.interface.cli", "--quiet", *args], **kwargs)
+    return run_python(sandbox, ["-m", "grandpa.frontend.cli", "--quiet", *args], **kwargs)
 
 
 # --------------------------------------------------------------------------
@@ -323,7 +323,7 @@ kernel32.SetStdHandle(0xFFFFFFF6, handle)  # STD_INPUT_HANDLE
 os.dup2(msvcrt.open_osfhandle(handle, os.O_RDONLY), 0)
 sys.stdin = open(0, "r", closefd=False)
 sys.argv = ["grandpa", "--quiet", *sys.argv[1:]]
-runpy.run_module("grandpa.interface.cli", run_name="__main__")
+runpy.run_module("grandpa.frontend.cli", run_name="__main__")
 """
 
 # Runs detached: attach to the CLI's console and put keystrokes in its input
@@ -461,7 +461,7 @@ class _RecordingPopen(_real_popen):
 
 subprocess.Popen = _RecordingPopen
 
-import grandpa.actions.windows_window_control as _windows
+import grandpa.backend.windows_window_control as _windows
 
 
 def _control_window(action, target="active"):
@@ -474,7 +474,7 @@ _windows.control_window = _control_window
 # Chat's automation route pins the window before asking, so it needs one to
 # find: a stand-in Notepad that exists only in this process. Closing it is
 # recorded like any other window action.
-import grandpa.actions.automation.windows as _targets
+import grandpa.backend.automation.windows as _targets
 
 _real_resolve = _targets.resolve_window
 
@@ -503,7 +503,7 @@ _LAUNCH_RECORDER = (
     _RECORDING_PRELUDE
     + r"""
 sys.argv = ["grandpa", "--quiet", *sys.argv[1:]]
-runpy.run_module("grandpa.interface.cli", run_name="__main__")
+runpy.run_module("grandpa.frontend.cli", run_name="__main__")
 """
 )
 

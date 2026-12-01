@@ -2,8 +2,8 @@ from __future__ import annotations
 
 from click.testing import CliRunner
 
-from grandpa.actions.automation.models import AutomationResult
-from grandpa.interface.cli.automation_cmd import automation
+from grandpa.backend.automation.models import AutomationResult
+from grandpa.frontend.cli.automation_cmd import automation
 
 
 class FakeService:
@@ -41,7 +41,7 @@ class FakeService:
 def test_cli_click_confirms_without_real_input(monkeypatch) -> None:
     service = FakeService()
     monkeypatch.setattr(
-        "grandpa.interface.cli.automation_cmd.get_automation_service", lambda: service
+        "grandpa.frontend.cli.automation_cmd.get_automation_service", lambda: service
     )
 
     result = CliRunner().invoke(automation, ["click", "Save", "--yes"])
@@ -55,7 +55,7 @@ def test_cli_click_confirms_without_real_input(monkeypatch) -> None:
 def test_cli_locate_is_read_only(monkeypatch) -> None:
     service = FakeService()
     monkeypatch.setattr(
-        "grandpa.interface.cli.automation_cmd.get_automation_service", lambda: service
+        "grandpa.frontend.cli.automation_cmd.get_automation_service", lambda: service
     )
 
     result = CliRunner().invoke(automation, ["locate", "Save", "button"])
@@ -68,7 +68,7 @@ def test_cli_locate_is_read_only(monkeypatch) -> None:
 def test_cli_type_dry_run(monkeypatch) -> None:
     service = FakeService()
     monkeypatch.setattr(
-        "grandpa.interface.cli.automation_cmd.get_automation_service", lambda: service
+        "grandpa.frontend.cli.automation_cmd.get_automation_service", lambda: service
     )
 
     result = CliRunner().invoke(automation, ["type", "Hello", "World", "--dry-run"])
@@ -80,7 +80,7 @@ def test_cli_type_dry_run(monkeypatch) -> None:
 def test_cli_registers_move_and_press(monkeypatch) -> None:
     service = FakeService()
     monkeypatch.setattr(
-        "grandpa.interface.cli.automation_cmd.get_automation_service", lambda: service
+        "grandpa.frontend.cli.automation_cmd.get_automation_service", lambda: service
     )
     runner = CliRunner()
 
@@ -115,7 +115,7 @@ def test_cli_session_retains_and_clears_target(monkeypatch) -> None:
             self.target_window = None
 
     monkeypatch.setattr(
-        "grandpa.interface.cli.automation_cmd.ScreenAutomationService", SessionService
+        "grandpa.frontend.cli.automation_cmd.ScreenAutomationService", SessionService
     )
     result = CliRunner().invoke(
         automation,

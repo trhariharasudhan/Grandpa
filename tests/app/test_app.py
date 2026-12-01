@@ -4,9 +4,9 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from grandpa.interface.app.session import AppSession
-from grandpa.interface.app.window import WEB_DIR, browser_address, connect_script
-from grandpa.interface.tui.bridge import Question, UiHooks
+from grandpa.frontend.app.session import AppSession
+from grandpa.frontend.app.window import WEB_DIR, browser_address, connect_script
+from grandpa.frontend.tui.bridge import Question, UiHooks
 
 
 class FakeBridge:
@@ -211,7 +211,7 @@ def test_a_file_that_cannot_be_attached_gives_a_red_note(tmp_path, monkeypatch) 
 
 
 def test_voice_typing_sends_the_words_back_to_the_page(monkeypatch) -> None:
-    import grandpa.interface.tui.voice as voice
+    import grandpa.frontend.tui.voice as voice
 
     class FakeTalk:
         def __init__(self, on_text, on_error, on_level, **_k) -> None:
@@ -235,7 +235,7 @@ def test_voice_typing_sends_the_words_back_to_the_page(monkeypatch) -> None:
 
 
 def test_the_window_api_only_picks_files_and_reads_the_name(monkeypatch) -> None:
-    from grandpa.interface.app import window
+    from grandpa.frontend.app import window
 
     api = window.AppApi()
     public = {name for name in dir(api) if not name.startswith("_")}
@@ -323,7 +323,7 @@ def test_the_page_uses_only_the_project_colours() -> None:
     import re
 
     css = (WEB_DIR / "app.css").read_text(encoding="utf-8")
-    from grandpa.interface.tui.themes import DARK, LIGHT
+    from grandpa.frontend.tui.themes import DARK, LIGHT
 
     allowed = {
         c.lower()
@@ -391,7 +391,7 @@ def test_a_picked_file_outside_home_can_be_attached_but_a_typed_one_cannot(
 def test_a_word_document_is_attached_as_its_text(tmp_path, monkeypatch) -> None:
     import zipfile
 
-    from grandpa.interface.tui.helpers import read_attachment
+    from grandpa.frontend.tui.helpers import read_attachment
 
     doc = tmp_path / "letter.docx"
     with zipfile.ZipFile(doc, "w") as z:
@@ -406,7 +406,7 @@ def test_a_word_document_is_attached_as_its_text(tmp_path, monkeypatch) -> None:
 
 
 def test_a_document_without_text_gives_a_clear_note(tmp_path, monkeypatch) -> None:
-    from grandpa.interface.tui.helpers import read_attachment
+    from grandpa.frontend.tui.helpers import read_attachment
 
     (tmp_path / "scan.pdf").write_bytes(b"%PDF-1.4 not really")
     monkeypatch.chdir(tmp_path)
@@ -418,7 +418,7 @@ def test_the_window_is_handed_to_the_api_so_the_file_dialog_can_open(
     monkeypatch,
 ) -> None:
     """The bug behind "attaching doesn't work": the api never got the window."""
-    from grandpa.interface.app import window as app_window
+    from grandpa.frontend.app import window as app_window
 
     made: dict = {}
 
@@ -476,21 +476,21 @@ def test_the_window_is_handed_to_the_api_so_the_file_dialog_can_open(
             pass
 
     monkeypatch.setenv("GRANDPA_HOME", str(Path.cwd() / "runtime" / "test-home"))
-    monkeypatch.setattr("grandpa.interface.app.session.AppSession", Session)
-    monkeypatch.setattr("grandpa.interface.ui.avatar_server.AvatarServer", Server)
+    monkeypatch.setattr("grandpa.frontend.app.session.AppSession", Session)
+    monkeypatch.setattr("grandpa.frontend.ui.avatar_server.AvatarServer", Server)
     monkeypatch.setattr(app_window, "_storage_dir", lambda: None)
     app_window.run(webview_module=FakeWebview(), echo=lambda *_a: None)
     assert made["paths"] == ["C:/Users/me/notes.txt"]
 
 
 def test_the_profile_is_saved_with_title_and_email(tmp_path, monkeypatch) -> None:
-    from grandpa.interface.app import window
-    from grandpa.platform.core.config import load_config
+    from grandpa.core.config import load_config
+    from grandpa.frontend.app import window
 
     config = tmp_path / "config.toml"
     monkeypatch.setenv("Grandpa_CONFIG", str(config))
     monkeypatch.setattr(
-        "grandpa.platform.core.config.DEFAULT_CONFIG_PATH", config, raising=False
+        "grandpa.core.config.DEFAULT_CONFIG_PATH", config, raising=False
     )
     load_config.cache_clear()
     monkeypatch.setattr(window, "read_profile", lambda: {"display": "x"})
@@ -529,7 +529,7 @@ def test_reply_words_stream_to_the_page_but_are_not_recorded() -> None:
 
 
 def test_project_instructions_go_with_the_next_message_only() -> None:
-    from grandpa.interface.app.window import AppApi
+    from grandpa.frontend.app.window import AppApi
 
     session, bridge, published = _session()
     api = AppApi(session)
@@ -550,7 +550,7 @@ def test_project_instructions_go_with_the_next_message_only() -> None:
 
 
 def test_forgetting_a_memory_needs_its_exact_id(monkeypatch) -> None:
-    from grandpa.interface.app import window
+    from grandpa.frontend.app import window
 
     asked: list = []
 
@@ -559,7 +559,7 @@ def test_forgetting_a_memory_needs_its_exact_id(monkeypatch) -> None:
             asked.append(query)
             return 1
 
-    monkeypatch.setattr("grandpa.memory.memory_context.MemoryStore", Store)
+    monkeypatch.setattr("grandpa.database.memory_context.MemoryStore", Store)
     assert window.forget_memory("tea") is False  # a search could match many
     assert window.forget_memory(True) is False
     assert window.forget_memory(0) is False
@@ -568,7 +568,7 @@ def test_forgetting_a_memory_needs_its_exact_id(monkeypatch) -> None:
 
 
 def test_the_page_cache_is_cleared_but_the_chats_stay(tmp_path) -> None:
-    from grandpa.interface.app.window import clear_page_cache
+    from grandpa.frontend.app.window import clear_page_cache
 
     profile = tmp_path / "EBWebView" / "Default"
     (profile / "Cache").mkdir(parents=True)

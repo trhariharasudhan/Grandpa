@@ -17,11 +17,11 @@ from pathlib import Path
 
 import pytest
 
-from grandpa.interface.ui import lipsync
-from grandpa.interface.ui.avatar_controller import AvatarController
-from grandpa.interface.ui.avatar_states import AvatarState, StateMessage, encode
-from grandpa.interface.ui.avatar_window import WEB_DIR
-from grandpa.interface.ui.lipsync import (
+from grandpa.frontend.ui import lipsync
+from grandpa.frontend.ui.avatar_controller import AvatarController
+from grandpa.frontend.ui.avatar_states import AvatarState, StateMessage, encode
+from grandpa.frontend.ui.avatar_window import WEB_DIR
+from grandpa.frontend.ui.lipsync import (
     MAX_TRACK,
     VISEMES,
     LipSyncSpeaker,
@@ -468,7 +468,7 @@ def test_both_characters_move_their_mouth() -> None:
 def test_the_command_can_be_quiet() -> None:
     from click.testing import CliRunner
 
-    from grandpa.interface.cli import cli
+    from grandpa.frontend.cli import cli
 
     result = CliRunner().invoke(cli, ["avatar", "--help"])
     assert result.exit_code == 0, result.output
@@ -478,7 +478,7 @@ def test_the_command_can_be_quiet() -> None:
 def test_the_default_speaker_follows_the_tts_switch(monkeypatch) -> None:
     from types import SimpleNamespace
 
-    import grandpa.platform.core.config as config
+    import grandpa.core.config as config
 
     monkeypatch.setattr(
         config,

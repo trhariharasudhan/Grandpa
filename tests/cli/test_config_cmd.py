@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 from click.testing import CliRunner
 
-from grandpa.interface.cli import cli
+from grandpa.frontend.cli import cli
 
 
 class TestConfigCmd:

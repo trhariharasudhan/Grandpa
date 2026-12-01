@@ -17,7 +17,7 @@ normal model selection uses stable Grandpa roles.
 | Voice | `grandpa-voice` (local TTS) | Text-to-speech; backend from `[tts] backend` | — | — | — |
 
 The code registry for every role above is
-`grandpa.brain.intelligence.odin_registry.ODIN_ROLES`. `grandpa models` lists each role
+`grandpa.ai.intelligence.odin_registry.ODIN_ROLES`. `grandpa models` lists each role
 as installed, fallback or missing. `grandpa models setup` prints what it would do
 for each missing Ollama role (`ollama create grandpa-<role> -f
 models/Modelfile.<role>`, and `ollama cp nomic-embed-text grandpa-memory`); add

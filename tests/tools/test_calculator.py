@@ -6,7 +6,7 @@ import math
 
 import pytest
 
-from grandpa.actions.tools.calculator import CalculatorTool, safe_eval
+from grandpa.backend.tools.calculator import CalculatorTool, safe_eval
 
 
 class TestSafeEval:

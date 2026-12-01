@@ -9,9 +9,9 @@ from __future__ import annotations
 
 import pytest
 
-from grandpa.interface.voice import config as voice_config
-from grandpa.platform.core import config as core_config
-from grandpa.platform.core.config import DEFAULT_TTS_BACKEND, GrandpaConfig
+from grandpa.core import config as core_config
+from grandpa.core.config import DEFAULT_TTS_BACKEND, GrandpaConfig
+from grandpa.frontend.voice import config as voice_config
 
 
 def test_default_is_pyttsx3():

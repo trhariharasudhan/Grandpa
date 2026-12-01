@@ -9,7 +9,7 @@ import pytest
 
 np = pytest.importorskip("numpy")
 
-from grandpa.interface.voice.wake_spotter import (  # noqa: E402
+from grandpa.frontend.voice.wake_spotter import (  # noqa: E402
     FRAME_SAMPLES,
     SpotterConfig,
     TranscriptWakeEngine,

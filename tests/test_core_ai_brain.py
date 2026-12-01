@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import pytest
 
-from grandpa.brain.core_ai_brain import (
+from grandpa.ai.core_ai_brain import (
     BrainAnalysis,
     BrainStore,
     analyze_user_text,
@@ -11,7 +11,7 @@ from grandpa.brain.core_ai_brain import (
     detect_tone,
     record_assistant_outcome,
 )
-from grandpa.memory.memory_context import MemoryStore, handle_memory_command
+from grandpa.database.memory_context import MemoryStore, handle_memory_command
 
 
 def test_follow_up_resolves_close_that(tmp_path):
@@ -101,11 +101,11 @@ def test_brain_context_contains_habits_and_tone(tmp_path):
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.memory.memory_context.execute_memory_action"
+    reason="reaches the real grandpa.database.memory_context.execute_memory_action"
 )
 def test_memory_ranking_uses_habit_boost(tmp_path, monkeypatch):
     brain_db = tmp_path / "brain.db"
-    monkeypatch.setattr("grandpa.brain.core_ai_brain.DEFAULT_BRAIN_DB", brain_db)
+    monkeypatch.setattr("grandpa.ai.core_ai_brain.DEFAULT_BRAIN_DB", brain_db)
     BrainStore(brain_db).upsert_habit("preferred_tool", "vs_code", "VS Code")
     store = MemoryStore(tmp_path / "memory.db")
     handle_memory_command("remember I use VS Code", store=store)

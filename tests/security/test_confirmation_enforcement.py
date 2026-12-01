@@ -27,9 +27,9 @@ from unittest.mock import MagicMock
 import pytest
 from click.testing import CliRunner
 
-from grandpa.actions.tools._stubs import BaseTool, ToolSpec
-from grandpa.interface.cli import cli
-from grandpa.platform.core.types import ToolCall, ToolResult
+from grandpa.backend.tools._stubs import BaseTool, ToolSpec
+from grandpa.core.types import ToolCall, ToolResult
+from grandpa.frontend.cli import cli
 
 # Command the probe agent asks ``shell_exec`` to run. Set per-test so the
 # marker path lands inside pytest's tmp_path.
@@ -138,7 +138,7 @@ class _FakeAgentExecutor:
     """
 
     def execute_tick(self, agent_id: str) -> None:
-        from grandpa.actions.tools._stubs import ToolExecutor
+        from grandpa.backend.tools._stubs import ToolExecutor
 
         kwargs: dict[str, Any] = {}
         callback = getattr(self, "_confirm_callback", None)
@@ -170,8 +170,8 @@ class TestAgentsAskConfirmation:
 @pytest.fixture
 def recorded_automation(monkeypatch):
     """Record the kwargs ``execute_automation`` is invoked with."""
-    import grandpa.actions.local.execute
-    from grandpa.actions.desktop.control.automation import AutomationResult
+    import grandpa.backend.local.execute
+    from grandpa.backend.desktop.control.automation import AutomationResult
 
     calls: list[dict[str, Any]] = []
 
@@ -182,7 +182,7 @@ def recorded_automation(monkeypatch):
         )
 
     monkeypatch.setattr(
-        grandpa.actions.local.execute, "execute_automation_spec", _fake_execute_automation
+        grandpa.backend.local.execute, "execute_automation_spec", _fake_execute_automation
     )
     return calls
 
@@ -194,7 +194,7 @@ def _drive_chat_local_action(phrase: str, confirm) -> None:
     own pending-approval store, so ``execute_automation`` is only reached
     on the follow-up "yes" turn. Chat passes the same callback on both.
     """
-    from grandpa.actions.local import handle_local_action
+    from grandpa.backend.local import handle_local_action
 
     handle_local_action(phrase, confirm=confirm)
     handle_local_action("yes", confirm=confirm)
@@ -276,7 +276,7 @@ class TestChatSyntheticInputConfirmation:
 
     def test_t4b_chat_cmd_supplies_a_confirm_callback(self) -> None:
         """The chat REPL must actually pass ``confirm=`` at its call site."""
-        from grandpa.interface.cli import chat_cmd
+        from grandpa.frontend.cli import chat_cmd
 
         source = inspect.getsource(chat_cmd)
         idx = source.find("local_action = handle_local_action(")

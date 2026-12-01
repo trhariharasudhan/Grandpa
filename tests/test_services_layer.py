@@ -2,11 +2,11 @@ from __future__ import annotations
 
 import pytest
 
-from grandpa.platform.services import service_diagnostics, service_names
+from grandpa.core.services import service_diagnostics, service_names
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.actions.browser_control.execute_browser_action"
+    reason="reaches the real grandpa.backend.browser_control.execute_browser_action"
 )
 def test_service_registry_reports_expected_facades():
     data = service_diagnostics()

@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-from grandpa.brain.agents.context import build_shared_context
-from grandpa.brain.agents.registry import (
+from grandpa.ai.agents.context import build_shared_context
+from grandpa.ai.agents.registry import (
     agent_registry_diagnostics,
     list_agents,
     select_agents_for_goal,

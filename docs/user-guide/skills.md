@@ -31,7 +31,7 @@ rain is forecast.
 ```
 
 Names are lowercase words joined by `-`. Your skills live in
-`%USERPROFILE%\.grandpa\skills\<name>\SKILL.md`; a skill there with the same
+`%USERPROFILE%\.grandpa\prompt-skills\<name>\SKILL.md (the desktop app's Skills page uses the same folder)`; a skill there with the same
 name as a built-in one replaces it. The format is the one coding agents use,
 so the same file also guides work on Grandpa itself (see
 `.claude/skills/grandpa-dev`).

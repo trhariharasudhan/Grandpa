@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from grandpa.interface.commands.context_resolver import (
+from grandpa.frontend.commands.context_resolver import (
     SafeContextResolver,
     is_protected_path,
 )

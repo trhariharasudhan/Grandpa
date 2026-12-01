@@ -10,7 +10,7 @@ import uuid
 from pathlib import Path
 from typing import Any
 
-from grandpa.platform.runtime_paths import runtime_path
+from grandpa.core.runtime_paths import runtime_path
 
 
 # Was Path("runtime")/..., relative to the working directory: a suite run

@@ -2,8 +2,8 @@ from pathlib import Path
 
 import pytest
 
-from grandpa.actions import task_scheduler
-from grandpa.actions.task_scheduler import SchedulerStore, handle_scheduler_command
+from grandpa.backend import task_scheduler
+from grandpa.backend.task_scheduler import SchedulerStore, handle_scheduler_command
 
 
 def _store(tmp_path: Path) -> SchedulerStore:
@@ -11,7 +11,7 @@ def _store(tmp_path: Path) -> SchedulerStore:
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.actions.task_scheduler.execute_scheduler_action"
+    reason="reaches the real grandpa.backend.task_scheduler.execute_scheduler_action"
 )
 def test_create_and_list_morning_routine(tmp_path: Path, monkeypatch) -> None:
     monkeypatch.setattr(
@@ -32,7 +32,7 @@ def test_create_and_list_morning_routine(tmp_path: Path, monkeypatch) -> None:
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.actions.task_scheduler.execute_scheduler_action"
+    reason="reaches the real grandpa.backend.task_scheduler.execute_scheduler_action"
 )
 def test_every_morning_open_allowlisted_apps(tmp_path: Path, monkeypatch) -> None:
     monkeypatch.setattr(
@@ -51,7 +51,7 @@ def test_every_morning_open_allowlisted_apps(tmp_path: Path, monkeypatch) -> Non
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.actions.task_scheduler.execute_scheduler_action"
+    reason="reaches the real grandpa.backend.task_scheduler.execute_scheduler_action"
 )
 def test_reminder_every_hour(tmp_path: Path, monkeypatch) -> None:
     monkeypatch.setattr(
@@ -70,7 +70,7 @@ def test_reminder_every_hour(tmp_path: Path, monkeypatch) -> None:
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.actions.task_scheduler.execute_scheduler_action"
+    reason="reaches the real grandpa.backend.task_scheduler.execute_scheduler_action"
 )
 def test_disable_routine(tmp_path: Path, monkeypatch) -> None:
     monkeypatch.setattr(

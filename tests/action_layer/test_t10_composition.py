@@ -19,9 +19,9 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from grandpa.actions.action_layer.catalogue import candidate_domains, get
-from grandpa.actions.action_layer.loop import run
-from grandpa.actions.action_layer.model import ActionResult
+from grandpa.backend.action_layer.catalogue import candidate_domains, get
+from grandpa.backend.action_layer.loop import run
+from grandpa.backend.action_layer.model import ActionResult
 
 GOAL = "open Chrome, search for the weather in Chennai, and save the result to my notes"
 WEATHER = "Chennai: 31 C, humid, light rain in the evening."

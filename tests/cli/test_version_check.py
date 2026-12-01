@@ -13,8 +13,8 @@ from unittest.mock import patch
 
 import pytest
 
-from grandpa.interface.cli import _version_check
-from grandpa.interface.cli._version_check import (
+from grandpa.frontend.cli import _version_check
+from grandpa.frontend.cli._version_check import (
     UPDATE_CHECKS_AVAILABLE,
     check_for_updates,
 )

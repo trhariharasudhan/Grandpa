@@ -32,8 +32,8 @@ from __future__ import annotations
 
 import pytest
 
-from grandpa.interface.voice.cli_session import EXIT_PHRASES, is_exit_phrase
-from grandpa.interface.voice.device_manager import _default_input_device
+from grandpa.frontend.voice.cli_session import EXIT_PHRASES, is_exit_phrase
+from grandpa.frontend.voice.device_manager import _default_input_device
 
 pytestmark = pytest.mark.core
 
@@ -167,7 +167,7 @@ def test_the_system_default_now_wins_over_the_wasapi_heuristic() -> None:
     not the WASAPI one. Before the fix every device came back is_default=False
     and the name heuristic picked WASAPI; now the nominated device wins.
     """
-    from grandpa.interface.voice.device_manager import MicrophoneDevice, _best_device
+    from grandpa.frontend.voice.device_manager import MicrophoneDevice, _best_device
 
     def device(index: int, driver: str, *, is_default: bool) -> MicrophoneDevice:
         return MicrophoneDevice(

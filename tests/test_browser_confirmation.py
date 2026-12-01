@@ -9,11 +9,11 @@ from __future__ import annotations
 
 import pytest
 
-from grandpa.actions.browser import handle_browser_command
-from grandpa.actions.browser.safety import is_trusted_url, parse_trusted_domains
-from grandpa.actions.desktop.automation import handle_desktop_command
-from grandpa.actions.local.permissions import classify_permission
-from grandpa.actions.local_action_result import LocalActionResult
+from grandpa.backend.browser import handle_browser_command
+from grandpa.backend.browser.safety import is_trusted_url, parse_trusted_domains
+from grandpa.backend.desktop.automation import handle_desktop_command
+from grandpa.backend.local.permissions import classify_permission
+from grandpa.backend.local_action_result import LocalActionResult
 
 
 class Opener:
@@ -33,7 +33,7 @@ def opener() -> Opener:
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.actions.browser.executor.BrowserExecutor.execute"
+    reason="reaches the real grandpa.backend.browser.executor.BrowserExecutor.execute"
 )
 @pytest.mark.parametrize(
     ("phrase", "expected"),
@@ -53,7 +53,7 @@ def test_navigation_without_a_callback_is_refused(opener, phrase, expected) -> N
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.actions.browser.executor.BrowserExecutor.execute"
+    reason="reaches the real grandpa.backend.browser.executor.BrowserExecutor.execute"
 )
 @pytest.mark.parametrize(
     ("phrase", "expected_url", "prompt_contains"),
@@ -94,7 +94,7 @@ def test_answering_yes_opens_and_no_opens_nothing(
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.actions.browser.executor.BrowserExecutor.execute"
+    reason="reaches the real grandpa.backend.browser.executor.BrowserExecutor.execute"
 )
 def test_trusted_domains_skip_the_prompt(opener) -> None:
     def refuse(prompt: str, tier: str) -> bool:
@@ -116,7 +116,7 @@ def test_trusted_domains_skip_the_prompt(opener) -> None:
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.actions.browser.executor.BrowserExecutor.execute"
+    reason="reaches the real grandpa.backend.browser.executor.BrowserExecutor.execute"
 )
 def test_shortcuts_on_the_open_page_are_not_navigation() -> None:
     keys: list[tuple[str, ...]] = []
@@ -141,18 +141,18 @@ def test_shortcuts_on_the_open_page_are_not_navigation() -> None:
 def test_local_actions_browser_navigation_needs_confirmation(
     monkeypatch, kind, target
 ) -> None:
-    import grandpa.actions.local.parsers
-    import grandpa.actions.local.permissions
+    import grandpa.backend.local.parsers
+    import grandpa.backend.local.permissions
 
     result = LocalActionResult(status="handled", kind=kind, target=target, message="")
 
     monkeypatch.setattr(
-        grandpa.actions.local.parsers, "_is_trusted_navigation", lambda _target: False
+        grandpa.backend.local.parsers, "_is_trusted_navigation", lambda _target: False
     )
     assert classify_permission("open it", result) == "requires_confirmation"
 
     monkeypatch.setattr(
-        grandpa.actions.local.parsers, "_is_trusted_navigation", lambda _target: True
+        grandpa.backend.local.parsers, "_is_trusted_navigation", lambda _target: True
     )
     assert classify_permission("open it", result) == "allowed"
 
@@ -180,9 +180,9 @@ def test_a_search_step_the_user_asked_for_runs_without_a_second_yes() -> None:
     # Captain, 2026-11-25: "Open Chrome and search for X" asked "Continue?"
     # and then trapped the chat. A plan is built from the user's own words;
     # the search page is what they asked for. A full address still asks.
-    from grandpa.brain.planner.decomposer import DeterministicDecomposer
-    from grandpa.brain.planner.executor import _step_confirmation_message
-    from grandpa.brain.planner.models import (
+    from grandpa.ai.planner.decomposer import DeterministicDecomposer
+    from grandpa.ai.planner.executor import _step_confirmation_message
+    from grandpa.ai.planner.models import (
         ExecutionPlan,
         Goal,
         PlannerLimits,
@@ -190,7 +190,7 @@ def test_a_search_step_the_user_asked_for_runs_without_a_second_yes() -> None:
         RiskLevel,
         utc_now,
     )
-    from grandpa.brain.planner.validator import PlanValidator
+    from grandpa.ai.planner.validator import PlanValidator
 
     text = "open chrome and search for fastapi"
     steps = DeterministicDecomposer().decompose(

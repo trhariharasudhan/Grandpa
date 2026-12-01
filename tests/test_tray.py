@@ -8,8 +8,8 @@ from unittest.mock import MagicMock
 import pytest
 from click.testing import CliRunner
 
-from grandpa.interface.cli.tray_cmd import tray
-from grandpa.interface.tray import (
+from grandpa.frontend.cli.tray_cmd import tray
+from grandpa.frontend.tray import (
     TRAY_INSTALL_HINT,
     GrandpaTrayController,
     TrayAlreadyRunningError,
@@ -113,10 +113,10 @@ def test_startup_failure_after_lock_acquisition_releases_lock(
     monkeypatch, tmp_path: Path
 ) -> None:
     lock = tmp_path / "tray.lock"
-    monkeypatch.setattr("grandpa.interface.tray.validate_tray_environment", lambda: None)
-    monkeypatch.setattr("grandpa.interface.tray.create_placeholder_icon", lambda: object())
+    monkeypatch.setattr("grandpa.frontend.tray.validate_tray_environment", lambda: None)
+    monkeypatch.setattr("grandpa.frontend.tray.create_placeholder_icon", lambda: object())
     monkeypatch.setattr(
-        "grandpa.interface.tray.build_menu", lambda _pystray, _controller: object()
+        "grandpa.frontend.tray.build_menu", lambda _pystray, _controller: object()
     )
 
     class FailingIcon:
@@ -135,10 +135,10 @@ def test_keyboard_interrupt_after_lock_acquisition_releases_lock(
     monkeypatch, tmp_path: Path
 ) -> None:
     lock = tmp_path / "tray.lock"
-    monkeypatch.setattr("grandpa.interface.tray.validate_tray_environment", lambda: None)
-    monkeypatch.setattr("grandpa.interface.tray.create_placeholder_icon", lambda: object())
+    monkeypatch.setattr("grandpa.frontend.tray.validate_tray_environment", lambda: None)
+    monkeypatch.setattr("grandpa.frontend.tray.create_placeholder_icon", lambda: object())
     monkeypatch.setattr(
-        "grandpa.interface.tray.build_menu", lambda _pystray, _controller: object()
+        "grandpa.frontend.tray.build_menu", lambda _pystray, _controller: object()
     )
 
     class InterruptingIcon:
@@ -182,8 +182,8 @@ def test_simultaneous_acquisition_has_one_winner(tmp_path: Path) -> None:
 def test_run_tray_app_calls_fake_icon_run_once(monkeypatch, tmp_path: Path) -> None:
     lock = tmp_path / "tray.lock"
     run = MagicMock()
-    monkeypatch.setattr("grandpa.interface.tray.validate_tray_environment", lambda: None)
-    monkeypatch.setattr("grandpa.interface.tray.create_placeholder_icon", lambda: object())
+    monkeypatch.setattr("grandpa.frontend.tray.validate_tray_environment", lambda: None)
+    monkeypatch.setattr("grandpa.frontend.tray.create_placeholder_icon", lambda: object())
 
     class FakeMenu:
         SEPARATOR = object()
@@ -254,7 +254,7 @@ def test_open_uses_configured_backend_url(monkeypatch) -> None:
     config = types.SimpleNamespace(
         server=types.SimpleNamespace(host="0.0.0.0", port=8123)
     )
-    monkeypatch.setattr("grandpa.interface.tray.load_config", lambda: config)
+    monkeypatch.setattr("grandpa.frontend.tray.load_config", lambda: config)
     controller = GrandpaTrayController(
         opener=lambda url: opened.append(url) or True,
         daemon_module=_Daemon(),
@@ -272,7 +272,7 @@ def test_reminders_opens_routines_view(monkeypatch) -> None:
     config = types.SimpleNamespace(
         server=types.SimpleNamespace(host="127.0.0.1", port=8000)
     )
-    monkeypatch.setattr("grandpa.interface.tray.load_config", lambda: config)
+    monkeypatch.setattr("grandpa.frontend.tray.load_config", lambda: config)
     controller = GrandpaTrayController(
         opener=lambda url: opened.append(url) or True,
         daemon_module=_Daemon(),
@@ -323,9 +323,9 @@ def test_startup_enable_disable_delegates_to_startup_manager() -> None:
 def test_unrelated_errors_are_not_mislabeled_as_missing_dependency(
     monkeypatch, tmp_path: Path
 ) -> None:
-    monkeypatch.setattr("grandpa.interface.tray.validate_tray_environment", lambda: None)
+    monkeypatch.setattr("grandpa.frontend.tray.validate_tray_environment", lambda: None)
     monkeypatch.setattr(
-        "grandpa.interface.tray.TraySingleInstance", MagicMock(side_effect=RuntimeError("boom"))
+        "grandpa.frontend.tray.TraySingleInstance", MagicMock(side_effect=RuntimeError("boom"))
     )
 
     with pytest.raises(RuntimeError, match="boom"):
@@ -375,7 +375,7 @@ def test_build_menu_uses_all_required_actions() -> None:
 
 def test_cli_missing_dependency_guidance(monkeypatch) -> None:
     monkeypatch.setattr(
-        "grandpa.interface.cli.tray_cmd.run_tray_app",
+        "grandpa.frontend.cli.tray_cmd.run_tray_app",
         MagicMock(side_effect=TrayDependencyError(TRAY_INSTALL_HINT)),
     )
 
@@ -387,7 +387,7 @@ def test_cli_missing_dependency_guidance(monkeypatch) -> None:
 
 def test_cli_unsupported_platform_message(monkeypatch) -> None:
     monkeypatch.setattr(
-        "grandpa.interface.cli.tray_cmd.run_tray_app",
+        "grandpa.frontend.cli.tray_cmd.run_tray_app",
         MagicMock(side_effect=TrayUnsupportedError("unsupported")),
     )
 

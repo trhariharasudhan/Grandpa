@@ -133,7 +133,7 @@ def _extract_skill_name(value: str) -> str:
 
 def _remember_skill(skill: dict[str, Any]) -> None:
     try:
-        from grandpa.memory.memory_context import remember_fact
+        from grandpa.database.memory_context import remember_fact
 
         remember_fact(
             category="skills",

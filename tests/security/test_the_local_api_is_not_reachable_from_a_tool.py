@@ -40,7 +40,7 @@ LOCAL_API_URLS = [
 
 def test_the_guard_still_rejects_loopback() -> None:
     """The one-line property the report's conclusion rested on."""
-    from grandpa.platform.security.ssrf import check_ssrf
+    from grandpa.core.security.ssrf import check_ssrf
 
     for url in (
         "http://127.0.0.1:8000/",
@@ -58,7 +58,7 @@ def test_every_tool_that_fetches_a_url_consults_the_guard() -> None:
     """
     import inspect
 
-    from grandpa.actions.tools import browser, http_request, web_search
+    from grandpa.backend.tools import browser, http_request, web_search
 
     for module in (http_request, web_search, browser):
         assert "check_ssrf" in inspect.getsource(module), (

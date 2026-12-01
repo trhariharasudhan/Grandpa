@@ -9,7 +9,7 @@ from pathlib import Path
 import click.testing
 import pytest
 
-from grandpa.brain.agent.execution import (
+from grandpa.ai.agent.execution import (
     PatchApprovalManager,
     analyze_failure,
     build_patch_proposal,
@@ -18,15 +18,15 @@ from grandpa.brain.agent.execution import (
     read_file_safe,
     resolve_and_verify_workspace,
 )
-from grandpa.brain.agent.execution.models import (
+from grandpa.ai.agent.execution.models import (
     DiagnosticResult,
     FailureAnalysis,
     PatchProposal,
 )
-from grandpa.brain.agent.execution.report import generate_sanitized_report
-from grandpa.brain.agent.runtime import AgentRuntime
-from grandpa.interface.cli.agent_run_cmd import agent_group
-from grandpa.memory.core.service import MemoryService
+from grandpa.ai.agent.execution.report import generate_sanitized_report
+from grandpa.ai.agent.runtime import AgentRuntime
+from grandpa.database.core.service import MemoryService
+from grandpa.frontend.cli.agent_run_cmd import agent_group
 
 
 @pytest.fixture
@@ -216,13 +216,13 @@ def test_failure_analysis() -> None:
     res_ruff = DiagnosticResult(
         command=["uv", "run", "ruff", "check", "src", "tests"],
         exit_code=1,
-        stdout="src/grandpa/brain/agent/runtime.py:29:41: F821 Undefined name `Any`",
+        stdout="src/grandpa/ai/agent/runtime.py:29:41: F821 Undefined name `Any`",
         stderr="",
         duration_seconds=0.2,
     )
     analysis_ruff, evidences_ruff = analyze_failure(res_ruff)
     assert analysis_ruff.failure_type == "import_error"
-    assert analysis_ruff.failing_file == "src/grandpa/brain/agent/runtime.py"
+    assert analysis_ruff.failing_file == "src/grandpa/ai/agent/runtime.py"
     assert analysis_ruff.failing_line == 29
     assert analysis_ruff.is_confirmed
     assert len(evidences_ruff) == 1

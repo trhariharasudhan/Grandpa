@@ -8,9 +8,9 @@ from unittest import mock
 import pytest
 from click.testing import CliRunner
 
-from grandpa.interface.cli.vault_cmd import vault
-from grandpa.platform.security import secret_store
-from grandpa.platform.security.secret_store import PlainFileBackend
+from grandpa.core.security import secret_store
+from grandpa.core.security.secret_store import PlainFileBackend
+from grandpa.frontend.cli.vault_cmd import vault
 
 
 @pytest.fixture(autouse=True)
@@ -39,7 +39,7 @@ class TestVaultCmd:
 
     def test_vault_list_empty(self) -> None:
         with mock.patch(
-            "grandpa.interface.cli.vault_cmd._VAULT_FILE",
+            "grandpa.frontend.cli.vault_cmd._VAULT_FILE",
             Path("/nonexistent/vault.enc"),
         ):
             result = CliRunner().invoke(vault, ["list"])
@@ -53,10 +53,10 @@ class TestVaultCmd:
         key_file = tmp_path / ".vault_key"
 
         with (
-            mock.patch("grandpa.interface.cli.vault_cmd._VAULT_FILE", vault_file),
-            mock.patch("grandpa.interface.cli.vault_cmd._VAULT_KEY_FILE", key_file),
+            mock.patch("grandpa.frontend.cli.vault_cmd._VAULT_FILE", vault_file),
+            mock.patch("grandpa.frontend.cli.vault_cmd._VAULT_KEY_FILE", key_file),
             mock.patch(
-                "grandpa.interface.cli.vault_cmd.DEFAULT_CONFIG_DIR",
+                "grandpa.frontend.cli.vault_cmd.DEFAULT_CONFIG_DIR",
                 tmp_path,
             ),
         ):
@@ -73,7 +73,7 @@ class TestVaultCmd:
 
     def test_vault_remove_not_found(self) -> None:
         with mock.patch(
-            "grandpa.interface.cli.vault_cmd._VAULT_FILE",
+            "grandpa.frontend.cli.vault_cmd._VAULT_FILE",
             Path("/nonexistent/vault.enc"),
         ):
             result = CliRunner().invoke(vault, ["remove", "nonexistent"])

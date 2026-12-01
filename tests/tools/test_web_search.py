@@ -5,8 +5,8 @@ from __future__ import annotations
 import sys
 from unittest.mock import MagicMock, patch
 
-from grandpa.actions.tools.web_search import WebSearchTool
-from grandpa.platform.core.registry import ToolRegistry
+from grandpa.backend.tools.web_search import WebSearchTool
+from grandpa.core.registry import ToolRegistry
 
 
 class TestWebSearchTool:
@@ -294,7 +294,7 @@ class TestUrlNormalization:
 class TestUrlFetching:
     def _mock_ssrf(self, monkeypatch):
         """Stub out the SSRF check (requires Rust backend)."""
-        import grandpa.actions.tools.web_search as _ws
+        import grandpa.backend.tools.web_search as _ws
 
         monkeypatch.setattr(_ws, "check_ssrf", lambda url: None)
 
@@ -358,7 +358,7 @@ class TestUrlFetching:
 class TestExecuteWithUrl:
     def _mock_ssrf(self, monkeypatch):
         """Stub out the SSRF check (requires Rust backend)."""
-        import grandpa.actions.tools.web_search as _ws
+        import grandpa.backend.tools.web_search as _ws
 
         monkeypatch.setattr(_ws, "check_ssrf", lambda url: None)
 
@@ -397,7 +397,7 @@ class TestExecuteWithUrl:
 
     def test_execute_url_ssrf_blocked(self, monkeypatch):
         """SSRF check rejects unsafe URLs before any HTTP request."""
-        import grandpa.actions.tools.web_search as _ws
+        import grandpa.backend.tools.web_search as _ws
 
         monkeypatch.setattr(
             _ws,

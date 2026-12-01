@@ -2,17 +2,17 @@ from __future__ import annotations
 
 import pytest
 
-from grandpa.memory.knowledge.embeddings import (
+from grandpa.database.knowledge.embeddings import (
     KnowledgeEmbedder,
     deterministic_embedding,
 )
-from grandpa.memory.knowledge.engine import (
+from grandpa.database.knowledge.engine import (
     KnowledgeEngine,
     knowledge_diagnostics,
     planner_knowledge_context,
 )
-from grandpa.memory.knowledge.indexing import chunk_text, infer_tags, tokenize
-from grandpa.memory.knowledge.storage import KnowledgeStore
+from grandpa.database.knowledge.indexing import chunk_text, infer_tags, tokenize
+from grandpa.database.knowledge.storage import KnowledgeStore
 from grandpa.skills.runtime.registry.core import get_skill
 from grandpa.skills.runtime.registry.defaults import ensure_default_skills_registered
 from grandpa.skills.runtime.runtime import SkillExecutionContext
@@ -211,7 +211,7 @@ def test_planner_includes_knowledge_context(tmp_path, monkeypatch):
         content="Grandpa uses local SQLite knowledge retrieval and planner context.",
         tags=["project"],
     )
-    from grandpa.brain.planner.engine import analyze_request
+    from grandpa.ai.planner.engine import analyze_request
 
     analysis = analyze_request("what knowledge retrieval does Grandpa use?")
 

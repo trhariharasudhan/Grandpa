@@ -6,10 +6,10 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from grandpa.platform.core.events import EventBus, EventType
-from grandpa.platform.core.types import Message, Role
-from grandpa.platform.security.guardrails import GuardrailsEngine, SecurityBlockError
-from grandpa.platform.security.types import RedactionMode
+from grandpa.core.events import EventBus, EventType
+from grandpa.core.security.guardrails import GuardrailsEngine, SecurityBlockError
+from grandpa.core.security.types import RedactionMode
+from grandpa.core.types import Message, Role
 
 
 def _make_mock_engine(response_content: str = "Hello!") -> MagicMock:

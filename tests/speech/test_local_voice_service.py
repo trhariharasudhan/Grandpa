@@ -4,7 +4,7 @@ from pathlib import Path
 
 from fastapi.testclient import TestClient
 
-from grandpa.interface.voice_service.service import (
+from grandpa.frontend.voice_service.service import (
     DEFAULT_CFG_STRENGTH,
     DEFAULT_CPU_THREADS,
     DEFAULT_HOST,

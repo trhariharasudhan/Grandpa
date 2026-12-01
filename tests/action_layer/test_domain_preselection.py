@@ -23,14 +23,14 @@ from __future__ import annotations
 
 import json
 
-from grandpa.actions.action_layer.catalogue import (
+from grandpa.backend.action_layer.catalogue import (
     _SELECTION_ALIASES,
     CORE_DOMAINS,
     DOMAINS,
     candidate_domains,
     loadable_domains,
 )
-from grandpa.actions.action_layer.tool_schema import (
+from grandpa.backend.action_layer.tool_schema import (
     core_tool_definitions,
     tool_definitions_for,
 )

@@ -19,11 +19,11 @@ flowchart LR
 
 | Folder | Job |
 | --- | --- |
-| `interface/` | How you reach Grandpa: `grandpa chat` (full-screen terminal), `grandpa orb` (the ring), `grandpa app` (desktop window), voice and wake word, paired phones. |
-| `brain/` | Understanding and answering: the prompt, the planner, routing, the model runtime (Ollama). |
-| `actions/` | Doing: the action layer and everything it can drive on the PC. |
-| `memory/` | Remembering: personal memory, notes, knowledge, profile. |
-| `platform/` | Foundations: settings, security, the local API, plugins, MCP. |
+| `frontend/` | How you reach Grandpa: `grandpa chat` (full-screen terminal), `grandpa orb` (the ring), `grandpa app` (desktop window), voice and wake word, paired phones. |
+| `ai/` | Understanding and answering: the prompt, the planner, routing, the model runtime (Ollama). |
+| `backend/` | Doing: the action layer and everything it can drive on the PC. |
+| `database/` | Remembering: personal memory, notes, knowledge, profile. |
+| `core/` | Foundations: settings, security, the local API, plugins, MCP. |
 | `skills/` | Skills Grandpa can learn and run. |
 
 ## Rules the design keeps

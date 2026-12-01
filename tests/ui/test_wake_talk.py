@@ -6,11 +6,11 @@ from pathlib import Path
 
 import pytest
 
-from grandpa.interface.ui import wake_talk
-from grandpa.interface.ui.avatar_window import WindowApi
-from grandpa.interface.ui.wake_talk import WakeToTalk, strip_wake
+from grandpa.frontend.ui import wake_talk
+from grandpa.frontend.ui.avatar_window import WindowApi
+from grandpa.frontend.ui.wake_talk import WakeToTalk, strip_wake
 
-WEB = Path(__file__).resolve().parents[2] / "src" / "grandpa" / "interface" / "ui" / "avatar_web"
+WEB = Path(__file__).resolve().parents[2] / "src" / "grandpa" / "frontend" / "ui" / "avatar_web"
 
 
 class Controller:
@@ -172,8 +172,8 @@ def test_the_panel_has_no_mic_button() -> None:
 
 
 def test_after_a_question_the_answer_needs_no_second_wake() -> None:
-    from grandpa.interface.ui.avatar_controller import StateMessage
-    from grandpa.interface.ui.avatar_states import AvatarState
+    from grandpa.frontend.ui.avatar_controller import StateMessage
+    from grandpa.frontend.ui.avatar_states import AvatarState
 
     heard = iter([Transcript("close notepad"), Transcript("seri")])
 

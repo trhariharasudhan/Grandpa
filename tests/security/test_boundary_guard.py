@@ -6,7 +6,7 @@ import re
 from dataclasses import dataclass, field
 from typing import List
 
-from grandpa.platform.core.types import ToolCall
+from grandpa.core.types import ToolCall
 
 # ---------------------------------------------------------------------------
 # Lightweight mock scanners that don't depend on Rust
@@ -79,12 +79,12 @@ class TestEngineTagging:
     """Cloud engines must have is_cloud=True, local engines is_cloud=False."""
 
     def test_inference_engine_default_is_local(self) -> None:
-        from grandpa.brain.engine._stubs import InferenceEngine
+        from grandpa.ai.engine._stubs import InferenceEngine
 
         assert InferenceEngine.is_cloud is False
 
     def test_ollama_engine_is_local(self) -> None:
-        from grandpa.brain.engine.ollama import OllamaEngine
+        from grandpa.ai.engine.ollama import OllamaEngine
 
         assert OllamaEngine.is_cloud is False
 
@@ -93,23 +93,23 @@ class TestToolTagging:
     """External tools must have is_local=False, local tools is_local=True."""
 
     def test_base_tool_default_is_local(self) -> None:
-        from grandpa.actions.tools._stubs import BaseTool
+        from grandpa.backend.tools._stubs import BaseTool
 
         assert BaseTool.is_local is True
 
     def test_web_search_is_external(self) -> None:
-        from grandpa.actions.tools.web_search import WebSearchTool
+        from grandpa.backend.tools.web_search import WebSearchTool
 
         assert WebSearchTool.is_local is False
 
 
     def test_think_tool_is_local(self) -> None:
-        from grandpa.actions.tools.think import ThinkTool
+        from grandpa.backend.tools.think import ThinkTool
 
         assert ThinkTool.is_local is True
 
     def test_calculator_is_local(self) -> None:
-        from grandpa.actions.tools.calculator import CalculatorTool
+        from grandpa.backend.tools.calculator import CalculatorTool
 
         assert CalculatorTool.is_local is True
 
@@ -118,7 +118,7 @@ class TestToolExecutorBoundaryIntegration:
     """ToolExecutor should use BoundaryGuard for external tool calls."""
 
     def _make_executor(self, boundary_guard=None):
-        from grandpa.actions.tools._stubs import BaseTool, ToolExecutor, ToolSpec
+        from grandpa.backend.tools._stubs import BaseTool, ToolExecutor, ToolSpec
 
         class FakeExternalTool(BaseTool):
             tool_id = "fake_external"
@@ -136,7 +136,7 @@ class TestToolExecutorBoundaryIntegration:
                 )
 
             def execute(self, **params):
-                from grandpa.platform.core.types import ToolResult
+                from grandpa.core.types import ToolResult
 
                 return ToolResult(
                     tool_name="fake_external",

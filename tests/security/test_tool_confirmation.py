@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from typing import Any
 
-from grandpa.actions.tools._stubs import BaseTool, ToolExecutor, ToolSpec
-from grandpa.platform.core.types import ToolCall, ToolResult
+from grandpa.backend.tools._stubs import BaseTool, ToolExecutor, ToolSpec
+from grandpa.core.types import ToolCall, ToolResult
 
 # ---------------------------------------------------------------------------
 # Test tool helpers

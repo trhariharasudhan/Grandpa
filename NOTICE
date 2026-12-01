@@ -32,11 +32,11 @@ traces, sessions, and others.
 
 Files whose module docstring records a direct derivation from IPW are:
 
-    src/grandpa/platform/core/registry.py        "Adapted from IPW's src/ipw/core/registry.py"
-    src/grandpa/brain/engine/_stubs.py        "Adapted from IPW's InferenceClient"
-    src/grandpa/brain/agents/_stubs.py        "Adapted from IPW's BaseAgent"
-    src/grandpa/brain/agents/prompt_registry.py  "Adapted from IPW's prompt_registry.py"
-    src/grandpa/platform/core/events.py          "Extends IPW's EventRecorder"
+    src/grandpa/core/registry.py        "Adapted from IPW's src/ipw/core/registry.py"
+    src/grandpa/ai/engine/_stubs.py        "Adapted from IPW's InferenceClient"
+    src/grandpa/ai/agents/_stubs.py        "Adapted from IPW's BaseAgent"
+    src/grandpa/ai/agents/prompt_registry.py  "Adapted from IPW's prompt_registry.py"
+    src/grandpa/core/events.py          "Extends IPW's EventRecorder"
 
 That list records only the files carrying an explicit upstream attribution in
 their own docstring; the 223 figure above is the actual derivation scope.
@@ -70,7 +70,7 @@ FFmpeg
     are recorded in voice_runtime/README.md.
 
 three.js r169
-    src/grandpa/interface/ui/avatar_web/vendor/three/
+    src/grandpa/frontend/ui/avatar_web/vendor/three/
 
     three.module.min.js, GLTFLoader.js and BufferGeometryUtils.js from the
     three.js npm package 0.169.0, vendored so the avatar page loads nothing

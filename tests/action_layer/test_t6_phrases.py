@@ -14,13 +14,13 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from grandpa.actions.action_layer.catalogue import (
+from grandpa.backend.action_layer.catalogue import (
     _SELECTION_KEYWORDS,
     candidate_domains,
     get,
     loadable_domains,
 )
-from grandpa.actions.action_layer.loop import run
+from grandpa.backend.action_layer.loop import run
 
 
 @pytest.fixture(autouse=True)

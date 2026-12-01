@@ -8,17 +8,17 @@ from pathlib import Path
 import click.testing
 import pytest
 
-from grandpa.brain.agent.development.models import Milestone, ProjectState, Roadmap
-from grandpa.brain.agent.development.planner import EngineeringPlanner
-from grandpa.brain.agent.development.roadmap_generator import (
+from grandpa.ai.agent.development.models import Milestone, ProjectState, Roadmap
+from grandpa.ai.agent.development.planner import EngineeringPlanner
+from grandpa.ai.agent.development.roadmap_generator import (
     RoadmapGenerator,
     classify_goal,
     detect_project_type,
     validate_roadmap,
 )
-from grandpa.brain.agent.development.tracker import ProjectStateTracker
-from grandpa.brain.agent.runtime import AgentRuntime
-from grandpa.interface.cli.roadmap_cmd import roadmap_group
+from grandpa.ai.agent.development.tracker import ProjectStateTracker
+from grandpa.ai.agent.runtime import AgentRuntime
+from grandpa.frontend.cli.roadmap_cmd import roadmap_group
 
 
 @pytest.fixture
@@ -143,7 +143,7 @@ def test_cli_roadmap_commands(temp_workspace) -> None:
     runner = click.testing.CliRunner()
 
     p_path = temp_workspace / "TestProj"
-    from grandpa.interface.cli.project_cmd import project_group
+    from grandpa.frontend.cli.project_cmd import project_group
 
     runner.invoke(project_group, ["create", "TestProj", str(p_path)])
 
@@ -208,7 +208,7 @@ def test_agent_runtime_roadmap_goals(temp_workspace) -> None:
     tracker = ProjectStateTracker(str(p_path), project_name="TestProj")
     tracker.save_state(tracker.load_state())
 
-    from grandpa.brain.agent.development import MultiProjectRegistry
+    from grandpa.ai.agent.development import MultiProjectRegistry
 
     registry = MultiProjectRegistry()
     registry.register_project("TestProj", str(p_path))
@@ -227,8 +227,8 @@ def test_agent_runtime_roadmap_goals(temp_workspace) -> None:
 
 
 def test_roadmap_migration_full(temp_workspace) -> None:
-    from grandpa.brain.agent.development.models import Milestone, Task
-    from grandpa.brain.agent.development.roadmap_generator import (
+    from grandpa.ai.agent.development.models import Milestone, Task
+    from grandpa.ai.agent.development.roadmap_generator import (
         is_legacy_roadmap,
         migrate_legacy_roadmap,
     )

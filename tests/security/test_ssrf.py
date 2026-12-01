@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from grandpa.platform.security.ssrf import _check_ssrf_python, check_ssrf, is_private_ip
+from grandpa.core.security.ssrf import _check_ssrf_python, check_ssrf, is_private_ip
 
 
 class TestIsPrivateIp:

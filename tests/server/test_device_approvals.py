@@ -20,11 +20,11 @@ from click.testing import CliRunner
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from grandpa.actions.action_layer.catalogue import get
-from grandpa.interface.cli import devices_cmd
-from grandpa.interface.devices import DeviceStore, approvals
-from grandpa.platform.server.access import ApiAccess
-from grandpa.platform.server.device_routes import router as device_router
+from grandpa.backend.action_layer.catalogue import get
+from grandpa.core.server.access import ApiAccess
+from grandpa.core.server.device_routes import router as device_router
+from grandpa.frontend.cli import devices_cmd
+from grandpa.frontend.devices import DeviceStore, approvals
 
 API_KEY = "gp_sk_test_master"
 
@@ -118,7 +118,7 @@ def _ask_to_kill(monkeypatch, store):
 
 def _approve(answer: str | None, monkeypatch, request_id: int):
     monkeypatch.setattr(
-        "grandpa.interface.cli._tty.stdin_is_interactive", lambda: answer is not None
+        "grandpa.frontend.cli._tty.stdin_is_interactive", lambda: answer is not None
     )
     return CliRunner().invoke(
         devices_cmd.devices, ["approve", str(request_id)], input=answer or ""

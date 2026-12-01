@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from grandpa.platform.core.config import (
+from grandpa.core.config import (
     CONFIG_RECOVERY_FAILED_MESSAGE,
     CONFIG_RECOVERY_MESSAGE,
     consume_config_recovery_warnings,
@@ -70,7 +70,7 @@ def test_locked_invalid_config_uses_session_defaults_without_overwrite(
 
     with pytest.MonkeyPatch.context() as monkeypatch:
         monkeypatch.setattr(
-            "grandpa.platform.core.config._recover_invalid_config",
+            "grandpa.core.config._recover_invalid_config",
             lambda *_args: (_ for _ in ()).throw(PermissionError("locked")),
         )
         config = load_config(config_path)

@@ -76,9 +76,9 @@ flowchart LR
   Layer -->|safe| PC
 ```
 
-The code is organised by job: `interface/` (what you see and talk to),
-`brain/` (understanding and answering), `actions/` (doing things on the PC),
-`memory/`, `platform/` (settings, security, local API) and `skills/`.
+The code is organised by job: `frontend/` (what you see and talk to),
+`ai/` (understanding and answering), `backend/` (doing things on the PC),
+`database/`, `core/` (settings, security, local API) and `skills/`.
 More: [How Grandpa is built](docs/architecture/overview.md) and
 [Where everything is](docs/development/repo-structure.md).
 

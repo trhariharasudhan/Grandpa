@@ -1,11 +1,11 @@
 import pytest
 
-import grandpa.actions.windows_window_control as wwc
-from grandpa.actions.local import handle_local_action
-from grandpa.actions.local.parsers import resolve_fuzzy_app
-from grandpa.actions.windows_window_control import WindowInfo, _resolve_window
-from grandpa.interface.voice.assistant import VoiceCommandProcessor
-from grandpa.interface.voice.cli_session import is_prompt_echo
+import grandpa.backend.windows_window_control as wwc
+from grandpa.backend.local import handle_local_action
+from grandpa.backend.local.parsers import resolve_fuzzy_app
+from grandpa.backend.windows_window_control import WindowInfo, _resolve_window
+from grandpa.frontend.voice.assistant import VoiceCommandProcessor
+from grandpa.frontend.voice.cli_session import is_prompt_echo
 
 
 def test_voice_actions_routing():
@@ -111,7 +111,7 @@ def test_fuzzy_open_and_focus_routing():
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.actions.desktop.control.applications.ApplicationControlService.execute"
+    reason="reaches the real grandpa.backend.desktop.control.applications.ApplicationControlService.execute"
 )
 def test_voice_command_processor_confirmation_flow(monkeypatch):
     proc = VoiceCommandProcessor(model_name=None)
@@ -131,8 +131,8 @@ def test_voice_command_processor_confirmation_flow(monkeypatch):
     # Confirm (Yes)
     proc.handle_user_input("open calcumator")
     # Mock launch_app to avoid actual process launch
-    import grandpa.actions.windows_app_resolver as war
-    from grandpa.actions.windows_app_resolver import AppResolution
+    import grandpa.backend.windows_app_resolver as war
+    from grandpa.backend.windows_app_resolver import AppResolution
 
     mock_resolution = AppResolution(
         "calculator",

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import logging
 
-from grandpa.interface.cli.log_config import setup_logging
+from grandpa.frontend.cli.log_config import setup_logging
 
 
 class TestSetupLogging:

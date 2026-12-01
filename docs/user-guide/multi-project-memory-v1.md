@@ -6,7 +6,7 @@ Multi-Project Memory V1 allows Grandpa to manage, track, and switch between mult
 
 ## Architecture
 
-The multi-project management architecture consists of the following components under `src/grandpa/brain/agent/development/`:
+The multi-project management architecture consists of the following components under `src/grandpa/ai/agent/development/`:
 
 1. **Project Registry (`registry.py`)**: `MultiProjectRegistry` loads and saves global metadata (such as paths, IDs, branches, and health status) into `~/.grandpa/projects_registry.json`.
 2. **Project State isolation**: Each project stores its own tasks, milestones, checkpoints, and continuation logs inside its own directory structure under `.grandpa/development_state.json`.

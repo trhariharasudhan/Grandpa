@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from types import SimpleNamespace
 
-from grandpa.interface.cli.chat_cmd import _smaller_model_that_fits
-from grandpa.interface.cli.interactive_tui import model_menu, resolve_model_tag
+from grandpa.frontend.cli.chat_cmd import _smaller_model_that_fits
+from grandpa.frontend.cli.interactive_tui import model_menu, resolve_model_tag
 
 INSTALLED = [
     "grandpa-brain:latest",

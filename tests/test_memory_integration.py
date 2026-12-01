@@ -8,12 +8,12 @@ from pathlib import Path
 import click.testing
 import pytest
 
-from grandpa.brain.planner.executive import ExecutivePlanner
-from grandpa.interface.cli.chat_cmd import _handle_natural_memory_intent
-from grandpa.interface.cli.memory_cmd import memory
-from grandpa.interface.voice.operator import parse_voice_operator_command
-from grandpa.memory.core.intent import MemoryIntent, MemoryIntentRouter
-from grandpa.memory.core.service import MemoryService
+from grandpa.ai.planner.executive import ExecutivePlanner
+from grandpa.database.core.intent import MemoryIntent, MemoryIntentRouter
+from grandpa.database.core.service import MemoryService
+from grandpa.frontend.cli.chat_cmd import _handle_natural_memory_intent
+from grandpa.frontend.cli.memory_cmd import memory
+from grandpa.frontend.voice.operator import parse_voice_operator_command
 
 
 @pytest.fixture(autouse=True)
@@ -409,7 +409,7 @@ def test_voice_operator_loop_integration(
     def mock_output(msg: str) -> None:
         outputs.append(msg)
 
-    from grandpa.interface.voice.operator import run_voice_operator_loop
+    from grandpa.frontend.voice.operator import run_voice_operator_loop
 
     # Run loop.
     #
@@ -443,13 +443,13 @@ def test_voice_operator_loop_integration(
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.memory.memory_context.execute_memory_action"
+    reason="reaches the real grandpa.database.memory_context.execute_memory_action"
 )
 def test_remember_that_fact_round_trips_through_one_store(
     setup_temp_memory_integration: MemoryService, tmp_path: Path
 ) -> None:
     """Chat saved "remember that ..." to memory.db but recalled from personal_memory.db."""
-    from grandpa.memory.memory_context import MemoryStore, handle_memory_command
+    from grandpa.database.memory_context import MemoryStore, handle_memory_command
 
     phrase = "remember that my favorite color is teal"
 

@@ -7,8 +7,8 @@ from __future__ import annotations
 
 import pytest
 
-from grandpa.platform.core.claims import HONEST, claims_an_action, honest_reply
-from grandpa.platform.core.consent import read_consent
+from grandpa.core.claims import HONEST, claims_an_action, honest_reply
+from grandpa.core.consent import read_consent
 
 
 @pytest.mark.parametrize(
@@ -81,8 +81,8 @@ def test_ordinary_answers_pass(reply: str) -> None:
 
 def test_a_waiting_plan_never_traps_the_conversation(monkeypatch) -> None:
     """Lines 120-129 of the test: every new question got "Continue?" again."""
-    from grandpa.brain.planner import routing
-    from grandpa.brain.planner.models import PlanStatus
+    from grandpa.ai.planner import routing
+    from grandpa.ai.planner.models import PlanStatus
 
     class Waiting:
         status = PlanStatus.WAITING_FOR_CONFIRMATION
@@ -114,7 +114,7 @@ def test_a_waiting_plan_never_traps_the_conversation(monkeypatch) -> None:
 
 
 def test_the_model_underneath_is_not_named_unless_asked() -> None:
-    from grandpa.brain.prompt.identity import scrub_model_names
+    from grandpa.ai.prompt.identity import scrub_model_names
 
     leaked = "I'm Grandpa. My friend is not named. It's an internal model family called Qwen2.5."
     assert "Qwen" not in scrub_model_names(leaked, "Tell me about your friend, Grandpa.")
@@ -125,7 +125,7 @@ def test_the_model_underneath_is_not_named_unless_asked() -> None:
 def test_reminder_times_are_local_and_spoken() -> None:
     from datetime import UTC, datetime, timedelta
 
-    from grandpa.actions.reminders import friendly_time
+    from grandpa.backend.reminders import friendly_time
 
     now = datetime(2026, 11, 25, 16, 46, tzinfo=UTC)
     soon = friendly_time(now + timedelta(minutes=2), now=now)
@@ -134,8 +134,8 @@ def test_reminder_times_are_local_and_spoken() -> None:
 
 
 def test_a_search_is_answered_in_a_sentence_with_its_sources_kept() -> None:
-    from grandpa.actions.action_layer.model import ActionResult
-    from grandpa.interface.cli.chat_cmd import _answer_from_search
+    from grandpa.backend.action_layer.model import ActionResult
+    from grandpa.frontend.cli.chat_cmd import _answer_from_search
 
     raw = ActionResult(
         success=True,
@@ -159,7 +159,7 @@ def test_a_search_is_answered_in_a_sentence_with_its_sources_kept() -> None:
 
 
 def test_long_answers_are_spoken_to_a_full_stop_without_sources() -> None:
-    from grandpa.interface.voice.text_to_speech import (
+    from grandpa.frontend.voice.text_to_speech import (
         MORE_ON_SCREEN,
         clean_text_for_speech,
     )

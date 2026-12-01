@@ -4,8 +4,8 @@ from pathlib import Path
 
 import pytest
 
-from grandpa.brain.planner.engine import analyze_request
-from grandpa.memory.core.intelligence import (
+from grandpa.ai.planner.engine import analyze_request
+from grandpa.database.core.intelligence import (
     build_relationship_graph,
     calculate_memory_relevance,
     cluster_memory_topics,
@@ -14,7 +14,7 @@ from grandpa.memory.core.intelligence import (
     score_memory_importance,
     summarize_memory_profile,
 )
-from grandpa.memory.memory_context import MemoryStore, handle_memory_command
+from grandpa.database.memory_context import MemoryStore, handle_memory_command
 from grandpa.skills.runtime.registry import (
     clear_skills,
     ensure_default_skills_registered,
@@ -77,7 +77,7 @@ def test_ranked_context_and_profile(tmp_path: Path) -> None:
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.memory.memory_context.execute_memory_action"
+    reason="reaches the real grandpa.database.memory_context.execute_memory_action"
 )
 def test_memory_commands_use_intelligence(tmp_path: Path) -> None:
     store = _store(tmp_path)
@@ -101,7 +101,7 @@ def test_planner_uses_memory_intelligence(tmp_path: Path, monkeypatch) -> None:
         )
 
     monkeypatch.setattr(
-        "grandpa.memory.core.intelligence.ranked_memory_context", fake_ranked
+        "grandpa.database.core.intelligence.ranked_memory_context", fake_ranked
     )
 
     analysis = analyze_request("research Python tutorials and summarize them")
@@ -112,7 +112,7 @@ def test_planner_uses_memory_intelligence(tmp_path: Path, monkeypatch) -> None:
 
 def test_memory_skills(tmp_path: Path, monkeypatch) -> None:
     store = _store(tmp_path)
-    monkeypatch.setattr("grandpa.memory.memory_context.MemoryStore", lambda: store)
+    monkeypatch.setattr("grandpa.database.memory_context.MemoryStore", lambda: store)
     clear_skills()
     ensure_default_skills_registered()
 

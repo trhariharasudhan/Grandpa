@@ -12,19 +12,19 @@ own product; the goal is that every file is Grandpa's own code.
 
 | Folder | Job |
 | --- | --- |
-| `interface/` | Everything the user touches: `cli/`, `tui/` (full-screen terminal), `app/` (desktop app), `ui/` (orb), `voice/`, `speech/`, `commands/` (`grandpa do`), `devices/` (phone) |
-| `brain/` | Thinking: chat engine helpers, `planner/`, `prompt/`, `router/`, `runtime/` + `engine/` (models via Ollama), `intelligence/`, `agents/` |
-| `actions/` | Doing things on the PC: `action_layer/` (catalogue, risk, executor), `desktop/`, `browser/`, `files/`, `downloads/`, `reminders.py`, `gmail/`, `calendar/`, `tools/`, `workflow/` |
-| `memory/` | Remembering: `core/` (memory service), `knowledge/`, `notes/`, `profile.py`, `connectors/` |
-| `platform/` | Foundations: `core/` (config, types, registry), `security/`, `server/` (API), `mcp/`, `plugins/`, `diagnostics/` |
-| `skills/` | Grandpa's skills: `runtime/` (loader, manager), `skill_builder/` |
+| `frontend/` | Everything the user touches: `cli/`, `tui/` (full-screen terminal), `app/` (desktop app), `ui/` (orb), `voice/`, `speech/`, `commands/` (`grandpa do`), `devices/` (phone) |
+| `ai/` | Thinking: chat engine helpers, `planner/`, `prompt/`, `router/`, `runtime/` + `engine/` (models via Ollama), `intelligence/`, `agents/` |
+| `backend/` | Doing things on the PC: `action_layer/` (catalogue, risk, executor), `desktop/`, `browser/`, `files/`, `downloads/`, `reminders.py`, `gmail/`, `calendar/`, `tools/`, `workflow/` |
+| `database/` | Remembering: `core/` (memory store), `knowledge/`, `notes/`, `profile.py` |
+| `core/` | Foundations: `config.py`, `types.py`, `registry.py`, `security/`, `server/` (API), `mcp/`, `plugins/`, `diagnostics/` |
+| `skills/` | Grandpa's skills: `guides.py` + `library/` (SKILL.md guides), `runtime/` (action skills), `skill_builder/` |
 
 New code goes in the folder whose job it does. A file that does two jobs is
 split. Never add a new top-level module under `src/grandpa/`.
 
 ## Rules that do not bend
 
-- Anything that changes the PC goes through `actions/action_layer`
+- Anything that changes the PC goes through `backend/action_layer`
   (catalogue entry with a risk level). Destructive or high-risk actions ask a
   plain yes/no; nothing reports "done" unless it ran.
 - No secrets in code, config, logs or commits. API keys live in Windows user

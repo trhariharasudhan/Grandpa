@@ -43,7 +43,7 @@ def _registered(name: str):
 
 def test_every_row_names_a_registered_skill_that_needs_no_approval() -> None:
     """The table is the whole of the router's vocabulary, so it is the check."""
-    from grandpa.brain.router.skill_router import route_table
+    from grandpa.ai.router.skill_router import route_table
 
     offenders = []
     for phrase, row in route_table().items():
@@ -63,7 +63,7 @@ def test_every_row_names_a_registered_skill_that_needs_no_approval() -> None:
 
 def test_a_route_reports_the_registrys_risk_not_its_own() -> None:
     """``desktop.operator_plan`` is MEDIUM; the route used to call it LOW."""
-    from grandpa.brain.router.skill_router import match_skill_route
+    from grandpa.ai.router.skill_router import match_skill_route
 
     route = match_skill_route("summarize current desktop state")
 
@@ -75,7 +75,7 @@ def test_a_route_reports_the_registrys_risk_not_its_own() -> None:
 
 
 def test_the_low_rows_are_still_low() -> None:
-    from grandpa.brain.router.skill_router import match_skill_route
+    from grandpa.ai.router.skill_router import match_skill_route
 
     route = match_skill_route("desktop summary")
 
@@ -87,7 +87,7 @@ def test_a_row_for_a_skill_that_needs_approval_is_refused_not_run(
     monkeypatch,
 ) -> None:
     """The table is code, so the guard is a check, not a promise about the table."""
-    import grandpa.brain.router.skill_router as skill_router
+    import grandpa.ai.router.skill_router as skill_router
 
     monkeypatch.setitem(
         skill_router._ROUTE_TABLE,
@@ -109,8 +109,8 @@ def test_the_router_reaches_only_reads() -> None:
     summary and clipboard history. If a phrase ever reaches an actuator, this
     names it.
     """
-    from grandpa.brain.router.intent_router import route_local_intent
-    from grandpa.brain.router.skill_router import route_table
+    from grandpa.ai.router.intent_router import route_local_intent
+    from grandpa.ai.router.skill_router import route_table
 
     reached: dict[str, str] = {}
     for phrase in route_table():
@@ -120,7 +120,7 @@ def test_the_router_reaches_only_reads() -> None:
             reached[phrase] = str(exc).split(" was called")[0]
 
     assert set(reached.values()) == {
-        "grandpa.actions.browser_control.execute_browser_action",
-        "grandpa.actions.desktop.control.clipboard.ClipboardControlService.execute",
-        "grandpa.actions.desktop.control.diagnostics.DesktopDiagnosticsService.execute",
+        "grandpa.backend.browser_control.execute_browser_action",
+        "grandpa.backend.desktop.control.clipboard.ClipboardControlService.execute",
+        "grandpa.backend.desktop.control.diagnostics.DesktopDiagnosticsService.execute",
     }, f"the router now reaches: {sorted(set(reached.values()))}"

@@ -14,7 +14,7 @@ Three things could break that, so three things are asserted:
    synthetic input at all;
 2. the bridge reaches no catalogued automation action except through the voice
    responder, so the gates are the ones already tested;
-3. nothing in ``grandpa.interface.ui`` imports an actuation primitive directly.
+3. nothing in ``grandpa.frontend.ui`` imports an actuation primitive directly.
 
 The action set is read from the catalogue, in the shape
 tests/security/test_no_staged_input.py uses, so an action added later is covered
@@ -28,14 +28,14 @@ import pkgutil
 
 import pytest
 
-from grandpa.actions.action_layer.catalogue import (
+from grandpa.backend.action_layer.catalogue import (
     AUTOMATION_IMPLEMENTATION,
     DOMAINS,
     get,
 )
-from grandpa.actions.desktop import focus_witness
-from grandpa.interface.ui import bridge as bridge_module
-from grandpa.interface.ui.bridge import InProcessBridge
+from grandpa.backend.desktop import focus_witness
+from grandpa.frontend.ui import bridge as bridge_module
+from grandpa.frontend.ui.bridge import InProcessBridge
 
 pytestmark = pytest.mark.core
 
@@ -70,11 +70,11 @@ def _input_actions() -> list[str]:
 
 
 def _ui_modules() -> list[str]:
-    import grandpa.interface.ui
+    import grandpa.frontend.ui
 
     return [
-        f"grandpa.interface.ui.{info.name}"
-        for info in pkgutil.iter_modules(grandpa.interface.ui.__path__)
+        f"grandpa.frontend.ui.{info.name}"
+        for info in pkgutil.iter_modules(grandpa.frontend.ui.__path__)
     ]
 
 
@@ -171,7 +171,7 @@ def test_the_default_responder_is_the_voice_one() -> None:
 
 def test_the_bridge_surface_is_exactly_two_methods() -> None:
     """A wider surface is a wider thing to audit."""
-    from grandpa.interface.ui.bridge import GrandpaBridge
+    from grandpa.frontend.ui.bridge import GrandpaBridge
 
     methods = {
         name
@@ -223,7 +223,7 @@ def test_the_ui_reads_the_keyboard_but_never_writes_it() -> None:
     worth pinning -- a probe that synthesised input would be an actuation path
     with no gate in front of it.
     """
-    from grandpa.interface.voice.push_to_talk import WindowsKeyProbe
+    from grandpa.frontend.voice.push_to_talk import WindowsKeyProbe
 
     source = inspect.getsource(WindowsKeyProbe)
 

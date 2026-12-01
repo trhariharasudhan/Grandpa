@@ -5,7 +5,7 @@
 ``ctx.log``         write a line to Grandpa's log
 """
 
-from grandpa.platform.plugins import ActionResult
+from grandpa.core.plugins import ActionResult
 
 
 def greet(ctx, name):

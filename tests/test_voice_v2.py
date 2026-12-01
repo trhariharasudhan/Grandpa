@@ -4,9 +4,14 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-import grandpa.actions.local.router as local_actions
-import grandpa.interface.voice.speech_output as speech_output
-from grandpa.interface.voice import (
+import grandpa.backend.local.router as local_actions
+import grandpa.frontend.voice.speech_output as speech_output
+from grandpa.database.core.context import ConversationContextBuilder
+from grandpa.database.core.conversation import (
+    MAX_CONVERSATION_MESSAGES,
+    ConversationSession,
+)
+from grandpa.frontend.voice import (
     SpeechInputEngine,
     SpeechOutputEngine,
     VoiceRecognitionError,
@@ -14,17 +19,12 @@ from grandpa.interface.voice import (
     WakeWordConfig,
     WakeWordDetector,
 )
-from grandpa.interface.voice.conversation_mode import ConversationModeSession
-from grandpa.interface.voice.history import (
+from grandpa.frontend.voice.conversation_mode import ConversationModeSession
+from grandpa.frontend.voice.history import (
     VOICE_HISTORY_LIMIT,
 )
-from grandpa.interface.voice.loop import VoiceLoopSession
-from grandpa.interface.voice.wake_word import DEFAULT_WAKE_PHRASE, WakeWordSession
-from grandpa.memory.core.context import ConversationContextBuilder
-from grandpa.memory.core.conversation import (
-    MAX_CONVERSATION_MESSAGES,
-    ConversationSession,
-)
+from grandpa.frontend.voice.loop import VoiceLoopSession
+from grandpa.frontend.voice.wake_word import DEFAULT_WAKE_PHRASE, WakeWordSession
 
 pytestmark = [pytest.mark.core]
 
@@ -188,7 +188,7 @@ def test_voice_speak_falls_back_to_print_only_when_tts_missing(monkeypatch):
 def test_voice_runtime_speak_mocked_success():
     class ReadyOutput:
         def speak(self, text, **_kwargs):
-            from grandpa.interface.voice import SpeechOutputResult
+            from grandpa.frontend.voice import SpeechOutputResult
 
             return SpeechOutputResult("completed", "mock_tts", "spoken", text)
 
@@ -262,7 +262,7 @@ def test_voice_command_routes_desktop_action_to_confirmation(voice_client, tmp_p
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.actions.desktop.control.windows.WindowControlService.execute"
+    reason="reaches the real grandpa.backend.desktop.control.windows.WindowControlService.execute"
 )
 def test_voice_command_refuses_synthetic_input(voice_client, monkeypatch):
     """Keys and mouse need someone who can be asked; the voice API is not."""
@@ -293,13 +293,13 @@ def test_voice_command_confirmed_desktop_action_executes_with_mocked_automation(
     # Mirrors the real signature: execute_parsed_action forwards the caller's
     # confirm callback down to execute_automation_spec.
     def fake_execute_automation(spec: str, *, confirm_callback=None):
-        from grandpa.actions.desktop.control.automation import AutomationResult
+        from grandpa.backend.desktop.control.automation import AutomationResult
 
         calls.append(spec)
         return AutomationResult("handled", spec, "Typed hello.", "Typed hello.")
 
     monkeypatch.setattr(
-        "grandpa.actions.local.execute.execute_automation_spec",
+        "grandpa.backend.local.execute.execute_automation_spec",
         fake_execute_automation,
     )
 
@@ -317,7 +317,7 @@ def test_voice_command_confirmed_desktop_action_executes_with_mocked_automation(
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.actions.pc_control._execute_open_folder"
+    reason="reaches the real grandpa.backend.pc_control._execute_open_folder"
 )
 def test_voice_confirm_token_executes_the_action(monkeypatch, voice_client, tmp_path):
     monkeypatch.setattr(local_actions.sys, "platform", "win32")
@@ -340,7 +340,7 @@ def test_voice_confirm_token_executes_the_action(monkeypatch, voice_client, tmp_
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.actions.pc_control._execute_open_folder"
+    reason="reaches the real grandpa.backend.pc_control._execute_open_folder"
 )
 def test_voice_confirm_token_cannot_be_reused(monkeypatch, voice_client, tmp_path):
     monkeypatch.setattr(local_actions.sys, "platform", "win32")
@@ -383,7 +383,7 @@ def test_voice_command_blocked_command_returns_blocked(voice_client):
 
 def test_voice_command_reminder_creates_reminder(monkeypatch, voice_client):
     monkeypatch.setattr(
-        "grandpa.actions.reminder_parser.default_reminder_timezone",
+        "grandpa.backend.reminder_parser.default_reminder_timezone",
         lambda: UTC,
     )
 
@@ -955,7 +955,7 @@ def test_voice_command_updates_active_conversation_mode(voice_client):
 
 
 def test_voice_command_does_not_update_expired_conversation_mode(voice_client):
-    from grandpa.interface.voice.conversation_mode import ConversationModeSession
+    from grandpa.frontend.voice.conversation_mode import ConversationModeSession
 
     expired = ConversationModeSession(timeout_seconds=1)
     expired.start()

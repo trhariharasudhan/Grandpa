@@ -1,4 +1,4 @@
-from grandpa.brain.prompt.identity import FRIENDLY_HELLO, drop_help_desk_filler
+from grandpa.ai.prompt.identity import FRIENDLY_HELLO, drop_help_desk_filler
 
 
 def test_greeting_plus_filler_becomes_a_friendly_hello():

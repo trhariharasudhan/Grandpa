@@ -23,7 +23,7 @@ from __future__ import annotations
 import pytest
 from tests.witness_support import NOTEPAD, make_witness
 
-from grandpa.actions.desktop import focus_witness
+from grandpa.backend.desktop import focus_witness
 
 pytestmark = pytest.mark.core
 
@@ -154,7 +154,7 @@ def test_a_moved_window_does_not_refuse_a_keystroke() -> None:
 
 def test_the_coordinate_actions_are_the_ones_that_carry_coordinates() -> None:
     """Stated against the catalogue's own parameter schemas, not a hand-kept list."""
-    from grandpa.actions.action_layer.catalogue import get
+    from grandpa.backend.action_layer.catalogue import get
 
     for action in focus_witness.GEOMETRY_ACTIONS:
         properties = (get(action).parameters or {}).get("properties") or {}
@@ -280,7 +280,7 @@ def test_a_keystroke_has_no_points_to_check(monkeypatch) -> None:
 
 def test_the_point_parameters_match_the_catalogue_schemas() -> None:
     """Every named coordinate really is a parameter of that action."""
-    from grandpa.actions.action_layer.catalogue import get
+    from grandpa.backend.action_layer.catalogue import get
 
     for action, pairs in focus_witness.POINT_PARAMETERS.items():
         properties = (get(action).parameters or {}).get("properties") or {}

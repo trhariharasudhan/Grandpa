@@ -76,7 +76,7 @@ PYWIN32_ACTUATORS = {
 
 # Grandpa's own window actuators: focus, close, dialog buttons, UIA invoke.
 GRANDPA_ACTUATORS = {
-    "grandpa.actions.windows_window_control": (
+    "grandpa.backend.windows_window_control": (
         "_apply_action",
         "_request_notepad_document_close",
         "invoke_dialog_choice",
@@ -84,7 +84,7 @@ GRANDPA_ACTUATORS = {
         "_invoke_uia_labeled_control",
         "invoke_uia_controls_by_id",
     ),
-    "grandpa.actions.automation.windows": (
+    "grandpa.backend.automation.windows": (
         "focus_window_handle",
         "close_window_identity",
         "invoke_window_control_sequence",
@@ -112,8 +112,8 @@ class InputRecorder:
 
 
 def _fake_windows():
-    from grandpa.actions.automation.windows import WindowIdentity
-    from grandpa.actions.windows_window_control import WindowInfo
+    from grandpa.backend.automation.windows import WindowIdentity
+    from grandpa.backend.windows_window_control import WindowInfo
 
     identity = WindowIdentity(
         handle=0x5EC,
@@ -206,7 +206,7 @@ def install(monkeypatch) -> InputRecorder:
         swapped.append((win32api, "ShellExecute"))
     except ImportError:
         pass
-    import grandpa.actions.windows_app_resolver as resolver
+    import grandpa.backend.windows_app_resolver as resolver
 
     monkeypatch.setattr(resolver, "launch_app", _refuse_launch("launch_app"))
     swapped.append((resolver, "launch_app"))
@@ -215,14 +215,14 @@ def install(monkeypatch) -> InputRecorder:
     # locking the screen, sleep, shutdown, emptying the Recycle Bin. A probe in
     # this session set the real master volume to 30% and locked a real screen,
     # because the recorder covered only keys, mouse and launches.
-    import grandpa.actions.desktop.control.power as power
+    import grandpa.backend.desktop.control.power as power
 
     def _recorded_response(label: str):
         """Record, and answer in the shape pc_control expects back."""
         record = rec.recorder(label)
 
         def perform(*args: Any, **kwargs: Any) -> Any:
-            from grandpa.actions.pc_control import LocalActionResponse
+            from grandpa.backend.pc_control import LocalActionResponse
 
             record(*args, **kwargs)
             return LocalActionResponse(
@@ -260,8 +260,8 @@ def install(monkeypatch) -> InputRecorder:
             pass
 
     # The reads that decide whether there is anything to act on: one Notepad.
-    import grandpa.actions.automation.windows as targets
-    import grandpa.actions.windows_window_control as wc
+    import grandpa.backend.automation.windows as targets
+    import grandpa.backend.windows_window_control as wc
 
     identity, info = _fake_windows()
     monkeypatch.setattr(targets, "resolve_window", lambda _target: identity)
@@ -277,7 +277,7 @@ def install(monkeypatch) -> InputRecorder:
     # Its page comes from this payload; the real browser is never read.
     import json
 
-    import grandpa.actions.browser_control as browser_control
+    import grandpa.backend.browser_control as browser_control
 
     monkeypatch.setenv(
         "GRANDPA_BROWSER_CONTEXT_JSON",

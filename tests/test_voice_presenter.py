@@ -4,8 +4,8 @@ from unittest.mock import MagicMock
 
 from rich.console import Console
 
-from grandpa.interface.cli.theme import render_chat_home, render_logo_borderless
-from grandpa.interface.voice.presenter import VoicePresenter
+from grandpa.frontend.cli.theme import render_chat_home, render_logo_borderless
+from grandpa.frontend.voice.presenter import VoicePresenter
 
 
 def test_voice_presenter_plain_fallbacks():
@@ -182,7 +182,7 @@ def test_chat_logo_borderless_rendering():
 
 def test_voice_session_interaction_flows(monkeypatch):
     # Mock is_interactive_terminal to return True
-    monkeypatch.setattr("grandpa.interface.voice.presenter.is_interactive_terminal", lambda: True)
+    monkeypatch.setattr("grandpa.frontend.voice.presenter.is_interactive_terminal", lambda: True)
 
     buffer = StringIO()
     console = Console(file=buffer, color_system="truecolor", force_terminal=True)

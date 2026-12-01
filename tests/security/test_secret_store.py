@@ -12,8 +12,8 @@ import pytest
 from click.testing import CliRunner
 from rich.console import Console
 
-from grandpa.platform.security import secret_store as ss
-from grandpa.platform.security.secret_store import (
+from grandpa.core.security import secret_store as ss
+from grandpa.core.security.secret_store import (
     DpapiFileBackend,
     KeyringBackend,
     PlainFileBackend,
@@ -218,7 +218,7 @@ def test_stored_token_keeps_file_when_store_is_plain(tmp_path: Path) -> None:
 def test_gmail_token_moves_into_store(
     fake_store: MemoryBackend, tmp_path: Path
 ) -> None:
-    from grandpa.actions.gmail.auth import GmailAuthManager
+    from grandpa.backend.gmail.auth import GmailAuthManager
 
     secret_file = tmp_path / "client.json"
     secret_file.write_text("{}", encoding="utf-8")
@@ -239,7 +239,7 @@ def test_gmail_token_moves_into_store(
 def test_calendar_token_moves_into_store(
     fake_store: MemoryBackend, tmp_path: Path
 ) -> None:
-    from grandpa.actions.calendar.auth import CalendarAuthManager
+    from grandpa.backend.calendar.auth import CalendarAuthManager
 
     secret_file = tmp_path / "client.json"
     secret_file.write_text("{}", encoding="utf-8")
@@ -263,7 +263,7 @@ def _config_with_key(key: str):
 def test_api_key_moves_out_of_config_toml(
     fake_store: MemoryBackend, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from grandpa.interface.cli import serve
+    from grandpa.frontend.cli import serve
 
     config_toml = tmp_path / "config.toml"
     config_toml.write_text(f'[server.auth]\napi_key = "{SECRET}"\n', encoding="utf-8")
@@ -285,7 +285,7 @@ def test_api_key_moves_out_of_config_toml(
 def test_env_api_key_wins(
     fake_store: MemoryBackend, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from grandpa.interface.cli import serve
+    from grandpa.frontend.cli import serve
 
     fake_store.data["server.api_key"] = "stored"
     monkeypatch.setenv("GRANDPA_API_KEY", "from-env")
@@ -297,7 +297,7 @@ def test_env_api_key_wins(
 def test_api_key_stays_in_config_without_encryption(
     plain_store: PlainFileBackend, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from grandpa.interface.cli import serve
+    from grandpa.frontend.cli import serve
 
     config_toml = tmp_path / "config.toml"
     config_toml.write_text('[server.auth]\napi_key = "abc"\n', encoding="utf-8")
@@ -311,7 +311,7 @@ def test_api_key_stays_in_config_without_encryption(
 def test_generated_api_key_goes_to_store_not_config(
     fake_store: MemoryBackend, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from grandpa.interface.cli import serve
+    from grandpa.frontend.cli import serve
 
     config_toml = tmp_path / "config.toml"
     monkeypatch.setattr(serve, "_config_path", lambda: config_toml)
@@ -324,7 +324,7 @@ def test_generated_api_key_goes_to_store_not_config(
 
 
 def test_vault_cli_round_trip_and_list_hides_values(fake_store: MemoryBackend) -> None:
-    from grandpa.interface.cli.vault_cmd import vault
+    from grandpa.frontend.cli.vault_cmd import vault
 
     runner = CliRunner()
     assert runner.invoke(vault, ["set", "MY_API_KEY", SECRET]).exit_code == 0
@@ -340,7 +340,7 @@ def test_old_fernet_vault_is_migrated(
     fake_store: MemoryBackend, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     fernet = pytest.importorskip("cryptography.fernet")
-    from grandpa.interface.cli import vault_cmd
+    from grandpa.frontend.cli import vault_cmd
 
     key = fernet.Fernet.generate_key()
     vault_file, key_file = tmp_path / "vault.enc", tmp_path / ".vault_key"
@@ -359,7 +359,7 @@ def test_old_fernet_vault_is_migrated(
 def test_doctor_line(
     monkeypatch: pytest.MonkeyPatch, fake_store: MemoryBackend
 ) -> None:
-    from grandpa.interface.cli import doctor_cmd, vault_cmd
+    from grandpa.frontend.cli import doctor_cmd, vault_cmd
 
     monkeypatch.setattr(vault_cmd, "plaintext_leftovers", lambda: [])
     result = doctor_cmd._check_credentials_at_rest()
@@ -373,7 +373,7 @@ def test_doctor_line(
 
 
 def test_doctor_line_plain(monkeypatch: pytest.MonkeyPatch, plain_store) -> None:
-    from grandpa.interface.cli import doctor_cmd
+    from grandpa.frontend.cli import doctor_cmd
 
     result = doctor_cmd._check_credentials_at_rest()
     assert result.status == "warn" and "NOT encrypted" in result.message

@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import pytest
 
-from grandpa.actions.tools.code_interpreter import CodeInterpreterTool
-from grandpa.platform.core.registry import ToolRegistry
+from grandpa.backend.tools.code_interpreter import CodeInterpreterTool
+from grandpa.core.registry import ToolRegistry
 
 
 class TestCodeInterpreterTool:

@@ -14,10 +14,10 @@ from unittest.mock import MagicMock, patch
 import pytest
 from click.testing import CliRunner
 
-from grandpa.brain.intelligence.odin_registry import SetupPlan, SetupStep
-from grandpa.interface.cli import cli, setup_cmd
-from grandpa.interface.cli._first_run import needs_first_run
-from grandpa.interface.cli.doctor_cmd import (
+from grandpa.ai.intelligence.odin_registry import SetupPlan, SetupStep
+from grandpa.frontend.cli import cli, setup_cmd
+from grandpa.frontend.cli._first_run import needs_first_run
+from grandpa.frontend.cli.doctor_cmd import (
     CheckResult,
     DoctorSection,
     _with_prefix,
@@ -103,14 +103,14 @@ def test_with_prefix_leaves_prose_alone() -> None:
 
 
 def test_security_profile_fix_is_a_real_config_key() -> None:
-    from grandpa.platform.core.config import validate_config_key
+    from grandpa.core.config import validate_config_key
 
     validate_config_key("security.profile")
 
 
 def _doctor_with(checks):
     sections = [DoctorSection("Core Runtime", checks)]
-    with patch("grandpa.interface.cli.doctor_cmd._build_doctor_dashboard", return_value=sections):
+    with patch("grandpa.frontend.cli.doctor_cmd._build_doctor_dashboard", return_value=sections):
         return CliRunner().invoke(cli, ["doctor"], env={"COLUMNS": "200"})
 
 
@@ -190,20 +190,20 @@ def wizard(monkeypatch, tmp_path):
 
     monkeypatch.setattr(setup_cmd, "_ollama", lambda: (MagicMock(), state["tags"]))
     monkeypatch.setattr(
-        "grandpa.brain.intelligence.odin_registry.plan_setup", lambda tags: state["plan"]
+        "grandpa.ai.intelligence.odin_registry.plan_setup", lambda tags: state["plan"]
     )
-    monkeypatch.setattr("grandpa.brain.intelligence.odin_registry.run_setup", fake_run_setup)
+    monkeypatch.setattr("grandpa.ai.intelligence.odin_registry.run_setup", fake_run_setup)
     piper, tamil = _Piper(), _Tamil()
     monkeypatch.setattr(
-        "grandpa.interface.speech.piper_tts.piper_installed", piper.piper_installed
+        "grandpa.frontend.speech.piper_tts.piper_installed", piper.piper_installed
     )
-    monkeypatch.setattr("grandpa.interface.speech.piper_tts.voice_path", piper.voice_path)
-    monkeypatch.setattr("grandpa.interface.speech.piper_tts.download_voice", piper.download_voice)
+    monkeypatch.setattr("grandpa.frontend.speech.piper_tts.voice_path", piper.voice_path)
+    monkeypatch.setattr("grandpa.frontend.speech.piper_tts.download_voice", piper.download_voice)
     monkeypatch.setattr(
-        "grandpa.interface.speech.tamil_tts.sherpa_installed", tamil.sherpa_installed
+        "grandpa.frontend.speech.tamil_tts.sherpa_installed", tamil.sherpa_installed
     )
-    monkeypatch.setattr("grandpa.interface.speech.tamil_tts.model_ready", tamil.model_ready)
-    monkeypatch.setattr("grandpa.interface.speech.tamil_tts.download", tamil.download)
+    monkeypatch.setattr("grandpa.frontend.speech.tamil_tts.model_ready", tamil.model_ready)
+    monkeypatch.setattr("grandpa.frontend.speech.tamil_tts.download", tamil.download)
     state.update(piper=piper, tamil=tamil)
     return state
 
@@ -256,13 +256,13 @@ def test_wizard_without_ollama_fails_with_the_fix(wizard, monkeypatch) -> None:
     result = _run("--yes", "--skip-voice")
     assert result.exit_code == 1
     assert "Ollama is not reachable" in result.output
-    from grandpa.platform.platform_hints import ollama_installer
+    from grandpa.core.platform_hints import ollama_installer
 
     assert ollama_installer() in result.output
 
 
 def test_the_ollama_hint_matches_the_system() -> None:
-    from grandpa.platform.platform_hints import install_ollama_hint
+    from grandpa.core.platform_hints import install_ollama_hint
 
     assert "download/windows" in install_ollama_hint("win32")
     assert "download/mac" in install_ollama_hint("darwin")
@@ -285,7 +285,7 @@ def test_wizard_writes_a_config_when_there_is_none(
     monkeypatch.setattr(setup_cmd, "DEFAULT_CONFIG_PATH", missing)
     calls = []
 
-    import grandpa.interface.cli.init_cmd as init_cmd
+    import grandpa.frontend.cli.init_cmd as init_cmd
 
     def fake_init(**kwargs):
         calls.append(kwargs)

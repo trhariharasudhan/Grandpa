@@ -8,11 +8,11 @@ from pathlib import Path
 import click.testing
 import pytest
 
-from grandpa.brain.agent.development import MultiProjectRegistry, ProjectStateTracker
-from grandpa.brain.agent.development.engine import ContinuationEngine
-from grandpa.brain.agent.runtime import AgentRuntime
-from grandpa.interface.cli.project_cmd import project_group
-from grandpa.memory.core.service import MemoryService
+from grandpa.ai.agent.development import MultiProjectRegistry, ProjectStateTracker
+from grandpa.ai.agent.development.engine import ContinuationEngine
+from grandpa.ai.agent.runtime import AgentRuntime
+from grandpa.database.core.service import MemoryService
+from grandpa.frontend.cli.project_cmd import project_group
 
 
 @pytest.fixture

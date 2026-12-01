@@ -34,7 +34,7 @@ def _private_goal_store(monkeypatch, tmp_path) -> None:
 
 
 def _goal(request_text: str):
-    from grandpa.brain.agents.goal_mode import create_goal
+    from grandpa.ai.agents.goal_mode import create_goal
 
     return create_goal(request_text, execute=True)
 
@@ -69,7 +69,7 @@ def test_a_goal_naming_a_power_skill_does_not_reach_power() -> None:
 
 def test_every_planned_step_runs_as_a_dry_run() -> None:
     """The property the two tests above depend on, stated directly."""
-    import grandpa.brain.agents.goal_mode as goal_mode
+    import grandpa.ai.agents.goal_mode as goal_mode
 
     seen: list[bool] = []
     real = goal_mode.execute_skill
@@ -92,7 +92,7 @@ def test_continuing_a_goal_replans_instead_of_replaying_saved_steps(
     monkeypatch,
 ) -> None:
     """A saved step is a record. Replaying one would be the user-skill hole."""
-    from grandpa.brain.agents.goal_mode import (
+    from grandpa.ai.agents.goal_mode import (
         AgentGoalStore,
         continue_goal,
         create_goal,
@@ -124,11 +124,11 @@ def test_the_observation_phase_goes_through_the_layer() -> None:
     """It read the desktop through pc_control directly until this tranche."""
     import inspect
 
-    from grandpa.brain.agents import goal_mode
+    from grandpa.ai.agents import goal_mode
 
     source = inspect.getsource(goal_mode._observe)
 
-    assert "grandpa.actions.desktop.layer_runner" in source
+    assert "grandpa.backend.desktop.layer_runner" in source
     assert "pc_control" not in source
 
 

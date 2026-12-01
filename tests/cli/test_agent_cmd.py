@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from click.testing import CliRunner
 
-from grandpa.interface.cli import cli
+from grandpa.frontend.cli import cli
 
 
 class TestAgentCmd:

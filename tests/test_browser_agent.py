@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from grandpa.actions.browser.agent import (
+from grandpa.backend.browser.agent import (
     BrowserAgentStore,
     browser_agent_diagnostics,
     download_plan,

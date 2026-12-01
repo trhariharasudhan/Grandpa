@@ -18,18 +18,18 @@ import re
 
 import pytest
 
-from grandpa.brain.response_cleanup import (
+from grandpa.ai.response_cleanup import (
     _EMOJI_RE,
     clean_assistant_response,
     strip_emoji,
 )
-from grandpa.interface.cli import theme
-from grandpa.platform.core.runtime_context import (
+from grandpa.core.runtime_context import (
     answer_datetime,
     get_runtime_context,
     handle_datetime_intent,
     parse_datetime_intent,
 )
+from grandpa.frontend.cli import theme
 
 GROUNDS = ("#0c0c0c", "#1e1e1e", "#181818")
 
@@ -125,8 +125,8 @@ def test_trailing_space_is_not_left_behind() -> None:
 
 def test_the_system_prompt_forbids_emoji() -> None:
     """Layer one. Not sufficient on its own, which is why layer two exists."""
-    from grandpa.brain.prompt.identity import GENERAL_CONVERSATION_PROMPT
-    from grandpa.platform.core.config import GrandpaConfig
+    from grandpa.ai.prompt.identity import GENERAL_CONVERSATION_PROMPT
+    from grandpa.core.config import GrandpaConfig
 
     assert "emoji" in GENERAL_CONVERSATION_PROMPT.casefold()
     assert "emoji" in GrandpaConfig().agent.default_system_prompt.casefold()
@@ -232,7 +232,7 @@ def test_a_question_that_is_not_about_the_clock_still_reaches_the_model(
 
 
 def test_chat_answers_the_clock_before_the_model() -> None:
-    from grandpa.interface.cli import chat_cmd
+    from grandpa.frontend.cli import chat_cmd
 
     source = inspect.getsource(chat_cmd.chat.callback)
     clock_at = source.index("parse_datetime_intent")
@@ -247,7 +247,7 @@ def test_the_http_route_answers_the_clock_before_the_model() -> None:
     """This route had no deterministic date layer at all."""
     from pathlib import Path
 
-    source = Path("src/grandpa/platform/server/routes.py").read_text(encoding="utf-8")
+    source = Path("src/grandpa/core/server/routes.py").read_text(encoding="utf-8")
 
     assert "handle_datetime_intent" in source
     assert source.index("handle_datetime_intent") < source.index(
@@ -321,7 +321,7 @@ def test_the_cli_carries_no_hex_literals_outside_the_theme() -> None:
 
     pattern = re.compile(r"#[0-9a-fA-F]{6}")
     offenders = []
-    for path in sorted(Path("src/grandpa/interface/cli").rglob("*.py")):
+    for path in sorted(Path("src/grandpa/frontend/cli").rglob("*.py")):
         if path.name == "theme.py":
             continue
         for number, line in enumerate(

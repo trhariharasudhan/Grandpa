@@ -81,12 +81,12 @@ def test_no_default_path_constant_is_a_bare_relative_literal() -> None:
         # Functions now, not constants: they resolved GRANDPA_HOME at import, so
         # anything importing grandpa before setting it got the real home. See
         # tests/test_no_import_time_paths.py.
-        ("grandpa.platform.runtime_paths", "runtime_dir"),
-        ("grandpa.actions.pc_control", "audit_log_path"),
+        ("grandpa.core.runtime_paths", "runtime_dir"),
+        ("grandpa.backend.pc_control", "audit_log_path"),
         ("grandpa.skills.skill_builder.storage", "default_user_skills_db"),
-        ("grandpa.actions.desktop.operator", "default_operator_db"),
-        ("grandpa.memory.knowledge.storage", "default_knowledge_db"),
-        ("grandpa.actions.browser.agent", "default_browser_agent_db"),
+        ("grandpa.backend.desktop.operator", "default_operator_db"),
+        ("grandpa.database.knowledge.storage", "default_knowledge_db"),
+        ("grandpa.backend.browser.agent", "default_browser_agent_db"),
     ],
 )
 def test_the_ones_that_were_wrong_are_absolute(dotted: str, attribute: str) -> None:
@@ -102,7 +102,7 @@ def test_they_follow_grandpa_home(monkeypatch, tmp_path: Path) -> None:
     monkeypatch.setenv("GRANDPA_HOME", str(tmp_path))
     monkeypatch.delenv("GRANDPA_RUNTIME_DIR", raising=False)
 
-    from grandpa.platform.runtime_paths import runtime_dir, runtime_path
+    from grandpa.core.runtime_paths import runtime_dir, runtime_path
 
     assert runtime_dir() == tmp_path / "runtime"
     assert runtime_path("skills", "user_skills.db").is_relative_to(tmp_path)
@@ -115,7 +115,7 @@ def test_state_left_at_the_old_location_is_reported_not_moved(tmp_path: Path) ->
     app has been started from several directories; deleting it is not a
     decision a path module makes. So it stays, and it is findable.
     """
-    from grandpa.platform.runtime_paths import legacy_state
+    from grandpa.core.runtime_paths import legacy_state
 
     legacy = tmp_path / "runtime" / "skills"
     legacy.mkdir(parents=True)
@@ -129,7 +129,7 @@ def test_state_left_at_the_old_location_is_reported_not_moved(tmp_path: Path) ->
 
 
 def test_nothing_is_reported_when_there_is_no_old_location(tmp_path: Path) -> None:
-    from grandpa.platform.runtime_paths import legacy_state
+    from grandpa.core.runtime_paths import legacy_state
 
     assert legacy_state(cwd=tmp_path) == []
 
@@ -137,7 +137,7 @@ def test_nothing_is_reported_when_there_is_no_old_location(tmp_path: Path) -> No
 def test_the_environment_can_still_override(monkeypatch, tmp_path: Path) -> None:
     monkeypatch.setenv("GRANDPA_RUNTIME_DIR", str(tmp_path / "elsewhere"))
 
-    from grandpa.platform.runtime_paths import runtime_dir
+    from grandpa.core.runtime_paths import runtime_dir
 
     assert runtime_dir() == tmp_path / "elsewhere"
     assert os.environ["GRANDPA_RUNTIME_DIR"]

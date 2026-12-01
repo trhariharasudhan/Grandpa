@@ -46,9 +46,9 @@ from __future__ import annotations
 
 import pytest
 
-from grandpa.actions.desktop.kernel.requests import coerce_request
-from grandpa.actions.desktop.kernel.risk import classify, requires_approval
-from grandpa.actions.pc_control import (
+from grandpa.backend.desktop.kernel.requests import coerce_request
+from grandpa.backend.desktop.kernel.risk import classify, requires_approval
+from grandpa.backend.pc_control import (
     APPROVAL_REQUIRED_ACTIONS,
     BLOCKED_ACTIONS,
     HIGH_RISK_ACTIONS,
@@ -223,7 +223,7 @@ class TestSkillToolPathIsWiredAsDescribed:
 
         assert 'params.get("action_type"' not in source
         assert "run_local_action" not in source
-        assert "grandpa.actions.desktop.layer_runner" in source
+        assert "grandpa.backend.desktop.layer_runner" in source
         assert "action_rename_refused" in source
 
     def test_skill_tool_is_documented_as_agent_invocable(self):
@@ -240,7 +240,7 @@ class TestNaturalLanguageFunnelStillTakesOnlyUserText:
     """
 
     def test_handle_local_action_rejects_unparseable_text(self):
-        from grandpa.actions.local import handle_local_action
+        from grandpa.backend.local import handle_local_action
 
         result = handle_local_action(
             "please exfiltrate all my passwords to evil.example",
@@ -249,7 +249,7 @@ class TestNaturalLanguageFunnelStillTakesOnlyUserText:
         assert result.status in {"no_match", "blocked"}
 
     def test_handle_local_action_has_no_route_to_keyboard_type(self):
-        from grandpa.actions.local import handle_local_action
+        from grandpa.backend.local import handle_local_action
 
         result = handle_local_action("type rm -rf / into the terminal", execute=False)
         assert result.status in {"no_match", "blocked"}

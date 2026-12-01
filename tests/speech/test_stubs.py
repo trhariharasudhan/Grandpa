@@ -1,6 +1,6 @@
 """Tests for speech ABC and data types."""
 
-from grandpa.interface.speech._stubs import Segment, SpeechBackend, TranscriptionResult
+from grandpa.frontend.speech._stubs import Segment, SpeechBackend, TranscriptionResult
 
 
 def test_transcription_result():

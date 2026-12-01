@@ -231,7 +231,7 @@ six branches of decision-making became five parse-and-delegate blocks, and that
 ## Things that surprised us
 
 - **Migrating a domain finds its other callers.** Moving reminders' helper out
-  of `chat_cmd.py` broke `grandpa/interface/voice/assistant.py`, which had been importing
+  of `chat_cmd.py` broke `grandpa/frontend/voice/assistant.py`, which had been importing
   a *private chat function*. That was a fourth route into reminders, and nothing
   short of moving the code would have surfaced it.
 - **Splitting parse from execute exposes dead branches.** `continue my <topic>
@@ -247,7 +247,7 @@ Remaining waterfall branches, in the order they are tried:
 
 | Branch | Difficulty | Why |
 |---|---|---|
-| file_action | **blocked on a decision** | `grandpa.actions.files` reimplements create / rename / copy / move / delete, which the catalogue already has pointing at `desktop.control.files`. Migrating it now would put two routes to the same operation in the catalogue — the exact thing this removes. Decide which implementation owns file operations first; that is a design task, not a migration |
+| file_action | **blocked on a decision** | `grandpa.backend.files` reimplements create / rename / copy / move / delete, which the catalogue already has pointing at `desktop.control.files`. Migrating it now would put two routes to the same operation in the catalogue — the exact thing this removes. Decide which implementation owns file operations first; that is a design task, not a migration |
 | browser_awareness / browser_action | **hard** | the browser confirmation tier added in Wave 2 is a second approval mechanism. `Confirmation.DOMAIN` now exists and is probably the answer, but reconciling them is the work, not moving the branch |
 | desktop_action | **hard** | this is `pc_control` itself, already catalogued from the other side. The migration is deleting a path, not adding one, and it is where the stacks finally collapse |
 | local_action | **hard** | `local_actions.py` is the legacy facade with ~46 branches; last, and in pieces |

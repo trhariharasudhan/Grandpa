@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from grandpa.actions.tools.think import ThinkTool
+from grandpa.backend.tools.think import ThinkTool
 
 
 class TestThinkTool:

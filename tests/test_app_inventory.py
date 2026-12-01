@@ -3,8 +3,8 @@ from pathlib import Path
 import pytest
 from click.testing import CliRunner
 
-from grandpa.actions.apps.automation import ApplicationManager
-from grandpa.actions.apps.inventory import (
+from grandpa.backend.apps.automation import ApplicationManager
+from grandpa.backend.apps.inventory import (
     AppInventoryRecord,
     find_app,
     launch_inventory_app,
@@ -13,10 +13,10 @@ from grandpa.actions.apps.inventory import (
     save_inventory,
     scan_app_inventory,
 )
-from grandpa.actions.apps.models import ApplicationInfo, AppProcessInfo
-from grandpa.actions.apps.process_manager import find_running_app, list_running_apps
-from grandpa.actions.apps.registry import APP_REGISTRY_SCHEMA_VERSION, load_app_registry
-from grandpa.interface.cli.apps_cmd import apps
+from grandpa.backend.apps.models import ApplicationInfo, AppProcessInfo
+from grandpa.backend.apps.process_manager import find_running_app, list_running_apps
+from grandpa.backend.apps.registry import APP_REGISTRY_SCHEMA_VERSION, load_app_registry
+from grandpa.frontend.cli.apps_cmd import apps
 
 
 def test_app_name_normalization() -> None:
@@ -239,7 +239,7 @@ def test_program_files_scan_respects_candidate_bound(
         product = install_root / f"Product{index}"
         product.mkdir(parents=True)
         (product / f"Product{index}.exe").write_text("binary", encoding="utf-8")
-    monkeypatch.setattr("grandpa.actions.apps.scanner.MAX_PROGRAM_FILES_CANDIDATES", 2)
+    monkeypatch.setattr("grandpa.backend.apps.scanner.MAX_PROGRAM_FILES_CANDIDATES", 2)
 
     records = scan_app_inventory(
         start_menu_roots=[],
@@ -271,7 +271,7 @@ def test_same_canonical_app_is_not_ambiguous() -> None:
         ),
     ]
 
-    from grandpa.actions.apps.resolver import resolve_app
+    from grandpa.backend.apps.resolver import resolve_app
 
     assert resolve_app("visual studio code", apps).status == "found"
 
@@ -284,10 +284,10 @@ def test_running_apps_group_browser_children_and_filter_system(monkeypatch) -> N
         AppProcessInfo(4, "System Idle Process", ""),
     ]
     monkeypatch.setattr(
-        "grandpa.actions.apps.process_manager._psutil_processes", lambda **_kwargs: processes
+        "grandpa.backend.apps.process_manager._psutil_processes", lambda **_kwargs: processes
     )
     monkeypatch.setattr(
-        "grandpa.actions.apps.process_manager._visible_window_pids", lambda: {1, 2, 3, 4}
+        "grandpa.backend.apps.process_manager._visible_window_pids", lambda: {1, 2, 3, 4}
     )
 
     apps = list_running_apps()
@@ -300,14 +300,14 @@ def test_running_apps_group_browser_children_and_filter_system(monkeypatch) -> N
 def test_all_processes_keeps_raw_diagnostic_rows(monkeypatch) -> None:
     processes = [AppProcessInfo(4, "System Idle Process", "System Idle Process")]
     monkeypatch.setattr(
-        "grandpa.actions.apps.process_manager._psutil_processes", lambda **_kwargs: processes
+        "grandpa.backend.apps.process_manager._psutil_processes", lambda **_kwargs: processes
     )
 
     assert list_running_apps(include_all_processes=True) == processes
 
 
 def test_running_app_exact_match() -> None:
-    from grandpa.actions.apps.models import AppProcessInfo
+    from grandpa.backend.apps.models import AppProcessInfo
 
     proc = find_running_app(
         "chrome",
@@ -367,7 +367,7 @@ def test_apps_cli_list_and_find(monkeypatch, tmp_path: Path) -> None:
 def test_apps_cli_list_is_limited_and_all_includes_technical(
     monkeypatch, tmp_path: Path
 ) -> None:
-    from grandpa.actions.apps.registry import save_app_registry
+    from grandpa.backend.apps.registry import save_app_registry
 
     store = tmp_path / "apps.json"
     save_app_registry(

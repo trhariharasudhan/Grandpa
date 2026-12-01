@@ -14,13 +14,13 @@ import time
 import httpx
 import pytest
 
-from grandpa.brain.runtime.exceptions import RuntimeConnectionError
-from grandpa.brain.runtime.ollama_adapter import (
+from grandpa.ai.runtime.exceptions import RuntimeConnectionError
+from grandpa.ai.runtime.ollama_adapter import (
     DEFAULT_OLLAMA_TIMEOUT,
     OllamaBackendAdapter,
     resolve_ollama_timeout,
 )
-from grandpa.platform.core.config import GrandpaConfig
+from grandpa.core.config import GrandpaConfig
 
 
 @pytest.fixture(autouse=True)
@@ -58,7 +58,7 @@ def test_an_unusable_env_value_is_ignored_not_obeyed(
 
 
 def test_the_config_field_reaches_the_adapter() -> None:
-    from grandpa.brain.engine._discovery import _make_engine
+    from grandpa.ai.engine._discovery import _make_engine
 
     config = GrandpaConfig()
     config.engine.ollama.timeout = 123.0
@@ -69,7 +69,7 @@ def test_the_config_field_reaches_the_adapter() -> None:
 
 
 def test_a_zero_in_config_means_use_the_default() -> None:
-    from grandpa.brain.engine._discovery import _make_engine
+    from grandpa.ai.engine._discovery import _make_engine
 
     config = GrandpaConfig()
     assert config.engine.ollama.timeout == 0.0

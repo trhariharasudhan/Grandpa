@@ -33,7 +33,7 @@ def _pc_action(action_type: str, target: str = ""):
     """
 
     def _execute(params: dict[str, Any], context: SkillExecutionContext) -> SkillResult:
-        from grandpa.actions.desktop.layer_runner import run_through_the_layer
+        from grandpa.backend.desktop.layer_runner import run_through_the_layer
 
         supplied = dict(params or {})
         named = str(supplied.pop("action_type", "") or "")
@@ -82,7 +82,7 @@ def _pc_action(action_type: str, target: str = ""):
 def _browser_diagnostics(
     _params: dict[str, Any], _context: SkillExecutionContext
 ) -> SkillResult:
-    from grandpa.actions.browser_control import execute_browser_action
+    from grandpa.backend.browser_control import execute_browser_action
 
     result = execute_browser_action("diagnostics", "browser")
     return SkillResult(
@@ -141,7 +141,7 @@ def _browser_agent_result(
 def _browser_page_summary(
     _params: dict[str, Any], _context: SkillExecutionContext
 ) -> SkillResult:
-    from grandpa.actions.browser.agent import summarize_current_page
+    from grandpa.backend.browser.agent import summarize_current_page
 
     return _browser_agent_result(summarize_current_page())
 
@@ -149,7 +149,7 @@ def _browser_page_summary(
 def _browser_visible_links(
     _params: dict[str, Any], _context: SkillExecutionContext
 ) -> SkillResult:
-    from grandpa.actions.browser.agent import extract_visible_links
+    from grandpa.backend.browser.agent import extract_visible_links
 
     return _browser_agent_result(extract_visible_links())
 
@@ -157,7 +157,7 @@ def _browser_visible_links(
 def _browser_visible_buttons(
     _params: dict[str, Any], _context: SkillExecutionContext
 ) -> SkillResult:
-    from grandpa.actions.browser.agent import extract_visible_buttons
+    from grandpa.backend.browser.agent import extract_visible_buttons
 
     return _browser_agent_result(extract_visible_buttons())
 
@@ -165,7 +165,7 @@ def _browser_visible_buttons(
 def _browser_search_plan(
     params: dict[str, Any], context: SkillExecutionContext
 ) -> SkillResult:
-    from grandpa.actions.browser.agent import search_web_plan
+    from grandpa.backend.browser.agent import search_web_plan
 
     query = str(params.get("query") or context.user_request or "").strip()
     return _browser_agent_result(search_web_plan(query), default_status="planned")
@@ -174,7 +174,7 @@ def _browser_search_plan(
 def _browser_form_fill_plan(
     params: dict[str, Any], context: SkillExecutionContext
 ) -> SkillResult:
-    from grandpa.actions.browser.agent import fill_form_plan
+    from grandpa.backend.browser.agent import fill_form_plan
 
     field = str(
         params.get("field") or params.get("target") or context.user_request or ""
@@ -188,7 +188,7 @@ def _browser_form_fill_plan(
 def _browser_download_plan(
     params: dict[str, Any], context: SkillExecutionContext
 ) -> SkillResult:
-    from grandpa.actions.browser.agent import download_plan
+    from grandpa.backend.browser.agent import download_plan
 
     target = str(params.get("target") or context.user_request or "this file").strip()
     return _browser_agent_result(
@@ -199,7 +199,7 @@ def _browser_download_plan(
 def _browser_agent_diagnostics(
     _params: dict[str, Any], _context: SkillExecutionContext
 ) -> SkillResult:
-    from grandpa.actions.browser.agent import browser_agent_diagnostics
+    from grandpa.backend.browser.agent import browser_agent_diagnostics
 
     info = browser_agent_diagnostics()
     return SkillResult(
@@ -214,7 +214,7 @@ def _browser_agent_diagnostics(
 def _desktop_operator_diagnostics(
     _params: dict[str, Any], _context: SkillExecutionContext
 ) -> SkillResult:
-    from grandpa.actions.desktop.operator import operator_diagnostics
+    from grandpa.backend.desktop.operator import operator_diagnostics
 
     info = operator_diagnostics()
     return SkillResult(
@@ -229,7 +229,7 @@ def _desktop_operator_diagnostics(
 def _desktop_operator_plan(
     params: dict[str, Any], context: SkillExecutionContext
 ) -> SkillResult:
-    from grandpa.actions.desktop.operator import build_ui_navigation_plan
+    from grandpa.backend.desktop.operator import build_ui_navigation_plan
 
     request = str(
         params.get("request") or params.get("goal") or context.user_request or ""
@@ -259,7 +259,7 @@ def _desktop_operator_plan(
 def _desktop_active_app_actions(
     _params: dict[str, Any], _context: SkillExecutionContext
 ) -> SkillResult:
-    from grandpa.actions.desktop.operator import active_app_actions
+    from grandpa.backend.desktop.operator import active_app_actions
 
     info = active_app_actions()
     return SkillResult(
@@ -274,7 +274,7 @@ def _desktop_active_app_actions(
 def _desktop_app_profiles(
     _params: dict[str, Any], _context: SkillExecutionContext
 ) -> SkillResult:
-    from grandpa.actions.desktop.operator import list_app_profiles
+    from grandpa.backend.desktop.operator import list_app_profiles
 
     info = list_app_profiles()
     return SkillResult(
@@ -289,7 +289,7 @@ def _desktop_app_profiles(
 def _desktop_operator_history(
     params: dict[str, Any], _context: SkillExecutionContext
 ) -> SkillResult:
-    from grandpa.actions.desktop.operator import list_operator_tasks
+    from grandpa.backend.desktop.operator import list_operator_tasks
 
     info = list_operator_tasks(limit=int(params.get("limit", 20)))
     return SkillResult(
@@ -308,7 +308,7 @@ def _visual_diagnostics(
         from grandpa.visual_targeting import visual_diagnostics
     except ModuleNotFoundError:
         try:
-            from grandpa.actions.vision.visual_targeting import visual_diagnostics
+            from grandpa.backend.vision.visual_targeting import visual_diagnostics
         except ModuleNotFoundError:
             return SkillResult(
                 ok=False,
@@ -340,7 +340,7 @@ def _visual_diagnostics(
 def _screen_diagnostics(
     _params: dict[str, Any], _context: SkillExecutionContext
 ) -> SkillResult:
-    from grandpa.actions.screen_awareness import screen_diagnostics
+    from grandpa.backend.screen_awareness import screen_diagnostics
 
     info = screen_diagnostics()
     screenshot = info.get("screenshot", {})
@@ -369,7 +369,7 @@ def _screen_diagnostics(
 def _workflow_status(
     _params: dict[str, Any], _context: SkillExecutionContext
 ) -> SkillResult:
-    from grandpa.actions.smart_automation import diagnostics
+    from grandpa.backend.smart_automation import diagnostics
 
     info = diagnostics()
     return SkillResult(
@@ -384,7 +384,7 @@ def _workflow_status(
 def _clipboard_history(
     params: dict[str, Any], context: SkillExecutionContext
 ) -> SkillResult:
-    from grandpa.actions.pc_control import run_local_action
+    from grandpa.backend.pc_control import run_local_action
 
     limit = int(params.get("limit", 20))
     response = run_local_action(
@@ -412,7 +412,7 @@ def _clipboard_history(
 def _planner_diagnostics(
     _params: dict[str, Any], _context: SkillExecutionContext
 ) -> SkillResult:
-    from grandpa.brain.planner import planner_diagnostics
+    from grandpa.ai.planner import planner_diagnostics
 
     info = planner_diagnostics()
     return SkillResult(
@@ -442,7 +442,7 @@ def _skills_diagnostics(
 def _memory_recall(
     params: dict[str, Any], context: SkillExecutionContext
 ) -> SkillResult:
-    from grandpa.memory.memory_context import search_personal_memory
+    from grandpa.database.memory_context import search_personal_memory
 
     query = str(params.get("query") or context.user_request or "").strip()
     if not query:
@@ -474,7 +474,7 @@ def _memory_recall(
 def _memory_profile(
     _params: dict[str, Any], _context: SkillExecutionContext
 ) -> SkillResult:
-    from grandpa.memory.memory_context import memory_profile
+    from grandpa.database.memory_context import memory_profile
 
     info = memory_profile()
     return SkillResult(
@@ -489,7 +489,7 @@ def _memory_profile(
 def _memory_preferences(
     _params: dict[str, Any], _context: SkillExecutionContext
 ) -> SkillResult:
-    from grandpa.memory.memory_context import memory_preferences
+    from grandpa.database.memory_context import memory_preferences
 
     info = memory_preferences()
     count = int(info.get("count", 0))
@@ -505,7 +505,7 @@ def _memory_preferences(
 def _memory_relationships(
     _params: dict[str, Any], _context: SkillExecutionContext
 ) -> SkillResult:
-    from grandpa.memory.memory_context import memory_relationships
+    from grandpa.database.memory_context import memory_relationships
 
     info = memory_relationships()
     return SkillResult(
@@ -520,7 +520,7 @@ def _memory_relationships(
 def _memory_insights(
     _params: dict[str, Any], _context: SkillExecutionContext
 ) -> SkillResult:
-    from grandpa.memory.memory_context import memory_insight_summary
+    from grandpa.database.memory_context import memory_insight_summary
 
     info = memory_insight_summary()
     return SkillResult(
@@ -537,7 +537,7 @@ def _memory_insights(
 def _memory_topic_summary(
     _params: dict[str, Any], _context: SkillExecutionContext
 ) -> SkillResult:
-    from grandpa.memory.memory_context import memory_topics
+    from grandpa.database.memory_context import memory_topics
 
     info = memory_topics()
     topics = info.get("topics", [])
@@ -553,7 +553,7 @@ def _memory_topic_summary(
 def _knowledge_search(
     params: dict[str, Any], context: SkillExecutionContext
 ) -> SkillResult:
-    from grandpa.memory.knowledge.engine import search_knowledge
+    from grandpa.database.knowledge.engine import search_knowledge
 
     query = str(params.get("query") or context.user_request or "").strip()
     tag = str(params.get("tag") or "").strip()
@@ -571,7 +571,7 @@ def _knowledge_search(
 def _knowledge_summary(
     params: dict[str, Any], context: SkillExecutionContext
 ) -> SkillResult:
-    from grandpa.memory.knowledge.engine import KnowledgeEngine
+    from grandpa.database.knowledge.engine import KnowledgeEngine
 
     engine = KnowledgeEngine()
     document_id = str(params.get("document_id") or "").strip()
@@ -601,7 +601,7 @@ def _knowledge_summary(
 def _knowledge_recent(
     params: dict[str, Any], _context: SkillExecutionContext
 ) -> SkillResult:
-    from grandpa.memory.knowledge.engine import recent_knowledge_documents
+    from grandpa.database.knowledge.engine import recent_knowledge_documents
 
     info = recent_knowledge_documents(limit=int(params.get("limit", 10)))
     count = len(info.get("documents", []))
@@ -617,7 +617,7 @@ def _knowledge_recent(
 def _knowledge_projects(
     _params: dict[str, Any], _context: SkillExecutionContext
 ) -> SkillResult:
-    from grandpa.memory.knowledge.engine import KnowledgeEngine
+    from grandpa.database.knowledge.engine import KnowledgeEngine
 
     info = KnowledgeEngine().projects()
     return SkillResult(
@@ -635,7 +635,7 @@ def _knowledge_projects(
 def _knowledge_diagnostics(
     _params: dict[str, Any], _context: SkillExecutionContext
 ) -> SkillResult:
-    from grandpa.memory.knowledge.engine import knowledge_diagnostics
+    from grandpa.database.knowledge.engine import knowledge_diagnostics
 
     info = knowledge_diagnostics()
     return SkillResult(
@@ -650,7 +650,7 @@ def _knowledge_diagnostics(
 def _knowledge_semantic_search(
     params: dict[str, Any], context: SkillExecutionContext
 ) -> SkillResult:
-    from grandpa.memory.knowledge.engine import semantic_search_knowledge
+    from grandpa.database.knowledge.engine import semantic_search_knowledge
 
     query = str(params.get("query") or context.user_request or "").strip()
     info = semantic_search_knowledge(query, limit=int(params.get("limit", 10)))
@@ -667,7 +667,7 @@ def _knowledge_semantic_search(
 def _knowledge_related(
     params: dict[str, Any], _context: SkillExecutionContext
 ) -> SkillResult:
-    from grandpa.memory.knowledge.engine import related_knowledge
+    from grandpa.database.knowledge.engine import related_knowledge
 
     document_id = str(params.get("document_id") or "").strip()
     if not document_id:
@@ -698,7 +698,7 @@ def _knowledge_related(
 def _knowledge_context(
     params: dict[str, Any], context: SkillExecutionContext
 ) -> SkillResult:
-    from grandpa.memory.knowledge.engine import knowledge_context
+    from grandpa.database.knowledge.engine import knowledge_context
 
     query = str(params.get("query") or context.user_request or "").strip()
     info = knowledge_context(query, limit=int(params.get("limit", 5)))
@@ -714,7 +714,7 @@ def _knowledge_context(
 def _knowledge_embedding_status(
     _params: dict[str, Any], _context: SkillExecutionContext
 ) -> SkillResult:
-    from grandpa.memory.knowledge.engine import knowledge_embedding_status
+    from grandpa.database.knowledge.engine import knowledge_embedding_status
 
     info = knowledge_embedding_status()
     mode = "semantic" if info.get("true_semantic_available") else "fallback"
@@ -730,7 +730,7 @@ def _knowledge_embedding_status(
 def _coding_project_scan(
     _params: dict[str, Any], _context: SkillExecutionContext
 ) -> SkillResult:
-    from grandpa.brain.coding.project_scanner import scan_projects
+    from grandpa.ai.coding.project_scanner import scan_projects
 
     data = scan_projects()
     return SkillResult(
@@ -745,7 +745,7 @@ def _coding_project_scan(
 def _coding_project_summary(
     _params: dict[str, Any], _context: SkillExecutionContext
 ) -> SkillResult:
-    from grandpa.brain.coding.code_summary import summarize_project
+    from grandpa.ai.coding.code_summary import summarize_project
 
     data = summarize_project()
     return SkillResult(
@@ -760,7 +760,7 @@ def _coding_project_summary(
 def _coding_architecture(
     _params: dict[str, Any], _context: SkillExecutionContext
 ) -> SkillResult:
-    from grandpa.brain.coding.architecture_analysis import analyze_architecture
+    from grandpa.ai.coding.architecture_analysis import analyze_architecture
 
     data = analyze_architecture()
     return SkillResult(
@@ -775,7 +775,7 @@ def _coding_architecture(
 def _coding_dependencies(
     _params: dict[str, Any], _context: SkillExecutionContext
 ) -> SkillResult:
-    from grandpa.brain.coding.dependency_analysis import analyze_dependencies
+    from grandpa.ai.coding.dependency_analysis import analyze_dependencies
 
     data = analyze_dependencies()
     return SkillResult(
@@ -790,7 +790,7 @@ def _coding_dependencies(
 def _coding_diagnostics(
     _params: dict[str, Any], _context: SkillExecutionContext
 ) -> SkillResult:
-    from grandpa.brain.coding.diagnostics import coding_diagnostics
+    from grandpa.ai.coding.diagnostics import coding_diagnostics
 
     data = coding_diagnostics()
     return SkillResult(

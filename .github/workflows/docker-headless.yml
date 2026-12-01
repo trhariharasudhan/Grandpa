@@ -9,18 +9,18 @@ on:
     paths:
       - "scripts/docker/**"
       - "pyproject.toml"
-      - "src/grandpa/platform/server/**"
-      - "src/grandpa/brain/engine/**"
-      - "src/grandpa/interface/cli/server_cmd.py"
+      - "src/grandpa/core/server/**"
+      - "src/grandpa/ai/engine/**"
+      - "src/grandpa/frontend/cli/server_cmd.py"
       - ".github/workflows/docker-headless.yml"
   push:
     branches: [main]
     paths:
       - "scripts/docker/**"
       - "pyproject.toml"
-      - "src/grandpa/platform/server/**"
-      - "src/grandpa/brain/engine/**"
-      - "src/grandpa/interface/cli/server_cmd.py"
+      - "src/grandpa/core/server/**"
+      - "src/grandpa/ai/engine/**"
+      - "src/grandpa/frontend/cli/server_cmd.py"
       - ".github/workflows/docker-headless.yml"
   workflow_dispatch:
 

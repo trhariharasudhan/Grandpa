@@ -33,10 +33,10 @@ from pathlib import Path
 
 import pytest
 
-from grandpa.actions.action_layer import executor
-from grandpa.actions.action_layer.catalogue import names
-from grandpa.actions.action_layer.model import ActionRequest, Origin, RiskLevel
-from grandpa.platform.core.events import EventType, get_event_bus, reset_event_bus
+from grandpa.backend.action_layer import executor
+from grandpa.backend.action_layer.catalogue import names
+from grandpa.backend.action_layer.model import ActionRequest, Origin, RiskLevel
+from grandpa.core.events import EventType, get_event_bus, reset_event_bus
 
 pytestmark = pytest.mark.core
 
@@ -231,7 +231,7 @@ def test_a_performed_action_announces_both_ends(monkeypatch) -> None:
     The performing call is replaced rather than run: what is under test is
     the announcement around it, and nothing here should touch the machine.
     """
-    from grandpa.actions.action_layer import catalogue
+    from grandpa.backend.action_layer import catalogue
 
     runnable = next(
         name
@@ -269,7 +269,7 @@ def test_a_performed_action_announces_both_ends(monkeypatch) -> None:
 
 def test_the_end_is_announced_even_when_the_action_raises(monkeypatch) -> None:
     """Otherwise a failing automation leaves the ring purple for good."""
-    from grandpa.actions.action_layer import catalogue
+    from grandpa.backend.action_layer import catalogue
 
     runnable = next(
         name
@@ -328,7 +328,7 @@ def test_a_declined_confirmation_announces_nothing() -> None:
 
 def executor_tree() -> ast.Module:
     return ast.parse(
-        Path("src/grandpa/actions/action_layer/executor.py").read_text(encoding="utf-8")
+        Path("src/grandpa/backend/action_layer/executor.py").read_text(encoding="utf-8")
     )
 
 

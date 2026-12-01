@@ -12,10 +12,10 @@ import time
 import pytest
 from click.testing import CliRunner
 
-from grandpa.interface.voice.cli_session import VoiceSession, _spoken_label
-from grandpa.interface.voice.errors import MicrophoneUnavailableError
-from grandpa.interface.voice.hands_free import MicrophoneStopped, WakeGate
-from grandpa.interface.voice.wake_engine import WakeEvent
+from grandpa.frontend.voice.cli_session import VoiceSession, _spoken_label
+from grandpa.frontend.voice.errors import MicrophoneUnavailableError
+from grandpa.frontend.voice.hands_free import MicrophoneStopped, WakeGate
+from grandpa.frontend.voice.wake_engine import WakeEvent
 
 
 def _event(at: float = 1.0) -> WakeEvent:
@@ -319,8 +319,8 @@ def test_spoken_label(label, spoken):
 
 
 def test_cli_hey_grandpa_without_a_model_says_what_to_do(monkeypatch):
-    from grandpa.interface.cli import voice_cmd
-    from grandpa.interface.voice import wake_engine as we
+    from grandpa.frontend.cli import voice_cmd
+    from grandpa.frontend.voice import wake_engine as we
 
     def no_model(config):
         raise we.WakeEngineUnavailable(we.SETUP_HINT)
@@ -335,9 +335,9 @@ def test_cli_hey_grandpa_without_a_model_says_what_to_do(monkeypatch):
 
 
 def test_cli_hey_grandpa_wires_the_gate_and_barge_in(monkeypatch):
-    from grandpa.interface.cli import voice_cmd
-    from grandpa.interface.voice import hands_free
-    from grandpa.interface.voice import wake_engine as we
+    from grandpa.frontend.cli import voice_cmd
+    from grandpa.frontend.voice import hands_free
+    from grandpa.frontend.voice import wake_engine as we
 
     monkeypatch.setattr(we, "WakeWordEngine", lambda config: FakeEngine())
     monkeypatch.setattr(

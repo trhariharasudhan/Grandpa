@@ -2,9 +2,9 @@ from pathlib import Path
 
 from click.testing import CliRunner
 
-from grandpa.interface.cli import cli
-from grandpa.interface.commands.voice_input import CommandVoiceTranscript
-from grandpa.interface.voice.errors import (
+from grandpa.frontend.cli import cli
+from grandpa.frontend.commands.voice_input import CommandVoiceTranscript
+from grandpa.frontend.voice.errors import (
     MicrophoneUnavailableError,
     VoiceDependencyError,
     VoiceRecognitionError,
@@ -16,12 +16,12 @@ def test_do_dry_run_behavior(monkeypatch, tmp_path: Path) -> None:
     project.mkdir()
     (project / ".git").mkdir()
     monkeypatch.setattr(
-        "grandpa.interface.commands.context_resolver.default_approved_roots",
+        "grandpa.frontend.commands.context_resolver.default_approved_roots",
         lambda: [tmp_path],
     )
     run_calls = []
     monkeypatch.setattr(
-        "grandpa.interface.cli.do_cmd.run_local_action",
+        "grandpa.frontend.cli.do_cmd.run_local_action",
         lambda payload: run_calls.append(payload),
     )
 
@@ -41,7 +41,7 @@ def test_do_uses_pc_control_for_execution(monkeypatch, tmp_path: Path) -> None:
     project.mkdir()
     (project / ".git").mkdir()
     monkeypatch.setattr(
-        "grandpa.interface.commands.context_resolver.default_approved_roots",
+        "grandpa.frontend.commands.context_resolver.default_approved_roots",
         lambda: [tmp_path],
     )
     calls = []
@@ -56,7 +56,7 @@ def test_do_uses_pc_control_for_execution(monkeypatch, tmp_path: Path) -> None:
         return Response()
 
     monkeypatch.setattr(
-        "grandpa.interface.cli.do_cmd.run_local_action", fake_run_local_action
+        "grandpa.frontend.cli.do_cmd.run_local_action", fake_run_local_action
     )
 
     result = CliRunner().invoke(
@@ -71,7 +71,7 @@ def test_do_uses_pc_control_for_execution(monkeypatch, tmp_path: Path) -> None:
 
 def test_do_unknown_command(monkeypatch, tmp_path: Path) -> None:
     monkeypatch.setattr(
-        "grandpa.interface.commands.context_resolver.default_approved_roots",
+        "grandpa.frontend.commands.context_resolver.default_approved_roots",
         lambda: [tmp_path],
     )
 
@@ -79,7 +79,7 @@ def test_do_unknown_command(monkeypatch, tmp_path: Path) -> None:
     # "I don't know how to route that". Its exit code becomes the command's.
     seen: list[str] = []
     monkeypatch.setattr(
-        "grandpa.interface.cli._tool_loop.run_tool_loop",
+        "grandpa.frontend.cli._tool_loop.run_tool_loop",
         lambda goal, **_: seen.append(goal) or 1,
     )
 
@@ -93,7 +93,7 @@ def test_do_unknown_command(monkeypatch, tmp_path: Path) -> None:
 
 def test_do_no_direct_shell_execution(monkeypatch, tmp_path: Path) -> None:
     monkeypatch.setattr(
-        "grandpa.interface.commands.context_resolver.default_approved_roots",
+        "grandpa.frontend.commands.context_resolver.default_approved_roots",
         lambda: [tmp_path],
     )
     monkeypatch.setattr(
@@ -114,11 +114,11 @@ def test_do_voice_recognized_text_routes_to_pc_control(
     project.mkdir()
     (project / ".git").mkdir()
     monkeypatch.setattr(
-        "grandpa.interface.commands.context_resolver.default_approved_roots",
+        "grandpa.frontend.commands.context_resolver.default_approved_roots",
         lambda: [tmp_path],
     )
     monkeypatch.setattr(
-        "grandpa.interface.cli.do_cmd.listen_for_command",
+        "grandpa.frontend.cli.do_cmd.listen_for_command",
         lambda: CommandVoiceTranscript("open my Grandpa project in VS Code", "test"),
     )
     calls = []
@@ -129,7 +129,7 @@ def test_do_voice_recognized_text_routes_to_pc_control(
         message = "Opened VS Code."
 
     monkeypatch.setattr(
-        "grandpa.interface.cli.do_cmd.run_local_action",
+        "grandpa.frontend.cli.do_cmd.run_local_action",
         lambda payload: calls.append(payload) or Response(),
     )
 
@@ -147,15 +147,15 @@ def test_do_voice_dry_run_does_not_execute(monkeypatch, tmp_path: Path) -> None:
     project.mkdir()
     (project / ".git").mkdir()
     monkeypatch.setattr(
-        "grandpa.interface.commands.context_resolver.default_approved_roots",
+        "grandpa.frontend.commands.context_resolver.default_approved_roots",
         lambda: [tmp_path],
     )
     monkeypatch.setattr(
-        "grandpa.interface.cli.do_cmd.listen_for_command",
+        "grandpa.frontend.cli.do_cmd.listen_for_command",
         lambda: CommandVoiceTranscript("open my Grandpa project in VS Code", "test"),
     )
     monkeypatch.setattr(
-        "grandpa.interface.cli.do_cmd.run_local_action",
+        "grandpa.frontend.cli.do_cmd.run_local_action",
         lambda _payload: (_ for _ in ()).throw(AssertionError("should not execute")),
     )
 
@@ -169,7 +169,7 @@ def test_do_voice_dry_run_does_not_execute(monkeypatch, tmp_path: Path) -> None:
 
 def test_do_voice_dependency_missing_is_friendly(monkeypatch) -> None:
     monkeypatch.setattr(
-        "grandpa.interface.cli.do_cmd.listen_for_command",
+        "grandpa.frontend.cli.do_cmd.listen_for_command",
         lambda: (_ for _ in ()).throw(
             VoiceDependencyError("Install local voice dependencies.")
         ),
@@ -184,7 +184,7 @@ def test_do_voice_dependency_missing_is_friendly(monkeypatch) -> None:
 
 def test_do_voice_microphone_unavailable_is_friendly(monkeypatch) -> None:
     monkeypatch.setattr(
-        "grandpa.interface.cli.do_cmd.listen_for_command",
+        "grandpa.frontend.cli.do_cmd.listen_for_command",
         lambda: (_ for _ in ()).throw(MicrophoneUnavailableError()),
     )
 
@@ -199,7 +199,7 @@ def test_do_voice_recognition_error_is_friendly_without_traceback(
     monkeypatch,
 ) -> None:
     monkeypatch.setattr(
-        "grandpa.interface.cli.do_cmd.listen_for_command",
+        "grandpa.frontend.cli.do_cmd.listen_for_command",
         lambda: (_ for _ in ()).throw(
             VoiceRecognitionError(detail="float16 unsupported")
         ),
@@ -215,12 +215,12 @@ def test_do_voice_recognition_error_is_friendly_without_traceback(
 
 def test_do_voice_non_interactive_mode_does_not_hang(monkeypatch) -> None:
     monkeypatch.setattr(
-        "grandpa.interface.cli.do_cmd.listen_for_command",
+        "grandpa.frontend.cli.do_cmd.listen_for_command",
         lambda: CommandVoiceTranscript("make me coffee", "test"),
     )
     seen: list[str] = []
     monkeypatch.setattr(
-        "grandpa.interface.cli._tool_loop.run_tool_loop",
+        "grandpa.frontend.cli._tool_loop.run_tool_loop",
         lambda goal, **_: seen.append(goal) or 1,
     )
 
@@ -235,7 +235,7 @@ def test_do_voice_non_interactive_mode_does_not_hang(monkeypatch) -> None:
 
 def test_do_voice_unknown_recognized_text_exits_cleanly(monkeypatch) -> None:
     monkeypatch.setattr(
-        "grandpa.interface.cli.do_cmd.listen_for_command",
+        "grandpa.frontend.cli.do_cmd.listen_for_command",
         lambda: CommandVoiceTranscript("Pintak Raja Pintak Raja Pintak Raja", "test"),
     )
 

@@ -9,21 +9,21 @@ from unittest.mock import Mock, patch
 
 import pytest
 
-from grandpa.actions.projects.commands import handle_project_command
-from grandpa.actions.projects.discovery import discover_projects
-from grandpa.actions.projects.errors import (
+from grandpa.backend.projects.commands import handle_project_command
+from grandpa.backend.projects.discovery import discover_projects
+from grandpa.backend.projects.errors import (
     AmbiguousProjectError,
     InvalidProjectPathError,
     ProjectAlreadyRegisteredError,
     ProjectNotFoundError,
 )
-from grandpa.actions.projects.models import Project, ProjectCommand
-from grandpa.actions.projects.process_manager import ProjectProcess, ProjectProcessStore
-from grandpa.actions.projects.registry import ProjectRegistry
-from grandpa.actions.projects.resolver import resolve_project
-from grandpa.actions.projects.runner import redact_secrets
-from grandpa.actions.projects.service import ProjectService
-from grandpa.interface.voice.assistant import VoiceCommandProcessor
+from grandpa.backend.projects.models import Project, ProjectCommand
+from grandpa.backend.projects.process_manager import ProjectProcess, ProjectProcessStore
+from grandpa.backend.projects.registry import ProjectRegistry
+from grandpa.backend.projects.resolver import resolve_project
+from grandpa.backend.projects.runner import redact_secrets
+from grandpa.backend.projects.service import ProjectService
+from grandpa.frontend.voice.assistant import VoiceCommandProcessor
 
 
 def _project(
@@ -168,7 +168,7 @@ def test_process_store_removes_stale_or_wrong_owner(tmp_path: Path) -> None:
         "python.exe",
     )
     store.put(state)
-    with patch("grandpa.actions.projects.process_manager.process_matches", return_value=False):
+    with patch("grandpa.backend.projects.process_manager.process_matches", return_value=False):
         assert store.get_owned("sample") is None
     assert "sample" not in store.load()
 
@@ -180,7 +180,7 @@ def test_open_project_routes_through_pc_control(tmp_path: Path) -> None:
     registry.save([_project(root)])
     service = ProjectService(registry=registry)
     response = SimpleNamespace(ok=True, message="Opening VS Code.")
-    with patch("grandpa.actions.pc_control.run_local_action", return_value=response) as run:
+    with patch("grandpa.backend.pc_control.run_local_action", return_value=response) as run:
         message = service.open("sample")
     request = run.call_args.args[0]
     assert request.action_type == "open_app"
@@ -269,9 +269,9 @@ def test_chat_and_voice_share_project_intent_handler() -> None:
         status="handled",
     )
     with patch(
-        "grandpa.actions.projects.handle_project_command", return_value=local_result
+        "grandpa.backend.projects.handle_project_command", return_value=local_result
     ) as handler:
-        from grandpa.interface.cli.chat_cmd import _handle_natural_assistant_intent
+        from grandpa.frontend.cli.chat_cmd import _handle_natural_assistant_intent
 
         assert "Grandpa" in (_handle_natural_assistant_intent("List my projects") or "")
         response = VoiceCommandProcessor()._handle_local_pipeline("List my projects")

@@ -4,7 +4,7 @@ import json
 
 
 def test_latest_production_audit_handles_missing_report(tmp_path, monkeypatch):
-    import grandpa.platform.production_audit as audit
+    import grandpa.core.production_audit as audit
 
     monkeypatch.setattr(audit, "JSON_REPORT", tmp_path / "missing.json")
     monkeypatch.setattr(audit, "MD_REPORT", tmp_path / "missing.md")
@@ -16,7 +16,7 @@ def test_latest_production_audit_handles_missing_report(tmp_path, monkeypatch):
 
 
 def test_production_audit_report_preserves_hardware_pending(tmp_path, monkeypatch):
-    import grandpa.platform.production_audit as audit
+    import grandpa.core.production_audit as audit
 
     monkeypatch.setattr(audit, "REPORT_DIR", tmp_path)
     monkeypatch.setattr(audit, "JSON_REPORT", tmp_path / "production-audit.json")

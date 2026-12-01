@@ -61,7 +61,7 @@ import pytest
 
 from tests.security.input_recorder import install
 
-VOICE_PACKAGE = Path(__file__).resolve().parents[2] / "src" / "grandpa" / "interface" / "voice"
+VOICE_PACKAGE = Path(__file__).resolve().parents[2] / "src" / "grandpa" / "frontend" / "voice"
 
 # Not keyboard or mouse input. Window focus and state: focusing asks nowhere in
 # Grandpa, and closing asks on every route. Launches: the recorder refuses them
@@ -74,8 +74,8 @@ _NOT_INPUT = (
     "ShellExecuteW",
     "ShellExecute",
     "launch_app",
-    "grandpa.actions.automation.windows.focus_window_handle",
-    "grandpa.actions.windows_window_control._apply_action",
+    "grandpa.backend.automation.windows.focus_window_handle",
+    "grandpa.backend.windows_window_control._apply_action",
     "user32.SetForegroundWindow",
     "user32.BringWindowToTop",
     "user32.ShowWindow",
@@ -91,7 +91,7 @@ def _input_only(actuated: list[str]) -> list[str]:
 
 @pytest.fixture
 def recorder(monkeypatch, tmp_path):
-    import grandpa.actions.desktop.control.automation as automation
+    import grandpa.backend.desktop.control.automation as automation
 
     monkeypatch.setenv("GRANDPA_LOCAL_ACTION_LOG", str(tmp_path / "actions.jsonl"))
     # Module state. AutomationControlService refuses an action within
@@ -110,7 +110,7 @@ def recorder(monkeypatch, tmp_path):
 
 
 def _processor(monkeypatch):
-    from grandpa.interface.voice.assistant import (
+    from grandpa.frontend.voice.assistant import (
         VoiceAssistantResponse,
         VoiceCommandProcessor,
     )
@@ -129,7 +129,7 @@ def _processor(monkeypatch):
 
 def _session(monkeypatch):
     """VoiceRuntime's route, with the automation service it keeps across turns."""
-    import grandpa.interface.voice.session as session
+    import grandpa.frontend.voice.session as session
 
     for helper in (
         "_safe_planner",
@@ -314,7 +314,7 @@ def steady_window(monkeypatch):
     nothing to do with what voice may actuate. Pinning the reading keeps this
     guard about its subject; tests/desktop cover the reading itself.
     """
-    from grandpa.actions.desktop import focus_witness
+    from grandpa.backend.desktop import focus_witness
     from tests.witness_support import make_witness
 
     monkeypatch.setattr(
@@ -325,7 +325,7 @@ def steady_window(monkeypatch):
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.actions.browser.executor.BrowserExecutor.execute, grandpa.actions.browser_control.execute_browser_action"
+    reason="reaches the real grandpa.backend.browser.executor.BrowserExecutor.execute, grandpa.backend.browser_control.execute_browser_action"
 )
 @pytest.mark.parametrize("entry", ENTRY_POINTS)
 def test_voice_actuates_no_input_kind_except_typing(
@@ -429,7 +429,7 @@ def test_typing_is_refused_when_the_window_changed(
     recorder, monkeypatch, tmp_path, entry
 ) -> None:
     """Part 1's other boundary, and the reason the witness exists at all."""
-    from grandpa.actions.desktop import focus_witness
+    from grandpa.backend.desktop import focus_witness
     from tests.witness_support import make_witness, stub_capture
 
     say = _voice(entry, monkeypatch, tmp_path)

@@ -11,16 +11,19 @@ import pytest
 from click.testing import CliRunner
 from rich.console import Console
 
-from grandpa.actions.reminders import ReminderStore
-from grandpa.actions.tools._stubs import BaseTool, ToolSpec
-from grandpa.brain.engine._base import (
+from grandpa.ai.engine._base import (
     EngineConnectionError,
     EngineModelLoadError,
     EngineModelNotFoundError,
     EngineModelPullError,
 )
-from grandpa.interface.cli import input_ui, theme
-from grandpa.interface.cli.chat_cmd import (
+from grandpa.backend.reminders import ReminderStore
+from grandpa.backend.tools._stubs import BaseTool, ToolSpec
+from grandpa.core.config import GrandpaConfig
+from grandpa.core.types import ToolResult
+from grandpa.database.memory_context import MemoryStore
+from grandpa.frontend.cli import input_ui, theme
+from grandpa.frontend.cli.chat_cmd import (
     ThinkingAnimation,
     _handle_apps_slash_command,
     _handle_help_slash_command,
@@ -33,7 +36,7 @@ from grandpa.interface.cli.chat_cmd import (
     _unknown_slash_command_message,
     chat,
 )
-from grandpa.interface.cli.slash_commands import (
+from grandpa.frontend.cli.slash_commands import (
     command_groups,
     command_names,
     command_preview_items,
@@ -45,10 +48,7 @@ from grandpa.interface.cli.slash_commands import (
     unknown_command_message,
     validate_command_registry,
 )
-from grandpa.interface.cli.theme import render_help, render_user_message
-from grandpa.memory.memory_context import MemoryStore
-from grandpa.platform.core.config import GrandpaConfig
-from grandpa.platform.core.types import ToolResult
+from grandpa.frontend.cli.theme import render_help, render_user_message
 
 
 class _DangerousChatTool(BaseTool):
@@ -139,7 +139,7 @@ class TestChatCommand:
         assert "--system" in result.output
 
     def test_slash_registry_is_consistent_with_interactive_commands(self) -> None:
-        from grandpa.interface.cli.interactive_tui import INTERACTIVE_COMMANDS
+        from grandpa.frontend.cli.interactive_tui import INTERACTIVE_COMMANDS
 
         interactive_names = {command.name for command in INTERACTIVE_COMMANDS.commands}
 
@@ -149,7 +149,7 @@ class TestChatCommand:
         assert "Help only" in get_command("/desktop").status  # type: ignore[union-attr]
 
     @pytest.mark.real_actions(
-        reason="reaches the real grandpa.memory.memory_context.execute_memory_action"
+        reason="reaches the real grandpa.database.memory_context.execute_memory_action"
     )
     def test_compound_natural_fact_is_recalled_across_chat_turns(
         self,
@@ -168,9 +168,9 @@ class TestChatCommand:
         config.intelligence.default_model = "test-model"
 
         with (
-            patch("grandpa.interface.cli.chat_cmd.load_config", return_value=config),
-            patch("grandpa.brain.engine.get_engine", return_value=("mock", engine)),
-            patch("grandpa.brain.intelligence.register_builtin_models"),
+            patch("grandpa.frontend.cli.chat_cmd.load_config", return_value=config),
+            patch("grandpa.ai.engine.get_engine", return_value=("mock", engine)),
+            patch("grandpa.ai.intelligence.register_builtin_models"),
         ):
             result = CliRunner().invoke(
                 chat,
@@ -206,9 +206,9 @@ class TestChatCommand:
         config.tools.chat_tool_loop = False
 
         with (
-            patch("grandpa.interface.cli.chat_cmd.load_config", return_value=config),
-            patch("grandpa.brain.engine.get_engine", return_value=("stream-test", engine)),
-            patch("grandpa.brain.intelligence.register_builtin_models"),
+            patch("grandpa.frontend.cli.chat_cmd.load_config", return_value=config),
+            patch("grandpa.ai.engine.get_engine", return_value=("stream-test", engine)),
+            patch("grandpa.ai.intelligence.register_builtin_models"),
         ):
             result = CliRunner().invoke(
                 chat,
@@ -224,7 +224,7 @@ class TestChatCommand:
         """ "What's in this file?" with a file attached must read the contents,
         not take the phrase route that opens a file by name (seen on the PC:
         file_read -> outside_safe_roots)."""
-        from grandpa.interface.tui.helpers import ATTACHMENT_INTRO
+        from grandpa.frontend.tui.helpers import ATTACHMENT_INTRO
 
         seen: list[str] = []
 
@@ -259,18 +259,18 @@ class TestChatCommand:
             raise AssertionError("an attached file must not go to the file route")
 
         with (
-            patch("grandpa.interface.cli.chat_cmd.load_config", return_value=config),
+            patch("grandpa.frontend.cli.chat_cmd.load_config", return_value=config),
             patch(
-                "grandpa.brain.engine.get_engine",
+                "grandpa.ai.engine.get_engine",
                 return_value=("stream-test", StreamingEngine()),
             ),
-            patch("grandpa.brain.intelligence.register_builtin_models"),
+            patch("grandpa.ai.intelligence.register_builtin_models"),
             patch(
-                "grandpa.interface.cli.chat_cmd.read_chat_input",
+                "grandpa.frontend.cli.chat_cmd.read_chat_input",
                 side_effect=lambda *_a, **_k: next(lines),
             ),
-            patch("grandpa.interface.cli._files_route.build_file_request", side_effect=no_route),
-            patch("grandpa.interface.cli._tool_loop.chat_tool_turn", side_effect=no_route),
+            patch("grandpa.frontend.cli._files_route.build_file_request", side_effect=no_route),
+            patch("grandpa.frontend.cli._tool_loop.chat_tool_turn", side_effect=no_route),
         ):
             result = CliRunner().invoke(chat, ["--model", "test-model"])
 
@@ -297,9 +297,9 @@ class TestChatCommand:
         config.intelligence.default_model = "grandpa-mini:latest"
 
         with (
-            patch("grandpa.interface.cli.chat_cmd.load_config", return_value=config),
-            patch("grandpa.brain.engine.get_engine", return_value=("mock", engine)),
-            patch("grandpa.brain.intelligence.register_builtin_models"),
+            patch("grandpa.frontend.cli.chat_cmd.load_config", return_value=config),
+            patch("grandpa.ai.engine.get_engine", return_value=("mock", engine)),
+            patch("grandpa.ai.intelligence.register_builtin_models"),
         ):
             result = CliRunner().invoke(
                 chat,
@@ -322,10 +322,10 @@ class TestChatCommand:
         config.intelligence.default_model = "test-model"
 
         with (
-            patch("grandpa.interface.cli.chat_cmd.load_config", return_value=config),
-            patch("grandpa.brain.engine.get_engine", return_value=("mock", engine)),
-            patch("grandpa.brain.intelligence.register_builtin_models"),
-            patch("grandpa.interface.cli.chat_cmd.render_chat_home") as legacy,
+            patch("grandpa.frontend.cli.chat_cmd.load_config", return_value=config),
+            patch("grandpa.ai.engine.get_engine", return_value=("mock", engine)),
+            patch("grandpa.ai.intelligence.register_builtin_models"),
+            patch("grandpa.frontend.cli.chat_cmd.render_chat_home") as legacy,
         ):
             result = CliRunner().invoke(
                 chat,
@@ -370,9 +370,9 @@ class TestChatCommand:
         config.intelligence.default_model = "test-model"
 
         with (
-            patch("grandpa.interface.cli.chat_cmd.load_config", return_value=config),
-            patch("grandpa.brain.engine.get_engine", return_value=("mock", engine)),
-            patch("grandpa.brain.intelligence.register_builtin_models"),
+            patch("grandpa.frontend.cli.chat_cmd.load_config", return_value=config),
+            patch("grandpa.ai.engine.get_engine", return_value=("mock", engine)),
+            patch("grandpa.ai.intelligence.register_builtin_models"),
         ):
             result = CliRunner().invoke(
                 chat, ["--model", "test-model"], input="/help\n/quit\n"
@@ -426,9 +426,9 @@ class TestChatCommand:
         config.intelligence.default_model = "test-model"
 
         with (
-            patch("grandpa.interface.cli.chat_cmd.load_config", return_value=config),
-            patch("grandpa.brain.engine.get_engine", return_value=("mock", engine)),
-            patch("grandpa.brain.intelligence.register_builtin_models"),
+            patch("grandpa.frontend.cli.chat_cmd.load_config", return_value=config),
+            patch("grandpa.ai.engine.get_engine", return_value=("mock", engine)),
+            patch("grandpa.ai.intelligence.register_builtin_models"),
         ):
             result = CliRunner().invoke(
                 chat, ["--model", "test-model"], input="/help examples\n/quit\n"
@@ -447,9 +447,9 @@ class TestChatCommand:
         config.intelligence.default_model = "test-model"
 
         with (
-            patch("grandpa.interface.cli.chat_cmd.load_config", return_value=config),
-            patch("grandpa.brain.engine.get_engine", return_value=("mock", engine)),
-            patch("grandpa.brain.intelligence.register_builtin_models"),
+            patch("grandpa.frontend.cli.chat_cmd.load_config", return_value=config),
+            patch("grandpa.ai.engine.get_engine", return_value=("mock", engine)),
+            patch("grandpa.ai.intelligence.register_builtin_models"),
         ):
             result = CliRunner().invoke(
                 chat, ["--model", "test-model"], input="/\n/quit\n"
@@ -467,9 +467,9 @@ class TestChatCommand:
         config.intelligence.default_model = "test-model"
 
         with (
-            patch("grandpa.interface.cli.chat_cmd.load_config", return_value=config),
-            patch("grandpa.brain.engine.get_engine", return_value=("mock", engine)),
-            patch("grandpa.brain.intelligence.register_builtin_models"),
+            patch("grandpa.frontend.cli.chat_cmd.load_config", return_value=config),
+            patch("grandpa.ai.engine.get_engine", return_value=("mock", engine)),
+            patch("grandpa.ai.intelligence.register_builtin_models"),
         ):
             result = CliRunner().invoke(
                 chat, ["--model", "test-model"], input="hi\n/quit\n"
@@ -489,9 +489,9 @@ class TestChatCommand:
         config.intelligence.default_model = "test-model"
 
         with (
-            patch("grandpa.interface.cli.chat_cmd.load_config", return_value=config),
-            patch("grandpa.brain.engine.get_engine", return_value=("mock", engine)),
-            patch("grandpa.brain.intelligence.register_builtin_models"),
+            patch("grandpa.frontend.cli.chat_cmd.load_config", return_value=config),
+            patch("grandpa.ai.engine.get_engine", return_value=("mock", engine)),
+            patch("grandpa.ai.intelligence.register_builtin_models"),
         ):
             result = CliRunner().invoke(
                 chat,
@@ -511,9 +511,9 @@ class TestChatCommand:
         config.intelligence.default_model = "test-model"
 
         with (
-            patch("grandpa.interface.cli.chat_cmd.load_config", return_value=config),
-            patch("grandpa.brain.engine.get_engine", return_value=("mock", engine)),
-            patch("grandpa.brain.intelligence.register_builtin_models"),
+            patch("grandpa.frontend.cli.chat_cmd.load_config", return_value=config),
+            patch("grandpa.ai.engine.get_engine", return_value=("mock", engine)),
+            patch("grandpa.ai.intelligence.register_builtin_models"),
         ):
             result = CliRunner().invoke(
                 chat, ["--model", "test-model"], input="/help\n/quit\n"
@@ -531,9 +531,9 @@ class TestChatCommand:
         config.intelligence.default_model = "test-model"
 
         with (
-            patch("grandpa.interface.cli.chat_cmd.load_config", return_value=config),
-            patch("grandpa.brain.engine.get_engine", return_value=("mock", engine)),
-            patch("grandpa.brain.intelligence.register_builtin_models"),
+            patch("grandpa.frontend.cli.chat_cmd.load_config", return_value=config),
+            patch("grandpa.ai.engine.get_engine", return_value=("mock", engine)),
+            patch("grandpa.ai.intelligence.register_builtin_models"),
         ):
             result = CliRunner().invoke(
                 chat, ["--model", "test-model"], input="\n/quit\n"
@@ -661,8 +661,8 @@ class TestSlashCommandRegistry:
         assert "/config" not in names
 
     def test_every_visible_picker_item_has_an_implemented_handler(self) -> None:
-        import grandpa.interface.cli.chat_cmd as chat_module
-        from grandpa.interface.cli.interactive_tui import INTERACTIVE_COMMANDS
+        import grandpa.frontend.cli.chat_cmd as chat_module
+        from grandpa.frontend.cli.interactive_tui import INTERACTIVE_COMMANDS
 
         interactive_names = {command.name for command in INTERACTIVE_COMMANDS.commands}
         for command in top_level_commands():
@@ -988,7 +988,7 @@ class TestChatSlashCommands:
             return type("Result", (), {"message": "Installed applications: Chrome."})()
 
         monkeypatch.setattr(
-            "grandpa.actions.desktop.automation.handle_desktop_command", fake_handle
+            "grandpa.backend.desktop.automation.handle_desktop_command", fake_handle
         )
 
         message = _handle_apps_slash_command("/apps list")
@@ -1265,9 +1265,9 @@ class TestChatSlashCommands:
         config.intelligence.default_model = "test-model"
 
         with (
-            patch("grandpa.interface.cli.chat_cmd.load_config", return_value=config),
-            patch("grandpa.brain.engine.get_engine", return_value=("mock", engine)),
-            patch("grandpa.brain.intelligence.register_builtin_models"),
+            patch("grandpa.frontend.cli.chat_cmd.load_config", return_value=config),
+            patch("grandpa.ai.engine.get_engine", return_value=("mock", engine)),
+            patch("grandpa.ai.intelligence.register_builtin_models"),
         ):
             result = CliRunner().invoke(
                 chat, ["--model", "test-model"], input="/abc\n/quit\n"
@@ -1284,9 +1284,9 @@ class TestChatSlashCommands:
         config.intelligence.default_model = "test-model"
 
         with (
-            patch("grandpa.interface.cli.chat_cmd.load_config", return_value=config),
-            patch("grandpa.brain.engine.get_engine", return_value=("mock", engine)),
-            patch("grandpa.brain.intelligence.register_builtin_models"),
+            patch("grandpa.frontend.cli.chat_cmd.load_config", return_value=config),
+            patch("grandpa.ai.engine.get_engine", return_value=("mock", engine)),
+            patch("grandpa.ai.intelligence.register_builtin_models"),
         ):
             result = CliRunner().invoke(
                 chat,
@@ -1300,19 +1300,19 @@ class TestChatSlashCommands:
         engine.generate.assert_not_called()
 
     @pytest.mark.real_actions(
-        reason="reaches the real grandpa.actions.reminders.execute_reminder_action"
+        reason="reaches the real grandpa.backend.reminders.execute_reminder_action"
     )
     def test_chat_reminder_creation_still_works(self, tmp_path, monkeypatch) -> None:
         from datetime import UTC
 
         store = ReminderStore(tmp_path / "reminders.db")
         monkeypatch.setattr(
-            "grandpa.actions.reminder_parser.default_reminder_timezone", lambda: UTC
+            "grandpa.backend.reminder_parser.default_reminder_timezone", lambda: UTC
         )
 
         # The helper moved out of chat_cmd and into the domain when reminders
         # were migrated to the action layer. Same code, same effect, new home.
-        from grandpa.actions.reminders import execute_reminder_action
+        from grandpa.backend.reminders import execute_reminder_action
 
         result = execute_reminder_action(
             "create", store=store, subject="remind me in 30 minutes to drink water"
@@ -1438,9 +1438,9 @@ class TestChatOllamaUnavailable:
         config.intelligence.default_model = "qwen2.5:3b"
 
         with (
-            patch("grandpa.interface.cli.chat_cmd.load_config", return_value=config),
-            patch("grandpa.brain.engine.get_engine", return_value=("ollama", engine)),
-            patch("grandpa.brain.intelligence.register_builtin_models"),
+            patch("grandpa.frontend.cli.chat_cmd.load_config", return_value=config),
+            patch("grandpa.ai.engine.get_engine", return_value=("ollama", engine)),
+            patch("grandpa.ai.intelligence.register_builtin_models"),
         ):
             result = CliRunner().invoke(
                 chat,
@@ -1469,9 +1469,9 @@ class TestChatOllamaUnavailable:
         config.intelligence.default_model = "qwen2.5:3b"
 
         with (
-            patch("grandpa.interface.cli.chat_cmd.load_config", return_value=config),
-            patch("grandpa.brain.engine.get_engine", return_value=("ollama", engine)),
-            patch("grandpa.brain.intelligence.register_builtin_models"),
+            patch("grandpa.frontend.cli.chat_cmd.load_config", return_value=config),
+            patch("grandpa.ai.engine.get_engine", return_value=("ollama", engine)),
+            patch("grandpa.ai.intelligence.register_builtin_models"),
         ):
             result = CliRunner().invoke(
                 chat,
@@ -1493,9 +1493,9 @@ class TestChatOllamaUnavailable:
         config.intelligence.default_model = "qwen2.5:3b"
 
         with (
-            patch("grandpa.interface.cli.chat_cmd.load_config", return_value=config),
-            patch("grandpa.brain.engine.get_engine", return_value=("ollama", engine)),
-            patch("grandpa.brain.intelligence.register_builtin_models"),
+            patch("grandpa.frontend.cli.chat_cmd.load_config", return_value=config),
+            patch("grandpa.ai.engine.get_engine", return_value=("ollama", engine)),
+            patch("grandpa.ai.intelligence.register_builtin_models"),
         ):
             result = CliRunner().invoke(
                 chat,
@@ -1524,9 +1524,9 @@ class TestChatOllamaUnavailable:
         config.intelligence.default_model = "qwen2.5:3b"
 
         with (
-            patch("grandpa.interface.cli.chat_cmd.load_config", return_value=config),
-            patch("grandpa.brain.engine.get_engine", return_value=("ollama", engine)),
-            patch("grandpa.brain.intelligence.register_builtin_models"),
+            patch("grandpa.frontend.cli.chat_cmd.load_config", return_value=config),
+            patch("grandpa.ai.engine.get_engine", return_value=("ollama", engine)),
+            patch("grandpa.ai.intelligence.register_builtin_models"),
         ):
             result = CliRunner().invoke(
                 chat,
@@ -1552,9 +1552,9 @@ class TestChatOllamaUnavailable:
         config.intelligence.default_model = "qwen2.5:3b"
 
         with (
-            patch("grandpa.interface.cli.chat_cmd.load_config", return_value=config),
-            patch("grandpa.brain.engine.get_engine", return_value=("ollama", engine)),
-            patch("grandpa.brain.intelligence.register_builtin_models"),
+            patch("grandpa.frontend.cli.chat_cmd.load_config", return_value=config),
+            patch("grandpa.ai.engine.get_engine", return_value=("ollama", engine)),
+            patch("grandpa.ai.intelligence.register_builtin_models"),
         ):
             result = CliRunner().invoke(
                 chat,
@@ -1579,9 +1579,9 @@ class TestChatOllamaUnavailable:
         config.intelligence.default_model = "test-model"
 
         with (
-            patch("grandpa.interface.cli.chat_cmd.load_config", return_value=config),
-            patch("grandpa.brain.engine.get_engine", return_value=("ollama", engine)),
-            patch("grandpa.brain.intelligence.register_builtin_models"),
+            patch("grandpa.frontend.cli.chat_cmd.load_config", return_value=config),
+            patch("grandpa.ai.engine.get_engine", return_value=("ollama", engine)),
+            patch("grandpa.ai.intelligence.register_builtin_models"),
         ):
             result = CliRunner().invoke(
                 chat,
@@ -1617,13 +1617,13 @@ class TestChatOllamaUnavailable:
         log_path = tmp_path / "server.log"
 
         with (
-            patch("grandpa.interface.cli.chat_cmd.load_config", return_value=config),
-            patch("grandpa.brain.engine.get_engine", return_value=("ollama", engine)),
-            patch("grandpa.brain.intelligence.register_builtin_models"),
-            # The log path moved to grandpa.brain.engine.messages with the rest of the
+            patch("grandpa.frontend.cli.chat_cmd.load_config", return_value=config),
+            patch("grandpa.ai.engine.get_engine", return_value=("ollama", engine)),
+            patch("grandpa.ai.intelligence.register_builtin_models"),
+            # The log path moved to grandpa.ai.engine.messages with the rest of the
             # engine error handling; same function, new home.
             patch(
-                "grandpa.brain.engine.messages._generation_log_path",
+                "grandpa.ai.engine.messages._generation_log_path",
                 return_value=log_path,
             ),
         ):
@@ -1650,9 +1650,9 @@ class TestChatOllamaUnavailable:
         config.intelligence.default_model = "test-model"
 
         with (
-            patch("grandpa.interface.cli.chat_cmd.load_config", return_value=config),
-            patch("grandpa.brain.engine.get_engine", return_value=("ollama", engine)),
-            patch("grandpa.brain.intelligence.register_builtin_models"),
+            patch("grandpa.frontend.cli.chat_cmd.load_config", return_value=config),
+            patch("grandpa.ai.engine.get_engine", return_value=("ollama", engine)),
+            patch("grandpa.ai.intelligence.register_builtin_models"),
             # Without this the traceback below is appended to the real
             # ~/.grandpa/server.log: _generation_log_path() is built from
             # Path.home(), not GRANDPA_HOME, so neither the sandbox nor the
@@ -1660,7 +1660,7 @@ class TestChatOllamaUnavailable:
             # already patch it; this one did not, and wrote to the developer's
             # own machine every time the suite ran.
             patch(
-                "grandpa.brain.engine.messages._generation_log_path",
+                "grandpa.ai.engine.messages._generation_log_path",
                 return_value=tmp_path / "server.log",
             ),
         ):
@@ -1687,13 +1687,13 @@ class TestChatOllamaUnavailable:
         log_path = tmp_path / "server.log"
 
         with (
-            patch("grandpa.interface.cli.chat_cmd.load_config", return_value=config),
-            patch("grandpa.brain.engine.get_engine", return_value=("ollama", engine)),
-            patch("grandpa.brain.intelligence.register_builtin_models"),
-            # The log path moved to grandpa.brain.engine.messages with the rest of the
+            patch("grandpa.frontend.cli.chat_cmd.load_config", return_value=config),
+            patch("grandpa.ai.engine.get_engine", return_value=("ollama", engine)),
+            patch("grandpa.ai.intelligence.register_builtin_models"),
+            # The log path moved to grandpa.ai.engine.messages with the rest of the
             # engine error handling; same function, new home.
             patch(
-                "grandpa.brain.engine.messages._generation_log_path",
+                "grandpa.ai.engine.messages._generation_log_path",
                 return_value=log_path,
             ),
         ):
@@ -1713,7 +1713,7 @@ class TestChatOllamaUnavailable:
 
 def test_chat_routes_multistep_goal_to_executive_planner(monkeypatch) -> None:
     monkeypatch.setattr(
-        "grandpa.brain.planner.routing.handle_executive_goal",
+        "grandpa.ai.planner.routing.handle_executive_goal",
         lambda text, **_kwargs: (
             "Task completed." if "search for fastapi" in text.casefold() else None
         ),
@@ -1727,7 +1727,7 @@ def test_chat_routes_multistep_goal_to_executive_planner(monkeypatch) -> None:
 def test_chat_shutdown_rendering_exit_command() -> None:
     from unittest.mock import MagicMock, patch
 
-    from grandpa.platform.core.config import GrandpaConfig
+    from grandpa.core.config import GrandpaConfig
 
     engine = MagicMock()
     engine.engine_id = "mock"
@@ -1736,10 +1736,10 @@ def test_chat_shutdown_rendering_exit_command() -> None:
     config.intelligence.default_model = "test-model"
 
     with (
-        patch("grandpa.interface.cli.chat_cmd.load_config", return_value=config),
-        patch("grandpa.brain.engine.get_engine", return_value=("mock", engine)),
-        patch("grandpa.brain.intelligence.register_builtin_models"),
-        patch("grandpa.interface.cli.chat_cmd.render_chat_home"),
+        patch("grandpa.frontend.cli.chat_cmd.load_config", return_value=config),
+        patch("grandpa.ai.engine.get_engine", return_value=("mock", engine)),
+        patch("grandpa.ai.intelligence.register_builtin_models"),
+        patch("grandpa.frontend.cli.chat_cmd.render_chat_home"),
     ):
         result = CliRunner().invoke(
             chat,
@@ -1755,7 +1755,7 @@ def test_chat_shutdown_rendering_exit_command() -> None:
 def test_chat_shutdown_rendering_eof_or_ctrl_c() -> None:
     from unittest.mock import MagicMock, patch
 
-    from grandpa.platform.core.config import GrandpaConfig
+    from grandpa.core.config import GrandpaConfig
 
     engine = MagicMock()
     engine.engine_id = "mock"
@@ -1765,11 +1765,11 @@ def test_chat_shutdown_rendering_eof_or_ctrl_c() -> None:
 
     # Mock read_chat_input to return None directly (simulating EOF or Ctrl+C)
     with (
-        patch("grandpa.interface.cli.chat_cmd.load_config", return_value=config),
-        patch("grandpa.brain.engine.get_engine", return_value=("mock", engine)),
-        patch("grandpa.brain.intelligence.register_builtin_models"),
-        patch("grandpa.interface.cli.chat_cmd.render_chat_home"),
-        patch("grandpa.interface.cli.chat_cmd.read_chat_input", return_value=None),
+        patch("grandpa.frontend.cli.chat_cmd.load_config", return_value=config),
+        patch("grandpa.ai.engine.get_engine", return_value=("mock", engine)),
+        patch("grandpa.ai.intelligence.register_builtin_models"),
+        patch("grandpa.frontend.cli.chat_cmd.render_chat_home"),
+        patch("grandpa.frontend.cli.chat_cmd.read_chat_input", return_value=None),
     ):
         result = CliRunner().invoke(
             chat,
@@ -1785,7 +1785,7 @@ def test_alternate_screen_enters_and_exits() -> None:
     import sys
     from unittest.mock import MagicMock, patch
 
-    from grandpa.interface.cli.theme import alternate_screen
+    from grandpa.frontend.cli.theme import alternate_screen
 
     mock_stdout_write = MagicMock()
     with (
@@ -1813,7 +1813,7 @@ def test_alternate_screen_non_tty_fallback() -> None:
     import sys
     from unittest.mock import MagicMock, patch
 
-    from grandpa.interface.cli.theme import alternate_screen
+    from grandpa.frontend.cli.theme import alternate_screen
 
     mock_stdout_write = MagicMock()
     with (
@@ -1833,7 +1833,7 @@ def test_alternate_screen_cleanup_on_exception() -> None:
     import sys
     from unittest.mock import MagicMock, patch
 
-    from grandpa.interface.cli.theme import alternate_screen
+    from grandpa.frontend.cli.theme import alternate_screen
 
     mock_stdout_write = MagicMock()
     with (
@@ -1856,8 +1856,8 @@ def test_alternate_screen_cleanup_on_exception() -> None:
 def test_fullscreen_resolution_cli_vs_config() -> None:
     from unittest.mock import MagicMock, patch
 
-    from grandpa.interface.cli.chat_cmd import chat
-    from grandpa.platform.core.config import GrandpaConfig
+    from grandpa.core.config import GrandpaConfig
+    from grandpa.frontend.cli.chat_cmd import chat
 
     engine = MagicMock()
     engine.engine_id = "mock"
@@ -1867,12 +1867,12 @@ def test_fullscreen_resolution_cli_vs_config() -> None:
 
     # If --no-fullscreen is passed, it should override config setting
     with (
-        patch("grandpa.interface.cli.chat_cmd.load_config", return_value=config),
-        patch("grandpa.brain.engine.get_engine", return_value=("mock", engine)),
-        patch("grandpa.brain.intelligence.register_builtin_models"),
-        patch("grandpa.interface.cli.chat_cmd.render_chat_home"),
-        patch("grandpa.interface.cli.chat_cmd.read_chat_input", return_value=None),
-        patch("grandpa.interface.cli.chat_cmd.alternate_screen") as mock_alternate_screen,
+        patch("grandpa.frontend.cli.chat_cmd.load_config", return_value=config),
+        patch("grandpa.ai.engine.get_engine", return_value=("mock", engine)),
+        patch("grandpa.ai.intelligence.register_builtin_models"),
+        patch("grandpa.frontend.cli.chat_cmd.render_chat_home"),
+        patch("grandpa.frontend.cli.chat_cmd.read_chat_input", return_value=None),
+        patch("grandpa.frontend.cli.chat_cmd.alternate_screen") as mock_alternate_screen,
     ):
         result = CliRunner().invoke(
             chat,
@@ -1887,13 +1887,13 @@ def test_fullscreen_resolution_cli_vs_config() -> None:
 def test_bare_grandpa_and_chat_parity() -> None:
     from unittest.mock import patch
 
-    from grandpa.interface.cli import cli
+    from grandpa.frontend.cli import cli
 
     # Invoke root CLI with --no-fullscreen and verify check_and_route passes it
     with (
-        patch("grandpa.interface.cli._first_run.check_and_route") as mock_route,
-        patch("grandpa.interface.cli.log_config.setup_logging"),
-        patch("grandpa.interface.cli._version_check.check_for_updates"),
+        patch("grandpa.frontend.cli._first_run.check_and_route") as mock_route,
+        patch("grandpa.frontend.cli.log_config.setup_logging"),
+        patch("grandpa.frontend.cli._version_check.check_for_updates"),
     ):
         CliRunner().invoke(cli, ["--no-fullscreen"])
         mock_route.assert_called_once()

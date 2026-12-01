@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 
-from grandpa.actions.files.paths import (
+from grandpa.backend.files.paths import (
     configured_workspace,
     safe_roots,
     user_folder_aliases,
@@ -22,7 +22,7 @@ def test_file_search_roots_have_no_hardcoded_project_path(
     monkeypatch, tmp_path
 ) -> None:
     monkeypatch.setattr(
-        "grandpa.actions.files.paths.configured_workspace", lambda: None, raising=False
+        "grandpa.backend.files.paths.configured_workspace", lambda: None, raising=False
     )
     # safe_roots() always includes the working directory, so this only tested
     # what it claims to when the suite is not run from D:\Grandpa itself.
@@ -49,7 +49,7 @@ def test_configured_workspace_is_searched_when_it_is_set(monkeypatch, tmp_path) 
     workspace.mkdir()
 
     monkeypatch.setattr(
-        "grandpa.platform.core.config.load_config", _config_with_workspace(str(workspace))
+        "grandpa.core.config.load_config", _config_with_workspace(str(workspace))
     )
 
     assert configured_workspace() == workspace
@@ -60,7 +60,7 @@ def test_configured_workspace_is_searched_when_it_is_set(monkeypatch, tmp_path) 
 def test_missing_workspace_setting_falls_back_to_the_working_directory(
     monkeypatch,
 ) -> None:
-    monkeypatch.setattr("grandpa.platform.core.config.load_config", _config_with_workspace(""))
+    monkeypatch.setattr("grandpa.core.config.load_config", _config_with_workspace(""))
 
     assert configured_workspace() is None
     assert user_folder_aliases()["workspace"] == Path.cwd()
@@ -68,7 +68,7 @@ def test_missing_workspace_setting_falls_back_to_the_working_directory(
 
 def test_ddgs_shim_warns_loudly_when_ddgs_changes(monkeypatch) -> None:
     base = pytest.importorskip("ddgs.base")
-    import grandpa.actions.web_search.duckduckgo as duckduckgo
+    import grandpa.backend.web_search.duckduckgo as duckduckgo
 
     def _someone_elses_extract(self, html_text):  # pragma: no cover - never called
         return []

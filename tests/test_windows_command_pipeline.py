@@ -2,9 +2,9 @@ from __future__ import annotations
 
 from types import SimpleNamespace
 
-from grandpa.actions.automation.models import AutomationResult
-from grandpa.actions.automation.pipeline import WindowsCommandPipeline
-from grandpa.interface.voice.session import VoiceRuntime
+from grandpa.backend.automation.models import AutomationResult
+from grandpa.backend.automation.pipeline import WindowsCommandPipeline
+from grandpa.frontend.voice.session import VoiceRuntime
 
 
 class NoMatchAutomation:
@@ -16,11 +16,11 @@ def test_pipeline_routes_desktop_command_and_returns_canonical_status(
     monkeypatch,
 ) -> None:
     monkeypatch.setattr(
-        "grandpa.actions.screen.handle_screen_command",
+        "grandpa.backend.screen.handle_screen_command",
         lambda _text: SimpleNamespace(should_fallback=True),
     )
     monkeypatch.setattr(
-        "grandpa.actions.desktop.automation.handle_desktop_command",
+        "grandpa.backend.desktop.automation.handle_desktop_command",
         lambda _text, dry_run=False, confirm=None: SimpleNamespace(
             should_fallback=False,
             status="handled",
@@ -56,11 +56,11 @@ def test_pipeline_pins_verified_notepad_document_from_launch_evidence(
 
     automation = SessionAutomation()
     monkeypatch.setattr(
-        "grandpa.actions.screen.handle_screen_command",
+        "grandpa.backend.screen.handle_screen_command",
         lambda _text: SimpleNamespace(should_fallback=True),
     )
     monkeypatch.setattr(
-        "grandpa.actions.desktop.automation.handle_desktop_command",
+        "grandpa.backend.desktop.automation.handle_desktop_command",
         lambda _text, dry_run=False, confirm=None: SimpleNamespace(
             should_fallback=False,
             status="handled",
@@ -133,12 +133,12 @@ def test_pipeline_does_not_treat_model_text_as_confirmation() -> None:
 
 
 def test_voice_runtime_routes_transcript_through_same_pipeline(monkeypatch) -> None:
-    monkeypatch.setattr("grandpa.interface.voice.session._safe_planner", lambda _text: None)
+    monkeypatch.setattr("grandpa.frontend.voice.session._safe_planner", lambda _text: None)
     monkeypatch.setattr(
-        "grandpa.interface.voice.session._safe_knowledge_context", lambda _text: None
+        "grandpa.frontend.voice.session._safe_knowledge_context", lambda _text: None
     )
     monkeypatch.setattr(
-        "grandpa.interface.voice.session._safe_memory_context", lambda _text: None
+        "grandpa.frontend.voice.session._safe_memory_context", lambda _text: None
     )
 
     class SuccessfulAutomation:
@@ -155,12 +155,12 @@ def test_voice_runtime_routes_transcript_through_same_pipeline(monkeypatch) -> N
 
 
 def test_voice_runtime_speaks_sanitized_pipeline_failure(monkeypatch) -> None:
-    monkeypatch.setattr("grandpa.interface.voice.session._safe_planner", lambda _text: None)
+    monkeypatch.setattr("grandpa.frontend.voice.session._safe_planner", lambda _text: None)
     monkeypatch.setattr(
-        "grandpa.interface.voice.session._safe_knowledge_context", lambda _text: None
+        "grandpa.frontend.voice.session._safe_knowledge_context", lambda _text: None
     )
     monkeypatch.setattr(
-        "grandpa.interface.voice.session._safe_memory_context", lambda _text: None
+        "grandpa.frontend.voice.session._safe_memory_context", lambda _text: None
     )
     spoken: list[str] = []
 

@@ -5,14 +5,14 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from grandpa.brain.core_ai_brain import BrainAnalysis, build_brain_context
-from grandpa.interface.voice.cli_session import is_exit_phrase, is_prompt_echo
-from grandpa.interface.voice.text_to_speech import GrandpaTextToSpeech
-from grandpa.platform.core.runtime_context import (
+from grandpa.ai.core_ai_brain import BrainAnalysis, build_brain_context
+from grandpa.core.runtime_context import (
     get_runtime_context,
     handle_datetime_intent,
     set_mock_now,
 )
+from grandpa.frontend.voice.cli_session import is_exit_phrase, is_prompt_echo
+from grandpa.frontend.voice.text_to_speech import GrandpaTextToSpeech
 
 
 @pytest.fixture
@@ -68,7 +68,7 @@ def test_frozen_time_expected_values(mock_frozen_time, pinned_windows_timezone):
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.platform.core.runtime_context.answer_datetime"
+    reason="reaches the real grandpa.core.runtime_context.answer_datetime"
 )
 def test_date_intent_variations(mock_frozen_time):
     # Standard date queries
@@ -102,7 +102,7 @@ def test_date_intent_variations(mock_frozen_time):
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.platform.core.runtime_context.answer_datetime"
+    reason="reaches the real grandpa.core.runtime_context.answer_datetime"
 )
 def test_time_intent_variations(mock_frozen_time):
     assert (
@@ -124,7 +124,7 @@ def test_time_intent_variations(mock_frozen_time):
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.platform.core.runtime_context.answer_datetime"
+    reason="reaches the real grandpa.core.runtime_context.answer_datetime"
 )
 def test_year_and_month_intents(mock_frozen_time):
     assert handle_datetime_intent("what year is it?") == "The current year is 2026."
@@ -136,7 +136,7 @@ def test_year_and_month_intents(mock_frozen_time):
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.platform.core.runtime_context.answer_datetime"
+    reason="reaches the real grandpa.core.runtime_context.answer_datetime"
 )
 def test_user_dispute_override(mock_frozen_time):
     # User tries to correct date/time to a false value

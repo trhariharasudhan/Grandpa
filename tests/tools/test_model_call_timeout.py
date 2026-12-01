@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import pytest
 
-from grandpa.actions.tools.model_timeout import model_call_timeout
+from grandpa.backend.tools.model_timeout import model_call_timeout
 
 pytestmark = pytest.mark.core
 
@@ -28,14 +28,14 @@ def test_the_budget_is_the_engines_not_the_generic_thirty() -> None:
 
 
 def test_it_matches_the_engine_adapters_own_default() -> None:
-    from grandpa.brain.runtime.ollama_adapter import DEFAULT_OLLAMA_TIMEOUT
+    from grandpa.ai.runtime.ollama_adapter import DEFAULT_OLLAMA_TIMEOUT
 
     assert model_call_timeout() == float(DEFAULT_OLLAMA_TIMEOUT)
 
 
 def test_a_configured_engine_timeout_wins(monkeypatch) -> None:
     """Raising the engine's timeout raises the tool's, because they are one number."""
-    from grandpa.platform.core import config as config_module
+    from grandpa.core import config as config_module
 
     loaded = config_module.GrandpaConfig()
     loaded.engine.ollama.timeout = 123.0
@@ -48,6 +48,6 @@ def test_a_configured_engine_timeout_wins(monkeypatch) -> None:
 
 def test_a_tool_that_does_not_call_a_model_keeps_the_short_budget() -> None:
     """The fix is for model calls, not a licence for everything to take forever."""
-    from grandpa.actions.tools._stubs import ToolSpec
+    from grandpa.backend.tools._stubs import ToolSpec
 
     assert ToolSpec(name="x", description="y").timeout_seconds == 30.0

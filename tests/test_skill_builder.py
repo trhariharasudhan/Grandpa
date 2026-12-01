@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import pytest
 
-from grandpa.actions.local import handle_local_action
+from grandpa.backend.local import handle_local_action
 from grandpa.skills.runtime.registry import ensure_default_skills_registered, get_skill
 from grandpa.skills.skill_builder import (
     create_user_skill,
@@ -58,7 +58,7 @@ def test_user_skill_registers_as_runtime_skill(monkeypatch, tmp_path) -> None:
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.actions.desktop.control.diagnostics.DesktopDiagnosticsService.execute"
+    reason="reaches the real grandpa.backend.desktop.control.diagnostics.DesktopDiagnosticsService.execute"
 )
 def test_run_user_skill_records_usage(monkeypatch, tmp_path) -> None:
     monkeypatch.setenv("GRANDPA_USER_SKILLS_DB", str(tmp_path / "user_skills.db"))
@@ -75,7 +75,7 @@ def test_run_user_skill_records_usage(monkeypatch, tmp_path) -> None:
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.actions.desktop.control.diagnostics.DesktopDiagnosticsService.execute"
+    reason="reaches the real grandpa.backend.desktop.control.diagnostics.DesktopDiagnosticsService.execute"
 )
 def test_local_action_creates_and_runs_user_skill(monkeypatch, tmp_path) -> None:
     monkeypatch.setenv("GRANDPA_USER_SKILLS_DB", str(tmp_path / "user_skills.db"))

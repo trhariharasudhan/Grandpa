@@ -5,18 +5,18 @@ from types import SimpleNamespace
 import pytest
 from click.testing import CliRunner
 
-from grandpa.actions.browser import (
+from grandpa.backend.browser import (
     BrowserExecutor,
     BrowserParser,
     handle_browser_command,
 )
-from grandpa.actions.browser.urls import normalize_url, search_url
-from grandpa.interface.cli.chat_cmd import _handle_browser_slash_command, chat
-from grandpa.interface.voice.operator import (
+from grandpa.backend.browser.urls import normalize_url, search_url
+from grandpa.core.config import GrandpaConfig
+from grandpa.frontend.cli.chat_cmd import _handle_browser_slash_command, chat
+from grandpa.frontend.voice.operator import (
     execute_voice_operator_intent,
     parse_voice_operator_command,
 )
-from grandpa.platform.core.config import GrandpaConfig
 
 
 def test_parser_open_known_website() -> None:
@@ -116,7 +116,7 @@ def test_search_url_encodes_query() -> None:
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.actions.browser.executor.BrowserExecutor.execute"
+    reason="reaches the real grandpa.backend.browser.executor.BrowserExecutor.execute"
 )
 def test_executor_opens_website_with_mocked_opener() -> None:
     opened: list[str] = []
@@ -133,7 +133,7 @@ def test_executor_opens_website_with_mocked_opener() -> None:
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.actions.browser.executor.BrowserExecutor.execute"
+    reason="reaches the real grandpa.backend.browser.executor.BrowserExecutor.execute"
 )
 def test_executor_generates_search_url_with_mocked_opener() -> None:
     opened: list[str] = []
@@ -150,7 +150,7 @@ def test_executor_generates_search_url_with_mocked_opener() -> None:
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.actions.browser.executor.BrowserExecutor.execute"
+    reason="reaches the real grandpa.backend.browser.executor.BrowserExecutor.execute"
 )
 def test_executor_browser_hotkeys_are_mockable() -> None:
     keys_seen: list[tuple[str, ...]] = []
@@ -166,7 +166,7 @@ def test_executor_browser_hotkeys_are_mockable() -> None:
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.actions.browser.executor.BrowserExecutor.execute"
+    reason="reaches the real grandpa.backend.browser.executor.BrowserExecutor.execute"
 )
 def test_unsafe_url_returns_friendly_blocked_error() -> None:
     result = handle_browser_command(
@@ -178,7 +178,7 @@ def test_unsafe_url_returns_friendly_blocked_error() -> None:
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.actions.browser.executor.BrowserExecutor.execute"
+    reason="reaches the real grandpa.backend.browser.executor.BrowserExecutor.execute"
 )
 def test_browser_slash_routes_to_automation(monkeypatch) -> None:
     opened: list[str] = []
@@ -205,7 +205,7 @@ def test_voice_operator_parses_browser_command() -> None:
 
 def test_voice_operator_executes_browser_command(monkeypatch) -> None:
     monkeypatch.setattr(
-        "grandpa.actions.browser.handle_browser_command",
+        "grandpa.backend.browser.handle_browser_command",
         lambda command, **_kwargs: SimpleNamespace(
             status="handled",
             message=f"handled {command}",
@@ -226,13 +226,13 @@ def test_chat_browser_command_does_not_call_llm(monkeypatch) -> None:
     config = GrandpaConfig()
     config.intelligence.default_model = "test-model"
 
-    monkeypatch.setattr("grandpa.interface.cli.chat_cmd.load_config", lambda: config)
+    monkeypatch.setattr("grandpa.frontend.cli.chat_cmd.load_config", lambda: config)
     monkeypatch.setattr(
-        "grandpa.brain.engine.get_engine", lambda *_args, **_kwargs: ("mock", engine)
+        "grandpa.ai.engine.get_engine", lambda *_args, **_kwargs: ("mock", engine)
     )
-    monkeypatch.setattr("grandpa.brain.intelligence.register_builtin_models", lambda: None)
+    monkeypatch.setattr("grandpa.ai.intelligence.register_builtin_models", lambda: None)
     monkeypatch.setattr(
-        "grandpa.actions.browser.handle_browser_command",
+        "grandpa.backend.browser.handle_browser_command",
         lambda _text, **_kwargs: SimpleNamespace(
             status="handled",
             message="YouTube opened.",
@@ -264,7 +264,7 @@ def test_app_file_browser_ambiguity() -> None:
 @pytest.fixture
 def recorded_keys(monkeypatch):
     """Record the keys the automation service is asked to press; press nothing."""
-    import grandpa.actions.desktop.control.automation as automation
+    import grandpa.backend.desktop.control.automation as automation
 
     pressed: list[str] = []
 
@@ -281,17 +281,17 @@ def recorded_keys(monkeypatch):
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.actions.browser.executor.BrowserExecutor.execute"
+    reason="reaches the real grandpa.backend.browser.executor.BrowserExecutor.execute"
 )
 def test_a_shortcut_is_not_sent_to_a_window_that_is_not_a_browser(
     monkeypatch, recorded_keys
 ) -> None:
     """Ctrl+W sent to a text editor closes the document, not a tab."""
-    from grandpa.actions.browser.executor import BrowserExecutor
-    from grandpa.actions.browser.models import BrowserAction
+    from grandpa.backend.browser.executor import BrowserExecutor
+    from grandpa.backend.browser.models import BrowserAction
 
     monkeypatch.setattr(
-        "grandpa.actions.browser_control._find_visible_browser_window", lambda: None
+        "grandpa.backend.browser_control._find_visible_browser_window", lambda: None
     )
 
     result = BrowserExecutor().execute(BrowserAction("close_tab"))
@@ -302,20 +302,20 @@ def test_a_shortcut_is_not_sent_to_a_window_that_is_not_a_browser(
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.actions.browser.executor.BrowserExecutor.execute"
+    reason="reaches the real grandpa.backend.browser.executor.BrowserExecutor.execute"
 )
 def test_a_shortcut_runs_when_a_browser_is_in_front(monkeypatch, recorded_keys) -> None:
     """They used to be staged as a generic keyboard_hotkey approval and never ran."""
-    from grandpa.actions.browser.executor import BrowserExecutor
-    from grandpa.actions.browser.models import BrowserAction
+    from grandpa.backend.browser.executor import BrowserExecutor
+    from grandpa.backend.browser.models import BrowserAction
 
     monkeypatch.setattr(
-        "grandpa.actions.browser_control._find_visible_browser_window",
+        "grandpa.backend.browser_control._find_visible_browser_window",
         lambda: (1, "Chrome", "Some Page"),
     )
     staged: list[str] = []
     monkeypatch.setattr(
-        "grandpa.actions.pc_control._create_pending",
+        "grandpa.backend.pc_control._create_pending",
         lambda request: staged.append(request.action_type) or "never",
     )
 

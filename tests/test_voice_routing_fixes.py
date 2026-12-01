@@ -3,15 +3,15 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from grandpa.actions.local import handle_local_action
-from grandpa.actions.windows_app_resolver import AppResolution, launch_app
-from grandpa.interface.voice.assistant import VoiceCommandProcessor
-from grandpa.interface.voice.microphone import MicrophoneCapture
+from grandpa.backend.local import handle_local_action
+from grandpa.backend.windows_app_resolver import AppResolution, launch_app
+from grandpa.frontend.voice.assistant import VoiceCommandProcessor
+from grandpa.frontend.voice.microphone import MicrophoneCapture
 
 
 def test_notepad_verified_launch_success(monkeypatch):
     monkeypatch.setattr(
-        "grandpa.actions.windows_app_resolver.verify_app_launched",
+        "grandpa.backend.windows_app_resolver.verify_app_launched",
         lambda a, d, launched_pid=None: "ok",
     )
     monkeypatch.setattr(sys, "platform", "win32")
@@ -21,7 +21,7 @@ def test_notepad_verified_launch_success(monkeypatch):
     monkeypatch.setattr("subprocess.Popen", lambda *args, **kwargs: mock_proc)
 
     monkeypatch.setattr(
-        "grandpa.actions.windows_app_resolver.resolve_app",
+        "grandpa.backend.windows_app_resolver.resolve_app",
         lambda name: AppResolution(
             "notepad", "Notepad", "found", "path", "notepad.exe", "test", "found"
         ),
@@ -34,7 +34,7 @@ def test_notepad_verified_launch_success(monkeypatch):
 
 def test_notepad_verified_launch_no_visible_window(monkeypatch):
     monkeypatch.setattr(
-        "grandpa.actions.windows_app_resolver.verify_app_launched",
+        "grandpa.backend.windows_app_resolver.verify_app_launched",
         lambda a, d, launched_pid=None: "no_visible_window",
     )
     monkeypatch.setattr(sys, "platform", "win32")
@@ -43,7 +43,7 @@ def test_notepad_verified_launch_no_visible_window(monkeypatch):
     mock_proc.pid = 1234
     monkeypatch.setattr("subprocess.Popen", lambda *args, **kwargs: mock_proc)
     monkeypatch.setattr(
-        "grandpa.actions.windows_app_resolver.resolve_app",
+        "grandpa.backend.windows_app_resolver.resolve_app",
         lambda name: AppResolution(
             "notepad", "Notepad", "found", "path", "notepad.exe", "test", "found"
         ),
@@ -56,7 +56,7 @@ def test_notepad_verified_launch_no_visible_window(monkeypatch):
 
 def test_calculator_verified_launch(monkeypatch):
     monkeypatch.setattr(
-        "grandpa.actions.windows_app_resolver.verify_app_launched",
+        "grandpa.backend.windows_app_resolver.verify_app_launched",
         lambda a, d, launched_pid=None: "ok",
     )
     monkeypatch.setattr(sys, "platform", "win32")
@@ -65,7 +65,7 @@ def test_calculator_verified_launch(monkeypatch):
     mock_proc.pid = 5678
     monkeypatch.setattr("subprocess.Popen", lambda *args, **kwargs: mock_proc)
     monkeypatch.setattr(
-        "grandpa.actions.windows_app_resolver.resolve_app",
+        "grandpa.backend.windows_app_resolver.resolve_app",
         lambda name: AppResolution(
             "calculator", "Calculator", "found", "path", "calc.exe", "test", "found"
         ),
@@ -78,7 +78,7 @@ def test_calculator_verified_launch(monkeypatch):
 
 def test_chrome_chooser_detection(monkeypatch):
     monkeypatch.setattr(
-        "grandpa.actions.windows_app_resolver.verify_app_launched",
+        "grandpa.backend.windows_app_resolver.verify_app_launched",
         lambda a, d, launched_pid=None: "chrome_profile_chooser",
     )
     monkeypatch.setattr(sys, "platform", "win32")
@@ -87,7 +87,7 @@ def test_chrome_chooser_detection(monkeypatch):
     mock_proc.pid = 9999
     monkeypatch.setattr("subprocess.Popen", lambda *args, **kwargs: mock_proc)
     monkeypatch.setattr(
-        "grandpa.actions.windows_app_resolver.resolve_app",
+        "grandpa.backend.windows_app_resolver.resolve_app",
         lambda name: AppResolution(
             "chrome", "Chrome", "found", "path", "chrome.exe", "test", "found"
         ),
@@ -131,9 +131,9 @@ def test_background_listening_after_app_launch(monkeypatch):
     ]
     mock_sd.default.device = [0, 1]
 
-    monkeypatch.setattr("grandpa.interface.voice.microphone.import_sounddevice", lambda: mock_sd)
+    monkeypatch.setattr("grandpa.frontend.voice.microphone.import_sounddevice", lambda: mock_sd)
     monkeypatch.setattr(
-        "grandpa.interface.voice.device_manager.import_sounddevice", lambda: mock_sd
+        "grandpa.frontend.voice.device_manager.import_sounddevice", lambda: mock_sd
     )
 
     cap = MicrophoneCapture()
@@ -179,17 +179,17 @@ def test_stop_reasoning_and_cancel_intent_routing():
     assert res1.kind == "session_control"
     assert "cancelled" in res1.text
 
-    from grandpa.actions.projects.commands import handle_project_command
+    from grandpa.backend.projects.commands import handle_project_command
 
     res2 = handle_project_command("stop reasoning")
     assert res2.status == "no_match"
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.platform.core.runtime_context.answer_datetime"
+    reason="reaches the real grandpa.core.runtime_context.answer_datetime"
 )
 def test_datetime_regression():
-    from grandpa.platform.core.runtime_context import handle_datetime_intent
+    from grandpa.core.runtime_context import handle_datetime_intent
 
     resp = handle_datetime_intent("what is today's date")
     assert resp is not None
@@ -197,14 +197,14 @@ def test_datetime_regression():
 
 
 def test_tts_regression():
-    from grandpa.interface.voice.speech_output import SpeechOutputEngine
+    from grandpa.frontend.voice.speech_output import SpeechOutputEngine
 
     engine = SpeechOutputEngine()
     assert hasattr(engine, "speak")
 
 
 def test_stop_listening_regression():
-    from grandpa.interface.voice.cli_session import is_exit_phrase
+    from grandpa.frontend.voice.cli_session import is_exit_phrase
 
     assert is_exit_phrase("stop listening") is True
     assert is_exit_phrase("exit") is True

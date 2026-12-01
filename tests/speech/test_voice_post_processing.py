@@ -5,7 +5,7 @@ import subprocess
 import wave
 from pathlib import Path
 
-from grandpa.interface.voice_service.post_processing import (
+from grandpa.frontend.voice_service.post_processing import (
     CharacterVoiceSettings,
     FFmpegCharacterVoiceProcessor,
     build_character_filters,

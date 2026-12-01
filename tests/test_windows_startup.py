@@ -5,8 +5,8 @@ from pathlib import Path
 import pytest
 from click.testing import CliRunner
 
-from grandpa.interface.cli.startup_cmd import startup
-from grandpa.interface.windows_startup import (
+from grandpa.frontend.cli.startup_cmd import startup
+from grandpa.frontend.windows_startup import (
     ENTRY_FILENAME,
     disable_startup,
     enable_startup,
@@ -28,7 +28,7 @@ def _python(tmp_path: Path) -> Path:
 def test_startup_command_uses_python_module_entrypoint(tmp_path: Path) -> None:
     exe = _python(tmp_path)
 
-    assert startup_command(exe) == [str(exe), "-m", "grandpa.interface.cli", "start"]
+    assert startup_command(exe) == [str(exe), "-m", "grandpa.frontend.cli", "start"]
 
 
 def test_enable_creates_owned_startup_entry(tmp_path: Path) -> None:
@@ -44,7 +44,7 @@ def test_enable_creates_owned_startup_entry(tmp_path: Path) -> None:
     content = entry.read_text(encoding="utf-8")
     assert "GrandpaAssistant startup entry" in content
     assert f'"{exe}"' in content
-    assert '"-m" "grandpa.interface.cli" "start"' in content
+    assert '"-m" "grandpa.frontend.cli" "start"' in content
 
 
 def test_enable_is_idempotent(tmp_path: Path) -> None:
@@ -159,18 +159,18 @@ def test_cli_status_calls_startup_manager(monkeypatch, tmp_path: Path) -> None:
     result = enable_startup(
         startup_dir=tmp_path / "Startup", python_executable=exe, platform="win32"
     )
-    monkeypatch.setattr("grandpa.interface.cli.startup_cmd.startup_status", lambda: result)
+    monkeypatch.setattr("grandpa.frontend.cli.startup_cmd.startup_status", lambda: result)
 
     cli_result = CliRunner().invoke(startup, ["status"])
 
     assert cli_result.exit_code == 0
     assert "Grandpa startup enabled" in cli_result.output
-    assert "grandpa.interface.cli start" in cli_result.output
+    assert "grandpa.frontend.cli start" in cli_result.output
 
 
 def test_cli_unsupported_exits_cleanly(monkeypatch) -> None:
     monkeypatch.setattr(
-        "grandpa.interface.cli.startup_cmd.startup_status",
+        "grandpa.frontend.cli.startup_cmd.startup_status",
         lambda: startup_status(platform="linux"),
     )
 

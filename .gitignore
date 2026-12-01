@@ -80,4 +80,4 @@ assets/wakeword/*.onnx
 assets/wakeword/*.tflite
 
 # WhatsApp bridge dependencies
-src/grandpa/actions/channels/whatsapp_baileys_bridge/node_modules/
+src/grandpa/backend/channels/whatsapp_baileys_bridge/node_modules/

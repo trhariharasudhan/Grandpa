@@ -7,8 +7,8 @@ import re
 import pytest
 from click.testing import CliRunner
 
-from grandpa.interface.cli import devices_cmd
-from grandpa.interface.devices import DeviceStore
+from grandpa.frontend.cli import devices_cmd
+from grandpa.frontend.devices import DeviceStore
 
 
 @pytest.fixture

@@ -17,8 +17,8 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from grandpa.interface.cli import doctor_cmd
-from grandpa.interface.cli.doctor_cmd import (
+from grandpa.frontend.cli import doctor_cmd
+from grandpa.frontend.cli.doctor_cmd import (
     _active_launcher,
     _check_launcher,
     _probe_executable,

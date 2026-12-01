@@ -1,1 +1,0 @@
-"""Grandpa interface group."""

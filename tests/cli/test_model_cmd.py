@@ -7,11 +7,11 @@ from unittest import mock
 
 from click.testing import CliRunner
 
-from grandpa.interface.cli import cli
-from grandpa.platform.core.config import GrandpaConfig
+from grandpa.core.config import GrandpaConfig
+from grandpa.frontend.cli import cli
 
 # Import the actual module (not the Click group attribute)
-_model_mod = importlib.import_module("grandpa.interface.cli.model")
+_model_mod = importlib.import_module("grandpa.frontend.cli.model")
 
 
 def _mock_engine():

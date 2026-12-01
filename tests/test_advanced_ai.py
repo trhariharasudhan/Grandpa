@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-from grandpa.brain.advanced_ai import build_plan, choose_model, classify_task
-from grandpa.platform.core.types import Message
+from grandpa.ai.advanced_ai import build_plan, choose_model, classify_task
+from grandpa.core.types import Message
 
 
 class FakeEngine:

@@ -116,12 +116,12 @@ avatar = [
     "winotify>=1.1; sys_platform == 'win32'",
 ]
 # B3: Piper, a local neural voice (onnxruntime on the CPU). Voices are fetched
-# separately: python -m grandpa.interface.speech.piper_tts download
+# separately: python -m grandpa.frontend.speech.piper_tts download
 piper = [
     "piper-tts>=1.3",
 ]
 # B4: a local Tamil voice (Meta MMS "tam", CC-BY-NC) run with sherpa-onnx.
-# Model fetched separately: python -m grandpa.interface.speech.tamil_tts download
+# Model fetched separately: python -m grandpa.frontend.speech.tamil_tts download
 tamil-voice = [
     "sherpa-onnx>=1.10",
 ]
@@ -161,7 +161,7 @@ Repository = "https://github.com/trhariharasudhan/Grandpa"
 Issues = "https://github.com/trhariharasudhan/Grandpa/issues"
 
 [project.scripts]
-grandpa = "grandpa.interface.cli:main"
+grandpa = "grandpa.frontend.cli:main"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/grandpa"]

@@ -12,13 +12,13 @@ from pathlib import Path
 
 import pytest
 
-from grandpa.actions.action_layer.catalogue import CATALOGUE, Binding, Confirmation, get
-from grandpa.actions.action_layer.executor import execute
-from grandpa.actions.action_layer.model import ActionRequest, Origin, RiskLevel
-from grandpa.actions.calendar.models import CalendarActionType
-from grandpa.actions.gmail.models import GmailActionType
-from grandpa.actions.web_search.models import WebSearchActionType
-from grandpa.platform.core.runtime_context import (
+from grandpa.backend.action_layer.catalogue import CATALOGUE, Binding, Confirmation, get
+from grandpa.backend.action_layer.executor import execute
+from grandpa.backend.action_layer.model import ActionRequest, Origin, RiskLevel
+from grandpa.backend.calendar.models import CalendarActionType
+from grandpa.backend.gmail.models import GmailActionType
+from grandpa.backend.web_search.models import WebSearchActionType
+from grandpa.core.runtime_context import (
     DATETIME_KINDS,
     answer_datetime,
     parse_datetime_intent,
@@ -67,13 +67,13 @@ def test_each_points_at_its_own_domain() -> None:
     for binding, implementation in (
         (
             Binding.WEB_SEARCH_ACTION,
-            "grandpa.actions.web_search.automation.WebSearchAutomation.execute",
+            "grandpa.backend.web_search.automation.WebSearchAutomation.execute",
         ),
         (
             Binding.CALENDAR_ACTION,
-            "grandpa.actions.calendar.automation.CalendarAutomation.execute",
+            "grandpa.backend.calendar.automation.CalendarAutomation.execute",
         ),
-        (Binding.GMAIL_ACTION, "grandpa.actions.gmail.automation.GmailAutomation.execute"),
+        (Binding.GMAIL_ACTION, "grandpa.backend.gmail.automation.GmailAutomation.execute"),
     ):
         found = {spec.implementation for spec in CATALOGUE if spec.binding is binding}
         assert found == {implementation}, binding
@@ -99,17 +99,17 @@ def test_the_clock_parser_decides_what_it_always_did(phrase, kind) -> None:
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.platform.core.runtime_context.answer_datetime"
+    reason="reaches the real grandpa.core.runtime_context.answer_datetime"
 )
 def test_the_old_entry_point_still_answers_the_same_way() -> None:
-    from grandpa.platform.core.runtime_context import handle_datetime_intent
+    from grandpa.core.runtime_context import handle_datetime_intent
 
     assert handle_datetime_intent("what time is it") == answer_datetime("time")
     assert handle_datetime_intent("tell me a joke") is None
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.platform.core.runtime_context.answer_datetime"
+    reason="reaches the real grandpa.core.runtime_context.answer_datetime"
 )
 @pytest.mark.parametrize("kind", DATETIME_KINDS)
 def test_every_clock_kind_answers(kind: str) -> None:
@@ -141,12 +141,12 @@ def test_a_search_builds_a_real_query_object(monkeypatch: pytest.MonkeyPatch) ->
 
     def fake_execute(self, action):
         captured["action"] = action
-        from grandpa.actions.web_search.models import WebSearchResponse
+        from grandpa.backend.web_search.models import WebSearchResponse
 
         return WebSearchResponse("handled", "ok", action)
 
     monkeypatch.setattr(
-        "grandpa.actions.web_search.automation.WebSearchAutomation.execute", fake_execute
+        "grandpa.backend.web_search.automation.WebSearchAutomation.execute", fake_execute
     )
 
     result = act("web_search", query="python packaging", max_results=3)
@@ -159,13 +159,13 @@ def test_a_search_builds_a_real_query_object(monkeypatch: pytest.MonkeyPatch) ->
 
 def test_web_status_needs_no_query(monkeypatch: pytest.MonkeyPatch) -> None:
     def fake_execute(self, action):
-        from grandpa.actions.web_search.models import WebSearchResponse
+        from grandpa.backend.web_search.models import WebSearchResponse
 
         assert action.query is None
         return WebSearchResponse("handled", "ready", action)
 
     monkeypatch.setattr(
-        "grandpa.actions.web_search.automation.WebSearchAutomation.execute", fake_execute
+        "grandpa.backend.web_search.automation.WebSearchAutomation.execute", fake_execute
     )
 
     assert act("web_search_status").success is True
@@ -181,7 +181,7 @@ def test_nothing_in_web_search_asks_for_confirmation() -> None:
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.actions.calendar.automation.CalendarAutomation.execute, grandpa.actions.gmail.automation.GmailAutomation.execute"
+    reason="reaches the real grandpa.backend.calendar.automation.CalendarAutomation.execute, grandpa.backend.gmail.automation.GmailAutomation.execute"
 )
 @pytest.mark.parametrize("action", ["calendar_status", "gmail_status"])
 def test_status_answers_rather_than_crashing(action: str) -> None:

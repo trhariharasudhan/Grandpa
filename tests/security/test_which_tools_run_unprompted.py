@@ -84,8 +84,8 @@ def _snapshot() -> dict[str, bool]:
     time. Collection happens before the fixtures, so this is the one point
     where the real registry is populated.
     """
-    from grandpa.actions.tools import load_builtin_tools
-    from grandpa.platform.core.registry import ToolRegistry
+    from grandpa.backend.tools import load_builtin_tools
+    from grandpa.core.registry import ToolRegistry
 
     load_builtin_tools()
     flags: dict[str, bool] = {}
@@ -153,7 +153,7 @@ def test_no_unaudited_tool_is_registered() -> None:
         "memory_retrieve",
         "memory_search",
         # The knowledge tools, newly registered: their modules shipped and
-        # declared these ids, but none was in grandpa.actions.tools._BUILTINS, so nothing
+        # declared these ids, but none was in grandpa.backend.tools._BUILTINS, so nothing
         # could reach them and personal_deep_research.toml named three tools that
         # did not resolve. Read-only, and knowledge_sql's is enforced rather than
         # documented: it refuses anything that does not start with SELECT and

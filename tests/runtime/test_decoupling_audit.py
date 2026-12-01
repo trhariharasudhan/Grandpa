@@ -4,14 +4,14 @@ from __future__ import annotations
 
 from unittest.mock import MagicMock, patch
 
-from grandpa.actions.browser_intelligence.models import PageContent
-from grandpa.actions.browser_intelligence.summarizer import LocalPageSummarizer
-from grandpa.brain.intelligence.grandpa_models import (
+from grandpa.ai.intelligence.grandpa_models import (
     GRANDPA_MODEL_ROLES,
     get_model_role,
 )
-from grandpa.interface.cli.chat_cmd import _get_available_models
-from grandpa.interface.cli.input_ui import _installed_models, _model_preview_options
+from grandpa.backend.browser_intelligence.models import PageContent
+from grandpa.backend.browser_intelligence.summarizer import LocalPageSummarizer
+from grandpa.frontend.cli.chat_cmd import _get_available_models
+from grandpa.frontend.cli.input_ui import _installed_models, _model_preview_options
 
 
 class TestApplicationDecoupling:
@@ -63,7 +63,7 @@ class TestApplicationDecoupling:
         )
 
         with patch(
-            "grandpa.brain.engine.get_engine", return_value=("mock_engine", mock_engine)
+            "grandpa.ai.engine.get_engine", return_value=("mock_engine", mock_engine)
         ):
             result = summarizer.summarize_page(page)
             assert result == "This is a summarized page."

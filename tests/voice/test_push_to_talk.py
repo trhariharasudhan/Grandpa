@@ -16,8 +16,8 @@ from typing import Any
 
 import pytest
 
-from grandpa.interface.voice.microphone import CapturedAudio
-from grandpa.interface.voice.push_to_talk import (
+from grandpa.frontend.voice.microphone import CapturedAudio
+from grandpa.frontend.voice.push_to_talk import (
     DEFAULT_HOLD_KEY,
     KEY_CODES,
     MAXIMUM_HOLD_SECONDS,
@@ -26,7 +26,7 @@ from grandpa.interface.voice.push_to_talk import (
     hold_to_talk_vad_config,
     parse_hold_key,
 )
-from grandpa.interface.voice.vad import VoiceActivityDetector
+from grandpa.frontend.voice.vad import VoiceActivityDetector
 
 pytestmark = pytest.mark.core
 
@@ -446,7 +446,7 @@ def test_a_spec_is_normalised_and_deduplicated() -> None:
 
 def test_the_command_is_registered_under_grandpa_voice() -> None:
     """The documented push-to-talk path was browser-only, with no command."""
-    from grandpa.interface.cli.voice_cmd import voice
+    from grandpa.frontend.cli.voice_cmd import voice
 
     assert "push-to-talk" in voice.commands
 
@@ -455,7 +455,7 @@ def test_the_command_records_for_the_maximum_hold_not_the_phrase_limit() -> None
     """``duration_seconds`` caps the recorder independently of the VAD."""
     import inspect
 
-    from grandpa.interface.cli import voice_cmd
+    from grandpa.frontend.cli import voice_cmd
 
     source = inspect.getsource(voice_cmd.push_to_talk.callback)
     assert "duration_seconds=MAXIMUM_HOLD_SECONDS" in source

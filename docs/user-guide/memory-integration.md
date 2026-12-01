@@ -1,6 +1,6 @@
 # Memory Integration V1 — User Guide & Architecture
 
-Grandpa Memory Integration V1 connects persistent SQLite memory (`~/.grandpa/memory.db`) safely, selectively, and transparently across Chat, Voice, Executive Planner, and Project workflows.
+Grandpa Memory Integration V1 connects persistent SQLite memory (`~/.grandpa/database.db`) safely, selectively, and transparently across Chat, Voice, Executive Planner, and Project workflows.
 
 ---
 
@@ -24,7 +24,7 @@ Direct Memory Action                         Bounded Relevance Retrieval Engine
 MemoryService Facade <────────────── Context Injection / Planning
        │
        ▼
-SQLite Persistent Store (~/.grandpa/memory.db)
+SQLite Persistent Store (~/.grandpa/database.db)
 ```
 
 ---

@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import time
 
-from grandpa.platform.security.audit import AuditLogger
-from grandpa.platform.security.types import (
+from grandpa.core.security.audit import AuditLogger
+from grandpa.core.security.types import (
     ScanFinding,
     SecurityEvent,
     SecurityEventType,

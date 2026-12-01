@@ -19,14 +19,14 @@ import json
 import pytest
 from click.testing import CliRunner
 
-from grandpa.interface.cli import cli
-from grandpa.memory.core.recall_test import (
+from grandpa.database.core.recall_test import (
     FACTS,
     QUERIES,
     QueryOutcome,
     RecallReport,
     run_recall_test,
 )
+from grandpa.frontend.cli import cli
 
 pytestmark = pytest.mark.core
 

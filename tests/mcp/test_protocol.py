@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 
-from grandpa.platform.mcp.protocol import (
+from grandpa.core.mcp.protocol import (
     INTERNAL_ERROR,
     INVALID_PARAMS,
     INVALID_REQUEST,

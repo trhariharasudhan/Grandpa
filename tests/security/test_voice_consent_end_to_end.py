@@ -35,8 +35,8 @@ from __future__ import annotations
 
 import pytest
 
-from grandpa.actions import pc_control
-from grandpa.actions.desktop.kernel import approvals
+from grandpa.backend import pc_control
+from grandpa.backend.desktop.kernel import approvals
 from tests.security.input_recorder import install
 from tests.witness_support import make_witness, stub_capture
 
@@ -47,7 +47,7 @@ ACTION = "keyboard_type"
 
 @pytest.fixture
 def recorder(monkeypatch, tmp_path):
-    import grandpa.actions.desktop.control.automation as automation
+    import grandpa.backend.desktop.control.automation as automation
 
     monkeypatch.setenv("GRANDPA_LOCAL_ACTION_LOG", str(tmp_path / "actions.jsonl"))
     monkeypatch.setattr(automation, "_last_action_at", 0.0)
@@ -62,7 +62,7 @@ def voice(monkeypatch):
     the processor does too, once a target is pinned. This one is used because it
     is the shortest path to the layer; the tranche guard exercises both.
     """
-    import grandpa.interface.voice.session as session
+    import grandpa.frontend.voice.session as session
 
     for helper in (
         "_safe_planner",
@@ -251,7 +251,7 @@ def test_chat_saying_the_same_phrase_gets_no_deferred_keystroke(
     arrived there without one, the origin allowlist refuses it. Both are checked
     here: no pending row, and nothing typed.
     """
-    from grandpa.actions.local import handle_local_action
+    from grandpa.backend.local import handle_local_action
 
     stub_capture(monkeypatch, [make_witness()])
 
@@ -267,7 +267,7 @@ def test_http_saying_the_same_phrase_gets_no_deferred_keystroke(
     recorder, monkeypatch
 ) -> None:
     """The HTTP API has no turns and nobody to read a read-back to."""
-    from grandpa.actions.local import handle_local_action
+    from grandpa.backend.local import handle_local_action
 
     stub_capture(monkeypatch, [make_witness()])
 
@@ -285,8 +285,8 @@ def test_the_route_needs_no_test_only_mapping() -> None:
     still pass by refusing things -- a suite that proves the route is shut while
     claiming to prove it is open. This one fails instead.
     """
-    from grandpa.actions.local.parsers import _normalise, _parse_automation_action
-    from grandpa.brain.natural_actions import request_for
+    from grandpa.ai.natural_actions import request_for
+    from grandpa.backend.local.parsers import _normalise, _parse_automation_action
 
     parsed = _parse_automation_action(_normalise(PHRASE))
     assert parsed.kind == "automation", parsed

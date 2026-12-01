@@ -2,8 +2,8 @@
 
 ## Unreleased
 
-- One codebase, organised by job: `src/grandpa/` is `interface/`, `brain/`,
-  `actions/`, `memory/`, `platform/` and `skills/`.
+- One codebase, organised by job: `src/grandpa/` is `frontend/`, `ai/`,
+  `backend/`, `database/`, `core/` and `skills/`.
 - Python only: the native extension workspace and every fast path that
   depended on it are gone.
 - New local API (`grandpa serve`): health, paired devices, approvals and plain

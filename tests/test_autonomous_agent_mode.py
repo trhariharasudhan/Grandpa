@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from grandpa.brain.agents.goal_mode import (
+from grandpa.ai.agents.goal_mode import (
     AgentGoalStore,
     agent_goal_diagnostics,
     cancel_goal,
@@ -15,7 +15,7 @@ from grandpa.brain.agents.goal_mode import (
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.actions.browser_control.execute_browser_action"
+    reason="reaches the real grandpa.backend.browser_control.execute_browser_action"
 )
 def test_goal_creation_and_safe_completion(tmp_path: Path, monkeypatch) -> None:
     monkeypatch.setenv("GRANDPA_AGENT_GOALS_DB", str(tmp_path / "goals.db"))
@@ -41,7 +41,7 @@ def test_approval_needed_goal_pauses(tmp_path: Path, monkeypatch) -> None:
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.actions.browser_control.execute_browser_action"
+    reason="reaches the real grandpa.backend.browser_control.execute_browser_action"
 )
 def test_browser_research_plan(tmp_path: Path, monkeypatch) -> None:
     monkeypatch.setenv("GRANDPA_AGENT_GOALS_DB", str(tmp_path / "goals.db"))
@@ -80,7 +80,7 @@ def test_cancel_flow(tmp_path: Path, monkeypatch) -> None:
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.actions.browser_control.execute_browser_action"
+    reason="reaches the real grandpa.backend.browser_control.execute_browser_action"
 )
 def test_diagnostics(tmp_path: Path, monkeypatch) -> None:
     monkeypatch.setenv("GRANDPA_AGENT_GOALS_DB", str(tmp_path / "goals.db"))

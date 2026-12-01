@@ -15,7 +15,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from grandpa.brain.engine.messages import _generation_log_path, log_generation_exception
+from grandpa.ai.engine.messages import _generation_log_path, log_generation_exception
 
 
 def test_the_log_path_follows_grandpa_home(monkeypatch, tmp_path: Path) -> None:

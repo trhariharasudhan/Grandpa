@@ -1,6 +1,6 @@
 """No module-level constant may resolve a filesystem path when it is imported.
 
-``grandpa/memory/knowledge/storage.py`` held::
+``grandpa/database/knowledge/storage.py`` held::
 
     DEFAULT_KNOWLEDGE_DIR = runtime_path("knowledge")
 
@@ -60,11 +60,11 @@ ALLOWED: dict[str, set[str]] = {
     # path. It is also the least dangerous of the eight: `grandpa_home()` reads
     # GRANDPA_HOME on every call and only falls back to this, so a late
     # GRANDPA_HOME is honoured by everything that goes through the runtime
-    # paths. What remains is a module that does `from grandpa.platform.core.config
+    # paths. What remains is a module that does `from grandpa.core.config
     # import DEFAULT_CONFIG_DIR` and uses it directly; 59 modules do.
     #
     # Left deliberately, not overlooked. Converting it is its own task.
-    "src/grandpa/platform/core/config.py": {"DEFAULT_CONFIG_DIR"},
+    "src/grandpa/core/config.py": {"DEFAULT_CONFIG_DIR"},
 }
 
 
@@ -150,7 +150,7 @@ def test_it_sees_this_projects_own_helpers(tmp_path: Path) -> None:
     package = tmp_path / "pkg"
     package.mkdir()
     (package / "module.py").write_text(
-        "from grandpa.platform.runtime_paths import runtime_path\n"
+        "from grandpa.core.runtime_paths import runtime_path\n"
         'DEFAULT_KNOWLEDGE_DIR = runtime_path("knowledge")\n',
         encoding="utf-8",
     )

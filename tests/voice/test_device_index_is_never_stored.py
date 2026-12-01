@@ -24,7 +24,7 @@ import inspect
 
 import pytest
 
-from grandpa.interface.voice.device_manager import (
+from grandpa.frontend.voice.device_manager import (
     MicrophoneDeviceManager,
     MicrophoneIdentity,
 )
@@ -69,7 +69,7 @@ def _manager(names: list[str], preference) -> MicrophoneDeviceManager:
 
 
 def test_the_preference_writer_stores_a_name_and_never_an_index() -> None:
-    from grandpa.interface.commands import voice_input
+    from grandpa.frontend.commands import voice_input
 
     signature = inspect.signature(voice_input.save_preferred_microphone_name)
     assert "index" not in signature.parameters
@@ -86,7 +86,7 @@ def test_the_preference_writer_stores_a_name_and_never_an_index() -> None:
 
 def test_the_index_is_only_ever_transient() -> None:
     """Config never reads an index from disk -- only the flag and the env var."""
-    from grandpa.interface.voice import config as voice_config
+    from grandpa.frontend.voice import config as voice_config
 
     source = inspect.getsource(voice_config.load_voice_assistant_config)
     assert "_env_int(\"GRANDPA_VOICE_MICROPHONE\")" in source
@@ -184,7 +184,7 @@ def test_selecting_by_name_still_follows_the_index_that_name_is_at_now() -> None
 
 
 def test_push_to_talk_prints_the_warning_once() -> None:
-    from grandpa.interface.voice.push_to_talk import PushToTalkSession
+    from grandpa.frontend.voice.push_to_talk import PushToTalkSession
 
     class Capture:
         last_warning = "Device 9 is 'Headset', not the saved preference 'Array'."

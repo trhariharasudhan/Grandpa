@@ -5,7 +5,7 @@ from __future__ import annotations
 import uuid
 from typing import Any, Dict, List, Optional
 
-from grandpa.actions.tools.storage._stubs import MemoryBackend, RetrievalResult
+from grandpa.backend.tools.storage._stubs import MemoryBackend, RetrievalResult
 
 # -- Fake in-memory backend for testing -----------------------------------
 

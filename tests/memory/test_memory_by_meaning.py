@@ -15,9 +15,9 @@ from pathlib import Path
 import pytest
 from click.testing import CliRunner
 
-from grandpa.memory import memory_context
-from grandpa.memory.core.recall_test import PersonalMemoryAdapter, run_recall_test
-from grandpa.memory.memory_context import (
+from grandpa.database import memory_context
+from grandpa.database.core.recall_test import PersonalMemoryAdapter, run_recall_test
+from grandpa.database.memory_context import (
     HASH_EMBEDDER,
     MEMORY_EMBEDDER_ENV,
     MemoryStore,
@@ -217,7 +217,7 @@ def test_recall_test_with_ollama_reports_the_ollama_model(tmp_path, ollama) -> N
 
 
 def test_recall_test_measures_personal_memory() -> None:
-    from grandpa.interface.cli import cli
+    from grandpa.frontend.cli import cli
 
     result = CliRunner().invoke(cli, ["memory", "recall-test", "--help"])
     assert result.exit_code == 0
@@ -225,7 +225,7 @@ def test_recall_test_measures_personal_memory() -> None:
 
 
 def test_context_min_score_default_is_above_zero() -> None:
-    from grandpa.platform.core.config import StorageConfig
+    from grandpa.core.config import StorageConfig
 
     assert StorageConfig().context_min_score > 0
 

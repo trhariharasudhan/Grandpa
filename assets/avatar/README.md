@@ -1,7 +1,7 @@
 # Wise Grandpa avatar (A3b)
 
 `grandpa.glb` is the character `grandpa avatar` shows (PR #27,
-`src/grandpa/interface/ui/avatar_character.py`): **realistic** muscular grandpa, built
+`src/grandpa/frontend/ui/avatar_character.py`): **realistic** muscular grandpa, built
 from Captain's turnaround reference, **29,338 triangles** (budget 30,000),
 ~1.8 MB, everything embedded.
 

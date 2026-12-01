@@ -24,16 +24,16 @@ packages), `.uv-cache`, `runtime/`, `_scratch/`, `.grandpa/`.
 
 ## `src/grandpa/`: the code, by job
 
-Six folders, one job each. Updated 2026-12-01.
+Six folders, named by job. Updated 2026-12-01.
 
 | Folder | Job | Inside |
 | --- | --- | --- |
-| `interface/` | Everything you see and talk to | `cli/` (every `grandpa ...` command, chat engine in `cli/chat_cmd.py`), `tui/` (full-screen terminal), `app/` (desktop app, page in `app/web/`), `ui/` (the orb, page in `ui/avatar_web/`), `voice/` + `speech/` (mic, wake word, speech in and out), `commands/` (`grandpa do`), `devices/` (paired phones), `tray.py` |
-| `brain/` | Thinking and deciding | `runtime/` + `engine/` (talking to models through Ollama), `intelligence/` + `models/` (Grandpa's models), `prompt/` (how he talks), `planner/`, `router/`, `agents/`, `agent/`, `kernel/`, `coding/` |
-| `actions/` | Doing things on the PC | `action_layer/` (**the one list of everything Grandpa can do**, with each action's risk), `desktop/`, `apps/`, `browser*/`, `files/`, `downloads/`, `screen/`, `vision/`, `web_search/`, `gmail/`, `calendar/`, `tools/`, `workflow/`, `projects/`, `reminders.py`, `pc_control.py`, `handlers/` (older action routes) |
-| `memory/` | Remembering | `core/` (what Grandpa remembers about you), `knowledge/` (your documents), `notes/`, `profile.py`, `connectors/`, `sessions/` |
-| `platform/` | Foundations | `core/` (settings, shared types, events), `security/` (safety checks, audit log), `server/` (local API), `mcp/`, `plugins/`, `diagnostics/` (`grandpa doctor`), `services/` |
-| `skills/` | Grandpa's skills | `runtime/` (loading and running skills), `skill_builder/` |
+| `frontend/` | What you see and talk to | `cli/` (every `grandpa ...` command; chat engine in `cli/chat_cmd.py`), `tui/` (full-screen terminal), `app/` (desktop app, page in `app/web/`), `ui/` (the orb, page in `ui/avatar_web/`), `voice/` + `speech/` (mic, wake word, speech in and out), `commands/` (`grandpa do`), `devices/` (paired phones), `tray.py` |
+| `ai/` | Understanding and answering | `runtime/` + `engine/` (models through Ollama), `intelligence/` + `models/` (Grandpa's models), `prompt/` (how he talks), `planner/`, `router/`, `agents/`, `agent/`, `kernel/`, `coding/` |
+| `backend/` | Doing things on the PC | `action_layer/` (**the one list of everything Grandpa can do**, each with its risk), `desktop/`, `apps/`, `browser*/`, `files/`, `downloads/`, `screen/`, `vision/`, `web_search/`, `gmail/`, `calendar/`, `tools/`, `workflow/`, `projects/`, `reminders.py`, `pc_control.py`, `handlers/` |
+| `database/` | What Grandpa keeps | `core/` (personal memory store), `knowledge/` (your documents), `notes/`, `profile.py` |
+| `core/` | Foundations | `config.py` (settings), `types.py`, `events.py`, `registry.py`, `security/` (safety checks, audit log), `server/` (local API), `mcp/`, `plugins/`, `diagnostics/` (`grandpa doctor`), `services/` |
+| `skills/` | Grandpa's skills | `guides.py` + `library/` (SKILL.md guide skills), `runtime/` (action skills registry), `skill_builder/` |
 
 Some folders inside these groups are inherited code that is being removed or
 rewritten; the list and the order are in `restructure-plan.md`.

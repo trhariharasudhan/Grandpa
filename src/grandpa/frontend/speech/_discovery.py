@@ -1,0 +1,58 @@
+"""Auto-discover available speech-to-text backends."""
+
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, Optional
+
+if TYPE_CHECKING:
+    from grandpa.core.config import GrandpaConfig
+    from grandpa.frontend.speech._stubs import SpeechBackend
+
+DISCOVERY_ORDER = ["faster-whisper"]
+
+
+def _create_backend(
+    key: str,
+    config: "GrandpaConfig",
+) -> Optional["SpeechBackend"]:
+    """Try to instantiate a speech backend by registry key."""
+    from grandpa.core.registry import SpeechRegistry
+
+    if not SpeechRegistry.contains(key):
+        return None
+
+    try:
+        backend_cls = SpeechRegistry.get(key)
+
+        if key == "faster-whisper":
+            return backend_cls(
+                model_size=config.speech.model,
+                device=config.speech.device,
+                compute_type=config.speech.compute_type,
+            )
+        return backend_cls()
+    except Exception:
+        return None
+
+
+def get_speech_backend(config: "GrandpaConfig") -> Optional["SpeechBackend"]:
+    """Resolve the speech backend from config.
+
+    If ``config.speech.backend`` is ``"auto"``, tries backends in
+    priority order and returns the first healthy one.
+    """
+    # Trigger registration of built-in backends
+    import grandpa.frontend.speech  # noqa: F401
+
+    backend_key = config.speech.backend
+
+    if backend_key != "auto":
+        return _create_backend(backend_key, config)
+
+    # Auto-discovery: try each in priority order
+    for key in DISCOVERY_ORDER:
+        backend = _create_backend(key, config)
+        if backend is not None:
+            return backend
+
+    return None

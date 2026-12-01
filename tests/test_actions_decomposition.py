@@ -1,11 +1,11 @@
 from __future__ import annotations
 
-from grandpa.actions.handlers import (
+from grandpa.backend.handlers import (
     action_audit_summary,
     action_diagnostics,
     reset_action_diagnostics,
 )
-from grandpa.actions.local import handle_local_action
+from grandpa.backend.local import handle_local_action
 
 
 def test_action_audit_summary_classifies_domains():

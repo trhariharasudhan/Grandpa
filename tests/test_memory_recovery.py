@@ -5,8 +5,8 @@ from pathlib import Path
 
 import pytest
 
-from grandpa.memory.memory_context import MemoryStore
-from grandpa.memory.memory_recovery import (
+from grandpa.database.memory_context import MemoryStore
+from grandpa.database.memory_recovery import (
     MEMORY_RECOVERY_MESSAGE,
     consume_memory_recovery_warnings,
 )

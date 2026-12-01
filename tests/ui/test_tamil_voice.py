@@ -15,8 +15,8 @@ from pathlib import Path
 
 import pytest
 
-from grandpa.interface.speech import piper_tts, tamil_tts
-from grandpa.interface.ui import lipsync
+from grandpa.frontend.speech import piper_tts, tamil_tts
+from grandpa.frontend.ui import lipsync
 
 pytestmark = pytest.mark.core
 
@@ -96,7 +96,7 @@ def test_synthesize_writes_a_wav_and_loads_once(fake_sherpa, tmp_path):
 
 
 def test_backend_registers_and_returns_wav(fake_sherpa):
-    from grandpa.platform.core.registry import TTSRegistry
+    from grandpa.core.registry import TTSRegistry
 
     TTSRegistry.register_or_replace("mms_tamil", tamil_tts.TamilTTSBackend)
     _install_model(fake_sherpa)
@@ -117,7 +117,7 @@ def test_avatar_routes_each_reply_by_script(fake_sherpa, monkeypatch, tmp_path):
 
     monkeypatch.setattr(lipsync, "_piper_synth", lambda: (fake_english, "Piper (test)"))
     monkeypatch.setattr(
-        "grandpa.platform.core.config.load_config", lambda: _ns(tts=_ns(enabled=True))
+        "grandpa.core.config.load_config", lambda: _ns(tts=_ns(enabled=True))
     )
     speaker, line = lipsync.default_speaker()
     assert "Piper (test) + Tamil (MMS)" in line
@@ -136,7 +136,7 @@ def test_without_the_tamil_model_the_english_voice_speaks_alone(
         lipsync, "_piper_synth", lambda: (lambda t, p: None, "Piper (test)")
     )
     monkeypatch.setattr(
-        "grandpa.platform.core.config.load_config", lambda: _ns(tts=_ns(enabled=True))
+        "grandpa.core.config.load_config", lambda: _ns(tts=_ns(enabled=True))
     )
     _speaker, line = lipsync.default_speaker()
     assert "Tamil" not in line and "Piper (test)" in line

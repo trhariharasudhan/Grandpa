@@ -14,14 +14,14 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from grandpa.actions.action_layer.catalogue import (
+from grandpa.backend.action_layer.catalogue import (
     CATALOGUE,
     CORE_ACTIONS,
     get,
     loadable_domains,
 )
-from grandpa.actions.action_layer.loop import run
-from grandpa.actions.action_layer.tool_schema import LOAD_TOOLS, core_tool_definitions
+from grandpa.backend.action_layer.loop import run
+from grandpa.backend.action_layer.tool_schema import LOAD_TOOLS, core_tool_definitions
 
 
 @pytest.fixture(autouse=True)
@@ -80,7 +80,7 @@ def test_the_first_request_sends_only_core_and_the_meta_tool() -> None:
 
 def test_the_first_request_is_far_smaller_than_the_whole_catalogue() -> None:
     """The measurement that justifies the whole design."""
-    from grandpa.actions.action_layer.tool_schema import as_tool_definitions
+    from grandpa.backend.action_layer.tool_schema import as_tool_definitions
 
     tiered = StubEngine({"content": "done"})
     run("hello", engine=tiered, model="stub")

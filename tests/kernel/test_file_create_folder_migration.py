@@ -6,15 +6,11 @@ from pathlib import Path
 
 import pytest
 
-from grandpa.actions.files.automation import FileAutomation, handle_file_automation
-from grandpa.actions.files.executor import FileExecutor
-from grandpa.actions.files.models import FileOperationResult
-from grandpa.actions.files.parser import FileParser
-from grandpa.brain.kernel import files as kernel_files
-from grandpa.brain.kernel.compat import build_file_compatibility_kernel
-from grandpa.brain.kernel.errors import ToolArgumentValidationError
-from grandpa.brain.kernel.files import CreateFolderExecutor, CreateFolderToolDefinition
-from grandpa.brain.kernel.models import (
+from grandpa.ai.kernel import files as kernel_files
+from grandpa.ai.kernel.compat import build_file_compatibility_kernel
+from grandpa.ai.kernel.errors import ToolArgumentValidationError
+from grandpa.ai.kernel.files import CreateFolderExecutor, CreateFolderToolDefinition
+from grandpa.ai.kernel.models import (
     AssistantRequest,
     AssistantSource,
     ExecutionAuthorization,
@@ -28,7 +24,11 @@ from grandpa.brain.kernel.models import (
     VerificationStatus,
     action_digest,
 )
-from grandpa.platform.core.events import EventType, get_event_bus, reset_event_bus
+from grandpa.backend.files.automation import FileAutomation, handle_file_automation
+from grandpa.backend.files.executor import FileExecutor
+from grandpa.backend.files.models import FileOperationResult
+from grandpa.backend.files.parser import FileParser
+from grandpa.core.events import EventType, get_event_bus, reset_event_bus
 
 
 def _legacy_create(command: str, root: Path) -> FileOperationResult:
@@ -79,7 +79,7 @@ def test_public_file_automation_signatures_remain_compatible():
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.actions.files.executor.FileExecutor.execute"
+    reason="reaches the real grandpa.backend.files.executor.FileExecutor.execute"
 )
 @pytest.mark.parametrize(
     "command",
@@ -101,7 +101,7 @@ def test_create_folder_parser_forms_and_result_match_legacy(tmp_path, command):
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.actions.files.executor.FileExecutor.execute"
+    reason="reaches the real grandpa.backend.files.executor.FileExecutor.execute"
 )
 def test_nested_folder_creation_matches_legacy(tmp_path):
     target = tmp_path / "parent" / "child" / "leaf"
@@ -116,7 +116,7 @@ def test_nested_folder_creation_matches_legacy(tmp_path):
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.actions.files.executor.FileExecutor.execute"
+    reason="reaches the real grandpa.backend.files.executor.FileExecutor.execute"
 )
 @pytest.mark.parametrize("target_kind", ("directory", "file"))
 def test_existing_target_semantics_match_legacy(tmp_path, target_kind):

@@ -34,9 +34,9 @@ def main() -> int:
 
     import uvicorn
 
-    from grandpa.platform.core.config import load_config
-    from grandpa.interface.voice_service.post_processing import CharacterVoiceSettings
-    from grandpa.interface.voice_service.service import VoiceServiceRuntime, create_app
+    from grandpa.core.config import load_config
+    from grandpa.frontend.voice_service.post_processing import CharacterVoiceSettings
+    from grandpa.frontend.voice_service.service import VoiceServiceRuntime, create_app
 
     voice_config = load_config().grandpa_voice
     ffmpeg_path = _find_ffmpeg(runtime_root)

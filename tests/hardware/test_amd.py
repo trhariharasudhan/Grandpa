@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from grandpa.platform.core.config import (
+from grandpa.core.config import (
     GpuInfo,
     HardwareInfo,
     recommend_engine,

@@ -4,7 +4,7 @@ from dataclasses import FrozenInstanceError
 
 import pytest
 
-from grandpa.brain.kernel.models import (
+from grandpa.ai.kernel.models import (
     AssistantRequest,
     AssistantSource,
     PlannedAction,

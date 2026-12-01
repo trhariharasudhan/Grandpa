@@ -60,7 +60,7 @@ def test_chat_close_notepad_accepted_closes_it(cli, e2e_model) -> None:
 # --- voice -------------------------------------------------------------------
 
 _VOICE_TURN = r"""
-from grandpa.interface.voice.assistant import VoiceAssistantResponse, VoiceCommandProcessor
+from grandpa.frontend.voice.assistant import VoiceAssistantResponse, VoiceCommandProcessor
 
 # The model is not what is under test; a turn that reaches it says so.
 VoiceCommandProcessor._generate_response = (
@@ -73,7 +73,7 @@ print("TURN-RESULT " + json.dumps({"status": reply.status, "text": reply.text}))
 """
 
 _LOCAL_TURN = r"""
-from grandpa.actions.local import handle_local_action
+from grandpa.backend.local import handle_local_action
 
 reply = handle_local_action(TURN, deferred_origin=ORIGIN)
 print("TURN-RESULT " + json.dumps({

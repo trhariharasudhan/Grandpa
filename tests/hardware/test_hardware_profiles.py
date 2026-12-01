@@ -7,7 +7,7 @@ import sys
 
 import pytest
 
-from grandpa.platform.core.config import (
+from grandpa.core.config import (
     GpuInfo,
     _total_ram_gb,
     recommend_engine,

@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import pytest
 
-from grandpa.interface.voice.accuracy import (
+from grandpa.frontend.voice.accuracy import (
     DEFAULT_PHRASES,
     AccuracyReport,
     PhraseScore,
@@ -284,6 +284,6 @@ def test_the_phrase_list_is_fixed_so_two_runs_compare() -> None:
 
 
 def test_the_command_is_registered() -> None:
-    from grandpa.interface.cli.voice_cmd import voice
+    from grandpa.frontend.cli.voice_cmd import voice
 
     assert "accuracy-test" in voice.commands

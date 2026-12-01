@@ -30,8 +30,8 @@ from array import array
 
 import pytest
 
-from grandpa.interface.voice.microphone import CapturedAudio
-from grandpa.interface.voice.vad import VoiceActivityConfig, VoiceActivityDetector
+from grandpa.frontend.voice.microphone import CapturedAudio
+from grandpa.frontend.voice.vad import VoiceActivityConfig, VoiceActivityDetector
 
 pytestmark = pytest.mark.core
 
@@ -160,7 +160,7 @@ class _Presenter:
 
 def _session(presenter: _Presenter):
     """A VoiceSession with only what _report_quiet_capture touches."""
-    from grandpa.interface.voice.cli_session import VoiceSession
+    from grandpa.frontend.voice.cli_session import VoiceSession
 
     session = VoiceSession.__new__(VoiceSession)
     session.presenter = presenter
@@ -263,7 +263,7 @@ def test_the_message_is_logged_at_warning_not_info(caplog) -> None:
     """
     import logging
 
-    with caplog.at_level(logging.WARNING, logger="grandpa.interface.voice.cli_session"):
+    with caplog.at_level(logging.WARNING, logger="grandpa.frontend.voice.cli_session"):
         _report(
             CapturedAudio(
                 b"",
@@ -299,7 +299,7 @@ def test_the_message_is_logged_at_warning_not_info(caplog) -> None:
 )
 def test_a_marginal_capture_is_discarded_whatever_ended_it(reason: str) -> None:
     """A click that crossed the threshold for a tenth of a second is not speech."""
-    from grandpa.interface.voice.cli_session import VoiceSession
+    from grandpa.frontend.voice.cli_session import VoiceSession
 
     presenter = _Presenter()
     session = VoiceSession.__new__(VoiceSession)
@@ -328,7 +328,7 @@ def test_a_marginal_capture_is_discarded_whatever_ended_it(reason: str) -> None:
 
 def test_real_speech_at_this_mic_s_level_is_not_discarded() -> None:
     """The gate must not eat the speech this machine actually produces."""
-    from grandpa.interface.voice.cli_session import VoiceSession
+    from grandpa.frontend.voice.cli_session import VoiceSession
 
     session = VoiceSession.__new__(VoiceSession)
     session.presenter = _Presenter()
@@ -396,7 +396,7 @@ def test_the_gate_is_no_longer_conditional_on_the_finalisation_reason() -> None:
     """
     import inspect
 
-    from grandpa.interface.voice.cli_session import VoiceSession
+    from grandpa.frontend.voice.cli_session import VoiceSession
 
     source = inspect.getsource(VoiceSession._listen_for_transcript)
     marker = "voiced_duration < 0.25"
@@ -460,7 +460,7 @@ class _FakeSoundDevice:
 
 class _FixedManager:
     def __init__(self, sounddevice) -> None:
-        from grandpa.interface.voice.device_manager import MicrophoneDevice
+        from grandpa.frontend.voice.device_manager import MicrophoneDevice
 
         self.sounddevice = sounddevice
         self.device = MicrophoneDevice(
@@ -479,7 +479,7 @@ class _FixedManager:
         )
 
     def select(self, **kwargs):
-        from grandpa.interface.voice.device_manager import MicrophoneSelection
+        from grandpa.frontend.voice.device_manager import MicrophoneSelection
 
         return MicrophoneSelection(self.device)
 
@@ -491,7 +491,7 @@ def test_the_real_capture_loop_returns_on_silence(amplitude: int) -> None:
     Bounded by a thread join rather than trusted: before the fix this did not
     return, so a test that simply called it would hang the suite.
     """
-    from grandpa.interface.voice.microphone import MicrophoneCapture
+    from grandpa.frontend.voice.microphone import MicrophoneCapture
 
     fake = _FakeSoundDevice(amplitude)
     capture = MicrophoneCapture(

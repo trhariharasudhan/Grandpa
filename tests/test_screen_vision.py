@@ -11,40 +11,40 @@ from unittest.mock import Mock, patch
 import pytest
 from PIL import Image
 
-from grandpa.actions.screen.analyzer import (
+from grandpa.backend.screen.analyzer import (
     DeterministicScreenAnalyzer,
     detect_visible_error,
 )
-from grandpa.actions.screen.capture import ScreenCapture
-from grandpa.actions.screen.config import ScreenConfig
-from grandpa.actions.screen.errors import (
+from grandpa.backend.screen.capture import ScreenCapture
+from grandpa.backend.screen.config import ScreenConfig
+from grandpa.backend.screen.errors import (
     InvalidScreenshotPathError,
     MonitorNotFoundError,
     ScreenConfigurationError,
     SensitiveScreenDetectedError,
 )
-from grandpa.actions.screen.intents import handle_screen_command
-from grandpa.actions.screen.models import (
+from grandpa.backend.screen.intents import handle_screen_command
+from grandpa.backend.screen.models import (
     MonitorInfo,
     OcrResult,
     ScreenCommandResult,
     ScreenshotResult,
     WindowInfo,
 )
-from grandpa.actions.screen.ocr import (
+from grandpa.backend.screen.ocr import (
     TesseractOcrEngine,
     normalize_ocr_text,
     preprocess_image,
 )
-from grandpa.actions.screen.redaction import is_sensitive_screen, redact_screen_text
-from grandpa.actions.screen.service import ScreenVisionService
-from grandpa.actions.screen.windows import (
+from grandpa.backend.screen.redaction import is_sensitive_screen, redact_screen_text
+from grandpa.backend.screen.service import ScreenVisionService
+from grandpa.backend.screen.windows import (
     _deduplicate_windows,
     _is_user_facing_window,
     virtual_desktop_bounds,
 )
-from grandpa.interface.cli.chat_cmd import _handle_natural_assistant_intent
-from grandpa.interface.voice.assistant import VoiceCommandProcessor
+from grandpa.frontend.cli.chat_cmd import _handle_natural_assistant_intent
+from grandpa.frontend.voice.assistant import VoiceCommandProcessor
 
 
 def _screenshot(
@@ -155,7 +155,7 @@ def test_window_titles_are_deduplicated_case_insensitively() -> None:
 
 def test_full_desktop_and_single_monitor_capture_are_in_memory(monkeypatch) -> None:
     monitors = [MonitorInfo(1, -100, 0, 100, 80), MonitorInfo(2, 0, 0, 120, 90, True)]
-    monkeypatch.setattr("grandpa.actions.screen.capture.list_monitors", lambda: monitors)
+    monkeypatch.setattr("grandpa.backend.screen.capture.list_monitors", lambda: monitors)
     capture = ScreenCapture(ScreenConfig())
     regions: list[tuple[int, int, int, int]] = []
 
@@ -180,7 +180,7 @@ def test_capture_does_not_create_temp_directory_or_file_by_default(
 ) -> None:
     config = ScreenConfig(temp_dir=tmp_path / "screen-temp")
     monkeypatch.setattr(
-        "grandpa.actions.screen.capture.list_monitors",
+        "grandpa.backend.screen.capture.list_monitors",
         lambda: [MonitorInfo(1, 0, 0, 20, 20, True)],
     )
     capture = ScreenCapture(config)
@@ -196,8 +196,8 @@ def test_capture_does_not_create_temp_directory_or_file_by_default(
 
 def test_active_window_capture_uses_window_bounds(monkeypatch) -> None:
     window = WindowInfo("Editor", bounds=(-20, 10, 80, 70), monitor_index=2)
-    monkeypatch.setattr("grandpa.actions.screen.capture.list_monitors", lambda: [])
-    monkeypatch.setattr("grandpa.actions.screen.capture.get_active_window", lambda: window)
+    monkeypatch.setattr("grandpa.backend.screen.capture.list_monitors", lambda: [])
+    monkeypatch.setattr("grandpa.backend.screen.capture.get_active_window", lambda: window)
     capture = ScreenCapture(ScreenConfig())
     monkeypatch.setattr(
         capture,
@@ -212,7 +212,7 @@ def test_active_window_capture_uses_window_bounds(monkeypatch) -> None:
 
 def test_invalid_monitor_has_actionable_error(monkeypatch) -> None:
     monkeypatch.setattr(
-        "grandpa.actions.screen.capture.list_monitors", lambda: [MonitorInfo(1, 0, 0, 10, 10)]
+        "grandpa.backend.screen.capture.list_monitors", lambda: [MonitorInfo(1, 0, 0, 10, 10)]
     )
     with pytest.raises(MonitorNotFoundError, match="grandpa screen monitors"):
         ScreenCapture(ScreenConfig()).capture(monitor=3)
@@ -280,7 +280,7 @@ def test_tesseract_success_empty_and_configured_path(
             }
         ),
     )
-    monkeypatch.setattr("grandpa.actions.screen.ocr.import_module", lambda _name: fake)
+    monkeypatch.setattr("grandpa.backend.screen.ocr.import_module", lambda _name: fake)
     result = engine.extract_text(Image.new("RGB", (20, 20), "white"))
     assert result.text == "Hello screen"
     assert result.confidence == pytest.approx(0.9)
@@ -290,7 +290,7 @@ def test_tesseract_success_empty_and_configured_path(
 
 
 def test_tesseract_status_is_friendly_when_executable_is_missing(monkeypatch) -> None:
-    monkeypatch.setattr("grandpa.actions.screen.ocr.find_tesseract", lambda _configured="": "")
+    monkeypatch.setattr("grandpa.backend.screen.ocr.find_tesseract", lambda _configured="": "")
     status = TesseractOcrEngine(ScreenConfig()).status()
     assert status["available"] is False
     assert "Screenshot capture and window inspection still work" in str(
@@ -388,11 +388,11 @@ def test_service_capture_reports_saved_and_in_memory_states() -> None:
 
 def test_service_monitors_and_windows_are_concise(monkeypatch) -> None:
     monkeypatch.setattr(
-        "grandpa.actions.screen.service.list_monitors",
+        "grandpa.backend.screen.service.list_monitors",
         lambda: [MonitorInfo(1, 0, 0, 1920, 1080, True)],
     )
     monkeypatch.setattr(
-        "grandpa.actions.screen.service.list_windows",
+        "grandpa.backend.screen.service.list_windows",
         lambda **_kwargs: [WindowInfo("Editor"), WindowInfo("Browser")],
     )
     service = ScreenVisionService(capture=_FakeCapture(), ocr=_FakeOcr(OcrResult("")))
@@ -402,7 +402,7 @@ def test_service_monitors_and_windows_are_concise(monkeypatch) -> None:
 
 def test_service_active_omits_private_window_details(monkeypatch) -> None:
     monkeypatch.setattr(
-        "grandpa.actions.screen.service.get_active_window",
+        "grandpa.backend.screen.service.get_active_window",
         lambda: WindowInfo(
             "Editor",
             process_name="Code.exe",
@@ -426,8 +426,8 @@ def test_custom_analyzer_can_be_injected_without_cloud_dependency(monkeypatch) -
         content_type="test",
         error=SimpleNamespace(error_detected=False),
     )
-    monkeypatch.setattr("grandpa.actions.screen.service._optional_active_window", lambda: None)
-    monkeypatch.setattr("grandpa.actions.screen.service.list_windows", lambda: [])
+    monkeypatch.setattr("grandpa.backend.screen.service._optional_active_window", lambda: None)
+    monkeypatch.setattr("grandpa.backend.screen.service.list_windows", lambda: [])
     service = ScreenVisionService(
         capture=_FakeCapture(),
         ocr=_FakeOcr(OcrResult("visible text")),
@@ -485,7 +485,7 @@ def test_save_intent_requests_explicit_persistence() -> None:
 
 
 def test_unrelated_app_and_project_commands_do_not_initialize_screen_service() -> None:
-    with patch("grandpa.actions.screen.intents.ScreenVisionService") as service:
+    with patch("grandpa.backend.screen.intents.ScreenVisionService") as service:
         assert handle_screen_command("Open Chrome").should_fallback
         assert handle_screen_command("Open Grandpa project").should_fallback
     service.assert_not_called()
@@ -497,7 +497,7 @@ def test_chat_and_voice_reuse_shared_screen_intent() -> None:
         "Active window:\nEditor\n\nProcess: Code.exe",
         "The active window is Editor.",
     )
-    with patch("grandpa.actions.screen.intents.ScreenVisionService") as service_type:
+    with patch("grandpa.backend.screen.intents.ScreenVisionService") as service_type:
         service_type.return_value.active.return_value = result
         assert (
             _handle_natural_assistant_intent("What window is active?") == result.message

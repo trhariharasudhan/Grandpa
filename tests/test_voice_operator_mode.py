@@ -22,11 +22,11 @@ from types import SimpleNamespace
 
 import pytest
 
-from grandpa.interface.voice.errors import (
+from grandpa.frontend.voice.errors import (
     MicrophoneUnavailableError,
     VoiceRecognitionError,
 )
-from grandpa.interface.voice.operator import (
+from grandpa.frontend.voice.operator import (
     execute_voice_operator_intent,
     normalize_voice_operator_transcript,
     parse_voice_operator_command,
@@ -290,8 +290,8 @@ def test_dangerous_command_is_blocked_and_not_executed() -> None:
 
 
 def test_voice_window_ambiguity_hides_native_ids_but_keeps_structured_details() -> None:
-    from grandpa.actions.automation.service import ScreenAutomationService
-    from grandpa.actions.automation.windows import WindowIdentity, WindowVerification
+    from grandpa.backend.automation.service import ScreenAutomationService
+    from grandpa.backend.automation.windows import WindowIdentity, WindowVerification
 
     choices = (
         WindowIdentity(10, "First.txt - Notepad", 101, "notepad.exe", "notepad"),
@@ -330,8 +330,8 @@ def test_voice_window_ambiguity_hides_native_ids_but_keeps_structured_details() 
 
 
 def test_voice_dialog_prompt_hides_native_ids_and_routes_followup() -> None:
-    from grandpa.actions.automation.service import ScreenAutomationService
-    from grandpa.actions.automation.windows import (
+    from grandpa.backend.automation.service import ScreenAutomationService
+    from grandpa.backend.automation.windows import (
         DialogIdentity,
         WindowCloseResult,
         WindowIdentity,
@@ -429,7 +429,7 @@ def test_voice_operator_routes_multistep_goal_to_executive_planner(monkeypatch) 
     actions: list[dict] = []
     inputs = iter(["open chrome and search for fastapi", "quit"])
     monkeypatch.setattr(
-        "grandpa.brain.planner.routing.handle_executive_goal",
+        "grandpa.ai.planner.routing.handle_executive_goal",
         lambda text, **_kwargs: (
             "Task completed." if "search for fastapi" in text.casefold() else None
         ),
@@ -507,7 +507,7 @@ class FakeSpeaker:
 
 
 def test_voice_operator_responder_routes_and_executes() -> None:
-    from grandpa.interface.voice.operator import VoiceOperatorResponder
+    from grandpa.frontend.voice.operator import VoiceOperatorResponder
 
     actions: list[dict] = []
 
@@ -531,7 +531,7 @@ def test_voice_operator_responder_routes_and_executes() -> None:
 
 
 def test_voice_operator_responder_handles_exit_phrase() -> None:
-    from grandpa.interface.voice.operator import VoiceOperatorResponder
+    from grandpa.frontend.voice.operator import VoiceOperatorResponder
 
     responder = VoiceOperatorResponder()
     turn = responder.handle_user_input("stop listening")
@@ -542,7 +542,7 @@ def test_voice_operator_responder_handles_exit_phrase() -> None:
 
 
 def test_voice_operator_default_mode_runs_hands_free_without_terminal_input() -> None:
-    from grandpa.interface.voice.operator import build_voice_operator_session
+    from grandpa.frontend.voice.operator import build_voice_operator_session
 
     output: list[str] = []
     actions: list[dict] = []
@@ -579,7 +579,7 @@ def test_voice_operator_default_mode_runs_hands_free_without_terminal_input() ->
 
 
 def test_voice_operator_hands_free_loop_cycles_turns_automatically() -> None:
-    from grandpa.interface.voice.operator import build_voice_operator_session
+    from grandpa.frontend.voice.operator import build_voice_operator_session
 
     output: list[str] = []
     actions: list[dict] = []
@@ -614,7 +614,7 @@ def test_voice_operator_hands_free_loop_cycles_turns_automatically() -> None:
 
 
 def test_voice_operator_empty_turn_continues_listening() -> None:
-    from grandpa.interface.voice.operator import build_voice_operator_session
+    from grandpa.frontend.voice.operator import build_voice_operator_session
 
     output: list[str] = []
     actions: list[dict] = []
@@ -648,7 +648,7 @@ def test_voice_operator_empty_turn_continues_listening() -> None:
 
 
 def test_voice_operator_no_tts_disables_speaker() -> None:
-    from grandpa.interface.voice.operator import build_voice_operator_session
+    from grandpa.frontend.voice.operator import build_voice_operator_session
 
     output: list[str] = []
     actions: list[dict] = []
@@ -681,8 +681,8 @@ def test_voice_operator_no_tts_disables_speaker() -> None:
 
 
 def test_voice_operator_unrecoverable_microphone_error_exits_with_error_code() -> None:
-    from grandpa.interface.voice.errors import MicrophoneUnavailableError
-    from grandpa.interface.voice.operator import build_voice_operator_session
+    from grandpa.frontend.voice.errors import MicrophoneUnavailableError
+    from grandpa.frontend.voice.operator import build_voice_operator_session
 
     output: list[str] = []
     mic = FakeMicrophone(error=MicrophoneUnavailableError("Device disconnected."))
@@ -707,7 +707,7 @@ def test_voice_operator_unrecoverable_microphone_error_exits_with_error_code() -
 
 
 def test_voice_operator_vocative_prefix_grandpa_open_notepad() -> None:
-    from grandpa.interface.voice.operator import (
+    from grandpa.frontend.voice.operator import (
         normalize_voice_operator_transcript,
         parse_voice_operator_command,
     )
@@ -723,7 +723,7 @@ def test_voice_operator_vocative_prefix_grandpa_open_notepad() -> None:
 
 
 def test_voice_operator_vocative_prefix_hey_grandpa_open_chrome() -> None:
-    from grandpa.interface.voice.operator import (
+    from grandpa.frontend.voice.operator import (
         normalize_voice_operator_transcript,
         parse_voice_operator_command,
     )
@@ -739,7 +739,7 @@ def test_voice_operator_vocative_prefix_hey_grandpa_open_chrome() -> None:
 
 
 def test_voice_operator_vocative_prefix_grandpa_please_minimize_window() -> None:
-    from grandpa.interface.voice.operator import (
+    from grandpa.frontend.voice.operator import (
         normalize_voice_operator_transcript,
         parse_voice_operator_command,
     )
@@ -754,7 +754,7 @@ def test_voice_operator_vocative_prefix_grandpa_please_minimize_window() -> None
 
 
 def test_voice_operator_type_command_preserves_grandpa_in_payload() -> None:
-    from grandpa.interface.voice.operator import (
+    from grandpa.frontend.voice.operator import (
         normalize_voice_operator_transcript,
         parse_voice_operator_command,
     )
@@ -778,7 +778,7 @@ def test_voice_operator_type_command_preserves_grandpa_in_payload() -> None:
 
 
 def test_voice_operator_stt_the_pad_alias_maps_to_notepad() -> None:
-    from grandpa.interface.voice.operator import (
+    from grandpa.frontend.voice.operator import (
         normalize_voice_operator_transcript,
         parse_voice_operator_command,
     )
@@ -803,7 +803,7 @@ def test_voice_operator_stt_the_pad_alias_maps_to_notepad() -> None:
 
 
 def test_voice_operator_unsupported_command_continues_listening() -> None:
-    from grandpa.interface.voice.operator import build_voice_operator_session
+    from grandpa.frontend.voice.operator import build_voice_operator_session
 
     output: list[str] = []
     mic = FakeMicrophone()
@@ -844,7 +844,7 @@ def test_voice_operator_unsupported_command_continues_listening() -> None:
 
 
 def test_voice_operator_tts_disabled_consecutive_microphone_turns() -> None:
-    from grandpa.interface.voice.operator import build_voice_operator_session
+    from grandpa.frontend.voice.operator import build_voice_operator_session
 
     output: list[str] = []
     mic = FakeMicrophone()
@@ -878,7 +878,7 @@ def test_voice_operator_tts_disabled_consecutive_microphone_turns() -> None:
 
 
 def test_voice_operator_tts_failure_does_not_block_next_listening_turn() -> None:
-    from grandpa.interface.voice.operator import build_voice_operator_session
+    from grandpa.frontend.voice.operator import build_voice_operator_session
 
     class FailingSpeaker:
         def __init__(self) -> None:
@@ -931,7 +931,7 @@ def test_voice_operator_tts_failure_does_not_block_next_listening_turn() -> None
 
 
 def test_voice_operator_node_pad_normalization_variants() -> None:
-    from grandpa.interface.voice.operator import (
+    from grandpa.frontend.voice.operator import (
         normalize_voice_operator_transcript,
         parse_voice_operator_command,
     )
@@ -954,7 +954,7 @@ def test_voice_operator_node_pad_normalization_variants() -> None:
 
 
 def test_voice_operator_typing_preserves_node_pad_text() -> None:
-    from grandpa.interface.voice.operator import (
+    from grandpa.frontend.voice.operator import (
         normalize_voice_operator_transcript,
         parse_voice_operator_command,
     )
@@ -969,7 +969,7 @@ def test_voice_operator_typing_preserves_node_pad_text() -> None:
 
 
 def test_voice_operator_echo_rejection_and_turn_recovery() -> None:
-    from grandpa.interface.voice.operator import build_voice_operator_session
+    from grandpa.frontend.voice.operator import build_voice_operator_session
 
     output: list[str] = []
     mic = FakeMicrophone()
@@ -1016,7 +1016,7 @@ def test_voice_operator_echo_rejection_and_turn_recovery() -> None:
 
 
 def test_voice_operator_genuine_command_after_tts_not_rejected() -> None:
-    from grandpa.interface.voice.operator import build_voice_operator_session
+    from grandpa.frontend.voice.operator import build_voice_operator_session
 
     output: list[str] = []
     mic = FakeMicrophone()
@@ -1060,11 +1060,11 @@ def test_voice_operator_genuine_command_after_tts_not_rejected() -> None:
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.actions.desktop.control.applications.ApplicationControlService.execute"
+    reason="reaches the real grandpa.backend.desktop.control.applications.ApplicationControlService.execute"
 )
 def test_voice_operator_inventory_canonical_fallback_and_missing_path_safety() -> None:
-    from grandpa.actions.desktop.control.applications import ApplicationControlService
-    from grandpa.actions.pc_control import LocalActionRequest
+    from grandpa.backend.desktop.control.applications import ApplicationControlService
+    from grandpa.backend.pc_control import LocalActionRequest
 
     service = ApplicationControlService()
 
@@ -1102,7 +1102,7 @@ def test_voice_activity_detector_idle_silence_does_not_timeout_until_speech_star
     Passing ``silence_before_speech_seconds=0`` keeps the old unbounded wait for
     a caller that genuinely wants it.
     """
-    from grandpa.interface.voice.vad import VoiceActivityConfig, VoiceActivityDetector
+    from grandpa.frontend.voice.vad import VoiceActivityConfig, VoiceActivityDetector
 
     config = VoiceActivityConfig(
         minimum_rms=180.0,
@@ -1136,8 +1136,8 @@ def test_voice_activity_detector_idle_silence_does_not_timeout_until_speech_star
 
 
 def test_voice_session_silence_does_not_invoke_transcriber() -> None:
-    from grandpa.interface.voice.cli_session import VoiceSession
-    from grandpa.interface.voice.microphone import CapturedAudio
+    from grandpa.frontend.voice.cli_session import VoiceSession
+    from grandpa.frontend.voice.microphone import CapturedAudio
 
     class SilentMicrophone:
         def __init__(self) -> None:
@@ -1184,7 +1184,7 @@ def test_voice_session_silence_does_not_invoke_transcriber() -> None:
 
 
 def test_faster_whisper_repetition_hallucination_filtered() -> None:
-    from grandpa.interface.speech.faster_whisper import _is_hallucinated_repetition
+    from grandpa.frontend.speech.faster_whisper import _is_hallucinated_repetition
 
     # Degenerate hallucination loops must be identified
     assert (
@@ -1208,13 +1208,13 @@ def test_faster_whisper_repetition_hallucination_filtered() -> None:
 
 
 def test_voice_operator_pending_confirmation_yes_executes_action() -> None:
-    from grandpa.actions.automation.service import ScreenAutomationService
-    from grandpa.actions.automation.windows import (
+    from grandpa.backend.automation.service import ScreenAutomationService
+    from grandpa.backend.automation.windows import (
         WindowCloseResult,
         WindowIdentity,
         WindowVerification,
     )
-    from grandpa.interface.voice.operator import VoiceOperatorResponder
+    from grandpa.frontend.voice.operator import VoiceOperatorResponder
 
     window = WindowIdentity(10, "Document - Notepad", 101, "notepad.exe", "notepad")
     closed_targets = []
@@ -1244,13 +1244,13 @@ def test_voice_operator_pending_confirmation_yes_executes_action() -> None:
 
 
 def test_voice_operator_pending_confirmation_no_cancels_action() -> None:
-    from grandpa.actions.automation.service import ScreenAutomationService
-    from grandpa.actions.automation.windows import (
+    from grandpa.backend.automation.service import ScreenAutomationService
+    from grandpa.backend.automation.windows import (
         WindowCloseResult,
         WindowIdentity,
         WindowVerification,
     )
-    from grandpa.interface.voice.operator import VoiceOperatorResponder
+    from grandpa.frontend.voice.operator import VoiceOperatorResponder
 
     window = WindowIdentity(10, "Document - Notepad", 101, "notepad.exe", "notepad")
     closed_targets = []
@@ -1276,8 +1276,8 @@ def test_voice_operator_pending_confirmation_no_cancels_action() -> None:
 
 
 def test_voice_operator_stop_listening_with_punctuation() -> None:
-    from grandpa.interface.voice.cli_session import is_exit_phrase
-    from grandpa.interface.voice.operator import VoiceOperatorResponder
+    from grandpa.frontend.voice.cli_session import is_exit_phrase
+    from grandpa.frontend.voice.operator import VoiceOperatorResponder
 
     assert is_exit_phrase("Stop listening.") is True
     assert is_exit_phrase("stop listening!") is True
@@ -1292,7 +1292,7 @@ def test_voice_operator_stop_listening_with_punctuation() -> None:
 
 
 def test_voice_operator_timing_report_in_debug_mode() -> None:
-    from grandpa.interface.voice.operator import build_voice_operator_session
+    from grandpa.frontend.voice.operator import build_voice_operator_session
 
     output: list[str] = []
     mic = FakeMicrophone()
@@ -1325,8 +1325,8 @@ def test_voice_operator_timing_report_in_debug_mode() -> None:
 
 
 def test_voice_session_idle_state_printed_once_on_idle_entry() -> None:
-    from grandpa.interface.voice.cli_session import VoiceSession
-    from grandpa.interface.voice.operator import VoiceOperatorResponder
+    from grandpa.frontend.voice.cli_session import VoiceSession
+    from grandpa.frontend.voice.operator import VoiceOperatorResponder
 
     output: list[str] = []
     mic = FakeMicrophone(count=3)
@@ -1351,8 +1351,8 @@ def test_voice_session_idle_state_printed_once_on_idle_entry() -> None:
 
 
 def test_voice_session_no_repeated_listening_on_polling_loops() -> None:
-    from grandpa.interface.voice.cli_session import VoiceSession
-    from grandpa.interface.voice.operator import VoiceOperatorResponder
+    from grandpa.frontend.voice.cli_session import VoiceSession
+    from grandpa.frontend.voice.operator import VoiceOperatorResponder
 
     output: list[str] = []
     mic = FakeMicrophone(count=5)
@@ -1379,8 +1379,8 @@ def test_voice_session_no_repeated_listening_on_polling_loops() -> None:
 def test_voice_session_state_transitions_idle_to_capturing_to_processing_to_executing() -> (
     None
 ):
-    from grandpa.interface.voice.cli_session import VoiceSession, VoiceSessionState
-    from grandpa.interface.voice.operator import VoiceOperatorResponder
+    from grandpa.frontend.voice.cli_session import VoiceSession, VoiceSessionState
+    from grandpa.frontend.voice.operator import VoiceOperatorResponder
 
     mic = FakeMicrophone(count=1)
     transcriber = FakeTranscriber(["open notepad", "stop listening"])
@@ -1398,11 +1398,11 @@ def test_voice_session_state_transitions_idle_to_capturing_to_processing_to_exec
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.actions.desktop.control.applications.ApplicationControlService.execute"
+    reason="reaches the real grandpa.backend.desktop.control.applications.ApplicationControlService.execute"
 )
 def test_voice_session_debug_state_tags_rendered() -> None:
-    from grandpa.interface.voice.cli_session import VoiceSession
-    from grandpa.interface.voice.operator import VoiceOperatorResponder
+    from grandpa.frontend.voice.cli_session import VoiceSession
+    from grandpa.frontend.voice.operator import VoiceOperatorResponder
 
     output: list[str] = []
     mic = FakeMicrophone(count=1)
@@ -1428,7 +1428,7 @@ def test_voice_session_debug_state_tags_rendered() -> None:
 
 
 def test_vad_rejects_transient_spike_without_speech_started() -> None:
-    from grandpa.interface.voice.vad import VoiceActivityConfig, VoiceActivityDetector
+    from grandpa.frontend.voice.vad import VoiceActivityConfig, VoiceActivityDetector
 
     config = VoiceActivityConfig(
         minimum_rms=200.0,
@@ -1449,7 +1449,7 @@ def test_vad_rejects_transient_spike_without_speech_started() -> None:
 
 
 def test_vad_rejects_sub_minimum_voiced_duration_on_silence_timeout() -> None:
-    from grandpa.interface.voice.vad import VoiceActivityConfig, VoiceActivityDetector
+    from grandpa.frontend.voice.vad import VoiceActivityConfig, VoiceActivityDetector
 
     config = VoiceActivityConfig(
         minimum_rms=200.0,
@@ -1503,7 +1503,7 @@ def test_grandpa_no_longer_second_guesses_a_segment_whisper_returned() -> None:
     from types import SimpleNamespace
     from unittest.mock import MagicMock
 
-    from grandpa.interface.speech.faster_whisper import FasterWhisperBackend
+    from grandpa.frontend.speech.faster_whisper import FasterWhisperBackend
 
     backend = FasterWhisperBackend()
     mock_model = MagicMock()
@@ -1536,7 +1536,7 @@ def test_the_repetition_filter_still_catches_a_real_hallucination() -> None:
     from types import SimpleNamespace
     from unittest.mock import MagicMock
 
-    from grandpa.interface.speech.faster_whisper import FasterWhisperBackend
+    from grandpa.frontend.speech.faster_whisper import FasterWhisperBackend
 
     backend = FasterWhisperBackend()
     mock_model = MagicMock()
@@ -1560,7 +1560,7 @@ def test_the_repetition_filter_still_catches_a_real_hallucination() -> None:
 
 
 def test_whisper_uses_greedy_beam_size_1_for_fast_inference() -> None:
-    from grandpa.interface.speech.faster_whisper import build_transcription_options
+    from grandpa.frontend.speech.faster_whisper import build_transcription_options
 
     options = build_transcription_options()
     assert options["beam_size"] == 1
@@ -1571,8 +1571,8 @@ def test_whisper_uses_greedy_beam_size_1_for_fast_inference() -> None:
 def test_faster_whisper_speech_to_text_warm_model_reuse_without_reinstantiation() -> (
     None
 ):
-    from grandpa.interface.voice.speech_input import SpeechInputEngine
-    from grandpa.interface.voice.speech_to_text import FasterWhisperSpeechToText
+    from grandpa.frontend.voice.speech_input import SpeechInputEngine
+    from grandpa.frontend.voice.speech_to_text import FasterWhisperSpeechToText
 
     engine = SpeechInputEngine()
     stt = FasterWhisperSpeechToText(engine=engine)
@@ -1583,9 +1583,9 @@ def test_faster_whisper_speech_to_text_warm_model_reuse_without_reinstantiation(
 
 
 def test_voice_session_discards_low_energy_audio_before_stt() -> None:
-    from grandpa.interface.voice.cli_session import VoiceSession
-    from grandpa.interface.voice.microphone import CapturedAudio
-    from grandpa.interface.voice.operator import VoiceOperatorResponder
+    from grandpa.frontend.voice.cli_session import VoiceSession
+    from grandpa.frontend.voice.microphone import CapturedAudio
+    from grandpa.frontend.voice.operator import VoiceOperatorResponder
 
     output: list[str] = []
 
@@ -1633,7 +1633,7 @@ def test_voice_session_discards_low_energy_audio_before_stt() -> None:
 def test_voice_operator_open_calculator_end_to_end_fast_execution() -> None:
     from types import SimpleNamespace
 
-    from grandpa.interface.voice.operator import build_voice_operator_session
+    from grandpa.frontend.voice.operator import build_voice_operator_session
 
     output: list[str] = []
     actions: list[dict] = []
@@ -1665,8 +1665,8 @@ def test_voice_operator_open_calculator_end_to_end_fast_execution() -> None:
 
 
 def test_voice_session_fast_exit_phrase_bypass() -> None:
-    from grandpa.interface.voice.cli_session import VoiceSession
-    from grandpa.interface.voice.operator import VoiceOperatorResponder
+    from grandpa.frontend.voice.cli_session import VoiceSession
+    from grandpa.frontend.voice.operator import VoiceOperatorResponder
 
     output: list[str] = []
     mic = FakeMicrophone()
@@ -1688,8 +1688,8 @@ def test_voice_session_fast_exit_phrase_bypass() -> None:
 
 
 def test_voice_session_ctrl_c_immediate_shutdown() -> None:
-    from grandpa.interface.voice.cli_session import VoiceSession
-    from grandpa.interface.voice.operator import VoiceOperatorResponder
+    from grandpa.frontend.voice.cli_session import VoiceSession
+    from grandpa.frontend.voice.operator import VoiceOperatorResponder
 
     output: list[str] = []
 

@@ -11,7 +11,8 @@ A guide skill is know-how written down once:
 
 Grandpa reads guide skills from two places, the user's first:
 
-* ``~/.grandpa/skills/<name>/SKILL.md``: skills the user adds;
+* ``~/.grandpa/prompt-skills/<name>/SKILL.md``: skills the user adds (here or
+  on the desktop app's Skills page);
 * ``grandpa/skills/library/<name>/SKILL.md``: skills that ship with Grandpa.
 
 Each one is registered as a runtime skill (category ``guide``, low risk). Running
@@ -50,9 +51,10 @@ class Guide:
 
 
 def user_dir() -> Path:
-    from grandpa.platform.runtime_paths import grandpa_home
+    """The user's skills, shared with the desktop app's Skills page."""
+    from grandpa.core.runtime_paths import grandpa_home
 
-    return grandpa_home() / "skills"
+    return grandpa_home() / "prompt-skills"
 
 
 def read_guide(skill_md: Path, *, built_in: bool = False) -> Guide:

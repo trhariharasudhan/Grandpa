@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-import grandpa.actions.local.audit
-import grandpa.actions.local.permissions
-import grandpa.actions.local.router as local_actions
+import grandpa.backend.local.audit
+import grandpa.backend.local.permissions
+import grandpa.backend.local.router as local_actions
 
 
 def test_highlighted_click_stub_is_unsupported_not_handled(monkeypatch) -> None:
@@ -37,8 +37,8 @@ def test_highlighted_click_stub_is_unsupported_not_handled(monkeypatch) -> None:
         def mark(self, *args) -> None:
             pass
 
-    monkeypatch.setattr(grandpa.actions.local.audit, "LocalActionApprovalStore", _GuardStore)
-    monkeypatch.setattr(grandpa.actions.local.audit, "log_attempt", lambda *a, **k: None)
+    monkeypatch.setattr(grandpa.backend.local.audit, "LocalActionApprovalStore", _GuardStore)
+    monkeypatch.setattr(grandpa.backend.local.audit, "log_attempt", lambda *a, **k: None)
 
     result = local_actions.handle_local_action("click the highlighted button")
 

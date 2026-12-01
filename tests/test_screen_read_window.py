@@ -14,11 +14,11 @@ import pytest
 from click.testing import CliRunner
 from PIL import Image
 
-from grandpa.actions.screen.errors import SensitiveScreenDetectedError
-from grandpa.actions.screen.intents import handle_screen_command
-from grandpa.actions.screen.models import OcrResult, ScreenshotResult, WindowInfo
-from grandpa.actions.screen.service import ScreenVisionService
-from grandpa.actions.screen.window_text import UiNode, collect_text, read_uia_nodes
+from grandpa.backend.screen.errors import SensitiveScreenDetectedError
+from grandpa.backend.screen.intents import handle_screen_command
+from grandpa.backend.screen.models import OcrResult, ScreenshotResult, WindowInfo
+from grandpa.backend.screen.service import ScreenVisionService
+from grandpa.backend.screen.window_text import UiNode, collect_text, read_uia_nodes
 
 ARTICLE = [
     UiNode("other", "Minimize"),
@@ -228,16 +228,16 @@ def test_a_refusal_is_a_message_not_a_crash():
 
 
 def test_the_local_parser_and_screen_intents_agree_on_the_phrases():
-    from grandpa.actions.local.parsers import READ_WINDOW_PHRASES
-    from grandpa.actions.screen.intents import _match_action
+    from grandpa.backend.local.parsers import READ_WINDOW_PHRASES
+    from grandpa.backend.screen.intents import _match_action
 
     for phrase in READ_WINDOW_PHRASES:
         assert _match_action(phrase) == "read_window", phrase
 
 
 def test_the_local_parser_routes_to_the_catalogue_action():
-    from grandpa.actions.local.parsers import READ_WINDOW_PHRASES, _parse_screen_action
-    from grandpa.brain.natural_actions import MIGRATED
+    from grandpa.ai.natural_actions import MIGRATED
+    from grandpa.backend.local.parsers import READ_WINDOW_PHRASES, _parse_screen_action
 
     for phrase in READ_WINDOW_PHRASES:
         parsed = _parse_screen_action(phrase)
@@ -249,12 +249,12 @@ def test_the_local_parser_routes_to_the_catalogue_action():
 
 
 def test_read_window_is_a_low_risk_catalogued_action():
-    from grandpa.actions.action_layer.catalogue import DOMAINS, get
+    from grandpa.backend.action_layer.catalogue import DOMAINS, get
 
     spec = get("read_window")
 
     assert spec.risk.name == "LOW"
-    assert spec.implementation == "grandpa.actions.screen_awareness.read_window_answer"
+    assert spec.implementation == "grandpa.backend.screen_awareness.read_window_answer"
     assert "read_window" in DOMAINS["windows"]
 
 
@@ -262,8 +262,8 @@ def test_read_window_is_a_low_risk_catalogued_action():
     reason="ScreenVisionService.read_window is replaced; nothing reads the desktop"
 )
 def test_read_window_answer_blocks_sensitive_and_reports_unsupported(monkeypatch):
-    import grandpa.actions.screen_awareness as sa
-    from grandpa.actions.screen.errors import ActiveWindowUnavailableError
+    import grandpa.backend.screen_awareness as sa
+    from grandpa.backend.screen.errors import ActiveWindowUnavailableError
 
     def sensitive(self, **_kwargs):
         raise SensitiveScreenDetectedError("sensitive")
@@ -280,7 +280,7 @@ def test_read_window_answer_blocks_sensitive_and_reports_unsupported(monkeypatch
 
 
 def test_cli_screen_window(monkeypatch):
-    from grandpa.interface.cli import screen_cmd
+    from grandpa.frontend.cli import screen_cmd
 
     service, *_ = _service(ARTICLE)
     monkeypatch.setattr(screen_cmd, "_service", lambda **_kwargs: service)

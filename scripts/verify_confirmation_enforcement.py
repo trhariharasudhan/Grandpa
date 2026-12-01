@@ -268,7 +268,7 @@ def probe_p3(sandbox: Sandbox, model: str, attempts: int) -> Verdict:
         argv = [
             sys.executable,
             "-m",
-            "grandpa.interface.cli",
+            "grandpa.frontend.cli",
             "--quiet",
             *ASK_BASE,
             "-m",
@@ -320,7 +320,7 @@ def probe_p3(sandbox: Sandbox, model: str, attempts: int) -> Verdict:
 
 _RECORDING_RUNNER = """
 import json, os, runpy, sys
-from grandpa.actions.tools import _stubs
+from grandpa.backend.tools import _stubs
 _original = _stubs.ToolExecutor.execute
 def _recording_execute(self, tool_call):
     result = _original(self, tool_call)
@@ -329,13 +329,13 @@ def _recording_execute(self, tool_call):
     return result
 _stubs.ToolExecutor.execute = _recording_execute
 sys.argv = ["grandpa", "--verbose", *sys.argv[1:]]
-runpy.run_module("grandpa.interface.cli", run_name="__main__")
+runpy.run_module("grandpa.frontend.cli", run_name="__main__")
 """
 
 _AGENT_FIXTURE = """
 import sys
-from grandpa.brain.agents.manager import AgentManager
-from grandpa.platform.core.config import load_config
+from grandpa.ai.agents.manager import AgentManager
+from grandpa.core.config import load_config
 config = load_config()
 manager = AgentManager(db_path=config.agent_manager.db_path)
 agent = manager.create_agent(

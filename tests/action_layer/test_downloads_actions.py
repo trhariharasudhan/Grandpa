@@ -14,10 +14,10 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from grandpa.actions.action_layer.catalogue import CATALOGUE, Binding, Confirmation, get
-from grandpa.actions.action_layer.executor import execute
-from grandpa.actions.action_layer.model import ActionRequest, Origin, RiskLevel
-from grandpa.actions.downloads.models import DownloadActionType
+from grandpa.backend.action_layer.catalogue import CATALOGUE, Binding, Confirmation, get
+from grandpa.backend.action_layer.executor import execute
+from grandpa.backend.action_layer.model import ActionRequest, Origin, RiskLevel
+from grandpa.backend.downloads.models import DownloadActionType
 
 DOWNLOADS_ACTIONS = tuple(
     spec for spec in CATALOGUE if spec.binding is Binding.DOWNLOADS_ACTION
@@ -27,12 +27,12 @@ DOWNLOADS_ACTIONS = tuple(
 @pytest.fixture(autouse=True)
 def downloads_home(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     """One downloads folder per test, and an audit log that is not the real one."""
-    from grandpa.actions.downloads.scanner import DownloadsScanner
+    from grandpa.backend.downloads.scanner import DownloadsScanner
 
     root = tmp_path / "Downloads"
     root.mkdir()
     monkeypatch.setattr(
-        "grandpa.actions.downloads.automation.DownloadsScanner",
+        "grandpa.backend.downloads.automation.DownloadsScanner",
         lambda *a, **k: DownloadsScanner(roots=(root,)),
     )
     monkeypatch.setenv("GRANDPA_LOCAL_ACTION_LOG", str(tmp_path / "actions.jsonl"))
@@ -65,7 +65,7 @@ def test_every_action_the_parser_can_produce_is_catalogued() -> None:
 
 def test_they_all_point_at_the_existing_downloads_implementation() -> None:
     assert {spec.implementation for spec in DOWNLOADS_ACTIONS} == {
-        "grandpa.actions.downloads.automation.DownloadsAutomation.execute"
+        "grandpa.backend.downloads.automation.DownloadsAutomation.execute"
     }
 
 
@@ -73,7 +73,7 @@ def test_they_all_point_at_the_existing_downloads_implementation() -> None:
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.actions.downloads.automation.DownloadsAutomation.execute"
+    reason="reaches the real grandpa.backend.downloads.automation.DownloadsAutomation.execute"
 )
 def test_recent_lists_what_is_in_the_folder(downloads_home: Path) -> None:
     (downloads_home / "report.pdf").write_bytes(b"%PDF")
@@ -85,7 +85,7 @@ def test_recent_lists_what_is_in_the_folder(downloads_home: Path) -> None:
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.actions.downloads.automation.DownloadsAutomation.execute"
+    reason="reaches the real grandpa.backend.downloads.automation.DownloadsAutomation.execute"
 )
 def test_search_finds_by_name(downloads_home: Path) -> None:
     (downloads_home / "quarterly-report.pdf").write_bytes(b"%PDF")
@@ -99,7 +99,7 @@ def test_search_finds_by_name(downloads_home: Path) -> None:
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.actions.downloads.automation.DownloadsAutomation.execute"
+    reason="reaches the real grandpa.backend.downloads.automation.DownloadsAutomation.execute"
 )
 def test_latest_names_the_newest_download(downloads_home: Path) -> None:
     """It used to be catalogued with no branch ("not supported yet"); Captain
@@ -135,7 +135,7 @@ def test_with_no_callback_nothing_is_deleted(downloads_home: Path) -> None:
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.actions.downloads.automation.DownloadsAutomation.execute"
+    reason="reaches the real grandpa.backend.downloads.automation.DownloadsAutomation.execute"
 )
 def test_a_declined_delete_keeps_the_file(downloads_home: Path) -> None:
     target = downloads_home / "old.pdf"
@@ -148,7 +148,7 @@ def test_a_declined_delete_keeps_the_file(downloads_home: Path) -> None:
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.actions.downloads.automation.DownloadsAutomation.execute"
+    reason="reaches the real grandpa.backend.downloads.automation.DownloadsAutomation.execute"
 )
 def test_an_approved_delete_removes_the_file(downloads_home: Path) -> None:
     target = downloads_home / "old.pdf"
@@ -163,7 +163,7 @@ def test_an_approved_delete_removes_the_file(downloads_home: Path) -> None:
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.actions.downloads.automation.DownloadsAutomation.execute"
+    reason="reaches the real grandpa.backend.downloads.automation.DownloadsAutomation.execute"
 )
 def test_the_prompt_quotes_what_the_scan_found(downloads_home: Path) -> None:
     """The whole reason downloads asks for itself rather than the layer."""
@@ -178,7 +178,7 @@ def test_the_prompt_quotes_what_the_scan_found(downloads_home: Path) -> None:
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.actions.downloads.automation.DownloadsAutomation.execute"
+    reason="reaches the real grandpa.backend.downloads.automation.DownloadsAutomation.execute"
 )
 def test_moving_one_file_does_not_ask(downloads_home: Path) -> None:
     """A single-file move has always been silent; the migration kept that."""
@@ -206,7 +206,7 @@ def test_a_move_with_no_destination_is_refused_before_the_scan() -> None:
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.actions.downloads.automation.DownloadsAutomation.execute"
+    reason="reaches the real grandpa.backend.downloads.automation.DownloadsAutomation.execute"
 )
 def test_the_action_is_audited_with_chat_as_the_origin(
     downloads_home: Path, tmp_path: Path

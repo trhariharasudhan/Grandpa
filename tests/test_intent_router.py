@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from types import SimpleNamespace
 
-from grandpa.brain.router import (
+from grandpa.ai.router import (
     analyze_intent,
     reset_router_diagnostics,
     route_local_intent,
@@ -49,7 +49,7 @@ def test_skill_route_executes_through_registry(monkeypatch):
     # The desktop runtime skills reach the action layer now, not
     # pc_control, so the stand-in replaces the layer runner.
     monkeypatch.setattr(
-        "grandpa.actions.desktop.layer_runner.run_through_the_layer", fake_desktop_action
+        "grandpa.backend.desktop.layer_runner.run_through_the_layer", fake_desktop_action
     )
 
     result = route_local_intent("desktop summary")
@@ -90,8 +90,8 @@ def test_planner_routing_respects_disabled_memory_context(monkeypatch):
         )
 
     config = SimpleNamespace(agent=SimpleNamespace(context_from_memory=False))
-    monkeypatch.setattr("grandpa.platform.core.config.load_config", lambda: config)
-    monkeypatch.setattr("grandpa.brain.planner.analyze_request", fake_analyze_request)
+    monkeypatch.setattr("grandpa.core.config.load_config", lambda: config)
+    monkeypatch.setattr("grandpa.ai.planner.analyze_request", fake_analyze_request)
 
     analyze_intent("an unmatched conversational request")
 

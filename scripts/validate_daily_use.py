@@ -198,13 +198,13 @@ def build_steps(args: argparse.Namespace) -> list[ValidationStep]:
 
 
 _LOCAL_ACTION_DRY_RUN = (
-    "from grandpa.actions.local import handle_local_action; "
+    "from grandpa.backend.local import handle_local_action; "
     "result = handle_local_action('open notepad', execute=False); "
     "print(result.status)"
 )
 
 _CAPABILITY_DIAGNOSTICS = (
-    "from grandpa.actions.desktop.automation import DesktopAutomation; "
+    "from grandpa.backend.desktop.automation import DesktopAutomation; "
     "from grandpa.screen_vision import ScreenVision; "
     "assert DesktopAutomation and ScreenVision; "
     "print('capabilities ok')"

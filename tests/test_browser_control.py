@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import pytest
 
-from grandpa.actions.browser_control import (
+from grandpa.backend.browser_control import (
     BrowserContextStore,
     execute_browser_action,
     extract_dom_snapshot,

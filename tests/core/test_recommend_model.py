@@ -11,11 +11,11 @@ have. Usable memory is GPU VRAM when present, otherwise ``(RAM - 4) * 0.8``.
 
 from __future__ import annotations
 
-from grandpa.brain.intelligence.grandpa_models import (
+from grandpa.ai.intelligence.grandpa_models import (
     DEFAULT_MODEL_TAG,
     SMALL_MACHINE_MODEL_TAG,
 )
-from grandpa.platform.core.config import GpuInfo, HardwareInfo, recommend_model
+from grandpa.core.config import GpuInfo, HardwareInfo, recommend_model
 
 
 def test_8gb_ram_gets_the_small_machine_model() -> None:

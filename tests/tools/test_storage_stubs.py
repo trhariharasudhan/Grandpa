@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from grandpa.actions.tools.storage._stubs import MemoryBackend, RetrievalResult
+from grandpa.backend.tools.storage._stubs import MemoryBackend, RetrievalResult
 
 
 class _DummyStorage(MemoryBackend):
@@ -67,15 +67,15 @@ class TestStorageStubs:
 
     def test_backward_compat_import(self) -> None:
         """Memory imports should still work via shim."""
-        from grandpa.actions.tools.storage._stubs import MemoryBackend as MB
-        from grandpa.actions.tools.storage._stubs import RetrievalResult as RR
+        from grandpa.backend.tools.storage._stubs import MemoryBackend as MB
+        from grandpa.backend.tools.storage._stubs import RetrievalResult as RR
 
         assert MB is MemoryBackend
         assert RR is RetrievalResult
 
     def test_canonical_import(self) -> None:
         """Canonical import from tools.storage should work."""
-        from grandpa.actions.tools.storage._stubs import MemoryBackend as MB
+        from grandpa.backend.tools.storage._stubs import MemoryBackend as MB
 
         assert MB is MemoryBackend
 

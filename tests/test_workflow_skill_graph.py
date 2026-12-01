@@ -4,7 +4,7 @@ import json
 import sqlite3
 import time
 
-from grandpa.actions import smart_automation
+from grandpa.backend import smart_automation
 from grandpa.skills.runtime.runtime import SkillResult
 
 

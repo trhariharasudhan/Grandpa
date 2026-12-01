@@ -9,8 +9,8 @@ from unittest.mock import MagicMock, patch
 import pytest
 from click.testing import CliRunner
 
-from grandpa.interface.cli import cli
-from grandpa.interface.cli.doctor_cmd import (
+from grandpa.frontend.cli import cli
+from grandpa.frontend.cli.doctor_cmd import (
     CheckResult,
     DoctorSection,
     _check_background_scheduler_ready,
@@ -36,13 +36,13 @@ class TestDoctorRuns:
         mock_config.intelligence.default_model = ""
 
         with (
-            patch("grandpa.interface.cli.doctor_cmd.load_config", return_value=mock_config),
+            patch("grandpa.frontend.cli.doctor_cmd.load_config", return_value=mock_config),
             patch(
-                "grandpa.interface.cli.doctor_cmd.DEFAULT_CONFIG_PATH",
+                "grandpa.frontend.cli.doctor_cmd.DEFAULT_CONFIG_PATH",
                 Path("/tmp/nonexistent/config.toml"),
             ),
             patch(
-                "grandpa.interface.cli.doctor_cmd._build_doctor_dashboard",
+                "grandpa.frontend.cli.doctor_cmd._build_doctor_dashboard",
                 return_value=[
                     DoctorSection(
                         "Core Runtime",
@@ -64,13 +64,13 @@ class TestDoctorJsonOutput:
         mock_config.intelligence.default_model = ""
 
         with (
-            patch("grandpa.interface.cli.doctor_cmd.load_config", return_value=mock_config),
+            patch("grandpa.frontend.cli.doctor_cmd.load_config", return_value=mock_config),
             patch(
-                "grandpa.interface.cli.doctor_cmd.DEFAULT_CONFIG_PATH",
+                "grandpa.frontend.cli.doctor_cmd.DEFAULT_CONFIG_PATH",
                 Path("/tmp/nonexistent/config.toml"),
             ),
             patch(
-                "grandpa.interface.cli.doctor_cmd._build_doctor_dashboard",
+                "grandpa.frontend.cli.doctor_cmd._build_doctor_dashboard",
                 return_value=[
                     DoctorSection(
                         "Core Runtime",
@@ -142,12 +142,12 @@ class TestRuntimeEnvironmentChecks:
         candidates = [str(preferred), str(other)]
         with (
             patch(
-                "grandpa.interface.cli.doctor_cmd._grandpa_executable_candidates",
+                "grandpa.frontend.cli.doctor_cmd._grandpa_executable_candidates",
                 return_value=candidates,
             ),
-            patch("grandpa.interface.cli.doctor_cmd._project_root", return_value=project_root),
+            patch("grandpa.frontend.cli.doctor_cmd._project_root", return_value=project_root),
             patch(
-                "grandpa.interface.cli.doctor_cmd._probe_executable",
+                "grandpa.frontend.cli.doctor_cmd._probe_executable",
                 return_value=("works", "Grandpa 1.0"),
             ),
         ):
@@ -173,7 +173,7 @@ class TestCheckConfigMissing:
     def test_check_config_missing(self) -> None:
         """Warning when config file does not exist."""
         with patch(
-            "grandpa.interface.cli.doctor_cmd.DEFAULT_CONFIG_PATH",
+            "grandpa.frontend.cli.doctor_cmd.DEFAULT_CONFIG_PATH",
             Path("/tmp/nonexistent/config.toml"),
         ):
             result = _check_config_exists()
@@ -184,7 +184,7 @@ class TestCheckConfigMissing:
 class TestCheckEngineProbing:
     def test_check_engine_probing(self) -> None:
         """Engine health check reports reachable/unreachable engines."""
-        from grandpa.interface.cli.doctor_cmd import CheckResult
+        from grandpa.frontend.cli.doctor_cmd import CheckResult
 
         mock_engine_healthy = MagicMock()
         mock_engine_healthy.health.return_value = True
@@ -225,7 +225,7 @@ class TestCheckDefaultModel:
         """Leaving default model empty should be treated as valid auto-routing."""
         mock_config = MagicMock()
         mock_config.intelligence.default_model = ""
-        with patch("grandpa.interface.cli.doctor_cmd.load_config", return_value=mock_config):
+        with patch("grandpa.frontend.cli.doctor_cmd.load_config", return_value=mock_config):
             result = _check_default_model()
         assert result.status == "ok"
         assert "auto" in result.message.lower()

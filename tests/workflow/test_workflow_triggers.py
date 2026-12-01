@@ -14,16 +14,16 @@ from typing import Any
 import pytest
 from click.testing import CliRunner
 
-from grandpa.actions.action_layer import executor
-from grandpa.actions.action_layer.model import ActionResult
-from grandpa.actions.workflow.triggers import (
+from grandpa.backend.action_layer import executor
+from grandpa.backend.action_layer.model import ActionResult
+from grandpa.backend.workflow.triggers import (
     TriggerError,
     TriggerStore,
     check_triggers,
     match_phrase,
     normalise_phrase,
 )
-from grandpa.interface.cli.workflow_cmd import workflow
+from grandpa.frontend.cli.workflow_cmd import workflow
 
 SIMPLE = """
 name: morning
@@ -55,7 +55,7 @@ def env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> dict[str, Path]:
     monkeypatch.setenv("GRANDPA_WORKFLOWS_DIR", str(folder))
     default_db = tmp_path / "home" / "workflow_triggers.db"
     monkeypatch.setattr(
-        "grandpa.actions.workflow.triggers.triggers_db_path", lambda: default_db
+        "grandpa.backend.workflow.triggers.triggers_db_path", lambda: default_db
     )
     (folder / "morning.yaml").write_text(SIMPLE, encoding="utf-8")
     (folder / "wipe.yaml").write_text(RISKY, encoding="utf-8")
@@ -202,7 +202,7 @@ def test_phrase_runs_through_the_local_router(
     calls: Calls, env: dict[str, Path]
 ) -> None:
     """Chat, ask, voice and the phone all go through handle_local_action."""
-    from grandpa.actions.local import handle_local_action
+    from grandpa.backend.local import handle_local_action
 
     TriggerStore().add("morning", "phrase", {"phrase": "run my morning routine"})
     result = handle_local_action("Hey Grandpa, run my morning routine")
@@ -254,11 +254,11 @@ def test_cli_run_yes_is_audited(calls: Calls, env: dict[str, Path]) -> None:
 def test_daemon_tick_checks_triggers(
     calls: Calls, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from grandpa.actions import scheduler_daemon
+    from grandpa.backend import scheduler_daemon
 
     seen: list[float] = []
     monkeypatch.setattr(
-        "grandpa.actions.workflow.triggers.check_triggers",
+        "grandpa.backend.workflow.triggers.check_triggers",
         lambda now: seen.append(now) or [{"trigger": 1}],
     )
     assert scheduler_daemon.BackgroundSchedulerDaemon._check_workflow_triggers(5.0) == [
@@ -269,14 +269,14 @@ def test_daemon_tick_checks_triggers(
     def boom(now: float) -> list:
         raise RuntimeError("broken store")
 
-    monkeypatch.setattr("grandpa.actions.workflow.triggers.check_triggers", boom)
+    monkeypatch.setattr("grandpa.backend.workflow.triggers.check_triggers", boom)
     assert (
         scheduler_daemon.BackgroundSchedulerDaemon._check_workflow_triggers(1.0) == []
     )
 
 
 def test_next_run_is_in_the_future() -> None:
-    from grandpa.actions.workflow.triggers import _next_run
+    from grandpa.backend.workflow.triggers import _next_run
 
     now = datetime(2026, 11, 20, 8, 0).timestamp()
     nxt = datetime.fromtimestamp(_next_run("daily:07:30", now))

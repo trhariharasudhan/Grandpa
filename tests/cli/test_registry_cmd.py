@@ -4,10 +4,10 @@ from __future__ import annotations
 
 from click.testing import CliRunner
 
-from grandpa.interface.cli import cli
-from grandpa.platform.core.registry import (
+from grandpa.core.registry import (
     ToolRegistry,
 )
+from grandpa.frontend.cli import cli
 
 
 class TestRegistryCmd:
@@ -48,7 +48,7 @@ class TestRegistryCmd:
     def test_registry_show_tool_registry(self) -> None:
         """Test that showing the tool registry displays entries."""
         # Trigger tool registration
-        import grandpa.actions.tools  # noqa: F401
+        import grandpa.backend.tools  # noqa: F401
 
         result = CliRunner().invoke(cli, ["registry", "show", "tool"])
         assert result.exit_code == 0
@@ -58,7 +58,7 @@ class TestRegistryCmd:
     def test_registry_show_tool_registry_verbose(self) -> None:
         """Test that showing the tool registry with verbose flag shows details."""
         # Trigger tool registration
-        import grandpa.actions.tools  # noqa: F401
+        import grandpa.backend.tools  # noqa: F401
 
         result = CliRunner().invoke(cli, ["registry", "show", "tool", "-v"])
         assert result.exit_code == 0
@@ -73,7 +73,7 @@ class TestRegistryCmd:
     def test_registry_show_accepts_aliases(self) -> None:
         """Test that registry show accepts various aliases."""
         # Trigger tool registration
-        import grandpa.actions.tools  # noqa: F401
+        import grandpa.backend.tools  # noqa: F401
 
         # Test with 'tools' alias
         result = CliRunner().invoke(cli, ["registry", "show", "tools"])
@@ -121,7 +121,7 @@ class TestRegistryCmd:
         from unittest.mock import patch
 
         # Patch the entire import to raise an exception
-        with patch.dict("sys.modules", {"grandpa.platform.core.registry": None}):
+        with patch.dict("sys.modules", {"grandpa.core.registry": None}):
             # This tests the outer exception handler
             result = CliRunner().invoke(cli, ["registry", "show", "tool"])
             assert result.exit_code == 0

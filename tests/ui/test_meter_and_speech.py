@@ -208,7 +208,7 @@ class _FakeSoundDevice:
 
 class _FixedManager:
     def __init__(self, sounddevice) -> None:
-        from grandpa.interface.voice.device_manager import MicrophoneDevice
+        from grandpa.frontend.voice.device_manager import MicrophoneDevice
 
         self.sounddevice = sounddevice
         self.device = MicrophoneDevice(
@@ -227,14 +227,14 @@ class _FixedManager:
         )
 
     def select(self, **kwargs):
-        from grandpa.interface.voice.device_manager import MicrophoneSelection
+        from grandpa.frontend.voice.device_manager import MicrophoneSelection
 
         return MicrophoneSelection(self.device)
 
 
 def _recorder(on_level, amplitude: int = 900):
-    from grandpa.interface.voice.microphone import MicrophoneCapture
-    from grandpa.interface.voice.push_to_talk import (
+    from grandpa.frontend.voice.microphone import MicrophoneCapture
+    from grandpa.frontend.voice.push_to_talk import (
         MAXIMUM_HOLD_SECONDS,
         hold_to_talk_vad_config,
     )
@@ -298,7 +298,7 @@ def test_the_session_forwards_only_a_stop_event() -> None:
     """
     import inspect
 
-    from grandpa.interface.voice.push_to_talk import PushToTalkSession
+    from grandpa.frontend.voice.push_to_talk import PushToTalkSession
 
     source = inspect.getsource(PushToTalkSession.record_while_held)
 

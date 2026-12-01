@@ -6,18 +6,18 @@ from unittest.mock import MagicMock, patch
 from click.testing import CliRunner
 from rich.console import Console
 
-from grandpa.interface.cli import cli, input_ui
-from grandpa.interface.cli._first_run import check_and_route
-from grandpa.interface.cli.interactive_tui import (
+from grandpa.core.config import GrandpaConfig, validate_config_key
+from grandpa.core.types import Message, Role
+from grandpa.frontend.cli import cli, input_ui
+from grandpa.frontend.cli._first_run import check_and_route
+from grandpa.frontend.cli.interactive_tui import (
     INTERACTIVE_COMMANDS,
     TUI_PROMPT,
     InteractiveSession,
     chat_helper_text,
     render_startup_header,
 )
-from grandpa.interface.cli.theme import resolve_username, user_prompt
-from grandpa.platform.core.config import GrandpaConfig, validate_config_key
-from grandpa.platform.core.types import Message, Role
+from grandpa.frontend.cli.theme import resolve_username, user_prompt
 
 
 class FakeEngine:
@@ -66,9 +66,9 @@ def test_bare_cli_renders_modern_logo_once(monkeypatch) -> None:
     monkeypatch.setenv("GRANDPA_TESTING", "1")
 
     with (
-        patch("grandpa.interface.cli.launcher.load_config", return_value=config),
-        patch("grandpa.interface.cli.launcher.ensure_profile", return_value=config) as onboarding,
-        patch("grandpa.interface.cli.launcher.run_interactive_menu", return_value="exit") as menu,
+        patch("grandpa.frontend.cli.launcher.load_config", return_value=config),
+        patch("grandpa.frontend.cli.launcher.ensure_profile", return_value=config) as onboarding,
+        patch("grandpa.frontend.cli.launcher.run_interactive_menu", return_value="exit") as menu,
     ):
         result = CliRunner().invoke(cli, input="\n")
 
@@ -83,9 +83,9 @@ def test_launcher_bounds_invalid_menu_results(monkeypatch) -> None:
     monkeypatch.setenv("GRANDPA_TESTING", "1")
 
     with (
-        patch("grandpa.interface.cli.launcher.load_config", return_value=config),
-        patch("grandpa.interface.cli.launcher.ensure_profile", return_value=config),
-        patch("grandpa.interface.cli.launcher.run_interactive_menu", return_value="6") as menu,
+        patch("grandpa.frontend.cli.launcher.load_config", return_value=config),
+        patch("grandpa.frontend.cli.launcher.ensure_profile", return_value=config),
+        patch("grandpa.frontend.cli.launcher.run_interactive_menu", return_value="6") as menu,
     ):
         result = CliRunner().invoke(cli)
 
@@ -180,7 +180,7 @@ def test_startup_header_is_compact_and_status_remains_detailed() -> None:
 
 
 def test_the_greeting_follows_the_clock_and_the_profile() -> None:
-    from grandpa.interface.cli.interactive_tui import time_greeting
+    from grandpa.frontend.cli.interactive_tui import time_greeting
 
     assert (
         time_greeting("Mr. Hari Hara Sudhan", hour=9)
@@ -241,7 +241,7 @@ def test_profile_edit_refreshes_prompt_name_for_current_session() -> None:
     updated.user.onboarding_completed = True
 
     with (
-        patch("grandpa.memory.profile.configure_profile", return_value=updated),
+        patch("grandpa.database.profile.configure_profile", return_value=updated),
         patch("click.prompt", return_value="1"),
     ):
         result = INTERACTIVE_COMMANDS.dispatch(session, "/profile edit")
@@ -328,9 +328,9 @@ def test_tui_voice_command_subcommands(tmp_path, monkeypatch) -> None:
 
     # 2. Test /voice status
     # Trigger speech backend registration
-    import grandpa.interface.speech  # noqa: F401 - registers local TTS backends
-    from grandpa.interface.speech.grandpa_voice_tts import GrandpaVoiceTTSBackend
-    from grandpa.platform.core.registry import TTSRegistry
+    import grandpa.frontend.speech  # noqa: F401 - registers local TTS backends
+    from grandpa.core.registry import TTSRegistry
+    from grandpa.frontend.speech.grandpa_voice_tts import GrandpaVoiceTTSBackend
 
     if not TTSRegistry.contains("grandpa_voice"):
         TTSRegistry.register_value("grandpa_voice", GrandpaVoiceTTSBackend)

@@ -9,7 +9,7 @@ from unittest.mock import patch
 import pytest
 from click.testing import CliRunner, Result
 
-from grandpa.interface.cli import cli
+from grandpa.frontend.cli import cli
 
 
 def _describe(result: Result) -> str:
@@ -41,8 +41,8 @@ def _doctor_json() -> list[dict]:
     ``logging.StreamHandler()`` with no stream argument, which writes to
     stderr. Reading ``result.output`` therefore produced
 
-        WARNING grandpa.brain.runtime.ollama_adapter: Failed to list models ...
-        WARNING grandpa.brain.runtime.ollama_adapter: Failed to list models ...
+        WARNING grandpa.ai.runtime.ollama_adapter: Failed to list models ...
+        WARNING grandpa.ai.runtime.ollama_adapter: Failed to list models ...
         [
           {"name": "Python version", ...
 
@@ -125,7 +125,7 @@ class TestDoctorJsonStdoutStaysMachineReadable:
     def test_stdout_is_valid_json_when_ollama_is_unreachable(self) -> None:
         import httpx
 
-        from grandpa.interface.cli.log_config import setup_logging
+        from grandpa.frontend.cli.log_config import setup_logging
 
         # Attach the console handler the real CLI installs, otherwise the
         # warning has nowhere to go and the test cannot observe the split.

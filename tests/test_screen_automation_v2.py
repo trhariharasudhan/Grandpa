@@ -6,24 +6,24 @@ from types import SimpleNamespace
 
 import pytest
 
-from grandpa.actions.automation.executor import AutomationExecutor
-from grandpa.actions.automation.locator import HighlightOverlay, ScreenElementLocator
-from grandpa.actions.automation.models import (
+from grandpa.backend.automation.executor import AutomationExecutor
+from grandpa.backend.automation.locator import HighlightOverlay, ScreenElementLocator
+from grandpa.backend.automation.models import (
     AutomationAction,
     BoundingBox,
     LocatedElement,
 )
-from grandpa.actions.automation.mouse import mouse_payload
-from grandpa.actions.automation.planner import AutomationPlanner
-from grandpa.actions.automation.service import ScreenAutomationService
-from grandpa.actions.automation.windows import (
+from grandpa.backend.automation.mouse import mouse_payload
+from grandpa.backend.automation.planner import AutomationPlanner
+from grandpa.backend.automation.service import ScreenAutomationService
+from grandpa.backend.automation.windows import (
     DialogIdentity,
     WindowCloseResult,
     WindowIdentity,
     WindowTargetController,
     WindowVerification,
 )
-from grandpa.actions.screen.models import OcrBlock, OcrResult
+from grandpa.backend.screen.models import OcrBlock, OcrResult
 
 
 @dataclass
@@ -313,7 +313,7 @@ def test_locator_reuses_screen_vision_ocr(monkeypatch) -> None:
         )
     )
     service = SimpleNamespace(capture_backend=capture, ocr_engine=ocr)
-    monkeypatch.setattr("grandpa.actions.screen.windows.list_windows", lambda: [])
+    monkeypatch.setattr("grandpa.backend.screen.windows.list_windows", lambda: [])
 
     matches = ScreenElementLocator(screen_service=service).locate("Save")
 
@@ -403,7 +403,7 @@ def test_automation_log_does_not_include_typed_text(caplog) -> None:
         confirm=_yes, executor=executor, window_targets=FakeWindowTargets()
     )
 
-    with caplog.at_level(logging.INFO, logger="grandpa.actions.automation.service"):
+    with caplog.at_level(logging.INFO, logger="grandpa.backend.automation.service"):
         result = service.handle("type private message", target_window="Notepad")
 
     assert result.status == "handled"
@@ -446,7 +446,7 @@ def test_ambiguous_match_does_not_click() -> None:
 
 
 def test_voice_operator_routes_screen_automation() -> None:
-    from grandpa.interface.voice.operator import parse_voice_operator_command
+    from grandpa.frontend.voice.operator import parse_voice_operator_command
 
     intent = parse_voice_operator_command("click Save")
     assert intent.kind == "screen_automation"
@@ -454,7 +454,7 @@ def test_voice_operator_routes_screen_automation() -> None:
 
 
 def test_voice_operator_confirmation_state_is_explicit_and_session_local() -> None:
-    from grandpa.interface.voice.operator import parse_voice_operator_command
+    from grandpa.frontend.voice.operator import parse_voice_operator_command
 
     without_pending = parse_voice_operator_command("yes")
     with_pending = parse_voice_operator_command(
@@ -980,7 +980,7 @@ def test_dialog_cancel_preserves_verified_notepad_document() -> None:
 
 
 def test_chat_retains_target_within_one_session() -> None:
-    from grandpa.interface.cli.chat_cmd import _handle_natural_assistant_intent
+    from grandpa.frontend.cli.chat_cmd import _handle_natural_assistant_intent
 
     calls: list[dict] = []
     service = ScreenAutomationService(
@@ -1005,7 +1005,7 @@ def test_chat_retains_target_within_one_session() -> None:
 
 
 def test_voice_retains_target_within_one_session() -> None:
-    from grandpa.interface.voice.operator import (
+    from grandpa.frontend.voice.operator import (
         execute_voice_operator_intent,
         parse_voice_operator_command,
     )

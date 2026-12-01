@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 from click.testing import CliRunner
 
-from grandpa.interface.cli.skill_cmd import skill
+from grandpa.frontend.cli.skill_cmd import skill
 from grandpa.skills.guides import (
     LIBRARY,
     GuideError,
@@ -56,7 +56,7 @@ def test_a_bad_name_is_refused(tmp_path):
 
 
 def test_users_copy_wins_over_the_built_in_one(home):
-    _write(home / "skills", "morning-briefing", description="My own morning.")
+    _write(home / "prompt-skills", "morning-briefing", description="My own morning.")
     guides, problems = find_guides()
     assert problems == []
     mine = [g for g in guides if g.name == "morning-briefing"]
@@ -68,7 +68,7 @@ def test_users_copy_wins_over_the_built_in_one(home):
 
 
 def test_a_broken_skill_is_reported_not_fatal(home):
-    folder = home / "skills" / "broken"
+    folder = home / "prompt-skills" / "broken"
     folder.mkdir(parents=True)
     (folder / "SKILL.md").write_text("---\nname: broken\n---\n\nx", encoding="utf-8")
     guides, problems = find_guides()
@@ -79,7 +79,7 @@ def test_a_broken_skill_is_reported_not_fatal(home):
 def test_running_a_guide_returns_its_instructions(home):
     from grandpa.skills.runtime.registry import execute_skill
 
-    _write(home / "skills", "tea-time", body="Remind about tea at four.")
+    _write(home / "prompt-skills", "tea-time", body="Remind about tea at four.")
     register_guides()
     result = execute_skill("tea-time")
     assert result.ok and result.message == "Remind about tea at four."
@@ -91,7 +91,7 @@ def test_cli_add_list_run_remove(home, tmp_path):
 
     added = runner.invoke(skill, ["add", str(source)])
     assert added.exit_code == 0, added.output
-    assert (home / "skills" / "pack-bag" / "SKILL.md").is_file()
+    assert (home / "prompt-skills" / "pack-bag" / "SKILL.md").is_file()
 
     listed = runner.invoke(skill, ["list", "--category", "guide"])
     assert "pack-bag" in listed.output and "morning-briefing" in listed.output
@@ -101,7 +101,7 @@ def test_cli_add_list_run_remove(home, tmp_path):
 
     removed = runner.invoke(skill, ["remove", "pack-bag", "--yes"])
     assert removed.exit_code == 0
-    assert not (home / "skills" / "pack-bag").exists()
+    assert not (home / "prompt-skills" / "pack-bag").exists()
 
 
 def test_built_in_guides_cannot_be_removed(home):

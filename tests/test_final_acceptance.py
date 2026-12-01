@@ -9,16 +9,16 @@ from pathlib import Path
 import click.testing
 import pytest
 
-from grandpa.brain.agent.context import classify_intent
-from grandpa.brain.agent.development import (
+from grandpa.ai.agent.context import classify_intent
+from grandpa.ai.agent.development import (
     ProjectState,
 )
-from grandpa.brain.agent.models import AgentExecutionState, AgentIntent
-from grandpa.brain.agent.runtime import AgentRuntime
-from grandpa.interface.cli.daemon_cmd import daemon
-from grandpa.interface.cli.project_cmd import project_group
-from grandpa.interface.cli.roadmap_cmd import roadmap_group
-from grandpa.interface.cli.sprint_cmd import sprint_group
+from grandpa.ai.agent.models import AgentExecutionState, AgentIntent
+from grandpa.ai.agent.runtime import AgentRuntime
+from grandpa.frontend.cli.daemon_cmd import daemon
+from grandpa.frontend.cli.project_cmd import project_group
+from grandpa.frontend.cli.roadmap_cmd import roadmap_group
+from grandpa.frontend.cli.sprint_cmd import sprint_group
 
 
 @pytest.fixture
@@ -45,7 +45,7 @@ def test_greeting_and_time_queries() -> None:
 
 # Scenario 3: Remember / recall / forget preferences
 def test_preferences_lifecycle() -> None:
-    from grandpa.memory.core.service import MemoryService
+    from grandpa.database.core.service import MemoryService
 
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmpdir:
         db_path = Path(tmpdir) / "test_pref.db"
@@ -71,7 +71,7 @@ def test_preferences_lifecycle() -> None:
 def test_project_roadmap_sprint_lifecycle(temp_workspace) -> None:
     from unittest.mock import patch
 
-    from grandpa.brain.agent.execution.models import DiagnosticResult
+    from grandpa.ai.agent.execution.models import DiagnosticResult
 
     os.environ["GRANDPA_HOME"] = str(temp_workspace)
     runner = click.testing.CliRunner()
@@ -80,7 +80,7 @@ def test_project_roadmap_sprint_lifecycle(temp_workspace) -> None:
     p_path.mkdir(parents=True, exist_ok=True)
 
     patcher = patch(
-        "grandpa.brain.agent.development.sprint.run_catalog_command",
+        "grandpa.ai.agent.development.sprint.run_catalog_command",
         return_value=DiagnosticResult(
             command=[], exit_code=0, stdout="", stderr="", duration_seconds=0.0
         ),
@@ -149,7 +149,7 @@ def test_automation_intent_routing() -> None:
 # Scenario 12, 13, 14, 15 & 16: Agent repository, diagnosis, patch preview, approved patch, focused validation
 @pytest.mark.real_actions(reason="reaches the real subprocess.Popen")
 def test_agent_v2_flow_mock(temp_workspace) -> None:
-    from grandpa.brain.agent.execution import (
+    from grandpa.ai.agent.execution import (
         inspect_repository,
         resolve_and_verify_workspace,
     )
@@ -165,7 +165,7 @@ def test_agent_v2_flow_mock(temp_workspace) -> None:
 
 # Scenario 17 & 18: Checkpoint save/load & state persistence
 def test_checkpoint_save_and_load(temp_workspace) -> None:
-    from grandpa.brain.agent.development.checkpoint import CheckpointManager
+    from grandpa.ai.agent.development.checkpoint import CheckpointManager
 
     mgr = CheckpointManager(str(temp_workspace))
 
@@ -173,7 +173,7 @@ def test_checkpoint_save_and_load(temp_workspace) -> None:
     state = ProjectState(
         project_name="CheckpointProj", project_path=str(temp_workspace)
     )
-    from grandpa.brain.agent.development.tracker import ProjectStateTracker
+    from grandpa.ai.agent.development.tracker import ProjectStateTracker
 
     tracker = ProjectStateTracker(str(temp_workspace), project_name="CheckpointProj")
     tracker.save_state(state)

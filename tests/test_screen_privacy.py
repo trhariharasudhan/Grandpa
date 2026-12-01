@@ -13,11 +13,11 @@ import pytest
 from click.testing import CliRunner
 from PIL import Image
 
-from grandpa.actions.screen import privacy
-from grandpa.actions.screen.capture import ScreenCapture
-from grandpa.actions.screen.errors import SensitiveScreenDetectedError
-from grandpa.actions.screen.models import WindowInfo
-from grandpa.actions.screen.privacy import (
+from grandpa.backend.screen import privacy
+from grandpa.backend.screen.capture import ScreenCapture
+from grandpa.backend.screen.errors import SensitiveScreenDetectedError
+from grandpa.backend.screen.models import WindowInfo
+from grandpa.backend.screen.privacy import (
     PrivateWindowError,
     add_user_entry,
     check_capture,
@@ -25,8 +25,8 @@ from grandpa.actions.screen.privacy import (
     read_user_entries,
     remove_user_entry,
 )
-from grandpa.actions.screen.service import ScreenVisionService
-from grandpa.actions.screen.window_click import UiControl
+from grandpa.backend.screen.service import ScreenVisionService
+from grandpa.backend.screen.window_click import UiControl
 
 NOTEPAD = WindowInfo(
     title="Untitled - Notepad", process_name="Notepad.exe", bounds=(0, 0, 800, 600)
@@ -142,9 +142,9 @@ def test_the_focus_check_is_off_under_pytest():
 
 
 def test_screen_capture_checks_before_grabbing_any_pixel(monkeypatch):
-    monkeypatch.setattr("grandpa.actions.screen.capture.list_monitors", lambda: [])
+    monkeypatch.setattr("grandpa.backend.screen.capture.list_monitors", lambda: [])
     monkeypatch.setattr(
-        "grandpa.actions.screen.capture.virtual_desktop_bounds", lambda _m: (0, 0, 1920, 1080)
+        "grandpa.backend.screen.capture.virtual_desktop_bounds", lambda _m: (0, 0, 1920, 1080)
     )
     capture = ScreenCapture(
         privacy_check=Mock(side_effect=PrivateWindowError("private"))
@@ -160,9 +160,9 @@ def test_screen_capture_checks_before_grabbing_any_pixel(monkeypatch):
 
 
 def test_an_allowed_capture_still_works(monkeypatch):
-    monkeypatch.setattr("grandpa.actions.screen.capture.list_monitors", lambda: [])
+    monkeypatch.setattr("grandpa.backend.screen.capture.list_monitors", lambda: [])
     monkeypatch.setattr(
-        "grandpa.actions.screen.capture.virtual_desktop_bounds", lambda _m: (0, 0, 64, 64)
+        "grandpa.backend.screen.capture.virtual_desktop_bounds", lambda _m: (0, 0, 64, 64)
     )
     capture = ScreenCapture(privacy_check=Mock())
     monkeypatch.setattr(
@@ -213,7 +213,7 @@ def test_an_ordinary_window_is_still_read_and_pressed(user_list):
 
 
 def test_cli_lists_adds_and_removes(user_list):
-    from grandpa.interface.cli.screen_cmd import screen
+    from grandpa.frontend.cli.screen_cmd import screen
 
     runner = CliRunner()
     shown = runner.invoke(screen, ["private"])

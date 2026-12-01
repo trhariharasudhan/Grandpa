@@ -12,7 +12,7 @@ import pytest
 from click.testing import CliRunner
 
 import grandpa
-from grandpa.interface.cli import cli, main
+from grandpa.frontend.cli import cli, main
 
 
 class TestMainEntryPoint:
@@ -28,7 +28,7 @@ class TestMainEntryPoint:
             mock.patch.object(sys, "platform", "win32"),
             mock.patch.object(sys, "stdout", stdout_mock),
             mock.patch.object(sys, "stderr", stderr_mock),
-            mock.patch("grandpa.interface.cli.cli") as cli_mock,
+            mock.patch("grandpa.frontend.cli.cli") as cli_mock,
         ):
             main()
         stdout_mock.reconfigure.assert_called_once_with(
@@ -45,7 +45,7 @@ class TestMainEntryPoint:
         with (
             mock.patch.object(sys, "platform", "linux"),
             mock.patch.object(sys, "stdout", stdout_mock),
-            mock.patch("grandpa.interface.cli.cli") as cli_mock,
+            mock.patch("grandpa.frontend.cli.cli") as cli_mock,
         ):
             main()
         stdout_mock.reconfigure.assert_not_called()
@@ -113,8 +113,8 @@ class TestCLI:
         config_dir = tmp_path / ".grandpa"
         config_path = config_dir / "config.toml"
         with (
-            mock.patch("grandpa.interface.cli.init_cmd.DEFAULT_CONFIG_DIR", config_dir),
-            mock.patch("grandpa.interface.cli.init_cmd.DEFAULT_CONFIG_PATH", config_path),
+            mock.patch("grandpa.frontend.cli.init_cmd.DEFAULT_CONFIG_DIR", config_dir),
+            mock.patch("grandpa.frontend.cli.init_cmd.DEFAULT_CONFIG_PATH", config_path),
         ):
             result = CliRunner().invoke(
                 cli, ["init", "--engine", "ollama", "--no-download"]

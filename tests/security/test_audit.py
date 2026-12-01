@@ -5,9 +5,9 @@ from __future__ import annotations
 import time
 from pathlib import Path
 
-from grandpa.platform.core.events import EventBus, EventType
-from grandpa.platform.security.audit import AuditLogger
-from grandpa.platform.security.types import (
+from grandpa.core.events import EventBus, EventType
+from grandpa.core.security.audit import AuditLogger
+from grandpa.core.security.types import (
     ScanFinding,
     SecurityEvent,
     SecurityEventType,

@@ -6,8 +6,8 @@ import sqlite3
 
 import pytest
 
-from grandpa.interface.devices import DEVICE_TOKEN_PREFIX, DeviceStore, PairingError
-from grandpa.interface.devices.pairing import MAX_PAIRING_ATTEMPTS
+from grandpa.frontend.devices import DEVICE_TOKEN_PREFIX, DeviceStore, PairingError
+from grandpa.frontend.devices.pairing import MAX_PAIRING_ATTEMPTS
 
 
 @pytest.fixture

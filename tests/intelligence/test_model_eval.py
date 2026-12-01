@@ -7,8 +7,8 @@ import json
 import pytest
 from click.testing import CliRunner
 
-from grandpa.brain.intelligence import model_eval as me
-from grandpa.interface.cli import cli
+from grandpa.ai.intelligence import model_eval as me
+from grandpa.frontend.cli import cli
 
 ROWS = [
     {
@@ -141,7 +141,7 @@ class Model:
 @pytest.fixture
 def nothing_actuates(monkeypatch):
     """Any real execution during eval fails the test loudly."""
-    from grandpa.actions.action_layer import executor, loop
+    from grandpa.backend.action_layer import executor, loop
 
     def boom(*args, **kwargs):
         raise AssertionError("eval must never execute an action")
@@ -212,10 +212,10 @@ def test_the_split_is_built_when_no_file_exists(tmp_path) -> None:
 def test_cli_eval_with_baseline(monkeypatch, nothing_actuates, tmp_path) -> None:
     path = tmp_path / "eval.jsonl"
     path.write_text("".join(json.dumps(r) + "\n" for r in ROWS), encoding="utf-8")
-    monkeypatch.setattr("grandpa.interface.cli.model._eval_engine", lambda: Model(True))
+    monkeypatch.setattr("grandpa.frontend.cli.model._eval_engine", lambda: Model(True))
     written = []
     monkeypatch.setattr(
-        "grandpa.platform.core.config.save_config",
+        "grandpa.core.config.save_config",
         lambda *a, **k: written.append(a),
         raising=False,
     )
@@ -243,7 +243,7 @@ def test_cli_eval_with_baseline(monkeypatch, nothing_actuates, tmp_path) -> None
 def test_cli_eval_json(monkeypatch, nothing_actuates, tmp_path) -> None:
     path = tmp_path / "eval.jsonl"
     path.write_text("".join(json.dumps(r) + "\n" for r in ROWS), encoding="utf-8")
-    monkeypatch.setattr("grandpa.interface.cli.model._eval_engine", lambda: Model(True))
+    monkeypatch.setattr("grandpa.frontend.cli.model._eval_engine", lambda: Model(True))
 
     result = (
         CliRunner(mix_stderr=False).invoke(
@@ -264,7 +264,7 @@ def test_cli_eval_json(monkeypatch, nothing_actuates, tmp_path) -> None:
 
 
 def test_cli_without_engine(monkeypatch) -> None:
-    monkeypatch.setattr("grandpa.interface.cli.model._eval_engine", lambda: None)
+    monkeypatch.setattr("grandpa.frontend.cli.model._eval_engine", lambda: None)
     result = CliRunner().invoke(cli, ["models", "eval", "m"])
     assert result.exit_code == 1
     assert "No engine" in result.output

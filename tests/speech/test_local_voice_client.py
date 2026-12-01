@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import pytest
 
-from grandpa.interface.speech.local_voice.service_client import (
+from grandpa.frontend.speech.local_voice.service_client import (
     LocalVoiceServiceClient,
 )
 

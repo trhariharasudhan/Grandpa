@@ -15,11 +15,11 @@ from __future__ import annotations
 
 from functools import partial
 
-import grandpa.actions.local.audit
-import grandpa.actions.local.execute
-from grandpa.actions.local_action_approvals import LocalActionApprovalStore
-from grandpa.actions.local_action_result import LocalActionResult
-from grandpa.interface.voice.assistant import (
+import grandpa.backend.local.audit
+import grandpa.backend.local.execute
+from grandpa.backend.local_action_approvals import LocalActionApprovalStore
+from grandpa.backend.local_action_result import LocalActionResult
+from grandpa.frontend.voice.assistant import (
     VoiceAssistantResponse,
     VoiceCommandProcessor,
 )
@@ -27,7 +27,7 @@ from grandpa.interface.voice.assistant import (
 
 def test_spoken_yes_resolves_a_pending_local_action(monkeypatch, tmp_path) -> None:
     monkeypatch.setattr(
-        grandpa.actions.local.audit,
+        grandpa.backend.local.audit,
         "LocalActionApprovalStore",
         partial(LocalActionApprovalStore, tmp_path / "approvals.db"),
     )
@@ -40,7 +40,7 @@ def test_spoken_yes_resolves_a_pending_local_action(monkeypatch, tmp_path) -> No
         )
 
     monkeypatch.setattr(
-        grandpa.actions.local.execute, "execute_parsed_action", _record_execution
+        grandpa.backend.local.execute, "execute_parsed_action", _record_execution
     )
     monkeypatch.setattr(
         VoiceCommandProcessor,

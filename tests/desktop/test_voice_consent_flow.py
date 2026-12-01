@@ -23,8 +23,8 @@ from __future__ import annotations
 import pytest
 from tests.witness_support import make_witness, stub_capture
 
-from grandpa.actions import deferred_actions, pc_control
-from grandpa.actions.desktop.kernel import approvals
+from grandpa.backend import deferred_actions, pc_control
+from grandpa.backend.desktop.kernel import approvals
 
 pytestmark = pytest.mark.core
 
@@ -37,7 +37,7 @@ def recorder(monkeypatch, tmp_path):
     """Actuators replaced, so a successful redemption is recorded, not typed."""
     from tests.security.input_recorder import install
 
-    import grandpa.actions.desktop.control.automation as automation
+    import grandpa.backend.desktop.control.automation as automation
 
     monkeypatch.setenv("GRANDPA_LOCAL_ACTION_LOG", str(tmp_path / "actions.jsonl"))
     monkeypatch.setattr(automation, "_last_action_at", 0.0)
@@ -51,7 +51,7 @@ def mapped(monkeypatch):
     No real phrase maps to one, which is why this branch was unreachable before
     the witness. Every test of it needs a stand-in.
     """
-    import grandpa.brain.natural_actions as natural_actions
+    import grandpa.ai.natural_actions as natural_actions
 
     monkeypatch.setitem(
         natural_actions.MIGRATED, ("automation", "probe"), (ACTION, PARAMETERS)
@@ -368,7 +368,7 @@ def test_the_three_designed_wordings_verbatim() -> None:
     call, because two of the three are for actions no parsed shape maps to and
     the wording is the deliverable here.
     """
-    from grandpa.actions.desktop import consent_readback
+    from grandpa.backend.desktop import consent_readback
 
     outlook = make_witness(exe_path=r"c:\office\OUTLOOK.EXE", title="Untitled Message")
     assert consent_readback.ask(

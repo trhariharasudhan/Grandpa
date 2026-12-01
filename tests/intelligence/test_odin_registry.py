@@ -8,8 +8,8 @@ from pathlib import Path
 import pytest
 from click.testing import CliRunner
 
-from grandpa.brain.intelligence import odin_registry as reg
-from grandpa.interface.cli import cli
+from grandpa.ai.intelligence import odin_registry as reg
+from grandpa.frontend.cli import cli
 
 REPO_MODELS = Path(__file__).resolve().parents[2] / "models"
 
@@ -150,7 +150,7 @@ def test_memory_copy_failure_reports_fallback():
 @pytest.fixture
 def fake_client(monkeypatch):
     client = FakeOllama({"grandpa-brain:latest"})
-    monkeypatch.setattr("grandpa.interface.cli.model._ollama_client", lambda: client)
+    monkeypatch.setattr("grandpa.frontend.cli.model._ollama_client", lambda: client)
     return client
 
 
@@ -207,7 +207,7 @@ def test_models_uses_the_same_ollama_host_as_chat(
     Captain's Vivobook, 2026-11-17)."""
     from types import SimpleNamespace
 
-    from grandpa.interface.cli import model as model_cmd
+    from grandpa.frontend.cli import model as model_cmd
 
     config = SimpleNamespace(
         engine=SimpleNamespace(ollama=SimpleNamespace(host=configured))

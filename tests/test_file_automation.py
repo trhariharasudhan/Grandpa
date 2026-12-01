@@ -5,15 +5,15 @@ from pathlib import Path
 
 import pytest
 
-from grandpa.actions.files import (
+from grandpa.backend.files import (
     FileAutomation,
     FileExecutor,
     FileParser,
     handle_file_automation,
 )
-from grandpa.actions.files.paths import find_matches, resolve_destination, resolve_path
-from grandpa.actions.files.safety import FileSafetyPolicy
-from grandpa.interface.voice.operator import parse_voice_operator_command
+from grandpa.backend.files.paths import find_matches, resolve_destination, resolve_path
+from grandpa.backend.files.safety import FileSafetyPolicy
+from grandpa.frontend.voice.operator import parse_voice_operator_command
 
 
 def test_parser_natural_file_commands() -> None:
@@ -67,7 +67,7 @@ def test_safety_blocks_protected_and_traversal_paths() -> None:
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.actions.files.executor.FileExecutor.execute"
+    reason="reaches the real grandpa.backend.files.executor.FileExecutor.execute"
 )
 def test_create_file_and_folder(tmp_path: Path) -> None:
     automation = FileAutomation(roots=(tmp_path,))
@@ -82,7 +82,7 @@ def test_create_file_and_folder(tmp_path: Path) -> None:
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.actions.files.executor.FileExecutor.execute"
+    reason="reaches the real grandpa.backend.files.executor.FileExecutor.execute"
 )
 def test_copy_move_rename_and_overwrite_protection(tmp_path: Path) -> None:
     source = tmp_path / "report.pdf"
@@ -104,7 +104,7 @@ def test_copy_move_rename_and_overwrite_protection(tmp_path: Path) -> None:
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.actions.files.executor.FileExecutor.execute"
+    reason="reaches the real grandpa.backend.files.executor.FileExecutor.execute"
 )
 def test_delete_requires_confirmation_and_then_deletes(tmp_path: Path) -> None:
     target = tmp_path / "temp.txt"
@@ -120,7 +120,7 @@ def test_delete_requires_confirmation_and_then_deletes(tmp_path: Path) -> None:
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.actions.files.executor.FileExecutor.execute"
+    reason="reaches the real grandpa.backend.files.executor.FileExecutor.execute"
 )
 def test_search_open_properties_zip_and_extract(tmp_path: Path) -> None:
     opened: list[Path] = []
@@ -147,7 +147,7 @@ def test_search_open_properties_zip_and_extract(tmp_path: Path) -> None:
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.actions.files.executor.FileExecutor.execute"
+    reason="reaches the real grandpa.backend.files.executor.FileExecutor.execute"
 )
 def test_archive_rejects_unsafe_members(tmp_path: Path) -> None:
     archive = tmp_path / "bad.zip"
@@ -159,7 +159,7 @@ def test_archive_rejects_unsafe_members(tmp_path: Path) -> None:
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.actions.files.executor.FileExecutor.execute"
+    reason="reaches the real grandpa.backend.files.executor.FileExecutor.execute"
 )
 def test_open_missing_path_returns_friendly_error(tmp_path: Path) -> None:
     result = FileAutomation(roots=(tmp_path,), opener=lambda _path: None).handle(
@@ -171,7 +171,7 @@ def test_open_missing_path_returns_friendly_error(tmp_path: Path) -> None:
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.actions.files.executor.FileExecutor.execute"
+    reason="reaches the real grandpa.backend.files.executor.FileExecutor.execute"
 )
 def test_file_executor_open_is_mockable(tmp_path: Path) -> None:
     opened: list[Path] = []
@@ -187,13 +187,13 @@ def test_file_executor_open_is_mockable(tmp_path: Path) -> None:
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.actions.files.executor.FileExecutor.execute"
+    reason="reaches the real grandpa.backend.files.executor.FileExecutor.execute"
 )
 def test_files_slash_command_routes_to_file_automation(
     tmp_path: Path, monkeypatch
 ) -> None:
-    from grandpa.actions import file_assistant
-    from grandpa.interface.cli.chat_cmd import _handle_files_slash_command
+    from grandpa.backend import file_assistant
+    from grandpa.frontend.cli.chat_cmd import _handle_files_slash_command
 
     monkeypatch.setattr(file_assistant, "_safe_roots", lambda: [tmp_path])
 

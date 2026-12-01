@@ -1,11 +1,11 @@
 import time
 from pathlib import Path
 
-import grandpa.actions.local
-from grandpa.actions import task_scheduler
-from grandpa.actions.local_action_result import LocalActionResult
-from grandpa.actions.scheduler_daemon import BackgroundSchedulerDaemon
-from grandpa.actions.task_scheduler import SchedulerStore, execute_due_once
+import grandpa.backend.local
+from grandpa.backend import task_scheduler
+from grandpa.backend.local_action_result import LocalActionResult
+from grandpa.backend.scheduler_daemon import BackgroundSchedulerDaemon
+from grandpa.backend.task_scheduler import SchedulerStore, execute_due_once
 
 
 def _store(tmp_path: Path) -> SchedulerStore:
@@ -48,7 +48,7 @@ def test_execute_due_routine_runs_safe_actions(tmp_path: Path, monkeypatch) -> N
 
     # task_scheduler imports the name from the package inside the function,
     # so the package attribute is what it reads at call time.
-    monkeypatch.setattr(grandpa.actions.local, "handle_local_action", fake_handle)
+    monkeypatch.setattr(grandpa.backend.local, "handle_local_action", fake_handle)
     store = _store(tmp_path)
     routine = store.upsert_routine(
         "morning routine", ["open chrome"], schedule="daily:09:00"

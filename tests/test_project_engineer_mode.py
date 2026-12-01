@@ -8,11 +8,11 @@ from pathlib import Path
 import click.testing
 import pytest
 
-from grandpa.brain.agent.development.models import ProjectState, Roadmap, Task
-from grandpa.brain.agent.development.planner import EngineeringPlanner
-from grandpa.brain.agent.development.tracker import ProjectStateTracker
-from grandpa.brain.agent.runtime import AgentRuntime
-from grandpa.interface.cli.project_cmd import project_group
+from grandpa.ai.agent.development.models import ProjectState, Roadmap, Task
+from grandpa.ai.agent.development.planner import EngineeringPlanner
+from grandpa.ai.agent.development.tracker import ProjectStateTracker
+from grandpa.ai.agent.runtime import AgentRuntime
+from grandpa.frontend.cli.project_cmd import project_group
 
 
 @pytest.fixture
@@ -181,7 +181,7 @@ def test_agent_runtime_engineer_goals(temp_workspace) -> None:
     tracker = ProjectStateTracker(str(p_path), project_name="TestProj")
     tracker.save_state(tracker.load_state())
 
-    from grandpa.brain.agent.development import MultiProjectRegistry
+    from grandpa.ai.agent.development import MultiProjectRegistry
 
     registry = MultiProjectRegistry()
     registry.register_project("TestProj", str(p_path))

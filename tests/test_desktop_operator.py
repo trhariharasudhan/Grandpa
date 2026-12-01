@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from grandpa.actions.desktop.operator import (
+from grandpa.backend.desktop.operator import (
     analyze_desktop_task,
     build_ui_navigation_plan,
     execute_visual_step,

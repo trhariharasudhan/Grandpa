@@ -36,7 +36,7 @@ jobs:
           python-version: "3.12"
       - run: uv sync --extra dev --extra server --extra voice --extra screen
       - name: Package imports from a clean checkout
-        run: uv run python -c "import grandpa.interface.cli, grandpa.platform.server.app"
+        run: uv run python -c "import grandpa.frontend.cli, grandpa.core.server.app"
       - name: Tests
         run: >-
           uv run pytest tests -q

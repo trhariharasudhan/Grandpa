@@ -10,10 +10,10 @@ from uuid import uuid4
 
 import pytest
 
-import grandpa.platform.core.config as _config
-from grandpa.platform.core.config import GpuInfo, HardwareInfo
-from grandpa.platform.core.events import EventBus, reset_event_bus
-from grandpa.platform.core.registry import (
+import grandpa.core.config as _config
+from grandpa.core.config import GpuInfo, HardwareInfo
+from grandpa.core.events import EventBus, reset_event_bus
+from grandpa.core.registry import (
     AgentRegistry,
     CompressionRegistry,
     ConnectorRegistry,
@@ -276,7 +276,7 @@ def _memory_embeddings_are_offline(monkeypatch) -> None:
     from a real model and differ from CI. A test that wants the Ollama path
     sets ``GRANDPA_MEMORY_EMBEDDER=auto`` and fakes the HTTP calls.
     """
-    from grandpa.memory.memory_context import (
+    from grandpa.database.memory_context import (
         MEMORY_EMBEDDER_ENV,
         reset_memory_embedder_cache,
     )

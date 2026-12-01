@@ -6,8 +6,8 @@ import pytest
 from click.testing import CliRunner
 from rich.console import Console
 
-from grandpa.interface.cli.profile_cmd import profile
-from grandpa.memory.profile import (
+from grandpa.core.config import GrandpaConfig, load_config
+from grandpa.database.profile import (
     atomic_update_profile,
     ensure_profile,
     format_profile_display_name,
@@ -16,7 +16,7 @@ from grandpa.memory.profile import (
     validate_title,
     validate_username,
 )
-from grandpa.platform.core.config import GrandpaConfig, load_config
+from grandpa.frontend.cli.profile_cmd import profile
 
 
 def _console() -> Console:
@@ -157,7 +157,7 @@ def test_profile_reset_can_be_cancelled(monkeypatch, tmp_path: Path) -> None:
     path = tmp_path / "config.toml"
     atomic_update_profile(path, username="Hari", onboarding_completed=True)
     load_config.cache_clear()
-    monkeypatch.setattr("grandpa.interface.cli._tty.stdin_is_interactive", lambda: True)
+    monkeypatch.setattr("grandpa.frontend.cli._tty.stdin_is_interactive", lambda: True)
 
     result = CliRunner().invoke(
         profile,
@@ -372,7 +372,7 @@ def test_runtime_repair_migrates_legacy_tiny_qwen_when_mini_is_installed(
 
 
 def test_a_wrong_email_three_times_keeps_the_old_one_instead_of_asking_forever() -> None:
-    from grandpa.memory.profile import EMAIL_TRIES, _prompt_email
+    from grandpa.database.profile import EMAIL_TRIES, _prompt_email
 
     asked: list[str] = []
 

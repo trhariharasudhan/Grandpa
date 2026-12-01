@@ -1,7 +1,7 @@
 """The sample morning routine (F3), end to end with the outside world mocked.
 
 Unlike ``test_yaml_workflows.py``, nothing is mocked at ``executor._call``: the
-real catalogue, executor and ``grandpa.actions.briefing`` functions run. Only the edges
+real catalogue, executor and ``grandpa.backend.briefing`` functions run. Only the edges
 are replaced -- the weather HTTP call, the battery sensor, the reminder store's
 location and the speaker -- so nothing leaves the machine or makes a sound.
 """
@@ -16,13 +16,13 @@ from typing import Any
 
 import pytest
 
-from grandpa.actions import briefing
-from grandpa.actions.reminders import ReminderStore
-from grandpa.actions.workflow.engine import WorkflowEngine
-from grandpa.actions.workflow.loader import load_yaml_workflow
+from grandpa.backend import briefing
+from grandpa.backend.reminders import ReminderStore
+from grandpa.backend.workflow.engine import WorkflowEngine
+from grandpa.backend.workflow.loader import load_yaml_workflow
 
 _ROUTINE_REASON = (
-    "runs the real grandpa.actions.briefing; HTTP, the battery sensor and the speaker "
+    "runs the real grandpa.backend.briefing; HTTP, the battery sensor and the speaker "
     "are replaced, and the reminder store is a tmp_path database"
 )
 

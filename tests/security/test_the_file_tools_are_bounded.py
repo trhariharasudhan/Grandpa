@@ -13,7 +13,7 @@ the tool that is *supposed* to write manifests is confirmation-gated, and this
 one wrote to the same directory without being gated at all.
 
 The default is inverted now. Unconfigured means "the file domain's roots",
-which is the policy ``grandpa.actions.files`` already applies to the user's own file
+which is the policy ``grandpa.backend.files`` already applies to the user's own file
 actions rather than a second opinion invented for tools; an explicitly empty
 list means nowhere.
 """
@@ -24,7 +24,7 @@ from pathlib import Path
 
 import pytest
 
-from grandpa.actions.tools.file_read import FileReadTool
+from grandpa.backend.tools.file_read import FileReadTool
 
 # The *shapes* the guard refuses, built under a throwaway directory rather than
 # against the real ones.
@@ -82,9 +82,9 @@ def test_the_same_paths_are_refused_for_reading(
 
 
 def test_the_scope_is_the_file_domains_own(monkeypatch, tmp_path: Path) -> None:
-    """Not a second policy. It is what grandpa.actions.files already searches."""
-    from grandpa.actions.files.paths import safe_roots
-    from grandpa.actions.tools._file_scope import default_scope
+    """Not a second policy. It is what grandpa.backend.files already searches."""
+    from grandpa.backend.files.paths import safe_roots
+    from grandpa.backend.tools._file_scope import default_scope
 
     monkeypatch.setenv("GRANDPA_FILE_SAFE_ROOTS", str(tmp_path))
 

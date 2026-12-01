@@ -5,14 +5,14 @@ from io import BytesIO
 import pytest
 from PIL import Image
 
-from grandpa.actions.vision.analyzer import PLACEHOLDER_ANALYSIS
-from grandpa.actions.vision.session import VisionSession
+from grandpa.backend.vision.analyzer import PLACEHOLDER_ANALYSIS
+from grandpa.backend.vision.session import VisionSession
 
 pytestmark = pytest.mark.core
 
 
 def _mock_local_model_unavailable(monkeypatch: pytest.MonkeyPatch) -> None:
-    import grandpa.actions.vision.session as vision_session
+    import grandpa.backend.vision.session as vision_session
 
     monkeypatch.setattr(
         vision_session,
@@ -104,7 +104,7 @@ def test_no_real_vision_model_or_live_capture_is_used(
 def test_local_model_ollama_unavailable(monkeypatch: pytest.MonkeyPatch) -> None:
     import httpx
 
-    import grandpa.actions.vision.local_model as local_model
+    import grandpa.backend.vision.local_model as local_model
 
     class UnavailableClient:
         def __init__(self, *_args, **_kwargs):
@@ -134,7 +134,7 @@ def test_local_model_ollama_unavailable(monkeypatch: pytest.MonkeyPatch) -> None
 
 
 def test_local_model_missing_model_guidance(monkeypatch: pytest.MonkeyPatch) -> None:
-    import grandpa.actions.vision.local_model as local_model
+    import grandpa.backend.vision.local_model as local_model
 
     class FakeResponse:
         status_code = 200

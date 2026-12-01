@@ -1,6 +1,6 @@
 """Tests for speech configuration."""
 
-from grandpa.platform.core.config import GrandpaConfig, SpeechConfig, load_config
+from grandpa.core.config import GrandpaConfig, SpeechConfig, load_config
 
 
 def test_speech_config_defaults():

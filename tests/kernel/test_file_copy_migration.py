@@ -6,15 +6,11 @@ from pathlib import Path
 
 import pytest
 
-from grandpa.actions.files.automation import FileAutomation
-from grandpa.actions.files.executor import FileExecutor
-from grandpa.actions.files.models import FileOperationResult
-from grandpa.actions.files.parser import FileParser
-from grandpa.brain.kernel import files as kernel_files
-from grandpa.brain.kernel.compat import build_file_compatibility_kernel
-from grandpa.brain.kernel.errors import ToolArgumentValidationError
-from grandpa.brain.kernel.files import CopyPathExecutor, CopyPathToolDefinition
-from grandpa.brain.kernel.models import (
+from grandpa.ai.kernel import files as kernel_files
+from grandpa.ai.kernel.compat import build_file_compatibility_kernel
+from grandpa.ai.kernel.errors import ToolArgumentValidationError
+from grandpa.ai.kernel.files import CopyPathExecutor, CopyPathToolDefinition
+from grandpa.ai.kernel.models import (
     AssistantContext,
     AssistantRequest,
     AssistantSource,
@@ -29,7 +25,11 @@ from grandpa.brain.kernel.models import (
     VerificationStatus,
     action_digest,
 )
-from grandpa.platform.core.events import EventType, get_event_bus, reset_event_bus
+from grandpa.backend.files.automation import FileAutomation
+from grandpa.backend.files.executor import FileExecutor
+from grandpa.backend.files.models import FileOperationResult
+from grandpa.backend.files.parser import FileParser
+from grandpa.core.events import EventType, get_event_bus, reset_event_bus
 
 
 def _legacy_copy(command: str, root: Path) -> FileOperationResult:
@@ -59,7 +59,7 @@ def _snapshot(root: Path) -> dict[str, bytes | None]:
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.actions.files.executor.FileExecutor.execute"
+    reason="reaches the real grandpa.backend.files.executor.FileExecutor.execute"
 )
 @pytest.mark.parametrize("verb", ("copy", "duplicate", "copy file"))
 def test_regular_file_copy_matches_legacy_public_result(tmp_path, verb):
@@ -77,7 +77,7 @@ def test_regular_file_copy_matches_legacy_public_result(tmp_path, verb):
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.actions.files.executor.FileExecutor.execute"
+    reason="reaches the real grandpa.backend.files.executor.FileExecutor.execute"
 )
 def test_default_copy_name_matches_legacy(tmp_path):
     source = tmp_path / "report.txt"
@@ -92,7 +92,7 @@ def test_default_copy_name_matches_legacy(tmp_path):
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.actions.files.executor.FileExecutor.execute"
+    reason="reaches the real grandpa.backend.files.executor.FileExecutor.execute"
 )
 def test_copy_to_existing_directory_matches_legacy(tmp_path):
     source = tmp_path / "source.txt"
@@ -320,7 +320,7 @@ def test_injected_executor_remains_copy_rollback_path(tmp_path):
 
 
 @pytest.mark.real_actions(
-    reason="reaches the real grandpa.actions.files.executor.FileExecutor.execute"
+    reason="reaches the real grandpa.backend.files.executor.FileExecutor.execute"
 )
 def test_existing_destination_preserves_legacy_confirmation_without_execution(
     tmp_path, monkeypatch

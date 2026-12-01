@@ -17,25 +17,25 @@ from dataclasses import dataclass
 
 import pytest
 
-from grandpa.interface.cli.avatar_cmd import build, microphone_listener
-from grandpa.interface.ui.avatar_controller import (
+from grandpa.frontend.cli.avatar_cmd import build, microphone_listener
+from grandpa.frontend.ui.avatar_controller import (
     NO_MICROPHONE,
     NOTHING_HEARD,
     AvatarController,
 )
-from grandpa.interface.ui.avatar_states import (
+from grandpa.frontend.ui.avatar_states import (
     AvatarState,
     ChatMessage,
     StateMessage,
     parse_inbound,
 )
-from grandpa.interface.ui.avatar_window import (
+from grandpa.frontend.ui.avatar_window import (
     WEB_DIR,
     AvatarTray,
     run_window,
     start_tray,
 )
-from grandpa.interface.ui.bridge import BridgeTranscript
+from grandpa.frontend.ui.bridge import BridgeTranscript
 
 pytestmark = pytest.mark.core
 
@@ -354,7 +354,7 @@ def test_without_pystray_there_is_no_tray_and_the_window_still_opens(
 
 
 def test_run_window_starts_and_stops_the_tray(monkeypatch) -> None:
-    import grandpa.interface.ui.avatar_window as avatar_window
+    import grandpa.frontend.ui.avatar_window as avatar_window
 
     monkeypatch.setattr(
         avatar_window.AvatarTray,

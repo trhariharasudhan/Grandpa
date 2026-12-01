@@ -1,11 +1,11 @@
-"""Verify that importing grandpa.actions.tools registers all built-in tools."""
+"""Verify that importing grandpa.backend.tools registers all built-in tools."""
 
 from __future__ import annotations
 
 import importlib
 import sys
 
-from grandpa.platform.core.registry import ToolRegistry
+from grandpa.core.registry import ToolRegistry
 
 # Every tool name that should be registered after importing the package.
 EXPECTED_TOOLS = {
@@ -60,17 +60,17 @@ EXPECTED_TOOLS = {
 
 
 def _reload_tool_modules() -> None:
-    """Reload all grandpa.actions.tools.* submodules to re-trigger @register decorators.
+    """Reload all grandpa.backend.tools.* submodules to re-trigger @register decorators.
 
     The autouse ``_clean_registries`` fixture clears all registries before each
-    test.  A plain ``import grandpa.actions.tools`` won't re-register because the
+    test.  A plain ``import grandpa.backend.tools`` won't re-register because the
     submodules are already cached in ``sys.modules``.  We must reload the
     individual submodules so their class-level ``@ToolRegistry.register``
     decorators execute again.
     """
     for mod_name in list(sys.modules):
         if (
-            mod_name.startswith("grandpa.actions.tools.")
+            mod_name.startswith("grandpa.backend.tools.")
             and not mod_name.endswith("_stubs")
             and not mod_name.endswith("agent_tools")
         ):
@@ -81,7 +81,7 @@ def _reload_tool_modules() -> None:
 
 
 def test_all_builtin_tools_registered():
-    import grandpa.actions.tools as tools_package
+    import grandpa.backend.tools as tools_package
 
     importlib.reload(tools_package)
     tools_package.load_builtin_tools()
