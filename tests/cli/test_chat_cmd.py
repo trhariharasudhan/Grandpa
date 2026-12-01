@@ -134,7 +134,7 @@ class TestChatCommand:
         assert result.exit_code == 0
         assert "--engine" in result.output
         assert "--model" in result.output
-        assert "--agent" in result.output
+        assert "--agent" not in result.output
         assert "--tools" in result.output
         assert "--system" in result.output
 

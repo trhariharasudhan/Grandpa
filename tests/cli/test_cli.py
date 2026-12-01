@@ -87,9 +87,8 @@ class TestCLI:
     def test_memory_subcommands_exist(self) -> None:
         result = CliRunner().invoke(cli, ["memory", "--help"])
         assert result.exit_code == 0
-        assert "index" in result.output
-        assert "search" in result.output
-        assert "stats" in result.output
+        for name in ("remember", "list", "delete", "recall-test"):
+            assert name in result.output
 
 
     def test_core_commands_remain_registered(self) -> None:
