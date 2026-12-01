@@ -142,6 +142,15 @@ _CURRENT_FACT = re.compile(
     r"|^(?:what(?:'s| is| are)\s+the\s+)?(?:latest|today'?s?|recent)\s+news\b.*$"
     r"|^(?:what(?:'s| is)\s+)?(?:the\s+)?(?:price|rate)\s+of\s+.+\s+(?:today|now)$"
 )
+# "what is the head line new", "today's headlines", "news today": no topic,
+# so the search asks for today's top headlines rather than the words said.
+_HEADLINES = re.compile(
+    r"^(?:what(?:'s| is| are)\s+(?:the\s+)?|tell me (?:the\s+)?|show me (?:the\s+)?)?"
+    r"(?:latest\s+|today'?s?\s+|top\s+|new\s+)?(?:head\s?lines?|news\s+head\s?lines?)"
+    r"(?:\s+news)?(?:\s+(?:today|now|new))?$"
+    r"|^(?:news|headlines)\s+(?:today|now)$"
+)
+HEADLINES_QUERY = "top news headlines today"
 _EXPAND = {r"\bcm\b": "chief minister", r"\bpm\b": "prime minister"}
 
 _PC = r"(?:my\s+|the\s+|this\s+)?(?:pc|computer|laptop|system|machine)"
@@ -239,6 +248,8 @@ def quick_request(text: str):
             return _request("file_create", {"path": str(_desktop() / name), "kind": kind})
     if _REMINDERS_TODAY.match(low):
         return _request("reminders_today", {})
+    if _HEADLINES.match(low):
+        return _request("web_search", {"query": HEADLINES_QUERY})
     if _CURRENT_FACT.match(low):
         query = low.rstrip("?")
         for short, full in _EXPAND.items():

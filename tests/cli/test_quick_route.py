@@ -115,3 +115,12 @@ def test_who_holds_a_role_now_is_looked_up(said, query) -> None:
 
 def test_a_follow_up_question_is_left_to_the_conversation() -> None:
     assert quick_request("How old is he?") is None
+
+
+def test_headline_questions_search_for_todays_top_headlines():
+    from grandpa.cli._quick_route import HEADLINES_QUERY, quick_request
+
+    for said in ("what is the head line new", "today's headlines", "news today", "headlines"):
+        request = quick_request(said)
+        assert request is not None, said
+        assert request.parameters["query"] == HEADLINES_QUERY, said
