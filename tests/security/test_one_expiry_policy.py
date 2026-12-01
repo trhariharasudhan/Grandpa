@@ -24,14 +24,12 @@ from pathlib import Path
 SRC = Path(__file__).resolve().parents[2] / "src" / "grandpa"
 
 # Where the one policy lives.
-OWNER = SRC / "pc_control.py"
+OWNER = SRC / "backend" / "pc_control.py"
 
 # Seconds-valued expiry settings that are not about a human answering a
 # question: a cache's freshness and a schedule's next run are not consent.
 ALLOWED = {
-    SRC / "web_search" / "cache.py",
-    SRC / "scheduler" / "scheduler.py",
-    SRC / "memory" / "store.py",
+    SRC / "backend" / "web_search" / "cache.py",
 }
 
 _PATTERNS = (

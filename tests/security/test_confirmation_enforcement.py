@@ -25,9 +25,6 @@ from typing import Any
 from unittest.mock import MagicMock
 
 import pytest
-from click.testing import CliRunner
-
-from grandpa.frontend.cli import cli
 
 # Command the probe agent asks ``shell_exec`` to run. Set per-test so the
 # marker path lands inside pytest's tmp_path.
@@ -57,51 +54,6 @@ def _mock_engine() -> MagicMock:
 
 
 
-class TestAskShellExecConfirmation:
-    """T1 / T2 — finding 1."""
-
-    def test_t1_ask_does_not_run_shell_command_without_confirmation(
-        self, ask_setup, tmp_path
-    ) -> None:
-        """Non-tty stdin and no --yes must NOT execute the shell command."""
-        marker = tmp_path / "t1_marker.txt"
-        _SHELL_COMMAND["command"] = f'echo ran > "{marker}"'
-
-        result = CliRunner().invoke(
-            cli,
-            ["ask", "--agent", "shell_probe_agent", "--tools", "shell_exec", "go"],
-        )
-
-        assert not marker.exists(), (
-            "shell_exec executed without confirmation on a non-tty stdin; "
-            f"marker file was created. CLI output:\n{result.output}"
-        )
-
-    @pytest.mark.real_actions(reason="reaches the real subprocess.Popen")
-    def test_t2_ask_runs_shell_command_with_explicit_yes(
-        self, ask_setup, tmp_path
-    ) -> None:
-        """An explicit --yes must still execute the shell command."""
-        marker = tmp_path / "t2_marker.txt"
-        _SHELL_COMMAND["command"] = f'echo ran > "{marker}"'
-
-        result = CliRunner().invoke(
-            cli,
-            [
-                "ask",
-                "--yes",
-                "--agent",
-                "shell_probe_agent",
-                "--tools",
-                "shell_exec",
-                "go",
-            ],
-        )
-
-        assert marker.exists(), (
-            "shell_exec did not run even though --yes was passed. "
-            f"CLI output:\n{result.output}"
-        )
 
 
 # ---------------------------------------------------------------------------

@@ -14,11 +14,18 @@ from grandpa.frontend.speech.grandpa_voice_tts import (
 
 
 def test_grandpa_voice_registration():
-    """Verify backend is registered under grandpa_voice."""
-    assert TTSRegistry.contains("grandpa_voice")
-    backend_cls = TTSRegistry.get("grandpa_voice")
-    assert backend_cls.__name__ == "GrandpaVoiceTTSBackend"
-    assert TTSRegistry.contains("kokoro")
+    """Importing the module registers the backend as grandpa_voice."""
+    import importlib
+    import sys
+
+    name = "grandpa.frontend.speech.grandpa_voice_tts"
+    original = sys.modules.pop(name)
+    try:
+        TTSRegistry.clear()
+        importlib.import_module(name)
+        assert TTSRegistry.get("grandpa_voice").__name__ == "GrandpaVoiceTTSBackend"
+    finally:
+        sys.modules[name] = original
 
 
 def test_available_voices():

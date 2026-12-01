@@ -10,7 +10,6 @@ from pathlib import Path
 
 import pytest
 from click.testing import CliRunner
-from rich.console import Console
 
 from grandpa.core.security import secret_store as ss
 from grandpa.core.security.secret_store import (
@@ -263,59 +262,57 @@ def _config_with_key(key: str):
 def test_api_key_moves_out_of_config_toml(
     fake_store: MemoryBackend, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from grandpa.frontend.cli import serve
+    from grandpa.core.server import keys
 
     config_toml = tmp_path / "config.toml"
     config_toml.write_text(f'[server.auth]\napi_key = "{SECRET}"\n', encoding="utf-8")
-    monkeypatch.setattr(serve, "_config_path", lambda: config_toml)
+    monkeypatch.setattr(keys, "config_file", lambda: config_toml)
     monkeypatch.delenv("GRANDPA_API_KEY", raising=False)
     monkeypatch.delenv("GRANDPA_API_KEY", raising=False)
 
-    key = serve._resolve_api_key(
-        _config_with_key(SECRET), Console(file=None, quiet=True)
-    )
+    key = keys.saved_api_key(_config_with_key(SECRET))
 
     assert key == SECRET
     assert fake_store.data["server.api_key"] == SECRET
     assert SECRET not in config_toml.read_text(encoding="utf-8")
     # Next start: config is blank, the store answers.
-    assert serve._resolve_api_key(_config_with_key(""), Console(quiet=True)) == SECRET
+    assert keys.saved_api_key(_config_with_key("")) == SECRET
 
 
 def test_env_api_key_wins(
     fake_store: MemoryBackend, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from grandpa.frontend.cli import serve
+    from grandpa.core.server import keys
 
     fake_store.data["server.api_key"] = "stored"
     monkeypatch.setenv("GRANDPA_API_KEY", "from-env")
     assert (
-        serve._resolve_api_key(_config_with_key(""), Console(quiet=True)) == "from-env"
+        keys.saved_api_key(_config_with_key("")) == "from-env"
     )
 
 
 def test_api_key_stays_in_config_without_encryption(
     plain_store: PlainFileBackend, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from grandpa.frontend.cli import serve
+    from grandpa.core.server import keys
 
     config_toml = tmp_path / "config.toml"
     config_toml.write_text('[server.auth]\napi_key = "abc"\n', encoding="utf-8")
-    monkeypatch.setattr(serve, "_config_path", lambda: config_toml)
+    monkeypatch.setattr(keys, "config_file", lambda: config_toml)
     monkeypatch.delenv("GRANDPA_API_KEY", raising=False)
     monkeypatch.delenv("GRANDPA_API_KEY", raising=False)
-    assert serve._resolve_api_key(_config_with_key("abc"), Console(quiet=True)) == "abc"
+    assert keys.saved_api_key(_config_with_key("abc")) == "abc"
     assert "abc" in config_toml.read_text(encoding="utf-8")
 
 
 def test_generated_api_key_goes_to_store_not_config(
     fake_store: MemoryBackend, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from grandpa.frontend.cli import serve
+    from grandpa.core.server import keys
 
     config_toml = tmp_path / "config.toml"
-    monkeypatch.setattr(serve, "_config_path", lambda: config_toml)
-    key = serve._generate_and_persist_api_key(Console(quiet=True))
+    monkeypatch.setattr(keys, "config_file", lambda: config_toml)
+    key, _where = keys.make_api_key()
     assert fake_store.data["server.api_key"] == key
     assert not config_toml.exists()
 
