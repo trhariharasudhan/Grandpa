@@ -1,225 +1,188 @@
-"""Decorator-based registry for runtime discovery of pluggable components.
+"""Named catalogues of Grandpa's swappable parts.
 
-Adapted from IPW's ``src/ipw/core/registry.py``.  Each typed subclass gets its
-own isolated storage so registrations in one registry never leak into another.
+A catalogue maps a short name ("ollama", "sqlite", "piper") to a class or a
+value. Each catalogue below is its own class with its own private table, so
+an engine name never clashes with a tool name.
+
+    @EngineRegistry.register("ollama")
+    class OllamaEngine: ...
+
+    EngineRegistry.create("ollama", host=...)
 """
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any, Callable, Dict, Generic, Tuple, Type, TypeVar
-
-if TYPE_CHECKING:
-    from grandpa.actions.tools.storage._stubs import MemoryBackend
-    from grandpa.brain.agents._stubs import BaseAgent
-    from grandpa.brain.engine._stubs import InferenceEngine
-
-T = TypeVar("T")
+from typing import Any, Callable, ClassVar
 
 
-class RegistryBase(Generic[T]):
-    """Generic registry base class with class-specific entry isolation."""
+class Catalogue:
+    """Base for every catalogue: one table per subclass."""
 
-    @classmethod
-    def _entries(cls) -> Dict[str, T]:
-        attr_name = f"_registry_entries_{cls.__name__}"
-        storage = getattr(cls, attr_name, None)
-        if storage is None:
-            storage: Dict[str, T] = {}
-            setattr(cls, attr_name, storage)
-        return storage
+    _table: ClassVar[dict[str, Any]]
+
+    def __init_subclass__(cls, **kwargs: Any) -> None:
+        super().__init_subclass__(**kwargs)
+        cls._table = {}
 
     @classmethod
-    def register(cls, key: str) -> Callable[[T], T]:
-        """Decorator that registers *entry* under *key*."""
-
-        def decorator(entry: T) -> T:
-            entries = cls._entries()
-            if key in entries:
-                raise ValueError(f"{cls.__name__} already has an entry for '{key}'")
-            entries[key] = entry
-            return entry
-
-        return decorator
-
-    @classmethod
-    def register_value(cls, key: str, value: T) -> T:
-        """Imperatively register a *value* under *key*."""
-        entries = cls._entries()
-        if key in entries:
-            raise ValueError(f"{cls.__name__} already has an entry for '{key}'")
-        entries[key] = value
+    def _add(cls, name: str, value: Any, *, replace: bool) -> Any:
+        if not replace and name in cls._table:
+            raise ValueError(f"{cls.__name__} already has an entry for '{name}'")
+        cls._table[name] = value
         return value
 
     @classmethod
-    def register_or_replace(cls, key: str, value: T) -> T:
-        """Imperatively register or update a *value* under *key*."""
-        entries = cls._entries()
-        entries[key] = value
-        return value
+    def register(cls, name: str) -> Callable[[Any], Any]:
+        """Decorator form of :meth:`register_value`."""
+        return lambda value: cls._add(name, value, replace=False)
 
     @classmethod
-    def get(cls, key: str) -> T:
-        """Retrieve the entry for *key*, raising ``KeyError`` if missing."""
-        try:
-            return cls._entries()[key]
-        except KeyError as exc:
-            raise KeyError(
-                f"{cls.__name__} does not have an entry for '{key}'"
-            ) from exc
+    def register_value(cls, name: str, value: Any) -> Any:
+        return cls._add(name, value, replace=False)
 
     @classmethod
-    def create(cls, key: str, *args: Any, **kwargs: Any) -> Any:
-        """Look up *key* and instantiate it with the given arguments."""
-        entry = cls.get(key)
-        if not callable(entry):
-            raise TypeError(
-                f"{cls.__name__} entry '{key}' is not callable"
-                " and cannot be instantiated"
-            )
-        return entry(*args, **kwargs)
+    def register_or_replace(cls, name: str, value: Any) -> Any:
+        return cls._add(name, value, replace=True)
 
     @classmethod
-    def items(cls) -> Tuple[Tuple[str, T], ...]:
-        """Return all ``(key, entry)`` pairs as a tuple."""
-        return tuple(cls._entries().items())
+    def get(cls, name: str) -> Any:
+        if name not in cls._table:
+            raise KeyError(f"{cls.__name__} does not have an entry for '{name}'")
+        return cls._table[name]
 
     @classmethod
-    def keys(cls) -> Tuple[str, ...]:
-        """Return all registered keys as a tuple."""
-        return tuple(cls._entries().keys())
+    def create(cls, name: str, *args: Any, **kwargs: Any) -> Any:
+        """Build the entry called *name* with the given arguments."""
+        value = cls.get(name)
+        if not callable(value):
+            raise TypeError(f"{cls.__name__} entry '{name}' is not callable")
+        return value(*args, **kwargs)
 
     @classmethod
-    def contains(cls, key: str) -> bool:
-        """Check whether *key* is registered."""
-        return key in cls._entries()
+    def contains(cls, name: str) -> bool:
+        return name in cls._table
+
+    @classmethod
+    def keys(cls) -> tuple[str, ...]:
+        return tuple(cls._table)
+
+    @classmethod
+    def items(cls) -> tuple[tuple[str, Any], ...]:
+        return tuple(cls._table.items())
 
     @classmethod
     def clear(cls) -> None:
-        """Remove all entries (useful in tests)."""
-        cls._entries().clear()
+        cls._table.clear()
 
 
-# ---------------------------------------------------------------------------
-# Typed subclass registries — one per primitive
-# ---------------------------------------------------------------------------
+#: Old name, still imported in a few places.
+RegistryBase = Catalogue
 
 
-class ModelRegistry(RegistryBase[Any]):
-    """Registry for ``ModelSpec`` objects."""
+def _text(value: Any) -> str:
+    return str(value or "").strip().lower()
+
+
+class ModelRegistry(Catalogue):
+    """Model descriptions (``ModelSpec``), searchable by their fields."""
 
     @classmethod
     def list_models(cls) -> list[Any]:
-        """Return all registered model specifications."""
-        return list(cls._entries().values())
+        return list(cls._table.values())
+
+    @classmethod
+    def _where(cls, test: Callable[[Any], bool]) -> list[Any]:
+        return [spec for spec in cls._table.values() if test(spec)]
 
     @classmethod
     def find_by_capability(cls, capability: str) -> list[Any]:
-        """Find models supporting the given capability (e.g. 'chat', 'code', 'image', 'embeddings')."""
-        cap = capability.lower().strip()
-        results = []
-        for spec in cls._entries().values():
-            caps = getattr(spec, "capabilities", ()) or ()
-            if any(str(c).lower().strip() == cap for c in caps):
-                results.append(spec)
-        return results
+        want = _text(capability)
+        return cls._where(
+            lambda s: want in {_text(c) for c in getattr(s, "capabilities", ()) or ()}
+        )
 
     @classmethod
     def find_by_family(cls, family: str) -> list[Any]:
-        """Find models belonging to a specific model family (e.g. 'qwen', 'llama', 'deepseek')."""
-        fam = family.lower().strip()
-        return [
-            spec
-            for spec in cls._entries().values()
-            if getattr(spec, "family", "").lower().strip() == fam
-        ]
+        want = _text(family)
+        return cls._where(lambda s: _text(getattr(s, "family", "")) == want)
 
     @classmethod
     def find_by_backend(cls, backend: str) -> list[Any]:
-        """Find models supported by or assigned to a specific backend."""
-        b = backend.lower().strip()
-        results = []
-        for spec in cls._entries().values():
-            spec_backend = getattr(spec, "backend", "").lower().strip()
-            supported = getattr(spec, "supported_engines", ()) or ()
-            if spec_backend == b or any(str(e).lower().strip() == b for e in supported):
-                results.append(spec)
-        return results
+        want = _text(backend)
+        return cls._where(
+            lambda s: _text(getattr(s, "backend", "")) == want
+            or want in {_text(e) for e in getattr(s, "supported_engines", ()) or ()}
+        )
 
     @classmethod
     def find_by_status(cls, status: str) -> list[Any]:
-        """Find models matching a specific status."""
-        st = status.lower().strip()
-        return [
-            spec
-            for spec in cls._entries().values()
-            if getattr(spec, "status", "").lower().strip() == st
-        ]
+        want = _text(status)
+        return cls._where(lambda s: _text(getattr(s, "status", "")) == want)
 
     @classmethod
-    def get_or_default(cls, key: str, default: Any = None) -> Any:
-        """Safely retrieve model spec or return default if missing."""
-        return cls._entries().get(key, default)
+    def get_or_default(cls, name: str, default: Any = None) -> Any:
+        return cls._table.get(name, default)
 
     @classmethod
     def to_dict(cls) -> dict[str, dict[str, Any]]:
-        """Export all registered models as a dictionary of metadata."""
-        out = {}
-        for key, spec in cls._entries().items():
+        out: dict[str, dict[str, Any]] = {}
+        for name, spec in cls._table.items():
             if hasattr(spec, "to_dict"):
-                out[key] = spec.to_dict()
+                out[name] = spec.to_dict()
             elif isinstance(spec, dict):
-                out[key] = dict(spec)
+                out[name] = dict(spec)
             else:
-                out[key] = {"model_id": key, "name": str(spec)}
+                out[name] = {"model_id": name, "name": str(spec)}
         return out
 
 
-class EngineRegistry(RegistryBase[Type["InferenceEngine"]]):
-    """Registry for inference engine backends."""
+class EngineRegistry(Catalogue):
+    """Model runtimes (Ollama, cloud, the PC from the home server)."""
 
 
-class MemoryRegistry(RegistryBase[Type["MemoryBackend"]]):
-    """Registry for memory / retrieval backends."""
+class MemoryRegistry(Catalogue):
+    """Memory and search backends."""
 
 
-class AgentRegistry(RegistryBase[Type["BaseAgent"]]):
-    """Registry for agent implementations."""
+class AgentRegistry(Catalogue):
+    """Specialist agents."""
 
 
-class ToolRegistry(RegistryBase[Any]):
-    """Registry for tool specifications."""
+class ToolRegistry(Catalogue):
+    """Tools the model can call."""
 
 
-class RouterPolicyRegistry(RegistryBase[Any]):
-    """Registry for router policy implementations."""
+class RouterPolicyRegistry(Catalogue):
+    """Ways of picking a model for a request."""
 
 
-class LearningRegistry(RegistryBase[Any]):
-    """Registry for learning policies."""
+class LearningRegistry(Catalogue):
+    """Learning policies."""
 
 
-class SkillRegistry(RegistryBase[Any]):
-    """Registry for skill manifests."""
+class SkillRegistry(Catalogue):
+    """Skills."""
 
 
-class SpeechRegistry(RegistryBase[Any]):
-    """Registry for speech backend implementations."""
+class SpeechRegistry(Catalogue):
+    """Speech-to-text backends."""
 
 
-class CompressionRegistry(RegistryBase[Any]):
-    """Registry for context compression strategies."""
+class TTSRegistry(Catalogue):
+    """Text-to-speech voices."""
 
 
-class TTSRegistry(RegistryBase[Any]):
-    """Registry for text-to-speech backend implementations."""
+class CompressionRegistry(Catalogue):
+    """Ways of shortening long context."""
 
 
-class ConnectorRegistry(RegistryBase[Any]):
-    """Registry for local document sources."""
+class ConnectorRegistry(Catalogue):
+    """Local document sources."""
 
 
 __all__ = [
     "AgentRegistry",
+    "Catalogue",
     "CompressionRegistry",
     "ConnectorRegistry",
     "EngineRegistry",

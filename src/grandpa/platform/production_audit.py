@@ -288,7 +288,7 @@ def _agent_checks() -> list[AuditCheck]:
     checks: list[AuditCheck] = []
     try:
         from grandpa.brain.agents.goal_mode import create_goal
-        from grandpa.brain.agents.orchestrator import orchestrate_goal
+        from grandpa.brain.agents.multi_agent import orchestrate_goal
         from grandpa.brain.planner import analyze_request
 
         goals = [

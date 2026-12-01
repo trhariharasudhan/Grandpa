@@ -13,8 +13,6 @@ import time
 from dataclasses import dataclass, field
 from typing import Any, Iterable
 
-from grandpa.brain.learning.routing.complexity import score_complexity
-
 _EMBEDDING_HINTS = ("embed", "embedding", "nomic-embed")
 _LOCAL_PRIORITY = (
     "qwen2.5:3b",
@@ -24,6 +22,57 @@ _LOCAL_PRIORITY = (
     "mistral",
 )
 
+
+
+_MAX_TOKENS = {
+    "trivial": 1024,
+    "simple": 2048,
+    "moderate": 4096,
+    "complex": 8192,
+    "very_complex": 16384,
+}
+
+
+@dataclass(frozen=True)
+class _Difficulty:
+    tier: str
+    points: int = 0
+
+    @property
+    def score(self) -> float:
+        return round(min(self.points, 4) / 4, 2)
+
+    @property
+    def suggested_max_tokens(self) -> int:
+        return _MAX_TOKENS[self.tier]
+
+    @property
+    def signals(self) -> dict[str, int]:
+        return {"points": self.points}
+
+
+_STEP_WORDS = re.compile(
+    r"\b(then|after that|and then|step|steps|first|finally|compare|plan|analy[sz]e|"
+    r"debug|refactor|design|explain why|summari[sz]e)\b",
+    re.IGNORECASE,
+)
+_TECH_WORDS = re.compile(
+    r"```|\bdef |\bclass |\berror\b|traceback|\bsql\b|\bregex\b|equation|integral|"
+    r"\d+\s*[-+*/^]\s*\d+",
+    re.IGNORECASE,
+)
+
+
+def _how_hard(query: str) -> _Difficulty:
+    """A rough difficulty for picking a model: trivial to very_complex."""
+    text = query or ""
+    points = 0
+    points += 0 if len(text) < 40 else 1 if len(text) < 200 else 2 if len(text) < 800 else 3
+    points += min(len(_STEP_WORDS.findall(text)), 2)
+    points += 2 if _TECH_WORDS.search(text) else 0
+    points += min(text.count("?"), 2) // 2
+    tiers = ("trivial", "simple", "moderate", "complex", "very_complex")
+    return _Difficulty(tiers[min(points, 4)], points)
 
 @dataclass(frozen=True)
 class ModelRoutingDecision:
@@ -154,7 +203,7 @@ def choose_model(
     # is local-only, so a caller cannot enable cloud routing here.
     del cloud_allowed
     models = [model for model in dict.fromkeys(available_models) if model]
-    complexity = score_complexity(query)
+    complexity = _how_hard(query)
     task_type = classify_task(query)
     local_preferred = task_type in {
         "pc_control",
@@ -225,7 +274,7 @@ def build_plan(
     available_models: Iterable[str] = (),
     cloud_allowed: bool = False,
 ) -> AIPlan:
-    complexity = score_complexity(query)
+    complexity = _how_hard(query)
     routing = choose_model(
         query,
         requested_model=requested_model,

@@ -144,20 +144,6 @@ def test_a_bundled_skill_cannot_be_removed() -> None:
     assert (BUNDLED_DIR / f"{name}.toml").exists()
 
 
-def test_skill_manage_cannot_overwrite_or_delete_one(tmp_path: Path) -> None:
-    """The model-facing tool is refused by name, not by luck of the directory."""
-    from grandpa.actions.tools.skill_manage import SkillManageTool
-
-    name = sorted(bundled_names())[0]
-    tool = SkillManageTool(skills_dir=tmp_path)
-
-    created = tool.execute(action="create", name=name, steps=[{"tool_name": "think"}])
-    deleted = tool.execute(action="delete", name=name)
-
-    assert created.success is False
-    assert deleted.success is False
-    assert "ships with Grandpa" in created.content
-    assert not (tmp_path / f"{name}.toml").exists()
 
 
 def test_a_user_skill_of_the_same_name_shadows_the_bundled_one(tmp_path: Path) -> None:

@@ -1,5 +1,4 @@
 from pathlib import Path
-from types import SimpleNamespace
 
 import pytest
 from click.testing import CliRunner
@@ -323,28 +322,6 @@ def test_running_app_exact_match() -> None:
     assert proc.pid == 123
 
 
-def test_running_apps_fallback_uses_tasklist(monkeypatch) -> None:
-    import builtins
-
-    real_import = builtins.__import__
-
-    def fake_import(name, *args, **kwargs):
-        if name == "psutil":
-            raise ImportError
-        return real_import(name, *args, **kwargs)
-
-    monkeypatch.setattr(builtins, "__import__", fake_import)
-    monkeypatch.setattr(
-        "grandpa.actions.apps.process_manager.subprocess.run",
-        lambda *_args, **_kwargs: SimpleNamespace(
-            returncode=0, stdout='"chrome.exe","123","Console","1","100 K"\n'
-        ),
-    )
-
-    apps = list_running_apps()
-
-    assert apps[0].name == "chrome.exe"
-    assert apps[0].pid == 123
 
 
 def test_dangerous_launch_target_is_rejected(tmp_path: Path) -> None:

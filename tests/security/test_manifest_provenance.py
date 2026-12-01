@@ -120,17 +120,3 @@ def test_declining_leaves_it_alone(skills_dir: Path) -> None:
     assert "vetted" in manager.skill_names(), "a vouched-for skill is never asked about"
 
 
-def test_skill_manage_records_what_wrote_the_file(tmp_path: Path) -> None:
-    """The tool cannot claim to be a person."""
-    from grandpa.actions.tools.skill_manage import SkillManageTool
-
-    SkillManageTool(skills_dir=tmp_path).execute(
-        action="create", name="written-by-a-model", steps=[{"tool_name": "think"}]
-    )
-
-    written = (tmp_path / "written-by-a-model.toml").read_text(encoding="utf-8")
-    assert 'provenance = "model"' in written
-
-    manager = SkillManager(None)
-    manager.discover(paths=[tmp_path])
-    assert "written-by-a-model" not in manager.skill_names()

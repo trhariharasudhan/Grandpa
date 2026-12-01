@@ -9,7 +9,6 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from grandpa.brain.agents.operative import OperativeAgent
 from grandpa.brain.runtime.exceptions import (
     RuntimeModelLoadError,
     RuntimeModelNotFoundError,
@@ -242,23 +241,3 @@ class TestNativeBackendAdapter:
         assert runtime.models_dir == tmp_path
         assert runtime.n_ctx == 4096
 
-    def test_agent_operates_transparently_over_native_adapter(
-        self, tmp_path: Path
-    ) -> None:
-        gguf_file = tmp_path / "grandpa-mini.gguf"
-        gguf_file.write_bytes(b"GGUF")
-
-        adapter = NativeBackendAdapter(models_dir=tmp_path)
-        fake_llama = FakeLlamaInstance()
-        mock_module = MagicMock()
-        mock_module.Llama.return_value = fake_llama
-
-        with patch.dict(sys.modules, {"llama_cpp": mock_module}):
-            agent = OperativeAgent(
-                engine=adapter,
-                model="grandpa-mini",
-            )
-            result = agent.run("Hello Grandpa")
-
-        assert result.content == "Hello from native in-process GGUF engine!"
-        assert result.turns >= 1

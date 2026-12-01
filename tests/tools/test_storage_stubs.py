@@ -79,8 +79,3 @@ class TestStorageStubs:
 
         assert MB is MemoryBackend
 
-    def test_sqlite_backward_compat(self) -> None:
-        """SQLiteMemory should be importable from the canonical location."""
-        from grandpa.actions.tools.storage.sqlite import SQLiteMemory as S1
-
-        assert S1 is not None

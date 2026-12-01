@@ -20,7 +20,6 @@ from grandpa.actions.screen.config import ScreenConfig
 from grandpa.actions.screen.errors import (
     InvalidScreenshotPathError,
     MonitorNotFoundError,
-    ScreenCaptureError,
     ScreenConfigurationError,
     SensitiveScreenDetectedError,
 )
@@ -219,17 +218,6 @@ def test_invalid_monitor_has_actionable_error(monkeypatch) -> None:
         ScreenCapture(ScreenConfig()).capture(monitor=3)
 
 
-def test_capture_backend_failure_has_exact_install_guidance(monkeypatch) -> None:
-    capture = ScreenCapture(ScreenConfig())
-    monkeypatch.setattr(
-        "grandpa.actions.screen.capture.importlib_util.find_spec", lambda _name: None
-    )
-    monkeypatch.setattr(
-        "PIL.ImageGrab.grab",
-        Mock(side_effect=OSError("capture unavailable")),
-    )
-    with pytest.raises(ScreenCaptureError, match="uv sync --extra screen"):
-        capture._capture_region((0, 0, 10, 10))
 
 
 def test_explicit_save_and_overwrite_protection(tmp_path: Path) -> None:

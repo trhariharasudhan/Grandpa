@@ -200,43 +200,5 @@ def test_a_user_skill_step_cannot_name_a_tool() -> None:
     assert steps[0]["approval_required"] is True
 
 
-def test_tier_three_writes_only_under_grandpa_home(monkeypatch, tmp_path) -> None:
-    """The claim that justifies leaving these ungated, checked.
-
-    A tool that takes a backend writes wherever that backend does -- which is
-    the caller's choice, not the tool's -- and without one it does nothing. The
-    two that own a path have to honour GRANDPA_HOME.
-    """
-    home = tmp_path / "home"
-    home.mkdir()
-    monkeypatch.setenv("GRANDPA_HOME", str(home))
-
-    from grandpa.actions.tools.memory_manage import MemoryManageTool
-    from grandpa.actions.tools.user_profile_manage import UserProfileManageTool
-
-    owned = {
-        "memory_manage": MemoryManageTool()._memory_path,
-        "user_profile_manage": UserProfileManageTool()._user_path,
-    }
-    outside = {
-        name: path
-        for name, path in owned.items()
-        if not path.resolve().is_relative_to(home.resolve())
-    }
-
-    assert outside == {}, (
-        f"these are in Tier 3 on the grounds that they write under "
-        f"GRANDPA_HOME, and they do not: {outside}"
-    )
 
 
-def test_the_tier_three_backend_tools_do_nothing_without_one() -> None:
-    """The other four own no path: unconfigured, they write nowhere at all."""
-    # Built directly: conftest empties the registry before every test.
-    from grandpa.actions.tools.knowledge_tools import KGAddEntityTool, KGAddRelationTool
-
-    for tool in (KGAddEntityTool(), KGAddRelationTool()):
-        result = tool.execute(entity_id="x", name="x", source="a", target="b")
-
-        assert result.success is False
-        assert "backend" in result.content.lower()

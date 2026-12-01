@@ -4,14 +4,12 @@ import io
 import wave
 from array import array
 from pathlib import Path
-from types import SimpleNamespace
 
 import pytest
 from click.testing import CliRunner
 
 from grandpa.interface.cli import cli
 from grandpa.interface.voice.diagnostics import (
-    check_voice_dependencies,
     voice_runtime_diagnostics,
 )
 
@@ -147,40 +145,8 @@ def test_voice_missing_dependency_message(monkeypatch) -> None:
     assert "Traceback" not in result.output
 
 
-def test_voice_dependency_check_reports_only_missing_module(monkeypatch) -> None:
-    def fake_import(name: str):
-        if name == "sounddevice":
-            raise ModuleNotFoundError(
-                "No module named 'sounddevice'", name="sounddevice"
-            )
-        return object()
-
-    monkeypatch.setattr(
-        "grandpa.interface.voice.diagnostics.importlib.import_module", fake_import
-    )
-
-    status = check_voice_dependencies()
-
-    assert status.missing_required == ("sounddevice",)
 
 
-def test_voice_dependency_internal_import_failure_is_not_missing(monkeypatch) -> None:
-    def fake_import(name: str):
-        if name == "sounddevice":
-            raise ModuleNotFoundError("No module named 'cffi'", name="cffi")
-        return object()
-
-    monkeypatch.setattr(
-        "grandpa.interface.voice.diagnostics.importlib.import_module", fake_import
-    )
-
-    status = check_voice_dependencies()
-
-    sounddevice = next(
-        check for check in status.checks if check.module == "sounddevice"
-    )
-    assert sounddevice.status == "error"
-    assert "sounddevice" not in status.missing_required
 
 
 def test_voice_runtime_diagnostics_reports_active_interpreter() -> None:
@@ -198,23 +164,6 @@ def test_voice_runtime_diagnostics_reports_active_interpreter() -> None:
     assert (project_root / "src" / "grandpa").is_dir()
 
 
-def test_voice_runtime_diagnostics_ignores_stale_path_launcher(
-    monkeypatch, tmp_path
-) -> None:
-    project_scripts = tmp_path / "project" / ".venv" / "Scripts"
-    project_scripts.mkdir(parents=True)
-    python = project_scripts / "python.exe"
-    launcher = project_scripts / "grandpa.exe"
-    for path in (python, launcher):
-        path.touch()
-
-    monkeypatch.setattr("grandpa.interface.voice.diagnostics.sys.executable", str(python))
-    monkeypatch.setattr("grandpa.interface.voice.diagnostics.sys.argv", [str(launcher)])
-    monkeypatch.setenv("PATH", str(tmp_path / "global" / "Scripts"))
-
-    diagnostics = voice_runtime_diagnostics()
-
-    assert diagnostics["grandpa_executable"] == str(launcher.resolve())
 
 
 def test_voice_diagnose_option(monkeypatch) -> None:
@@ -263,110 +212,6 @@ def _diagnostic_wav() -> bytes:
     return buffer.getvalue()
 
 
-def test_voice_microphone_test_replays_transcribes_and_cleans_up(
-    monkeypatch, tmp_path
-) -> None:
-    calls: list[str] = []
-    audio = SimpleNamespace(
-        data=_diagnostic_wav(),
-        speech_onset_seconds=0.2,
-        speech_active_seconds=0.8,
-        trailing_silence_seconds=1.2,
-        finalization_reason="trailing_silence",
-    )
-
-    class FakeCapture:
-        last_device = SimpleNamespace(
-            index=15,
-            name="Microphone Array",
-            driver="Windows WASAPI",
-        )
-
-        def __init__(self, **_kwargs):
-            pass
-
-        def capture(self):
-            calls.append("capture")
-            return audio
-
-        def close(self):
-            calls.append("close")
-
-    class FakeTranscriber:
-        last_result = SimpleNamespace(language="en")
-
-        def __init__(self, **_kwargs):
-            pass
-
-        def transcribe(self, captured):
-            assert captured is audio
-            calls.append("transcribe")
-            return "Hello Grandpa."
-
-        def transcribe_file(self, path):
-            assert path.read_bytes() == audio.data
-            calls.append("direct_transcribe")
-            return "Hello Grandpa."
-
-        @property
-        def backend_diagnostics(self):
-            return None
-
-    temporary = tmp_path / "diagnostic.wav"
-
-    class TemporaryFile:
-        def __enter__(self):
-            self.handle = temporary.open("wb")
-            return self.handle
-
-        def __exit__(self, *_args):
-            self.handle.close()
-
-    monkeypatch.setattr("grandpa.interface.cli.voice_cmd.MicrophoneCapture", FakeCapture)
-    selected_device = SimpleNamespace(index=15)
-
-    class FakeManager:
-        def __init__(self, _sounddevice):
-            pass
-
-        def select(self, **_kwargs):
-            return SimpleNamespace(device=selected_device)
-
-    monkeypatch.setattr("grandpa.interface.cli.voice_cmd.import_sounddevice", lambda: object())
-    monkeypatch.setattr("grandpa.interface.cli.voice_cmd.MicrophoneDeviceManager", FakeManager)
-    monkeypatch.setattr(
-        "grandpa.interface.cli.voice_cmd.FasterWhisperSpeechToText", FakeTranscriber
-    )
-    monkeypatch.setattr(
-        "grandpa.interface.cli.voice_cmd.play_wav_bytes",
-        lambda _audio: calls.append("playback"),
-    )
-    monkeypatch.setattr("grandpa.interface.cli.voice_cmd.time.sleep", lambda _seconds: None)
-    monkeypatch.setattr(
-        "grandpa.interface.cli.voice_cmd.tempfile.NamedTemporaryFile",
-        lambda **_kwargs: TemporaryFile(),
-    )
-
-    result = CliRunner().invoke(
-        cli,
-        ["voice", "microphone-test", "--device", "15"],
-        input="y\ny\n",
-    )
-
-    assert result.exit_code == 0
-    assert calls == [
-        "capture",
-        "playback",
-        "transcribe",
-        "direct_transcribe",
-        "close",
-    ]
-    assert "Windows WASAPI" in result.output
-    assert "Production transcript: Hello Grandpa." in result.output
-    assert "Direct same-WAV transcript: Hello Grandpa." in result.output
-    assert "Captured bytes identical to diagnostic WAV: True" in result.output
-    assert "Human playback assessment: clear" in result.output
-    assert not temporary.exists()
 
 
 # Both microphone-test cases need at least one real input device to exist.

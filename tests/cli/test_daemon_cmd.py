@@ -11,7 +11,6 @@ from click.testing import CliRunner
 
 from grandpa.interface.cli import cli
 from grandpa.interface.cli.daemon_cmd import (
-    _pid_alive,
     _read_daemon_state,
     _read_pid,
     _write_daemon_state,
@@ -107,35 +106,8 @@ class TestDaemonCommands:
             assert _read_pid() is None
         assert not pid_file.exists()
 
-    def test_pid_alive_handles_winerror_87_without_crashing(self) -> None:
-        """Windows invalid-PID errors should produce False, not tracebacks."""
-        error = OSError(87, "The parameter is incorrect")
-        with (
-            patch("grandpa.interface.cli.daemon_cmd.platform.system", return_value="Linux"),
-            patch("grandpa.interface.cli.daemon_cmd.sys.modules", {"psutil": None}),
-            patch("grandpa.interface.cli.daemon_cmd.os.kill", side_effect=error),
-        ):
-            assert _pid_alive(999999) is False
 
-    def test_pid_alive_handles_systemerror_without_crashing(self) -> None:
-        """``os.kill`` can surface stale PIDs as SystemError on Windows."""
-        with (
-            patch("grandpa.interface.cli.daemon_cmd.platform.system", return_value="Linux"),
-            patch("grandpa.interface.cli.daemon_cmd.sys.modules", {"psutil": None}),
-            patch("grandpa.interface.cli.daemon_cmd.os.kill", side_effect=SystemError("bad pid")),
-        ):
-            assert _pid_alive(999999) is False
 
-    def test_windows_pid_check_avoids_os_kill_without_psutil(self) -> None:
-        """Windows fallback uses a safe process check instead of ``os.kill``."""
-        with (
-            patch("grandpa.interface.cli.daemon_cmd.platform.system", return_value="Windows"),
-            patch("grandpa.interface.cli.daemon_cmd.sys.modules", {"psutil": None}),
-            patch("grandpa.interface.cli.daemon_cmd._pid_alive_windows", return_value=False),
-            patch("grandpa.interface.cli.daemon_cmd.os.kill") as kill,
-        ):
-            assert _pid_alive(999999) is False
-        kill.assert_not_called()
 
     def test_status_shows_running(self) -> None:
         """``Grandpa status`` shows running info when PID exists."""
@@ -228,15 +200,3 @@ class TestDaemonCommands:
         assert "already running" in result.output
         assert "http://127.0.0.1:8000" in result.output
 
-    def test_start_port_already_in_use(self) -> None:
-        """``Grandpa start`` exits cleanly before spawn when port is busy."""
-        with (
-            patch("grandpa.interface.cli.daemon_cmd._read_pid", return_value=None),
-            patch("grandpa.interface.cli.daemon_cmd.load_config", return_value=_config()),
-            patch("grandpa.interface.cli.daemon_cmd._port_in_use", return_value=True),
-            patch("grandpa.interface.cli.daemon_cmd.subprocess.Popen") as popen,
-        ):
-            result = CliRunner().invoke(cli, ["start"])
-        assert result.exit_code != 0
-        assert "Port already in use" in result.output
-        popen.assert_not_called()

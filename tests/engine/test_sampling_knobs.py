@@ -8,11 +8,6 @@ from __future__ import annotations
 
 import json
 
-import httpx
-import respx
-
-from grandpa.brain.agents.simple import SimpleAgent
-from grandpa.brain.engine.ollama import OllamaEngine
 from grandpa.brain.runtime.ollama_adapter import _generation_options
 from grandpa.platform.core.config import GrandpaConfig, IntelligenceConfig
 
@@ -53,24 +48,6 @@ def test_config_repetition_penalty_default_matches_adapter_default() -> None:
     assert IntelligenceConfig().repetition_penalty == adapter_default
 
 
-def test_agent_path_sends_config_top_p_to_ollama(monkeypatch) -> None:
-    monkeypatch.setattr("grandpa.brain.agents._stubs.load_config", lambda: _config())
-    # Explicit temperature and max_tokens, as `grandpa ask --agent` passes them:
-    # that branch never consulted config before.
-    agent = SimpleAgent(
-        OllamaEngine(host=HOST), "qwen3:8b", temperature=0.2, max_tokens=64
-    )
-
-    with respx.mock:
-        route = respx.post(f"{HOST}/api/chat").mock(
-            return_value=httpx.Response(200, json=REPLY)
-        )
-        agent.run("hello")
-
-    options = _sent_options(route)
-    assert options["top_p"] == 0.42
-    assert options["repeat_penalty"] == 1.31
-    assert options["temperature"] == 0.2
 
 
 

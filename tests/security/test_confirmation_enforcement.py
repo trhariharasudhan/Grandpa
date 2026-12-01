@@ -28,7 +28,6 @@ import pytest
 from click.testing import CliRunner
 
 from grandpa.actions.tools._stubs import BaseTool, ToolSpec
-from grandpa.brain.agents._stubs import AgentContext, AgentResult, ToolUsingAgent
 from grandpa.interface.cli import cli
 from grandpa.platform.core.types import ToolCall, ToolResult
 
@@ -42,26 +41,6 @@ _SHELL_COMMAND: dict[str, str] = {"command": "echo noop"}
 # ---------------------------------------------------------------------------
 
 
-class _ShellProbeAgent(ToolUsingAgent):
-    """Agent that unconditionally issues one real ``shell_exec`` call.
-
-    Stands in for the model's tool-calling decision so the test exercises
-    the confirmation gate rather than a 0.5B model's reliability.
-    """
-
-    agent_id = "shell_probe_agent"
-
-    def run(self, input, context: AgentContext | None = None, **kwargs):
-        import json
-
-        result = self._executor.execute(
-            ToolCall(
-                id="probe",
-                name="shell_exec",
-                arguments=json.dumps({"command": _SHELL_COMMAND["command"]}),
-            )
-        )
-        return AgentResult(content=result.content, tool_results=[result], turns=1)
 
 
 def _mock_engine() -> MagicMock:

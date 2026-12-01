@@ -1,4 +1,4 @@
-"""``Grandpa memory`` — memory management subcommands."""
+"""``grandpa memory``: what Grandpa remembers about you (list, show, change, forget)."""
 
 from __future__ import annotations
 
@@ -7,246 +7,35 @@ from pathlib import Path
 
 import click
 from rich.console import Console
-from rich.progress import track
 from rich.table import Table
 
-from grandpa.actions.tools.storage.chunking import ChunkConfig
-from grandpa.actions.tools.storage.ingest import ingest_path
 from grandpa.interface.cli._tty import require_confirmation
 from grandpa.memory.core.models import redact_sensitive
 from grandpa.memory.core.service import MemoryService
-from grandpa.platform.core.config import load_config
-from grandpa.platform.core.registry import MemoryRegistry
 
-#: ``recall-test --backend personal`` measures the personal memory chat uses
+#: ``recall-test`` measures the personal memory chat uses
 #: (memory_context), whose embeddings come from Ollama when it is reachable.
 PERSONAL_RECALL_BACKEND = "personal"
 
 
-def _get_backend(backend_key: str | None = None):
-    """Instantiate the configured (or overridden) memory backend."""
-    config = load_config()
-    key = backend_key or config.memory.default_backend
-
-    # Ensure backends are registered
-    from grandpa.actions.tools.storage import load_storage_backends
-
-    load_storage_backends()
-
-    if not MemoryRegistry.contains(key):
-        raise click.ClickException(
-            f"Memory backend '{key}' not found. "
-            f"Available: {', '.join(MemoryRegistry.keys())}"
-        )
-
-    if key == "sqlite":
-        return MemoryRegistry.create(key, db_path=config.memory.db_path)
-    return MemoryRegistry.create(key)
-
-
 @click.group()
 def memory() -> None:
-    """Manage the memory store."""
+    """What Grandpa remembers about you."""
 
 
-@memory.command()
-@click.argument("path")
-@click.option(
-    "--backend",
-    "-b",
-    default=None,
-    help="Override the default memory backend.",
-)
-@click.option(
-    "--chunk-size",
-    default=512,
-    type=int,
-    help="Chunk size in tokens.",
-)
-@click.option(
-    "--chunk-overlap",
-    default=64,
-    type=int,
-    help="Overlap between chunks in tokens.",
-)
-def index(
-    path: str,
-    backend: str | None,
-    chunk_size: int,
-    chunk_overlap: int,
-) -> None:
-    """Index documents from a file or directory."""
-    console = Console(stderr=True)
-    target = Path(path)
-
-    if not target.exists():
-        console.print(f"[red]Path not found:[/red] {path}")
-        raise SystemExit(1)
-
-    t0 = time.time()
-    cfg = ChunkConfig(
-        chunk_size=chunk_size,
-        chunk_overlap=chunk_overlap,
-    )
-
-    console.print(f"[cyan]Indexing[/cyan] {path} ...")
-    chunks = ingest_path(target, config=cfg)
-
-    if not chunks:
-        console.print("[yellow]No indexable content found.[/yellow]")
-        return
-
-    mem = _get_backend(backend)
+def _remove_scratch(folder: Path) -> None:
+    for item in sorted(folder.rglob("*"), reverse=True):
+        try:
+            item.rmdir() if item.is_dir() else item.unlink()
+        except OSError:
+            pass
     try:
-        for chunk in track(chunks, description="Storing chunks...", console=console):
-            mem.store(
-                chunk.content,
-                source=chunk.source,
-                metadata={
-                    "offset": chunk.offset,
-                    "index": chunk.index,
-                },
-            )
-    finally:
-        if hasattr(mem, "close"):
-            mem.close()
-
-    elapsed = time.time() - t0
-    sources = {c.source for c in chunks}
-    console.print(
-        f"[green]Indexed {len(chunks)} chunks "
-        f"from {len(sources)} file(s) "
-        f"in {elapsed:.1f}s.[/green]"
-    )
-
-
-@memory.command()
-@click.argument("query", nargs=-1, required=True)
-@click.option(
-    "--top-k",
-    "-k",
-    default=5,
-    type=int,
-    help="Number of results to return.",
-)
-@click.option(
-    "--backend",
-    "-b",
-    default=None,
-    help="Override the default memory backend.",
-)
-def search(
-    query: tuple[str, ...],
-    top_k: int,
-    backend: str | None,
-) -> None:
-    """Search the memory store."""
-    console = Console()
-    query_text = " ".join(query)
-
-    # First search MemoryService V1 store
-    svc = MemoryService.get_instance()
-    v1_results = svc.search(query_text, limit=top_k)
-
-    mem = None
-    results = []
-    try:
-        mem = _get_backend(backend)
-        results = mem.retrieve(query_text, top_k=top_k)
-    except Exception:
+        folder.rmdir()
+    except OSError:
         pass
-    finally:
-        if mem is not None and hasattr(mem, "close"):
-            mem.close()
-
-    if not v1_results and not results:
-        console.print("[yellow]No results found.[/yellow]")
-        return
-
-    table = Table(title=f"Search: {query_text}")
-    table.add_column("#", style="dim", width=3)
-    table.add_column("Category/Score", width=14)
-    table.add_column("Key/Source", style="cyan")
-    table.add_column("Content")
-
-    row_num = 1
-    for item in v1_results:
-        preview = redact_sensitive(item.content[:200]) + (
-            "..." if len(item.content) > 200 else ""
-        )
-        table.add_row(
-            str(row_num),
-            f"V1: {item.category}",
-            item.key,
-            preview,
-        )
-        row_num += 1
-
-    for r in results:
-        preview = redact_sensitive(r.content[:200]) + (
-            "..." if len(r.content) > 200 else ""
-        )
-        table.add_row(
-            str(row_num),
-            f"{r.score:.4f}",
-            r.source or "-",
-            preview,
-        )
-        row_num += 1
-
-    console.print(table)
-
-
-@memory.command()
-@click.option(
-    "--backend",
-    "-b",
-    default=None,
-    help="Override the default memory backend.",
-)
-def stats(backend: str | None) -> None:
-    """Show memory store statistics."""
-    console = Console()
-    svc = MemoryService.get_instance()
-    v1_items = svc.list_memories(limit=1000)
-
-    mem = None
-    count = 0
-    backend_id = "sqlite"
-    try:
-        mem = _get_backend(backend)
-        if hasattr(mem, "count"):
-            count = mem.count()
-        backend_id = getattr(mem, "backend_id", "sqlite")
-    except Exception:
-        pass
-    finally:
-        if mem is not None and hasattr(mem, "close"):
-            mem.close()
-
-    table = Table(title="Memory Statistics")
-    table.add_column("Property", style="cyan")
-    table.add_column("Value")
-    table.add_row("Backend", backend_id)
-    table.add_row("V1 Memories Count", str(len(v1_items)))
-    table.add_row("Vector Documents", str(count))
-
-    if hasattr(svc.store, "db_path") and svc.store.db_path.exists():
-        size_kb = svc.store.db_path.stat().st_size / 1024
-        table.add_row("V1 Database Size", f"{size_kb:.1f} KB")
-        table.add_row("V1 Database Path", str(svc.store.db_path))
-
-    console.print(table)
 
 
 @memory.command(name="recall-test")
-@click.option(
-    "--backend",
-    "-b",
-    default=None,
-    help="Measure a different backend than the configured default "
-    "('personal' = the chat personal memory with Ollama embeddings).",
-)
 @click.option(
     "--top-k",
     default=5,
@@ -266,10 +55,8 @@ def stats(backend: str | None) -> None:
     is_flag=True,
     help="List every question that did not find its fact.",
 )
-def recall_test_cmd(
-    backend: str | None, top_k: int, as_json: bool, show_misses: bool
-) -> None:
-    """Measure what memory recalls, as a number.
+def recall_test_cmd(top_k: int, as_json: bool, show_misses: bool) -> None:
+    """Measure what personal memory recalls, as a number.
 
     Stores a dozen facts, asks for each one back twice -- once reusing the
     stored wording and once deliberately avoiding it -- and reports how often
@@ -280,39 +67,20 @@ def recall_test_cmd(
     is a defect, a paraphrase failing is what a keyword index does.
     """
     import json as json_module
-    import shutil
     import tempfile
 
     from grandpa.memory.core.recall_test import run_recall_test
 
     console = Console()
-    config = load_config()
-    key = backend or config.memory.default_backend
-
-    from grandpa.actions.tools.storage import load_storage_backends
-
-    load_storage_backends()
-    personal = key == PERSONAL_RECALL_BACKEND
-    if not personal and not MemoryRegistry.contains(key):
-        raise click.ClickException(
-            f"Memory backend '{key}' not found. "
-            f"Available: {', '.join(MemoryRegistry.keys())}"
-        )
-
-    # A throwaway database. Measuring recall must not add a dozen invented
-    # facts to the user's real memory, which an in-place run would do.
+    key = PERSONAL_RECALL_BACKEND
+    # A throwaway database: measuring recall must not add invented facts to
+    # the real memory.
     scratch = tempfile.mkdtemp(prefix="grandpa-recall-")
-    embedding_model = ""
     try:
-        if personal:
-            from grandpa.memory.core.recall_test import PersonalMemoryAdapter
+        from grandpa.memory.core.recall_test import PersonalMemoryAdapter
 
-            store = PersonalMemoryAdapter(Path(scratch) / "personal_memory.db")
-            embedding_model = store.embedding_model
-        elif key == "sqlite":
-            store = MemoryRegistry.create(key, db_path=str(Path(scratch) / "recall.db"))
-        else:
-            store = MemoryRegistry.create(key)
+        store = PersonalMemoryAdapter(Path(scratch) / "personal_memory.db")
+        embedding_model = store.embedding_model
         report = run_recall_test(store, top_k=top_k)
         close = getattr(store, "close", None)
         if callable(close):
@@ -321,7 +89,7 @@ def recall_test_cmd(
             except Exception:  # noqa: BLE001 - a scratch store is being thrown away
                 pass
     finally:
-        shutil.rmtree(scratch, ignore_errors=True)
+        _remove_scratch(Path(scratch))
 
     if as_json:
         click.echo(

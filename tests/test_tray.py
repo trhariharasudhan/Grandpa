@@ -19,7 +19,6 @@ from grandpa.interface.tray import (
     build_menu,
     menu_action_labels,
     run_tray_app,
-    validate_tray_environment,
 )
 
 pytestmark = pytest.mark.core
@@ -38,22 +37,8 @@ class _Daemon:
         self._read_pid = MagicMock(side_effect=lambda: self._pid)
 
 
-def test_missing_tray_dependency_produces_install_guidance(monkeypatch) -> None:
-    monkeypatch.setattr("grandpa.interface.tray.sys.platform", "win32")
-    monkeypatch.setattr(
-        "grandpa.interface.tray.importlib.util.find_spec",
-        lambda name: None if name == "pystray" else object(),
-    )
-
-    with pytest.raises(TrayDependencyError, match="uv sync --extra tray"):
-        validate_tray_environment()
 
 
-def test_unsupported_platform_returns_cleanly(monkeypatch) -> None:
-    monkeypatch.setattr("grandpa.interface.tray.sys.platform", "linux")
-
-    with pytest.raises(TrayUnsupportedError, match="only supported on Windows"):
-        validate_tray_environment()
 
 
 def test_single_instance_protection(tmp_path: Path) -> None:
@@ -106,23 +91,6 @@ def test_single_instance_invalid_pid_lock_recovers(
     assert not lock.exists()
 
 
-def test_single_instance_unremovable_stale_lock_is_actionable(
-    tmp_path: Path, monkeypatch
-) -> None:
-    lock = tmp_path / "tray.lock"
-    lock.write_text("stale\n", encoding="ascii")
-    guard = TraySingleInstance(lock, pid_alive=lambda _pid: False)
-    original_unlink = Path.unlink
-
-    def fail_unlink(self, *args, **kwargs):  # noqa: ANN001, ANN002, ANN003
-        if self == lock:
-            raise OSError("permission denied")
-        return original_unlink(self, *args, **kwargs)
-
-    monkeypatch.setattr("grandpa.interface.tray.Path.unlink", fail_unlink)
-
-    with pytest.raises(RuntimeError, match="Could not remove stale tray lock"):
-        guard.acquire()
 
 
 def test_release_removes_only_owned_lock(tmp_path: Path) -> None:

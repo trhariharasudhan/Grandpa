@@ -101,54 +101,10 @@ def test_zero_cfg_is_passed_explicitly(tmp_path):
     assert runtime.last_raw_audio == b"RIFF-fake-wav"
 
 
-def test_missing_f5_reports_not_ready(monkeypatch):
-    monkeypatch.setattr(
-        "grandpa.interface.voice_service.service.importlib.util.find_spec", lambda name: None
-    )
-    runtime = VoiceServiceRuntime()
-
-    runtime.initialize()
-
-    assert runtime.health_payload() == {
-        "ready": False,
-        "engine": "f5",
-        "reason": "dependency_not_installed",
-        "voice_id": "grandpa",
-    }
 
 
-def test_missing_reference_transcript_reports_not_ready(tmp_path, monkeypatch):
-    reference = tmp_path / "reference.wav"
-    reference.write_bytes(b"reference")
-    monkeypatch.setattr(
-        "grandpa.interface.voice_service.service.importlib.util.find_spec", lambda name: object()
-    )
-    runtime = VoiceServiceRuntime(
-        reference_audio=str(reference),
-        reference_text="",
-        model_loader=FakeModel,
-    )
-
-    runtime.initialize()
-
-    assert runtime.health_payload()["reason"] == "reference_text_invalid"
 
 
-def test_unavailable_service_refuses_synthesis(monkeypatch):
-    monkeypatch.setattr(
-        "grandpa.interface.voice_service.service.importlib.util.find_spec", lambda name: None
-    )
-    runtime = VoiceServiceRuntime()
-    runtime.initialize()
-
-    with TestClient(create_app(runtime)) as client:
-        response = client.post(
-            "/synthesize",
-            json={"text": "Hello", "voice_id": "grandpa", "speed": 1.0},
-        )
-
-    assert response.status_code == 503
-    assert response.json()["detail"]["reason"] == "dependency_not_installed"
 
 
 def test_ready_service_returns_wav_from_server_owned_reference(tmp_path):

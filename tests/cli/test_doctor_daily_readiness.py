@@ -1,5 +1,4 @@
 from pathlib import Path
-from types import SimpleNamespace
 from unittest.mock import MagicMock
 
 import pytest
@@ -9,7 +8,6 @@ from grandpa.interface.cli.doctor_cmd import (
     CheckResult,
     _build_doctor_dashboard,
     _check_daily_use_readiness,
-    _check_engines,
     _check_existing_sqlite_db,
     _check_known_app,
     _fetch_ollama_models,
@@ -72,59 +70,8 @@ def test_known_app_found(monkeypatch) -> None:
     assert result.message == "Ready"
 
 
-def test_inactive_engines_do_not_increase_warning_count(monkeypatch) -> None:
-    config = SimpleNamespace(
-        engine=SimpleNamespace(default="ollama"),
-        intelligence=SimpleNamespace(preferred_engine=""),
-    )
-    healthy_engine = MagicMock()
-    healthy_engine.health.return_value = True
-
-    monkeypatch.setattr("grandpa.interface.cli.doctor_cmd._get_config", lambda: config)
-    monkeypatch.setattr(
-        "grandpa.platform.core.registry.EngineRegistry.keys",
-        lambda: ["ollama", "custom-local"],
-    )
-    monkeypatch.setattr(
-        "grandpa.brain.engine._discovery._make_engine",
-        lambda key, cfg: healthy_engine,
-    )
-
-    results = _check_engines()
-
-    assert (
-        next(result for result in results if result.name == "Engine: ollama").status
-        == "ok"
-    )
-    inactive = next(
-        result for result in results if result.name == "Engine: custom-local"
-    )
-    assert inactive.status == "info"
-    assert _readiness_label(results) == "READY"
 
 
-def test_configured_unreachable_engine_warns(monkeypatch) -> None:
-    config = SimpleNamespace(
-        engine=SimpleNamespace(default="custom-local"),
-        intelligence=SimpleNamespace(preferred_engine=""),
-    )
-    unhealthy_engine = MagicMock()
-    unhealthy_engine.health.return_value = False
-
-    monkeypatch.setattr("grandpa.interface.cli.doctor_cmd._get_config", lambda: config)
-    monkeypatch.setattr(
-        "grandpa.platform.core.registry.EngineRegistry.keys",
-        lambda: ["custom-local"],
-    )
-    monkeypatch.setattr(
-        "grandpa.brain.engine._discovery._make_engine",
-        lambda key, cfg: unhealthy_engine,
-    )
-
-    results = _check_engines()
-
-    assert results[0].name == "Engine: custom-local"
-    assert results[0].status == "warn"
 
 
 @pytest.mark.real_actions(

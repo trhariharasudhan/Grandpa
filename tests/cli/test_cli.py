@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import importlib
 import io
 import sys
 from pathlib import Path
@@ -98,19 +97,6 @@ class TestCLI:
 
         assert {"doctor", "chat", "reminders"}.issubset(commands)
 
-    def test_reminders_help_does_not_import_deep_research_modules(self) -> None:
-        with mock.patch(
-            "importlib.import_module", wraps=importlib.import_module
-        ) as spy:
-            result = CliRunner().invoke(cli, ["reminders", "--help"])
-
-        assert result.exit_code == 0
-        assert "create" in result.output
-        imported = [call.args[0] for call in spy.call_args_list]
-        assert "grandpa.interface.cli.reminders_cmd" in imported
-        assert "grandpa.interface.cli.deep_research_setup_cmd" not in imported
-        assert "grandpa.memory.connectors.pipeline" not in imported
-        assert "grandpa.memory.connectors.embeddings" not in imported
 
     def test_lazy_command_preserves_unrelated_programming_errors(self) -> None:
         command = cli.commands["reminders"]

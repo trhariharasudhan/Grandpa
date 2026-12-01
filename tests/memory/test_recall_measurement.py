@@ -31,36 +31,8 @@ from grandpa.memory.core.recall_test import (
 pytestmark = pytest.mark.core
 
 
-@pytest.fixture(autouse=True)
-def _backends_registered():
-    """Re-register the built-in backends after conftest clears the registry.
-
-    conftest._clean_registries empties MemoryRegistry before every
-    test, and load_storage_backends() is memoised -- once it has run the
-    modules are in sys.modules so the @MemoryRegistry.register
-    decorators never fire again. The same fixture exists in
-    test_backend_resolution.py for the same reason; this is a property of
-    the suite, not of the command.
-    """
-    from grandpa.actions.tools.storage import load_storage_backends
-    from grandpa.actions.tools.storage.dense import DenseMemory
-    from grandpa.actions.tools.storage.hybrid import HybridMemory
-    from grandpa.actions.tools.storage.sqlite import SQLiteMemory
-    from grandpa.platform.core.registry import MemoryRegistry
-
-    load_storage_backends()
-    MemoryRegistry.register_or_replace("sqlite", SQLiteMemory)
-    MemoryRegistry.register_or_replace("dense", DenseMemory)
-    MemoryRegistry.register_or_replace("hybrid", HybridMemory)
 
 
-def _backend(tmp_path):
-    from grandpa.actions.tools.storage.sqlite import SQLiteMemory
-    from grandpa.platform.core.registry import MemoryRegistry
-
-    if not MemoryRegistry.contains("sqlite"):
-        MemoryRegistry.register_value("sqlite", SQLiteMemory)
-    return SQLiteMemory(db_path=str(tmp_path / "recall.db"))
 
 
 # --- the corpus is a fair test ----------------------------------------------------
@@ -177,32 +149,8 @@ def test_a_query_returning_nothing_is_counted_apart_from_a_wrong_answer() -> Non
 # --- against the real default backend ---------------------------------------------
 
 
-def test_the_default_backend_recalls_a_directly_worded_question(tmp_path) -> None:
-    """The floor this must not drop below: keyword recall on keyword queries.
-
-    Measured at 100% when written. A regression here is a defect rather than a
-    limitation of the index, which is exactly why it is scored separately.
-    """
-    report = run_recall_test(_backend(tmp_path))
-
-    assert report.stored == len(FACTS)
-    assert report.recall_at_1("direct") >= 0.9, (
-        f"direct recall fell to {report.recall_at_1('direct')}"
-    )
 
 
-def test_the_measurement_records_where_a_paraphrase_landed(tmp_path) -> None:
-    """Not asserted as a threshold: the number is the finding, not a target.
-
-    Pinning paraphrase recall high would be pinning a wish, and pinning it low
-    would stop anyone improving it. What is pinned is that the measurement
-    produces a number at all.
-    """
-    report = run_recall_test(_backend(tmp_path))
-    score = report.recall_at_1("paraphrase")
-
-    assert score is not None
-    assert 0.0 <= score <= 1.0
 
 
 def test_a_backend_that_raises_scores_zero_rather_than_crashing(tmp_path) -> None:
@@ -226,7 +174,7 @@ def test_the_command_runs_and_reports_both_numbers(tmp_path, monkeypatch) -> Non
     monkeypatch.setenv("GRANDPA_HOME", str(tmp_path))
 
     result = CliRunner().invoke(
-        cli, ["memory", "recall-test", "--backend", "sqlite"]
+        cli, ["memory", "recall-test"]
     )
 
     assert result.exit_code == 0, result.output
@@ -239,7 +187,7 @@ def test_the_command_emits_json_for_comparing_runs(tmp_path, monkeypatch) -> Non
     monkeypatch.setenv("GRANDPA_HOME", str(tmp_path))
 
     result = CliRunner().invoke(
-        cli, ["memory", "recall-test", "--backend", "sqlite", "--json"]
+        cli, ["memory", "recall-test", "--json"]
     )
 
     assert result.exit_code == 0, result.output
@@ -250,23 +198,3 @@ def test_the_command_emits_json_for_comparing_runs(tmp_path, monkeypatch) -> Non
     assert "paraphrase" in data
 
 
-def test_it_does_not_touch_the_real_memory_store(tmp_path, monkeypatch) -> None:
-    """Measuring recall must not add a dozen invented facts to real memory."""
-    monkeypatch.setenv("GRANDPA_HOME", str(tmp_path))
-
-    CliRunner().invoke(cli, ["memory", "recall-test"])
-
-    leaked = list(tmp_path.rglob("memory.db"))
-    for path in leaked:
-        from grandpa.actions.tools.storage.sqlite import SQLiteMemory
-
-        store = SQLiteMemory(db_path=str(path))
-        try:
-            found = store.retrieve("Priya Chennai sister", top_k=5)
-        finally:
-            close = getattr(store, "close", None)
-            if callable(close):
-                close()
-        assert not any(
-            "Priya" in str(getattr(item, "content", "")) for item in found
-        ), "a recall-test fact reached the real memory database"

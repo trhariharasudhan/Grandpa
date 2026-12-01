@@ -1,71 +1,13 @@
 from __future__ import annotations
 
-import json
-
 from grandpa.actions.browser.agent import (
     BrowserAgentStore,
     browser_agent_diagnostics,
     download_plan,
-    extract_visible_buttons,
-    extract_visible_links,
     fill_form_plan,
     plan_browser_workflow,
     search_web_plan,
-    summarize_current_page,
 )
-from grandpa.skills.runtime.registry import (
-    ensure_default_skills_registered,
-    execute_skill,
-)
-from grandpa.skills.runtime.runtime import SkillExecutionContext
-
-
-def _visible_context(monkeypatch) -> None:
-    monkeypatch.setattr("grandpa.actions.browser_control.sys.platform", "win32")
-    monkeypatch.setattr(
-        "grandpa.actions.browser_control._active_window_title",
-        lambda: "Grandpa Docs - Google Chrome",
-    )
-    monkeypatch.setenv(
-        "GRANDPA_BROWSER_CONTEXT_JSON",
-        json.dumps(
-            {
-                "title": "Grandpa Docs",
-                "url": "https://example.test/docs",
-                "headings": ["Overview", "Install"],
-                "links": [
-                    {"text": "Install Guide", "href": "https://example.test/install"}
-                ],
-                "buttons": ["Continue"],
-                "inputs": [{"type": "text", "label": "Search"}],
-                "visible_text": "Grandpa is a local assistant. It reads visible page context. It keeps browser work private.",
-            }
-        ),
-    )
-
-
-def test_page_summary_from_visible_context(tmp_path, monkeypatch):
-    monkeypatch.setenv("GRANDPA_BROWSER_DB", str(tmp_path / "browser.db"))
-    monkeypatch.setenv("GRANDPA_BROWSER_AGENT_DB", str(tmp_path / "agent.db"))
-    _visible_context(monkeypatch)
-
-    result = summarize_current_page()
-
-    assert result["status"] == "completed"
-    assert "Grandpa is a local assistant" in result["summary"]
-    assert result["task"]["status"] == "completed"
-
-
-def test_link_and_button_extraction(tmp_path, monkeypatch):
-    monkeypatch.setenv("GRANDPA_BROWSER_DB", str(tmp_path / "browser.db"))
-    monkeypatch.setenv("GRANDPA_BROWSER_AGENT_DB", str(tmp_path / "agent.db"))
-    _visible_context(monkeypatch)
-
-    links = extract_visible_links()
-    buttons = extract_visible_buttons()
-
-    assert links["links"][0]["text"] == "Install Guide"
-    assert buttons["buttons"] == ["Continue"]
 
 
 def test_search_plan_is_low_risk(tmp_path, monkeypatch):
@@ -101,25 +43,6 @@ def test_sensitive_browser_tasks_blocked(tmp_path, monkeypatch):
     assert payment["status"] == "blocked"
 
 
-def test_browser_agent_skills_registered_and_execute(tmp_path, monkeypatch):
-    monkeypatch.setenv("GRANDPA_BROWSER_DB", str(tmp_path / "browser.db"))
-    monkeypatch.setenv("GRANDPA_BROWSER_AGENT_DB", str(tmp_path / "agent.db"))
-    _visible_context(monkeypatch)
-    ensure_default_skills_registered()
-
-    summary = execute_skill(
-        "browser.page_summary", {}, SkillExecutionContext(source="test")
-    )
-    search = execute_skill(
-        "browser.search_plan",
-        {"query": "FastAPI"},
-        SkillExecutionContext(source="test"),
-    )
-
-    assert summary.ok is True
-    assert summary.status == "completed"
-    assert search.ok is True
-    assert search.status == "completed"
 
 
 

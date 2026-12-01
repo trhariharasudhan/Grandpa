@@ -443,20 +443,6 @@ def test_ambiguous_match_does_not_click() -> None:
     assert calls == []
 
 
-def test_chat_natural_router_handles_automation_without_llm(monkeypatch) -> None:
-    from types import SimpleNamespace
-
-    from grandpa.interface.cli.chat_cmd import _handle_natural_assistant_intent
-
-    monkeypatch.setattr(
-        "grandpa.actions.automation.WindowsCommandPipeline.handle",
-        lambda _self, _text, **_kwargs: SimpleNamespace(
-            should_fallback=False,
-            message="Scrolled down.",
-        ),
-    )
-
-    assert _handle_natural_assistant_intent("scroll down") == "Scrolled down."
 
 
 def test_voice_operator_routes_screen_automation() -> None:
@@ -664,42 +650,6 @@ def test_closed_pinned_window_stops_before_sending_more_input() -> None:
     assert calls == []
 
 
-def test_multiple_similar_windows_return_friendly_ambiguity(monkeypatch) -> None:
-    from grandpa.actions.automation.windows import resolve_window
-    from grandpa.actions.windows_window_control import WindowControlResult, WindowInfo
-
-    monkeypatch.setattr("grandpa.actions.automation.windows.sys.platform", "win32")
-    monkeypatch.setattr(
-        "grandpa.actions.windows_window_control._resolve_window",
-        lambda _target: WindowControlResult(
-            "multiple_matches",
-            "focus",
-            "notepad",
-            "I found multiple Notepad windows. Please clarify:\n- First.txt - Notepad\n- Second.txt - Notepad",
-            (
-                WindowInfo(10, "First.txt - Notepad", process_id=101),
-                WindowInfo(20, "Second.txt - Notepad", process_id=202),
-            ),
-        ),
-    )
-    service = ScreenAutomationService(
-        confirm=_yes, window_targets=WindowTargetController(resolve_func=resolve_window)
-    )
-
-    result = service.handle("focus Notepad")
-
-    assert result.status == "ambiguous"
-    assert result.message.splitlines() == [
-        "I found multiple matching windows. Which one?",
-        "1. First.txt - Notepad",
-        "2. Second.txt - Notepad",
-    ]
-    assert result.data["window_choices"] == [
-        {"title": "First.txt - Notepad", "hwnd": 10, "pid": 101},
-        {"title": "Second.txt - Notepad", "hwnd": 20, "pid": 202},
-    ]
-    assert "101" not in result.message
-    assert "202" not in result.message
 
 
 def test_ambiguity_followups_select_by_ordinal_or_exact_title() -> None:

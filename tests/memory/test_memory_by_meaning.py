@@ -5,7 +5,7 @@ paraphrase and its fact share a vector, which is what a real embedding model
 does and the hashed bag-of-words cannot. These tests prove the plumbing --
 model selection, task prefixes, fallback, re-embedding, thresholds and the
 "I don't know" answer. Real recall numbers come from
-``grandpa memory recall-test --backend personal`` on a machine with Ollama.
+``grandpa memory recall-test`` on a machine with Ollama.
 """
 
 from __future__ import annotations
@@ -216,11 +216,12 @@ def test_recall_test_with_ollama_reports_the_ollama_model(tmp_path, ollama) -> N
     assert adapter.embedding_model == "ollama:nomic-embed-text:latest"
 
 
-def test_recall_test_cli_accepts_the_personal_backend() -> None:
+def test_recall_test_measures_personal_memory() -> None:
     from grandpa.interface.cli import cli
 
     result = CliRunner().invoke(cli, ["memory", "recall-test", "--help"])
-    assert "personal" in result.output
+    assert result.exit_code == 0
+    assert "--backend" not in result.output
 
 
 def test_context_min_score_default_is_above_zero() -> None:
@@ -229,17 +230,3 @@ def test_context_min_score_default_is_above_zero() -> None:
     assert StorageConfig().context_min_score > 0
 
 
-def test_sqlite_ignores_stop_words_so_unrelated_questions_find_nothing(tmp_path):
-    from grandpa.actions.tools.storage.context import ContextConfig, inject_context
-    from grandpa.actions.tools.storage.sqlite import SQLiteMemory
-
-    backend = SQLiteMemory(db_path=str(tmp_path / "m.db"))
-    backend.store("My car is a blue Hyundai i20", source="car")
-    backend.store("I prefer tea over coffee in the morning", source="drink")
-    try:
-        assert backend.retrieve("what vehicle do I drive", top_k=5) == []
-        assert backend.retrieve("what car do I have", top_k=5)[0].source == "car"
-        cfg = ContextConfig(min_score=0.01)
-        assert inject_context("what vehicle do I drive", [], backend, config=cfg) == []
-    finally:
-        backend.close()

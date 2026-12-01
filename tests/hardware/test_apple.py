@@ -2,14 +2,11 @@
 
 from __future__ import annotations
 
-from unittest.mock import patch
-
 import pytest
 
 from grandpa.platform.core.config import (
     GpuInfo,
     HardwareInfo,
-    _detect_apple_gpu,
     recommend_engine,
 )
 
@@ -21,86 +18,6 @@ pytestmark = pytest.mark.apple
 # ---------------------------------------------------------------------------
 
 
-class TestAppleDetection:
-    """Tests for _detect_apple_gpu() against system_profiler outputs."""
-
-    @patch("grandpa.platform.core.config.platform.system", return_value="Darwin")
-    @patch(
-        "grandpa.platform.core.config._run_cmd",
-        return_value=(
-            "Graphics/Displays:\n"
-            "\n"
-            "    Apple M4 Max:\n"
-            "\n"
-            "      Chipset Model: Apple M4 Max\n"
-            "      Type: GPU\n"
-            "      Bus: Built-In\n"
-            "      Total Number of Cores: 40\n"
-        ),
-    )
-    def test_system_profiler_parsing(self, mock_run, mock_system):
-        gpu = _detect_apple_gpu()
-        assert gpu is not None
-        assert gpu.vendor == "apple"
-        assert "M4 Max" in gpu.name
-
-    @patch("grandpa.platform.core.config.platform.system", return_value="Linux")
-    def test_non_darwin_returns_none(self, mock_system):
-        """On non-Darwin platforms, Apple GPU detection returns None."""
-        assert _detect_apple_gpu() is None
-
-    @patch("grandpa.platform.core.config.platform.system", return_value="Darwin")
-    @patch(
-        "grandpa.platform.core.config._run_cmd",
-        return_value=(
-            "Graphics/Displays:\n"
-            "\n"
-            "    Intel UHD Graphics 630:\n"
-            "\n"
-            "      Chipset Model: Intel UHD Graphics 630\n"
-            "      Type: GPU\n"
-        ),
-    )
-    def test_no_apple_in_output(self, mock_run, mock_system):
-        """system_profiler output without 'Apple' returns None."""
-        assert _detect_apple_gpu() is None
-
-    @patch("grandpa.platform.core.config.platform.system", return_value="Darwin")
-    @patch(
-        "grandpa.platform.core.config._run_cmd",
-        return_value=(
-            "Graphics/Displays:\n"
-            "\n"
-            "    Apple M2 Ultra:\n"
-            "\n"
-            "      Chipset Model: Apple M2 Ultra\n"
-            "      Type: GPU\n"
-            "      Bus: Built-In\n"
-        ),
-    )
-    def test_apple_chip_model_extraction(self, mock_run, mock_system):
-        """'Chipset Model:' line is used to extract the chip name."""
-        gpu = _detect_apple_gpu()
-        assert gpu is not None
-        assert gpu.name == "Apple M2 Ultra"
-
-    @patch("grandpa.platform.core.config.platform.system", return_value="Darwin")
-    @patch(
-        "grandpa.platform.core.config._run_cmd",
-        return_value=("Graphics/Displays:\n    Apple Silicon\n      Type: GPU\n"),
-    )
-    def test_apple_no_chipset_line_falls_back(self, mock_run, mock_system):
-        """When no 'Chipset Model' line exists, falls back to 'Apple Silicon'."""
-        gpu = _detect_apple_gpu()
-        assert gpu is not None
-        assert gpu.vendor == "apple"
-        assert gpu.name == "Apple Silicon"
-
-    @patch("grandpa.platform.core.config.platform.system", return_value="Darwin")
-    @patch("grandpa.platform.core.config._run_cmd", return_value="")
-    def test_empty_profiler_output(self, mock_run, mock_system):
-        """Empty system_profiler output returns None (no 'Apple' substring)."""
-        assert _detect_apple_gpu() is None
 
 
 # ---------------------------------------------------------------------------

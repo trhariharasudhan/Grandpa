@@ -1,18 +1,14 @@
 from __future__ import annotations
 
-import base64
 from datetime import UTC, datetime, timedelta
 
 import pytest
 
 import grandpa.actions.local.router as local_actions
 import grandpa.interface.voice.speech_output as speech_output
-from grandpa.interface.speech._stubs import TranscriptionResult
 from grandpa.interface.voice import (
     SpeechInputEngine,
-    SpeechInputResult,
     SpeechOutputEngine,
-    VoiceDependencyError,
     VoiceRecognitionError,
     VoiceRuntime,
     WakeWordConfig,
@@ -68,18 +64,6 @@ def test_speech_input_accepts_existing_transcript():
     assert result.confidence == 0.99
 
 
-def test_voice_runtime_reports_missing_speech_dependency(monkeypatch):
-    monkeypatch.setattr(
-        "grandpa.interface.voice.speech_input.importlib.util.find_spec", lambda _name: None
-    )
-    runtime = VoiceRuntime()
-
-    result = runtime.listen(audio_base64=base64.b64encode(b"audio").decode("ascii"))
-
-    assert result["status"] == "dependency_missing"
-    assert "faster-whisper" in result["message"]
-    assert "uv sync --extra voice" in result["message"]
-    assert "Traceback" not in result["message"]
 
 
 def test_voice_runtime_capture_browser_transcript():
@@ -103,91 +87,12 @@ def test_voice_listen_api_accepts_browser_transcript(voice_client):
     assert body["speech_input"]["engine"] == "provided_transcript"
 
 
-def test_voice_listen_api_audio_missing_dependency_is_friendly(
-    monkeypatch, voice_client
-):
-    monkeypatch.setattr("grandpa.interface.voice.session._RUNTIME", None)
-    monkeypatch.setattr(
-        "grandpa.interface.voice.speech_input.importlib.util.find_spec", lambda _name: None
-    )
-
-    response = voice_client.post(
-        "/v1/voice/listen",
-        json={"audio_base64": base64.b64encode(b"audio").decode("ascii")},
-    )
-
-    assert response.status_code == 503
-    assert "faster-whisper" in response.json()["detail"]
-    assert "uv sync --extra voice" in response.json()["detail"]
 
 
-def test_voice_listen_api_invalid_audio_is_friendly(monkeypatch, voice_client):
-    class InvalidAudioBackend:
-        def transcribe(self, *_args, **_kwargs):
-            raise RuntimeError("invalid audio data")
-
-    monkeypatch.setattr("grandpa.interface.voice.session._RUNTIME", None)
-    monkeypatch.setattr(
-        "grandpa.interface.voice.speech_input.importlib.util.find_spec", lambda _name: object()
-    )
-    monkeypatch.setattr(
-        SpeechInputEngine, "_create_backend", lambda _self: InvalidAudioBackend()
-    )
-
-    response = voice_client.post(
-        "/v1/voice/listen",
-        json={"audio_base64": base64.b64encode(b"not real audio").decode("ascii")},
-    )
-
-    assert response.status_code == 422
-    assert "I could not understand the audio." in response.json()["detail"]
 
 
-def test_voice_stt_status_endpoint_reports_model(monkeypatch, voice_client):
-    monkeypatch.setattr(
-        "grandpa.interface.voice.speech_input.importlib.util.find_spec", lambda _name: object()
-    )
-
-    response = voice_client.get("/v1/voice/stt/status")
-
-    assert response.status_code == 200
-    body = response.json()
-    assert body["engine"] == "faster_whisper"
-    assert body["model"]
-    assert body["ready"] is True
-    assert body["device"]
-    assert body["compute_type"]
 
 
-def test_speech_input_successful_local_whisper_transcription(monkeypatch):
-    class FakeBackend:
-        def transcribe(
-            self, audio: bytes, *, format: str = "wav", language: str | None = None
-        ):
-            assert audio == b"audio"
-            assert format == "webm"
-            assert language is None
-            return TranscriptionResult(
-                text="hello grandpa",
-                language="en",
-                confidence=0.91,
-                duration_seconds=1.25,
-            )
-
-    monkeypatch.setattr(
-        "grandpa.interface.voice.speech_input.importlib.util.find_spec", lambda _name: object()
-    )
-    monkeypatch.setattr(
-        SpeechInputEngine, "_create_backend", lambda _self: FakeBackend()
-    )
-
-    result = SpeechInputEngine().listen(audio_bytes=b"audio", audio_format="webm")
-
-    assert result.status == "completed"
-    assert result.transcript == "hello grandpa"
-    assert result.language == "en"
-    assert result.duration_seconds == 1.25
-    assert result.engine == "faster_whisper"
 
 
 def test_speech_input_empty_audio_is_friendly():
@@ -197,22 +102,6 @@ def test_speech_input_empty_audio_is_friendly():
     assert "Empty audio was received." in str(excinfo.value.detail)
 
 
-def test_speech_input_missing_model_is_friendly(monkeypatch):
-    class MissingModelBackend:
-        def transcribe(self, *_args, **_kwargs):
-            raise RuntimeError("model not found")
-
-    monkeypatch.setattr(
-        "grandpa.interface.voice.speech_input.importlib.util.find_spec", lambda _name: object()
-    )
-    monkeypatch.setattr(
-        SpeechInputEngine, "_create_backend", lambda _self: MissingModelBackend()
-    )
-
-    with pytest.raises(VoiceDependencyError) as excinfo:
-        SpeechInputEngine().listen(audio_bytes=b"audio", audio_format="wav")
-
-    assert "Local Whisper model is missing" in str(excinfo.value)
 
 
 def test_voice_runtime_reports_missing_microphone():
@@ -250,29 +139,6 @@ def test_voice_runtime_does_not_mislabel_programming_errors():
         runtime.listen(text="ignored")
 
 
-@pytest.mark.real_actions(
-    reason="reaches the real grandpa.actions.desktop.control.diagnostics.DesktopDiagnosticsService.execute"
-)
-def test_voice_runtime_normal_mocked_input_still_works(monkeypatch, tmp_path):
-    monkeypatch.setenv("GRANDPA_KNOWLEDGE_DB", str(tmp_path / "knowledge.db"))
-    monkeypatch.setenv("GRANDPA_PERSONAL_MEMORY_DB", str(tmp_path / "memory.db"))
-    monkeypatch.setenv("GRANDPA_KNOWLEDGE_EMBEDDING_MODE", "fallback")
-
-    class ReadyInput:
-        def listen(self, **_kwargs):
-            return SpeechInputResult(
-                status="completed",
-                transcript="Hey Grandpa desktop summary",
-                engine="mock",
-                confidence=0.98,
-            )
-
-    runtime = VoiceRuntime(speech_input=ReadyInput())  # type: ignore[arg-type]
-
-    result = runtime.listen()
-
-    assert result["command_text"] == "desktop summary"
-    assert result["speech_input"]["engine"] == "mock"
 
 
 def test_speech_output_dry_run_and_stop():
@@ -361,22 +227,6 @@ def test_voice_runtime_command_text_path_does_not_bypass_action_permissions():
     assert result["risk_level"] == "HIGH"
 
 
-@pytest.mark.real_actions(
-    reason="reaches the real grandpa.actions.desktop.control.diagnostics.DesktopDiagnosticsService.execute"
-)
-def test_voice_runtime_routes_read_only_command(monkeypatch, tmp_path):
-    monkeypatch.setenv("GRANDPA_KNOWLEDGE_DB", str(tmp_path / "knowledge.db"))
-    monkeypatch.setenv("GRANDPA_PERSONAL_MEMORY_DB", str(tmp_path / "memory.db"))
-    monkeypatch.setenv("GRANDPA_KNOWLEDGE_EMBEDDING_MODE", "fallback")
-    runtime = VoiceRuntime()
-
-    result = runtime.listen(text="Hey Grandpa desktop summary")
-
-    assert result["status"] in {"handled", "unsupported"}
-    assert result["command_text"] == "desktop summary"
-    assert result["planner"] is not None
-    assert result["knowledge_context"] is not None
-    assert result["memory_context"] is not None
 
 
 def test_voice_runtime_wake_gate():

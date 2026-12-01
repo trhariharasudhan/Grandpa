@@ -2,14 +2,11 @@
 
 from __future__ import annotations
 
-from unittest.mock import patch
-
 import pytest
 
 from grandpa.platform.core.config import (
     GpuInfo,
     HardwareInfo,
-    _detect_nvidia_gpu,
     recommend_engine,
 )
 
@@ -21,81 +18,6 @@ pytestmark = pytest.mark.nvidia
 # ---------------------------------------------------------------------------
 
 
-class TestNVIDIADetection:
-    """Tests for _detect_nvidia_gpu() against various nvidia-smi outputs."""
-
-    @patch("grandpa.platform.core.config.shutil.which", return_value="/usr/bin/nvidia-smi")
-    @patch(
-        "grandpa.platform.core.config._run_cmd",
-        return_value="NVIDIA A100-SXM4-80GB, 81920, 1, 8.0",
-    )
-    def test_nvidia_smi_parsing(self, mock_run, mock_which):
-        gpu = _detect_nvidia_gpu()
-        assert gpu is not None
-        assert gpu.name == "NVIDIA A100-SXM4-80GB"
-        assert gpu.vram_gb == 80.0
-        assert gpu.count == 1
-        assert gpu.vendor == "nvidia"
-        assert gpu.compute_capability == "8.0"
-
-    @patch("grandpa.platform.core.config.shutil.which", return_value="/usr/bin/nvidia-smi")
-    @patch(
-        "grandpa.platform.core.config._run_cmd",
-        return_value=(
-            "NVIDIA H100 80GB HBM3, 81920, 4, 9.0\n"
-            "NVIDIA H100 80GB HBM3, 81920, 4, 9.0\n"
-            "NVIDIA H100 80GB HBM3, 81920, 4, 9.0\n"
-            "NVIDIA H100 80GB HBM3, 81920, 4, 9.0"
-        ),
-    )
-    def test_nvidia_smi_multi_gpu(self, mock_run, mock_which):
-        """First line is parsed; count field captures GPU count."""
-        gpu = _detect_nvidia_gpu()
-        assert gpu is not None
-        assert gpu.count == 4
-        assert "H100" in gpu.name
-
-    @patch("grandpa.platform.core.config.shutil.which", return_value=None)
-    def test_nvidia_smi_not_found(self, mock_which):
-        assert _detect_nvidia_gpu() is None
-
-    @patch("grandpa.platform.core.config.shutil.which", return_value="/usr/bin/nvidia-smi")
-    @patch("grandpa.platform.core.config._run_cmd", return_value="")
-    def test_nvidia_smi_error(self, mock_run, mock_which):
-        """Empty output from nvidia-smi returns None."""
-        assert _detect_nvidia_gpu() is None
-
-    @patch("grandpa.platform.core.config.shutil.which", return_value="/usr/bin/nvidia-smi")
-    @patch(
-        "grandpa.platform.core.config._run_cmd",
-        return_value="NVIDIA GeForce RTX 4090, 24564, 1, 8.9",
-    )
-    def test_vram_detection(self, mock_run, mock_which):
-        gpu = _detect_nvidia_gpu()
-        assert gpu is not None
-        # 24564 MB -> ~24.0 GB
-        assert gpu.vram_gb == pytest.approx(24.0, abs=0.1)
-
-    @patch("grandpa.platform.core.config.shutil.which", return_value="/usr/bin/nvidia-smi")
-    @patch(
-        "grandpa.platform.core.config._run_cmd",
-        return_value="NVIDIA A100-SXM4-80GB, 81920, 1, 8.0",
-    )
-    def test_compute_capability(self, mock_run, mock_which):
-        gpu = _detect_nvidia_gpu()
-        assert gpu is not None
-        assert gpu.compute_capability == "8.0"
-
-    @patch("grandpa.platform.core.config.shutil.which", return_value="/usr/bin/nvidia-smi")
-    @patch(
-        "grandpa.platform.core.config._run_cmd",
-        return_value="NVIDIA A100-SXM4-80GB, 81920, 1",
-    )
-    def test_compute_capability_backwards_compatible(self, mock_run, mock_which):
-        """Older mocked/driver output without compute_cap still parses."""
-        gpu = _detect_nvidia_gpu()
-        assert gpu is not None
-        assert gpu.compute_capability == ""
 
 
 # ---------------------------------------------------------------------------

@@ -58,7 +58,6 @@ from grandpa.interface.cli._reminders_route import (
 from grandpa.interface.cli._reminders_route import (
     routine_request as build_routine_request,
 )
-from grandpa.interface.cli._tool_names import resolve_tool_names
 from grandpa.interface.cli._web_search_route import web_search_reply, web_search_status
 from grandpa.interface.cli._web_search_route import (
     web_search_request as build_web_search_request,
@@ -90,7 +89,6 @@ from grandpa.platform.core.config import consume_config_recovery_warnings, load_
 from grandpa.platform.core.consent import is_yes
 from grandpa.platform.core.types import (
     CONVERSATION_WINDOW_MESSAGES,
-    Conversation,
     Message,
     Role,
 )
@@ -1364,7 +1362,6 @@ def _open_fullscreen_interface(ctx: click.Context, fullscreen: bool | None) -> b
 @click.command()
 @click.option("-e", "--engine", "engine_key", default=None, help="Engine backend.")
 @click.option("-m", "--model", "model_name", default=None, help="Model to use.")
-@click.option("-a", "--agent", "agent_name", default=None, help="Agent type.")
 @click.option("--tools", default=None, help="Comma-separated tool names.")
 @click.option("--system", "system_prompt", default=None, help="Custom system prompt.")
 @click.option("--tui", "tui_mode", is_flag=True, default=True, hidden=True)
@@ -1379,7 +1376,6 @@ def chat(
     ctx: click.Context,
     engine_key: str | None,
     model_name: str | None,
-    agent_name: str | None,
     tools: str | None,
     system_prompt: str | None,
     tui_mode: bool,
@@ -1404,7 +1400,6 @@ def chat(
         for flag, value in (
             ("--engine", engine_key),
             ("--model", model_name),
-            ("--agent", agent_name),
             ("--tools", tools),
             ("--system", system_prompt),
         ):
@@ -1466,62 +1461,6 @@ def chat(
         else:
             console.print("[red]No model available.[/red]")
             sys.exit(1)
-
-    # Resolve agent (optional)
-    agent = None
-    agent_key = agent_name or config.agent.default_agent
-    if agent_key and agent_key != "none":
-        try:
-            from grandpa.brain.agents import load_builtin_agents
-
-            load_builtin_agents()
-            from grandpa.platform.core.events import EventBus
-            from grandpa.platform.core.registry import AgentRegistry
-
-            if AgentRegistry.contains(agent_key):
-                agent_cls = AgentRegistry.get(agent_key)
-                kwargs: dict = {"bus": EventBus()}
-
-                if getattr(agent_cls, "accepts_tools", False):
-                    tool_names_list = resolve_tool_names(
-                        tools,
-                        getattr(config.tools, "enabled", None),
-                        getattr(config.agent, "tools", None),
-                    )
-                    if tool_names_list:
-                        from grandpa.actions.tools import load_builtin_tools
-
-                        load_builtin_tools()
-                        from grandpa.actions.tools._stubs import BaseTool
-                        from grandpa.platform.core.registry import ToolRegistry
-
-                        tool_instances = []
-                        for tname in tool_names_list:
-                            if ToolRegistry.contains(tname):
-                                tcls = ToolRegistry.get(tname)
-                                if isinstance(tcls, type) and issubclass(
-                                    tcls, BaseTool
-                                ):
-                                    tool_instances.append(tcls())
-                                elif isinstance(tcls, BaseTool):
-                                    tool_instances.append(tcls)
-                        if tool_instances:
-                            kwargs["tools"] = tool_instances
-                    kwargs["max_turns"] = config.agent.max_turns
-
-                    def _confirm(prompt: str) -> bool:
-                        console.print(
-                            f"[yellow]Confirm:[/yellow] {prompt} [y/N] ",
-                            end="",
-                        )
-                        ans = input().strip().lower()
-                        return is_yes(ans)
-
-                    kwargs["interactive"] = True
-                    kwargs["confirm_callback"] = _confirm
-                agent = agent_cls(engine, model, **kwargs)
-        except Exception as exc:
-            console.print(f"[yellow]Agent '{agent_key}' failed: {exc}[/yellow]")
 
     def _confirm_desktop_action(spec: str, permission: str) -> bool:
         """Prompt before Grandpa sends synthetic keyboard/mouse input.
@@ -1655,7 +1594,7 @@ def chat(
                 console=console,
                 engine=engine_name,
                 model=model,
-                agent=agent_key or "direct",
+                agent="direct",
             )
 
         for warning in config_recovery_warnings:
@@ -1686,12 +1625,8 @@ def chat(
 
         # REPL loop
         # V1-T5: tools on by default; [tools] chat_tool_loop = false restores
-        # the plain reply. An agent named with --agent keeps its own path; the
-        # configured default agent ("simple", a plain chat agent) is what the
-        # loop replaces, and it still answers when the model has no tools.
-        use_tool_loop = (
-            bool(getattr(config.tools, "chat_tool_loop", True)) and not agent_name
-        )
+        # the plain reply, which is also the answer when the model has no tools.
+        use_tool_loop = bool(getattr(config.tools, "chat_tool_loop", True))
         tool_loop_notice_shown = False
         # Set when a model would not fit in free memory: the same message is
         # answered again by the next smaller Grandpa model, without asking.
@@ -1750,18 +1685,12 @@ def chat(
                     INTERACTIVE_COMMANDS,
                 )
 
-                previous_engine = tui_session.engine
-                previous_model = tui_session.model
                 result = INTERACTIVE_COMMANDS.dispatch(tui_session, user_input)
                 if result.handled:
                     engine_name = tui_session.engine_name
                     engine = tui_session.engine
                     model = tui_session.model
                     history = tui_session.history
-                    if agent is not None and (
-                        engine is not previous_engine or model != previous_model
-                    ):
-                        agent = None
                     if tui_session.clear_requested:
                         console.clear()
                         tui_session.clear_requested = False
@@ -2454,34 +2383,6 @@ def chat(
                             )
                     if content is not None:
                         pass
-                    elif agent is not None:
-                        from grandpa.brain.agents._stubs import AgentContext
-
-                        # The agent gets the conversation, not just this turn.
-                        # It took `effective_user_input` alone, so every turn
-                        # was a fresh single-turn prompt: dumped from a real
-                        # session, request 2 was [system, "salem"] and nothing
-                        # else, and the model read an answer to its own
-                        # question as a greeting. model_history was built
-                        # directly above and used only by the branch below.
-                        #
-                        # Nothing new is stored. AgentContext.conversation
-                        # already exists and BaseAgent._build_messages already
-                        # extends the request with it; the call site simply
-                        # never passed one.
-                        response = agent.run(
-                            effective_user_input,
-                            context=AgentContext(
-                                conversation=Conversation(
-                                    messages=_recent_exchanges(history)
-                                )
-                            ),
-                        )
-                        content = (
-                            response.content
-                            if hasattr(response, "content")
-                            else str(response)
-                        )
                     elif getattr(engine, "supports_streaming", False) is True:
                         streamed = True
                         content = asyncio.run(

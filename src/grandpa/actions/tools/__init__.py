@@ -18,22 +18,7 @@ _BUILTINS = (
     "code_interpreter",
     "repl",
     "storage_tools",
-    "mcp_adapter",
-    "http_request",
-    "shell_exec",
-    "memory_manage",
-    "user_profile_manage",
-    "skill_manage",
-    "file_write",
     "apply_patch",
-    "git_tool",
-    "db_query",
-    "pdf_tool",
-    "knowledge_tools",
-    "knowledge_search",
-    "knowledge_sql",
-    "scan_chunks",
-    "text_to_speech",
 )
 _builtins_loaded = False
 

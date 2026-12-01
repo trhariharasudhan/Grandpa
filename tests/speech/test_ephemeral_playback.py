@@ -38,29 +38,6 @@ def _make_dummy_wav_bytes(
     return buffer.getvalue()
 
 
-@pytest.fixture(autouse=True)
-def _ensure_speech_registered():
-    """Re-register the TTS backends that conftest's registry reset clears.
-
-    This used to call ``importlib.reload`` on the backend modules. Reloading
-    re-executes them, which rebinds every module-level object — so
-    ``GrandpaVoiceUnavailableError`` became a *new* class while sibling test
-    modules still held a reference to the original. ``pytest.raises`` then
-    failed to catch an exception whose type name and message matched exactly,
-    breaking ``test_grandpa_voice.py::test_synthesize_service_failure``
-    whenever this file ran first (it sorts earlier). The reload also only
-    succeeded because the registry had just been cleared; run standalone it
-    raised "TTSRegistry already has an entry".
-
-    Re-registering the already-imported classes has the same effect on the
-    registry and leaves module identity untouched.
-    """
-    from grandpa.interface.speech.grandpa_voice_tts import GrandpaVoiceTTSBackend
-    from grandpa.interface.speech.kokoro_tts import KokoroTTSBackend
-    from grandpa.platform.core.registry import TTSRegistry
-
-    TTSRegistry.register_or_replace("grandpa_voice", GrandpaVoiceTTSBackend)
-    TTSRegistry.register_or_replace("kokoro", KokoroTTSBackend)
 
 
 def test_preferred_backend_is_grandpa_voice(monkeypatch):

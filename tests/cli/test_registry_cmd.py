@@ -105,18 +105,6 @@ class TestRegistryCmd:
         assert result.exit_code == 0
         # Should still complete even if some registries have issues
 
-    def test_registry_show_handles_exception(self) -> None:
-        """Test that registry show handles exceptions gracefully."""
-        # Patch the registry to raise an exception during keys() call
-        from unittest.mock import patch
-
-        with patch(
-            "grandpa.platform.core.registry.ToolRegistry.keys",
-            side_effect=Exception("Test error"),
-        ):
-            result = CliRunner().invoke(cli, ["registry", "show", "tool"])
-            assert result.exit_code == 0
-            assert "error" in result.output.lower()
 
     def test_registry_list_handles_registry_error(self) -> None:
         """Test that registry list handles errors for specific registries."""

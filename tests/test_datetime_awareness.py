@@ -6,7 +6,6 @@ from unittest.mock import MagicMock, patch
 import pytest
 
 from grandpa.brain.core_ai_brain import BrainAnalysis, build_brain_context
-from grandpa.brain.prompt.builder import SystemPromptBuilder
 from grandpa.interface.voice.cli_session import is_exit_phrase, is_prompt_echo
 from grandpa.interface.voice.text_to_speech import GrandpaTextToSpeech
 from grandpa.platform.core.runtime_context import (
@@ -179,12 +178,6 @@ def test_prompt_injection_brain_context(mock_frozen_time):
     assert "Current local time: 6:30 PM" in brain_prompt
 
 
-def test_prompt_injection_builder(mock_frozen_time):
-    builder = SystemPromptBuilder(agent_template="You are a helper.")
-    prompt = builder.build()
-    assert "## Trusted Runtime Context" in prompt
-    assert "Current local date: Sunday, August 2, 2026" in prompt
-    assert "Current local time: 6:30 PM" in prompt
 
 
 def test_whisper_prompt_echo():

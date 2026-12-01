@@ -10,16 +10,7 @@ from grandpa.interface.speech.grandpa_voice_tts import (
     GrandpaVoiceTTSBackend,
     GrandpaVoiceUnavailableError,
 )
-from grandpa.interface.speech.kokoro_tts import KokoroTTSBackend
 from grandpa.platform.core.registry import TTSRegistry
-
-
-@pytest.fixture(autouse=True)
-def registered_backends():
-    if not TTSRegistry.contains("grandpa_voice"):
-        TTSRegistry.register_value("grandpa_voice", GrandpaVoiceTTSBackend)
-    if not TTSRegistry.contains("kokoro"):
-        TTSRegistry.register_value("kokoro", KokoroTTSBackend)
 
 
 def test_grandpa_voice_registration():

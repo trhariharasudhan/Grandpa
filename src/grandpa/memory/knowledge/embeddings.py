@@ -69,9 +69,7 @@ class KnowledgeEmbedder:
                 "local_only": True,
             }
         try:
-            from grandpa.memory.connectors.embeddings import OllamaEmbedder
-
-            available = OllamaEmbedder(model=self.model, timeout=5.0).is_available()
+            available = _ollama_has_model(self.model, timeout=5.0)
         except Exception as exc:
             error = exc.__class__.__name__
         return {
@@ -103,22 +101,14 @@ class KnowledgeEmbedder:
         if os.getenv("GRANDPA_KNOWLEDGE_EMBEDDING_MODE", "").lower() == "fallback":
             return None
         try:
-            from grandpa.memory.connectors.embeddings import (
-                OllamaEmbedder,
-                decode_embedding,
-            )
-
-            embedder = OllamaEmbedder(model=self.model, timeout=8.0)
-            if not embedder.is_available():
+            if not _ollama_has_model(self.model, timeout=8.0):
                 return None
-            blob = embedder.embed(text)
-            arr = decode_embedding(blob)
-            if arr is None:
+            vector = _ollama_embed(self.model, text, timeout=8.0)
+            if not vector:
                 return None
-            vector = [float(item) for item in arr.tolist()]
             return EmbeddingResult(
                 vector=normalize_vector(vector),
-                model=embedder.model_version,
+                model=f"ollama/{self.model}",
                 version=EMBEDDING_VERSION,
                 backend="ollama",
                 true_semantic=True,
@@ -126,6 +116,34 @@ class KnowledgeEmbedder:
             )
         except Exception:
             return None
+
+
+def _ollama_host() -> str:
+    return os.getenv("OLLAMA_HOST", "http://127.0.0.1:11434").rstrip("/")
+
+
+def _ollama_has_model(model: str, *, timeout: float) -> bool:
+    """Is Ollama up, with *model* (any tag) pulled?"""
+    import httpx
+
+    resp = httpx.get(f"{_ollama_host()}/api/tags", timeout=timeout)
+    resp.raise_for_status()
+    names = {m.get("name", "") for m in resp.json().get("models", [])}
+    base = model.split(":")[0]
+    return any(n == model or n.split(":")[0] == base for n in names)
+
+
+def _ollama_embed(model: str, text: str, *, timeout: float) -> list[float]:
+    import httpx
+
+    resp = httpx.post(
+        f"{_ollama_host()}/api/embed",
+        json={"model": model, "input": text},
+        timeout=timeout,
+    )
+    resp.raise_for_status()
+    rows = resp.json().get("embeddings") or []
+    return [float(x) for x in rows[0]] if rows else []
 
 
 def deterministic_embedding(

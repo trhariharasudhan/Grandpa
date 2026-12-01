@@ -44,22 +44,6 @@ def test_a_configured_engine_timeout_wins(monkeypatch) -> None:
     assert model_call_timeout() == 123.0
 
 
-@pytest.mark.parametrize("tool_name", ["llm", "scan_chunks"])
-def test_the_model_calling_tools_declare_it(tool_name: str) -> None:
-    """The spec is what the executor reads; a tool that forgets is capped at 30.
-
-    The classes are instantiated directly rather than through the registry:
-    conftest's ``_clean_registries`` empties it before every test, and
-    ``load_builtin_tools`` cannot refill it because the modules are already
-    imported. Going through the registry made this skip for whichever tool lost
-    the race, which is a test that reports success for doing nothing.
-    """
-    from grandpa.actions.tools.llm_tool import LLMTool
-    from grandpa.actions.tools.scan_chunks import ScanChunksTool
-
-    tool = {"llm": LLMTool, "scan_chunks": ScanChunksTool}[tool_name]()
-
-    assert tool.spec.timeout_seconds == model_call_timeout()
 
 
 def test_a_tool_that_does_not_call_a_model_keeps_the_short_budget() -> None:

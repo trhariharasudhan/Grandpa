@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-import subprocess
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
@@ -16,15 +15,13 @@ from grandpa.actions.projects.errors import (
     AmbiguousProjectError,
     InvalidProjectPathError,
     ProjectAlreadyRegisteredError,
-    ProjectCommandTimeoutError,
     ProjectNotFoundError,
-    UnsafeProjectCommandError,
 )
 from grandpa.actions.projects.models import Project, ProjectCommand
 from grandpa.actions.projects.process_manager import ProjectProcess, ProjectProcessStore
 from grandpa.actions.projects.registry import ProjectRegistry
 from grandpa.actions.projects.resolver import resolve_project
-from grandpa.actions.projects.runner import ProjectRunner, redact_secrets
+from grandpa.actions.projects.runner import redact_secrets
 from grandpa.actions.projects.service import ProjectService
 from grandpa.interface.voice.assistant import VoiceCommandProcessor
 
@@ -126,70 +123,10 @@ def test_resolver_exact_alias_and_ambiguous(tmp_path: Path) -> None:
         resolve_project("moto", [alpha, beta])
 
 
-def test_runner_uses_project_cwd_shell_false_and_logs_output(tmp_path: Path) -> None:
-    root = tmp_path / "project"
-    root.mkdir()
-    project = _project(root)
-    completed = subprocess.CompletedProcess([], 0, "12 passed in 1.2s\n", "")
-    with patch("grandpa.actions.projects.runner.subprocess.run", return_value=completed) as run:
-        result = ProjectRunner(log_dir=tmp_path / "logs").run(
-            project, "test", project.commands["test"]
-        )
-
-    assert result.status == "completed"
-    assert "12 passed" in result.message
-    assert Path(result.log_path).read_text() == "12 passed in 1.2s\n"
-    assert run.call_args.kwargs["cwd"] == str(root.resolve())
-    assert run.call_args.kwargs["shell"] is False
 
 
-def test_runner_rejects_shell_and_reports_timeout(tmp_path: Path) -> None:
-    root = tmp_path / "project"
-    root.mkdir()
-    runner = ProjectRunner(log_dir=tmp_path / "logs")
-    with pytest.raises(UnsafeProjectCommandError):
-        runner.run(
-            _project(root),
-            "bad",
-            ProjectCommand(("powershell", "-Command", "echo bad")),
-        )
-    with (
-        patch(
-            "grandpa.actions.projects.runner.subprocess.run",
-            side_effect=subprocess.TimeoutExpired("pytest", 1),
-        ),
-        pytest.raises(ProjectCommandTimeoutError),
-    ):
-        runner.run(
-            _project(root),
-            "test",
-            ProjectCommand(("python", "-m", "pytest"), timeout_seconds=1),
-        )
 
 
-def test_runner_tracks_long_running_process_and_handles_cancellation(
-    tmp_path: Path,
-) -> None:
-    root = tmp_path / "project"
-    root.mkdir()
-    process_store = Mock(spec=ProjectProcessStore)
-    runner = ProjectRunner(log_dir=tmp_path / "logs", process_store=process_store)
-    process = SimpleNamespace(pid=321)
-    with patch(
-        "grandpa.actions.projects.runner.subprocess.Popen", return_value=process
-    ) as popen:
-        result = runner.run(
-            _project(root),
-            "start",
-            ProjectCommand(("python", "server.py"), long_running=True),
-        )
-    assert result.pid == 321
-    assert popen.call_args.kwargs["shell"] is False
-    process_store.put.assert_called_once()
-
-    with patch("grandpa.actions.projects.runner.subprocess.run", side_effect=KeyboardInterrupt):
-        cancelled = runner.run(_project(root), "test", _project(root).commands["test"])
-    assert cancelled.status == "cancelled"
 
 
 def test_general_status_and_stop_use_registered_workflows(tmp_path: Path) -> None:

@@ -2,21 +2,6 @@
 
 from __future__ import annotations
 
-import tempfile
-from pathlib import Path
-
-import pytest
-
-from grandpa.brain.agents.manager import AgentManager
-
-
-@pytest.fixture
-def manager():
-    with tempfile.TemporaryDirectory() as tmpdir:
-        mgr = AgentManager(db_path=str(Path(tmpdir) / "agents.db"))
-        yield mgr
-        mgr.close()
-
 
 class TestResearchMonitorE2E:
     """Vertical slice: Research Monitor agent lifecycle."""

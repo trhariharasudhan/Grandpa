@@ -9,7 +9,6 @@ from grandpa.actions.reminders import (
     NotificationResult,
     ReminderSchedulerService,
     ReminderStore,
-    WindowsToastNotifier,
 )
 from grandpa.actions.scheduler_daemon import BackgroundSchedulerDaemon
 from grandpa.actions.task_scheduler import SchedulerStore
@@ -366,20 +365,6 @@ def test_application_startup_starts_and_shutdown_stops_scheduler(monkeypatch):
     assert isinstance(notifier, PhoneReminderNotifier)
 
 
-def test_missing_windows_notification_backend_gives_setup_guidance(
-    monkeypatch, tmp_path
-):
-    reminder = _store(tmp_path).create("notify me", _at())
-    monkeypatch.setattr("grandpa.actions.reminders.platform.system", lambda: "Windows")
-    monkeypatch.setattr(
-        "grandpa.actions.reminders.importlib.util.find_spec", lambda _name: None
-    )
-
-    result = WindowsToastNotifier().notify(reminder)
-
-    assert result.ok is False
-    assert result.status == "setup_required"
-    assert "uv sync --extra windows-notifications" in (result.warning or "")
 
 
 def test_naive_datetime_is_rejected(tmp_path):

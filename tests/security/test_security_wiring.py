@@ -4,24 +4,6 @@ from __future__ import annotations
 
 from unittest.mock import MagicMock
 
-from grandpa.brain.agents._stubs import AgentResult, ToolUsingAgent
-from grandpa.platform.core.config import (
-    CapabilitiesConfig,
-    GrandpaConfig,
-    SecurityConfig,
-)
-from grandpa.platform.core.events import EventBus
-from grandpa.platform.security import setup_security
-
-
-class _ConcreteAgent(ToolUsingAgent):
-    """Minimal concrete subclass — ToolUsingAgent is abstract."""
-
-    agent_id = "test"
-
-    def run(self, input, context=None, **kwargs):
-        return AgentResult(content="ok")
-
 
 def _make_mock_engine() -> MagicMock:
     engine = MagicMock()
@@ -37,37 +19,4 @@ def _make_mock_engine() -> MagicMock:
     return engine
 
 
-class TestCapabilityPolicyReachesExecutor:
-    def test_no_policy_when_caps_disabled(self) -> None:
-        cfg = GrandpaConfig()
-        cfg.security = SecurityConfig(
-            enabled=True,
-            capabilities=CapabilitiesConfig(enabled=False),
-        )
-        bus = EventBus()
-        engine = _make_mock_engine()
-        sec = setup_security(cfg, engine, bus)
 
-        agent = _ConcreteAgent(
-            sec.engine,
-            "m",
-            tools=[],
-            capability_policy=sec.capability_policy,
-        )
-        assert agent._executor._capability_policy is None
-
-    def test_no_policy_when_security_disabled(self) -> None:
-        cfg = GrandpaConfig()
-        cfg.security = SecurityConfig(enabled=False)
-        engine = _make_mock_engine()
-        sec = setup_security(cfg, engine)
-
-        agent = _ConcreteAgent(
-            sec.engine,
-            "m",
-            tools=[],
-            capability_policy=sec.capability_policy,
-        )
-        assert agent._executor._capability_policy is None
-        # Engine should be the original, unwrapped
-        assert sec.engine is engine

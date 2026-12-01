@@ -13,12 +13,6 @@ from rich.console import Console
 
 from grandpa.actions.reminders import ReminderStore
 from grandpa.actions.tools._stubs import BaseTool, ToolSpec
-from grandpa.brain.agents._stubs import (
-    AgentContext,
-    AgentResult,
-    BaseAgent,
-    ToolUsingAgent,
-)
 from grandpa.brain.engine._base import (
     EngineConnectionError,
     EngineModelLoadError,
@@ -54,15 +48,7 @@ from grandpa.interface.cli.slash_commands import (
 from grandpa.interface.cli.theme import render_help, render_user_message
 from grandpa.memory.memory_context import MemoryStore
 from grandpa.platform.core.config import GrandpaConfig
-from grandpa.platform.core.registry import AgentRegistry, ToolRegistry
-from grandpa.platform.core.types import ToolCall, ToolResult
-
-
-class _SimpleChatAgent(BaseAgent):
-    agent_id = "simple_chat_agent"
-
-    def run(self, input, context: AgentContext | None = None, **kwargs):
-        return AgentResult(content="simple ok", turns=1)
+from grandpa.platform.core.types import ToolResult
 
 
 class _DangerousChatTool(BaseTool):
@@ -84,14 +70,6 @@ class _DangerousChatTool(BaseTool):
         )
 
 
-class _ToolChatAgent(ToolUsingAgent):
-    agent_id = "tool_chat_agent"
-
-    def run(self, input, context: AgentContext | None = None, **kwargs):
-        result = self._executor.execute(
-            ToolCall(id="chat", name="dangerous_chat", arguments="{}")
-        )
-        return AgentResult(content=result.content, tool_results=[result], turns=1)
 
 
 class TestChatCommand:
@@ -1447,56 +1425,7 @@ class TestChatSlashCommands:
         assert store.get(reminder.id).status == "cancelled"  # type: ignore[union-attr]
 
 
-class TestChatAgents:
-    def test_simple_agent_does_not_receive_tool_only_kwargs(self) -> None:
-        engine = MagicMock()
-        engine.engine_id = "mock"
-        engine.generate.return_value = {"content": "engine fallback"}
-        config = GrandpaConfig()
-        config.intelligence.default_model = "test-model"
 
-        AgentRegistry.register_value("simple_chat_agent", _SimpleChatAgent)
-
-        with (
-            patch("grandpa.interface.cli.chat_cmd.load_config", return_value=config),
-            patch("grandpa.brain.engine.get_engine", return_value=("mock", engine)),
-            patch("grandpa.brain.intelligence.register_builtin_models"),
-        ):
-            result = CliRunner().invoke(
-                chat,
-                ["--agent", "simple_chat_agent", "--model", "test-model"],
-                input="hello\n/quit\n",
-            )
-
-        assert result.exit_code == 0
-        assert "simple ok" in result.output
-        assert "failed" not in result.output.lower()
-
-    def test_tool_agent_uses_legacy_agent_tools_and_prompts_confirmation(self) -> None:
-        engine = MagicMock()
-        engine.engine_id = "mock"
-        config = GrandpaConfig()
-        config.intelligence.default_model = "test-model"
-        config.agent.tools = "dangerous_chat"
-        config.agent.max_turns = 3
-
-        AgentRegistry.register_value("tool_chat_agent", _ToolChatAgent)
-        ToolRegistry.register_value("dangerous_chat", _DangerousChatTool)
-
-        with (
-            patch("grandpa.interface.cli.chat_cmd.load_config", return_value=config),
-            patch("grandpa.brain.engine.get_engine", return_value=("mock", engine)),
-            patch("grandpa.brain.intelligence.register_builtin_models"),
-        ):
-            result = CliRunner().invoke(
-                chat,
-                ["--agent", "tool_chat_agent", "--model", "test-model"],
-                input="hello\nyes\n/quit\n",
-            )
-
-        assert result.exit_code == 0
-        assert "Confirm:" in result.output
-        assert "chat executed!" in result.output
 
 
 class TestChatOllamaUnavailable:

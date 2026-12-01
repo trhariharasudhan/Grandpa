@@ -7,7 +7,6 @@ from typing import Any, Dict, List
 
 import pytest
 
-from grandpa.brain.agents.operative import OperativeAgent
 from grandpa.brain.runtime.adapter import BackendAdapter
 from grandpa.brain.runtime.interface import ModelRuntime, StreamChunk
 from grandpa.brain.runtime.manager import get_runtime
@@ -114,22 +113,6 @@ class TestModelRuntimeInterface:
         assert chunks[-1].finish_reason == "stop"
 
 
-class TestAgentDecoupledFromOllama:
-    def test_operative_agent_runs_with_pure_runtime_adapter(self) -> None:
-        # Prove Grandpa agents can execute against pure ModelRuntime without Ollama
-        runtime = MockBackendAdapter(
-            ["I am an autonomous agent running on Grandpa runtime."]
-        )
-        agent = OperativeAgent(
-            engine=runtime,
-            model="grandpa-mini:latest",
-        )
-
-        response = agent.run("Hello Grandpa")
-        assert (
-            response.content == "I am an autonomous agent running on Grandpa runtime."
-        )
-        assert response.turns >= 1
 
 
 class TestOllamaBackendAdapterContract:
