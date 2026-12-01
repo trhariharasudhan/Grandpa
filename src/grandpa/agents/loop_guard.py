@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import re
 from collections import deque
 from dataclasses import dataclass
 from typing import Optional
@@ -54,45 +55,22 @@ class LoopGuard:
         # Track cycle keys that have already been warned (for warn-before-block)
         self._warned_cycles: set[str] = set()
 
-        try:
-            from grandpa._rust_bridge import get_rust_module
-
-            _rust = get_rust_module()
-            self._rust_impl = _rust.LoopGuard(
-                max_identical=config.max_identical_calls,
-                max_ping_pong=(
-                    config.ping_pong_window // 2 if config.ping_pong_window > 1 else 2
-                ),
-                poll_budget=config.poll_tool_budget,
-            )
-        except Exception:
-            self._rust_impl = None
-
     def check_call(self, tool_name: str, arguments: str) -> LoopVerdict:
         """Check whether a tool call should proceed or be blocked."""
-        if self._rust_impl is not None:
-            rust_result = self._rust_impl.check(tool_name, arguments)
-            # Support both raw Rust return (str | None) and LoopVerdict
-            if isinstance(rust_result, LoopVerdict):
-                verdict = rust_result
-            elif rust_result is not None:
-                self._emit_triggered("rust_guard", tool_name)
-                verdict = LoopVerdict(blocked=True, reason=rust_result)
-            else:
-                verdict = LoopVerdict()
-        else:
-            verdict = self._python_check(tool_name, arguments)
+        verdict = self._python_check(tool_name, arguments)
 
         # Wrap with warn-before-block logic
         if verdict.blocked and self._config.warn_before_block:
-            cycle_key = verdict.reason
+            # One warning per kind of loop: the reason carries a running
+            # count, so it is keyed without the numbers.
+            cycle_key = re.sub(r"\d+", "#", verdict.reason)
             if cycle_key not in self._warned_cycles:
                 self._warned_cycles.add(cycle_key)
                 return LoopVerdict(blocked=False, warned=True, reason=verdict.reason)
         return verdict
 
     def _python_check(self, tool_name: str, arguments: str) -> LoopVerdict:
-        """Pure-Python fallback when Rust backend is not available."""
+        """Check identical calls, ping-pong patterns and polling budgets."""
         # 1. Hash tracking — identical calls
         call_hash = hashlib.sha256(f"{tool_name}:{arguments}".encode()).hexdigest()[:16]
         self._call_counts[call_hash] = self._call_counts.get(call_hash, 0) + 1
@@ -210,13 +188,11 @@ class LoopGuard:
         return sys_final + tail[-4:]
 
     def reset(self) -> None:
-        """Reset all tracking state — always via Rust backend."""
+        """Reset all tracking state."""
         self._call_counts.clear()
         self._tool_sequence.clear()
         self._per_tool_counts.clear()
         self._warned_cycles.clear()
-        if self._rust_impl is not None:
-            self._rust_impl.reset()
 
     def _detect_ping_pong(self) -> bool:
         """Detect repeating patterns in tool call sequence."""

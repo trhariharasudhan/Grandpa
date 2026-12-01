@@ -114,11 +114,6 @@ class FileReadTool(BaseTool):
                 success=False,
             )
         try:
-            from grandpa._rust_bridge import get_rust_module
-
-            _rust = get_rust_module()
-            text = _rust.FileReadTool().execute(str(path))
-        except ImportError:
             try:
                 text = path.read_text(encoding="utf-8")
             except UnicodeDecodeError:

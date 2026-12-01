@@ -41,7 +41,7 @@ Files whose module docstring records a direct derivation from IPW are:
 That list records only the files carrying an explicit upstream attribution in
 their own docstring; the 223 figure above is the actual derivation scope.
 
-A scan of all tracked source (src/, rust/, scripts/) found no third-party
+A scan of all tracked source (src/, scripts/) found no third-party
 copyright or SPDX headers, and no vendored third-party code other than the three.js files and the
 FFmpeg build recorded below.
 

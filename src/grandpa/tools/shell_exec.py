@@ -154,15 +154,8 @@ class ShellExecTool(BaseTool):
             if val is not None:
                 env[key] = val
 
-        # This subprocess call is the single authoritative implementation.
-        #
-        # A Rust-first branch used to run here and fall back to subprocess only
-        # on ImportError. It silently dropped every guarantee this tool exists
-        # to provide: it ignored ``timeout``, passed the inherited environment
-        # instead of ``env``, skipped output truncation, and hardcoded
-        # ``returncode: 0, success: True`` so a command that exited non-zero was
-        # reported as having succeeded. It was inert only because the compiled
-        # extension is never built. Rust is not the execution path for this tool.
+        # This subprocess call is the single implementation: it honours
+        # ``timeout``, ``env``, output truncation and the real return code.
         try:
             result = subprocess.run(
                 command,

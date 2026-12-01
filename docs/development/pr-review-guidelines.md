@@ -1,7 +1,7 @@
 # Grandpa PR Review Instructions
 
-Review Grandpa as a privacy-focused local Windows assistant built primarily
-with Python and an optional Rust extension.
+Review Grandpa as a privacy-focused local Windows assistant built with
+Python.
 
 ## Review Checklist
 
@@ -14,7 +14,7 @@ integrations.
 ### Correctness
 
 Verify stated behavior, edge cases, async resource cleanup, Windows path and
-process handling, and Python/Rust boundary errors.
+process handling.
 
 ### Safety
 

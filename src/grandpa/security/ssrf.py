@@ -72,21 +72,13 @@ def is_private_ip(ip_str: str) -> bool:
 def check_ssrf(url: str) -> Optional[str]:
     """Check a URL for SSRF vulnerabilities.
 
-    The Rust backend is used when available, but SSRF protection must remain
-    active in ordinary editable installs where the optional native extension is
-    not built.
+    Returns a reason string when the URL is unsafe, else ``None``.
     """
-    try:
-        from grandpa._rust_bridge import get_rust_module
-
-        _rust = get_rust_module()
-        return _rust.check_ssrf(url)
-    except Exception:
-        return _check_ssrf_python(url)
+    return _check_ssrf_python(url)
 
 
 def _check_ssrf_python(url: str) -> Optional[str]:
-    """Legacy Python SSRF check — kept for reference only."""
+    """Python SSRF check."""
     from urllib.parse import urlparse
 
     parsed = urlparse(url)

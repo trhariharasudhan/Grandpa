@@ -423,24 +423,6 @@ def _engine_is_configured(key: str, config: Any | None = None) -> bool:
     return key in _active_engine_keys(config)
 
 
-def _check_rust_bridge() -> CheckResult:
-    """Say whether the optional Rust binding or the Python fallback is in use.
-
-    Either is fine: every caller has a Python path, so this is "ok" both ways.
-    """
-    from grandpa._rust_bridge import rust_status
-
-    active, message = rust_status()
-    return CheckResult(
-        "Rust bridge",
-        "ok",
-        message,
-        details=None
-        if active
-        else "Optional. Build it with: uv run maturin develop -m rust/crates/grandpa-python/Cargo.toml",
-    )
-
-
 def _check_engines() -> List[CheckResult]:
     """Probe active engines and list inactive integrations as informational."""
     results: List[CheckResult] = []
@@ -1368,69 +1350,6 @@ def _check_release_gate_status() -> CheckResult:
     )
 
 
-def _check_background_tasks() -> List[CheckResult]:
-    from grandpa.cli._bg_state import get_status
-
-    bg = get_status()
-    results: List[CheckResult] = []
-    if bg.rust_extension == "ready":
-        results.append(CheckResult("Rust extension background task", "ok", "Ready"))
-    elif bg.rust_extension == "failed":
-        results.append(
-            CheckResult(
-                "Rust extension background task",
-                "fail",
-                "Failed",
-                details=(
-                    f"{bg.rust_error[:80]}\n"
-                    "Retry: ~/.grandpa/.scripts/install-rust.sh && "
-                    "~/.grandpa/.scripts/build-extension.sh"
-                ),
-            )
-        )
-    else:
-        results.append(
-            CheckResult(
-                "Rust extension background task",
-                "info",
-                "Optional / not configured",
-                details="Rust extension is not required by the active runtime.",
-            )
-        )
-
-    if not bg.models:
-        results.append(
-            CheckResult(
-                "Background model downloads",
-                "ok",
-                "Ready",
-                "No model downloads are currently tracked.",
-            )
-        )
-    for model_id, state in bg.models.items():
-        if state == "ready":
-            results.append(CheckResult(f"Background model: {model_id}", "ok", "Ready"))
-        elif state == "failed":
-            results.append(
-                CheckResult(
-                    f"Background model: {model_id}",
-                    "fail",
-                    "Failed",
-                    details=f"Retry: ~/.grandpa/.scripts/pull-model.sh {model_id}",
-                )
-            )
-        else:
-            results.append(
-                CheckResult(
-                    f"Background model: {model_id}",
-                    "warn",
-                    "Missing/optional",
-                    details="Model download is still running.",
-                )
-            )
-    return results
-
-
 def _check_daily_use_readiness() -> List[CheckResult]:
     checks: List[CheckResult] = [
         _check_ollama_reachable(),
@@ -1523,7 +1442,6 @@ def _build_doctor_dashboard() -> List[DoctorSection]:
         else:
             ai_engines.append(check)
     ai_engines.append(_check_default_model())
-    ai_engines.append(_check_rust_bridge())
     ai_engines.append(
         _check_odin_support_model("Embedding model", "nomic-embed-text:latest")
     )
@@ -1578,11 +1496,6 @@ def _build_doctor_dashboard() -> List[DoctorSection]:
             _check_release_gate_status(),
         ]
     )
-    for check in _check_background_tasks():
-        if check.status == "info":
-            optional_integrations.append(check)
-        else:
-            system_integration.append(check)
 
     sections = [
         DoctorSection("Core Runtime", core_runtime),
@@ -1766,13 +1679,3 @@ def doctor(as_json: bool) -> None:
     console.print(f"  Overall readiness: [{_readiness_style(readiness)}]{readiness}[/]")
     _print_fixes(console, checks)
 
-    failed_background = any(
-        check.status == "fail"
-        and (
-            check.name.startswith("Rust extension background task")
-            or check.name.startswith("Background model:")
-        )
-        for check in checks
-    )
-    if failed_background:
-        raise click.exceptions.Exit(code=1)

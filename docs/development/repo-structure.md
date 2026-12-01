@@ -17,7 +17,6 @@ its job. Updated 2026-11-26.
 | `notebooks/` | Colab/Kaggle notebooks for training Grandpa's own models. |
 | `plugins/` | Example plugins (`plugins/<name>/plugin.toml`). |
 | `examples/` | Small usage examples. |
-| `rust/` | Optional native speed-ups (Rust). |
 | `docker/` | Container files for the home server. |
 | `voice_runtime/` | Local voice models and tools (mostly downloaded, not in git). |
 | `grandpa.cmd` / `grandpa.sh` | Start Grandpa without the blocked `.exe` (Windows / Linux). |

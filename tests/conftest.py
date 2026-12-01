@@ -45,7 +45,6 @@ _OPTIONAL_ENVIRONMENT_TESTS = {
         "live skill integration tests require a running inference engine and installed user skills",
     ),
 }
-_RUST_EXTENSION_AVAILABLE = importlib.util.find_spec("grandpa_rust") is not None
 _RELEASE_TEST_PATHS = {
     "tests/test_actions_decomposition.py",
     "tests/test_autonomous_workflows.py",
@@ -218,15 +217,6 @@ def pytest_collection_modifyitems(
             item.add_marker(pytest.mark.environment)
             if os.environ.get(env_var) != "1":
                 item.add_marker(pytest.mark.skip(reason=reason))
-        if rel_path == "tests/core/test_rust_bridge.py" and (
-            "TestGetRustModule" in item.nodeid or "TestRustBackedModules" in item.nodeid
-        ):
-            item.add_marker(pytest.mark.optional)
-            item.add_marker(pytest.mark.environment)
-            if not _RUST_EXTENSION_AVAILABLE:
-                item.add_marker(
-                    pytest.mark.skip(reason="grandpa_rust extension is not built")
-                )
         if (
             rel_path == "tests/core/test_credentials.py"
             and item.name == "test_file_permissions"

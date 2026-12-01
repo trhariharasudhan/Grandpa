@@ -72,9 +72,6 @@ site/
 # Worktrees
 .worktrees/
 
-# Rust
-target/
-
 # Claude plan artifacts
 docs/plans/
 docs/superpowers/

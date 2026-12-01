@@ -1,10 +1,6 @@
 """BM25 memory backend — classic term-frequency retrieval.
 
-Uses the Rust ``BM25Memory`` when the ``grandpa_rust`` binding is built, and an
-identical pure-Python implementation otherwise. The module used to call
-``get_rust_module()`` at import, so on every normal install (the binding is not
-built by default) importing it raised ``ImportError`` and the ``bm25`` backend
-silently did not exist.
+In-memory Okapi BM25 over whitespace tokens.
 """
 
 from __future__ import annotations
@@ -14,10 +10,30 @@ import math
 import uuid
 from typing import Any, Dict, List, Optional
 
-from grandpa._rust_bridge import get_rust_module
 from grandpa.core.events import EventType, get_event_bus
 from grandpa.core.registry import MemoryRegistry
 from grandpa.tools.storage._stubs import MemoryBackend, RetrievalResult
+
+
+def _results_from_json(json_str: str) -> List[RetrievalResult]:
+    """Turn the backend's JSON result list into ``RetrievalResult`` objects."""
+    results: List[RetrievalResult] = []
+    for item in json.loads(json_str):
+        meta = item.get("metadata", {})
+        if isinstance(meta, str):
+            try:
+                meta = json.loads(meta)
+            except (json.JSONDecodeError, TypeError):
+                meta = {}
+        results.append(
+            RetrievalResult(
+                content=item.get("content", ""),
+                score=float(item.get("score", 0.0)),
+                source=item.get("source", ""),
+                metadata=meta,
+            )
+        )
+    return results
 
 
 def _tokenize(text: str) -> List[str]:
@@ -26,7 +42,7 @@ def _tokenize(text: str) -> List[str]:
 
 
 def _terms(text: str) -> Dict[str, int]:
-    """Term counts, the same normalisation as the Rust backend."""
+    """Term counts, lowercased whitespace tokens."""
     counts: Dict[str, int] = {}
     for word in text.split():
         term = word.lower()
@@ -42,7 +58,7 @@ def _terms(text: str) -> Dict[str, int]:
 
 
 class _PythonBM25:
-    """Pure-Python twin of the Rust ``BM25Memory`` (same API, same scores)."""
+    """BM25 index kept in memory; results are returned as JSON."""
 
     def __init__(self, k1: float = 1.2, b: float = 0.75) -> None:
         self.k1 = k1
@@ -120,18 +136,14 @@ class BM25Memory(MemoryBackend):
     """In-memory BM25 (Okapi) retrieval backend.
 
     Scores documents against a query with the classic BM25 probabilistic
-    ranking function, in Rust when the binding is built and in Python
-    otherwise. All data lives in memory — there is no persistence across
+    ranking function. All data lives in memory — there is no persistence across
     restarts.
     """
 
     backend_id: str = "bm25"
 
     def __init__(self) -> None:
-        try:
-            self._rust_impl = get_rust_module().BM25Memory()
-        except (ImportError, AttributeError):
-            self._rust_impl = _PythonBM25()
+        self._impl = _PythonBM25()
 
     # -- ABC implementation -------------------------------------------------
 
@@ -144,7 +156,7 @@ class BM25Memory(MemoryBackend):
     ) -> str:
         """Persist *content* and return a unique document id."""
         meta_json = json.dumps(metadata) if metadata else None
-        doc_id = self._rust_impl.store(content, source, meta_json)
+        doc_id = self._impl.store(content, source, meta_json)
         bus = get_event_bus()
         bus.publish(
             EventType.MEMORY_STORE,
@@ -163,13 +175,11 @@ class BM25Memory(MemoryBackend):
         top_k: int = 5,
         **kwargs: Any,
     ) -> List[RetrievalResult]:
-        """Search for *query* and return the top-k results (Rust or Python)."""
+        """Search for *query* and return the top-k results."""
         if not query.strip():
             return []
-        from grandpa._rust_bridge import retrieval_results_from_json
-
-        results = retrieval_results_from_json(
-            self._rust_impl.retrieve(query, top_k),
+        results = _results_from_json(
+            self._impl.retrieve(query, top_k),
         )
         bus = get_event_bus()
         bus.publish(
@@ -183,16 +193,16 @@ class BM25Memory(MemoryBackend):
         return results
 
     def delete(self, doc_id: str) -> bool:
-        """Delete a document by id (Rust or Python)."""
-        return self._rust_impl.delete(doc_id)
+        """Delete a document by id."""
+        return self._impl.delete(doc_id)
 
     def clear(self) -> None:
-        """Remove all stored documents (Rust or Python)."""
-        self._rust_impl.clear()
+        """Remove all stored documents."""
+        self._impl.clear()
 
     def count(self) -> int:
-        """Return the number of stored documents (Rust or Python)."""
-        return self._rust_impl.count()
+        """Return the number of stored documents."""
+        return self._impl.count()
 
 
 __all__ = ["BM25Memory"]

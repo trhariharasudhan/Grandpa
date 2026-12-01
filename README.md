@@ -403,7 +403,6 @@ only for a trusted local client.
 uv sync --extra dev --extra server --extra voice --extra screen
 uv run --with pytest python -m pytest
 uv run --with ruff ruff check src tests
-cargo test --manifest-path rust/Cargo.toml
 git diff --check
 ```
 

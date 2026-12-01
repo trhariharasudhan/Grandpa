@@ -64,9 +64,7 @@ class BoundaryGuard:
             return [SecretScanner(), PIIScanner()]
         except (ImportError, Exception) as exc:
             logger.warning(
-                "Rust-backed scanners unavailable (%s); "
-                "BoundaryGuard running without scanners. "
-                "Build the Rust extension: uv run maturin develop",
+                "Scanners unavailable (%s); BoundaryGuard running without scanners.",
                 exc,
             )
             return []

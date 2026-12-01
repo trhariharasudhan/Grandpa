@@ -1671,13 +1671,6 @@ def chat(
 
         console.print()
 
-        from grandpa.cli._bg_state import get_status
-
-        # Completion-notification dispatcher (fires once per task per session)
-        from grandpa.cli._chat_notifications import NotificationDispatcher
-
-        _notifications = NotificationDispatcher(get_status())
-
         from grandpa.automation import ScreenAutomationService
 
         # Screen Automation asks through chat's own prompt, at the moment it
@@ -1706,9 +1699,6 @@ def chat(
             if use_tool_loop and model != warmed_model and retry_input is None:
                 warmed_model = model
                 _warm_up_in_background(engine, engine_name, model)
-            for note in _notifications.diff(get_status()):
-                render_assistant_response(console, Text(note, style="dim cyan"))
-
             retrying = retry_input is not None
             if retrying:
                 user_input, retry_input = retry_input, None

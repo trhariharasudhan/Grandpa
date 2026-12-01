@@ -7,7 +7,6 @@ import pytest
 from grandpa.cli.doctor_cmd import (
     CheckResult,
     _build_doctor_dashboard,
-    _check_background_tasks,
     _check_daily_use_readiness,
     _check_engines,
     _check_existing_sqlite_db,
@@ -71,21 +70,6 @@ def test_known_app_found(monkeypatch) -> None:
 
     assert result.status == "ok"
     assert result.message == "Ready"
-
-
-def test_optional_rust_extension_absence_is_informational(monkeypatch) -> None:
-    monkeypatch.setattr(
-        "grandpa.cli._bg_state.get_status",
-        lambda: SimpleNamespace(rust_extension="pending", rust_error="", models={}),
-    )
-
-    results = _check_background_tasks()
-    rust = next(
-        result for result in results if result.name == "Rust extension background task"
-    )
-
-    assert rust.status == "info"
-    assert rust.message == "Optional / not configured"
 
 
 def test_inactive_engines_do_not_increase_warning_count(monkeypatch) -> None:
@@ -274,7 +258,6 @@ def test_dashboard_uses_expected_grouped_sections(monkeypatch) -> None:
         "_check_background_scheduler_ready",
         CheckResult("Background scheduler", "ok", "Ready"),
     )
-    monkeypatch.setattr("grandpa.cli.doctor_cmd._check_background_tasks", lambda: [])
 
     sections = _build_doctor_dashboard()
 

@@ -37,15 +37,6 @@ def _make_mock_engine() -> MagicMock:
     return engine
 
 
-def _has_rust() -> bool:
-    try:
-        import grandpa_rust  # noqa: F401
-
-        return True
-    except ImportError:
-        return False
-
-
 class TestCapabilityPolicyReachesExecutor:
     def test_no_policy_when_caps_disabled(self) -> None:
         cfg = GrandpaConfig()

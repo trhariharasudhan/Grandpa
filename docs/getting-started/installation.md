@@ -17,7 +17,6 @@ Optional local capabilities:
 
 - Tesseract OCR for screen text
 - A microphone for voice commands
-- Rust for the native acceleration workspace
 
 ## One-command install
 
@@ -102,17 +101,6 @@ uv run grandpa serve --host 127.0.0.1 --port 8000
 
 The server is for trusted local integrations. It is not required for CLI chat
 or voice use.
-
-## Native Workspace
-
-The Rust workspace is retained for native acceleration:
-
-```powershell
-uv run maturin develop -m rust/crates/grandpa-python/Cargo.toml
-```
-
-If this optional build is unavailable, the Python CLI and most local assistant
-features continue to work.
 
 ## Updating
 

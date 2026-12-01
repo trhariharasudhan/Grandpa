@@ -4,8 +4,6 @@ from __future__ import annotations
 
 from unittest.mock import MagicMock
 
-import pytest
-
 from grandpa.core.config import CapabilitiesConfig, GrandpaConfig, SecurityConfig
 from grandpa.core.events import EventBus
 from grandpa.security import SecurityContext, setup_security
@@ -32,17 +30,7 @@ def _make_config(*, enabled: bool = True, caps_enabled: bool = False) -> Grandpa
     return cfg
 
 
-def _has_rust() -> bool:
-    try:
-        import grandpa_rust  # noqa: F401
-
-        return True
-    except ImportError:
-        return False
-
-
 class TestSetupSecurityEnabled:
-    @pytest.mark.skipif(not _has_rust(), reason="Rust extension not compiled")
     def test_returns_wrapped_engine(self) -> None:
         from grandpa.security.guardrails import GuardrailsEngine
 

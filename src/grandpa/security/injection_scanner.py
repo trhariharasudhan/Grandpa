@@ -125,21 +125,9 @@ class InjectionScanner:
             (re.compile(pat), name, level, desc)
             for pat, name, level, desc in _INJECTION_PATTERNS
         ]
-        try:
-            from grandpa._rust_bridge import get_rust_module
-
-            _rust = get_rust_module()
-            self._rust_impl = _rust.InjectionScanner()
-        except Exception:
-            self._rust_impl = None
 
     def scan(self, text: str) -> InjectionScanResult:
         """Scan text for injection patterns."""
-        if self._rust_impl is not None:
-            from grandpa._rust_bridge import injection_result_from_json
-
-            return injection_result_from_json(self._rust_impl.scan(text))
-
         findings: list[ScanFinding] = []
         for pattern, name, threat_level, description in self._patterns:
             for match in pattern.finditer(text):

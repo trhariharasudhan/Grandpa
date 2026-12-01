@@ -1,18 +1,31 @@
+import types
+
 import pytest
 
-from grandpa.core import config as core_config
 from grandpa.commands import voice_input
 from grandpa.commands.voice_input import (
     SoundDeviceMicrophoneRecorder,
     calculate_pcm16_rms,
     listen_for_command,
 )
+from grandpa.core import config as core_config
 from grandpa.voice.errors import (
     MicrophoneUnavailableError,
     VoiceDependencyError,
     VoiceRecognitionError,
 )
 from grandpa.voice.speech_input import SpeechInputResult
+
+
+def _patch_import(monkeypatch, import_module) -> None:
+    """Change how voice_input imports sounddevice, and only voice_input.
+
+    Patching ``importlib.import_module`` itself is global: pytest uses it to
+    import the next test package, which then failed with this test's fake.
+    """
+    monkeypatch.setattr(
+        voice_input, "importlib", types.SimpleNamespace(import_module=import_module)
+    )
 
 
 class FakeRecorder:
@@ -112,9 +125,7 @@ def test_silence_detection_threshold() -> None:
 
 def test_sounddevice_recorder_accepts_valid_rms_audio(monkeypatch) -> None:
     sounddevice = FakeSoundDevice(default_device=[1, -1], frames=_pcm16_frames())
-    monkeypatch.setattr(
-        voice_input.importlib, "import_module", lambda _name: sounddevice
-    )
+    _patch_import(monkeypatch, lambda _name: sounddevice)
 
     recorder = SoundDeviceMicrophoneRecorder(duration_seconds=1)
     audio = recorder.record_wav()
@@ -136,9 +147,7 @@ def test_sounddevice_recorder_uses_first_input_when_no_default_device(
     monkeypatch,
 ) -> None:
     sounddevice = FakeSoundDevice(default_device=[-1, -1], frames=_pcm16_frames())
-    monkeypatch.setattr(
-        voice_input.importlib, "import_module", lambda _name: sounddevice
-    )
+    _patch_import(monkeypatch, lambda _name: sounddevice)
 
     recorder = SoundDeviceMicrophoneRecorder(duration_seconds=1)
     recorder.record_wav()
@@ -151,9 +160,7 @@ def test_sounddevice_recorder_uses_first_input_when_no_default_device(
 
 def test_sounddevice_recorder_honors_explicit_device_selection(monkeypatch) -> None:
     sounddevice = FakeSoundDevice(default_device=[1, -1], frames=_pcm16_frames())
-    monkeypatch.setattr(
-        voice_input.importlib, "import_module", lambda _name: sounddevice
-    )
+    _patch_import(monkeypatch, lambda _name: sounddevice)
 
     recorder = SoundDeviceMicrophoneRecorder(duration_seconds=1, device=2)
     recorder.record_wav()
@@ -167,9 +174,7 @@ def test_sounddevice_recorder_honors_explicit_device_selection(monkeypatch) -> N
 
 def test_sounddevice_recorder_resolves_device_name(monkeypatch) -> None:
     sounddevice = FakeSoundDevice(default_device=[1, -1], frames=_pcm16_frames())
-    monkeypatch.setattr(
-        voice_input.importlib, "import_module", lambda _name: sounddevice
-    )
+    _patch_import(monkeypatch, lambda _name: sounddevice)
 
     recorder = SoundDeviceMicrophoneRecorder(duration_seconds=1, device_name="USB")
     recorder.record_wav()
@@ -186,9 +191,7 @@ def test_sounddevice_recorder_uses_saved_microphone_preference(
 ) -> None:
     sounddevice = FakeSoundDevice(default_device=[-1, -1], frames=_pcm16_frames())
     sounddevice.devices.insert(1, {"name": "USB Microphone", "max_input_channels": 1})
-    monkeypatch.setattr(
-        voice_input.importlib, "import_module", lambda _name: sounddevice
-    )
+    _patch_import(monkeypatch, lambda _name: sounddevice)
     monkeypatch.setattr(core_config, "DEFAULT_CONFIG_PATH", tmp_path / "config.toml")
     core_config.DEFAULT_CONFIG_PATH.write_text(
         '[voice]\npreferred_microphone = "USB Microphone"\n', encoding="utf-8"
@@ -207,9 +210,7 @@ def test_sounddevice_recorder_warns_and_falls_back_when_saved_microphone_missing
     monkeypatch, tmp_path
 ) -> None:
     sounddevice = FakeSoundDevice(default_device=[-1, -1], frames=_pcm16_frames())
-    monkeypatch.setattr(
-        voice_input.importlib, "import_module", lambda _name: sounddevice
-    )
+    _patch_import(monkeypatch, lambda _name: sounddevice)
     monkeypatch.setattr(core_config, "DEFAULT_CONFIG_PATH", tmp_path / "config.toml")
     core_config.DEFAULT_CONFIG_PATH.write_text(
         '[voice]\npreferred_microphone = "Missing Mic"\n', encoding="utf-8"
@@ -227,9 +228,7 @@ def test_sounddevice_recorder_warns_and_falls_back_when_saved_microphone_missing
 def test_sounddevice_recorder_rejects_explicit_output_device(monkeypatch) -> None:
     sounddevice = FakeSoundDevice(default_device=[1, -1], frames=_pcm16_frames())
     sounddevice.devices.insert(2, {"name": "Speakers", "max_input_channels": 0})
-    monkeypatch.setattr(
-        voice_input.importlib, "import_module", lambda _name: sounddevice
-    )
+    _patch_import(monkeypatch, lambda _name: sounddevice)
 
     recorder = SoundDeviceMicrophoneRecorder(duration_seconds=1, device=2)
 
@@ -244,9 +243,7 @@ def test_sounddevice_recorder_rejects_explicit_output_device(monkeypatch) -> Non
 
 def test_sounddevice_recorder_rejects_invalid_explicit_device(monkeypatch) -> None:
     sounddevice = FakeSoundDevice(default_device=[1, -1], frames=_pcm16_frames())
-    monkeypatch.setattr(
-        voice_input.importlib, "import_module", lambda _name: sounddevice
-    )
+    _patch_import(monkeypatch, lambda _name: sounddevice)
 
     recorder = SoundDeviceMicrophoneRecorder(duration_seconds=1, device=99)
 
@@ -261,7 +258,7 @@ def test_sounddevice_dependency_missing_is_friendly(monkeypatch) -> None:
     def fake_import_module(name: str):
         raise ModuleNotFoundError(f"No module named '{name}'", name=name)
 
-    monkeypatch.setattr(voice_input.importlib, "import_module", fake_import_module)
+    _patch_import(monkeypatch, fake_import_module)
 
     with pytest.raises(VoiceDependencyError) as exc_info:
         voice_input.SoundDeviceMicrophoneRecorder().record_wav()

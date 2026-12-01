@@ -25,9 +25,5 @@ not call back into chat or infer permission from model text.
 ## Compatibility Surfaces
 
 Several broad modules remain because they are established public/runtime
-surfaces, including `local_actions.py`, `pc_control.py`, `sdk.py`, and
-`_rust_bridge.py`. They should be decomposed only through focused,
+surfaces, including `local_actions.py`, `pc_control.py` and `sdk.py`. They should be decomposed only through focused,
 behavior-preserving changes with regression tests.
-
-The optional Rust workspace is audited separately. Python fallbacks remain the
-default where native bindings are unavailable.

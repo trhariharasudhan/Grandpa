@@ -18,15 +18,6 @@ class SecretScanner(BaseScanner):
 
     scanner_id = "secrets"
 
-    def __init__(self) -> None:
-        try:
-            from grandpa._rust_bridge import get_rust_module
-
-            _rust = get_rust_module()
-            self._rust_impl = _rust.SecretScanner()
-        except Exception:
-            self._rust_impl = None
-
     PATTERNS: Dict[str, Tuple[str, ThreatLevel, str]] = {
         "openai_key": (
             r"sk-[A-Za-z0-9_-]{20,}",
@@ -98,16 +89,10 @@ class SecretScanner(BaseScanner):
 
     def scan(self, text: str) -> ScanResult:
         """Scan *text* for secret patterns."""
-        if self._rust_impl is not None:
-            from grandpa._rust_bridge import scan_result_from_json
-
-            return scan_result_from_json(self._rust_impl.scan(text))
         return self._scan_python(text)
 
     def redact(self, text: str) -> str:
         """Replace secret matches with ``[REDACTED:{pattern_name}]``."""
-        if self._rust_impl is not None:
-            return self._rust_impl.redact(text)
         redacted = text
         for finding in sorted(
             self._scan_python(text).findings,
@@ -131,15 +116,6 @@ class PIIScanner(BaseScanner):
     """Detect personally identifiable information in text."""
 
     scanner_id = "pii"
-
-    def __init__(self) -> None:
-        try:
-            from grandpa._rust_bridge import get_rust_module
-
-            _rust = get_rust_module()
-            self._rust_impl = _rust.PIIScanner()
-        except Exception:
-            self._rust_impl = None
 
     PATTERNS: Dict[str, Tuple[str, ThreatLevel, str]] = {
         "email": (
@@ -197,16 +173,10 @@ class PIIScanner(BaseScanner):
 
     def scan(self, text: str) -> ScanResult:
         """Scan *text* for PII patterns."""
-        if self._rust_impl is not None:
-            from grandpa._rust_bridge import scan_result_from_json
-
-            return scan_result_from_json(self._rust_impl.scan(text))
         return self._scan_python(text)
 
     def redact(self, text: str) -> str:
         """Replace PII matches with ``[REDACTED:{pattern_name}]``."""
-        if self._rust_impl is not None:
-            return self._rust_impl.redact(text)
         redacted = text
         for finding in sorted(
             self._scan_python(text).findings,

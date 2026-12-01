@@ -28,7 +28,6 @@ src/grandpa/
 - 204 of them are inherited (listed in `NOTICE`).
   Some are heavily rewritten (`cli/chat_cmd.py`), some are untouched inherited platform
   code (`mcp/`, `server/`, `sdk.py`, `workflow/`, `learning/`, `telemetry/`).
-- `rust/` (17 crates) is inherited code that has never been built here.
 - The chat path still imports `mcp`, `agents`, `engine`, `security` and
   `core`, so these cannot simply be deleted; they are untangled one at a time.
 
@@ -40,7 +39,7 @@ pytest`), `grandpa`, `grandpa chat`, `grandpa orb`, `grandpa app` and
 
 | Phase | What | Status |
 | --- | --- | --- |
-| A1 | Remove `rust/` and `_rust_bridge.py` (never built, nothing calls it) | Planned |
+| A1 | Remove `rust/` and `_rust_bridge.py` (never built, nothing calls it) | Done |
 | A2 | Remove platform-only commands nothing else uses: `serve`, `server`, `start/stop/restart/status`, `registry`, `tool`, `operators`, `vault`, `quickstart`, `self-update`, `scan`, `telemetry`, `sdk.py` | Planned |
 | A3 | Untangle the chat path from `mcp`, `agents`, `learning`, `system`, `traces`, then remove what is left unused | Planned |
 | B  | Move the remaining folders into the six groups above; update imports and tests | Planned |
