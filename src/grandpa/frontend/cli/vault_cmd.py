@@ -129,10 +129,16 @@ def vault() -> None:
 
 @vault.command("set")
 @click.argument("key")
-@click.argument("value")
-def vault_set(key: str, value: str) -> None:
-    """Store a credential in the vault."""
+@click.argument("value", required=False)
+def vault_set(key: str, value: str | None) -> None:
+    """Store a credential in the vault.
+
+    Leave VALUE out to type it hidden, so the key never lands in the
+    terminal's history.
+    """
     console = Console(stderr=True)
+    if value is None:
+        value = click.prompt(f"Value for {key}", hide_input=True).strip()
     try:
         store = _store(console)
         store.set(key, value)
