@@ -1,0 +1,214 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "Grandpa"
+version = "1.0.1"
+description = "Grandpa - personal AI assistant backend with composable intelligence primitives"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "Apache-2.0"}
+authors = [
+    {name = "Grandpa Contributors"},
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: Apache Software License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+    "click>=8",
+    "ddgs>=9.11.4",
+    "httpx>=0.27",
+    "pillow>=12.1.1",
+    "pyautogui>=0.9.54",
+    "prompt-toolkit>=3.0",
+    # Windows audio. Not optional: an assistant that cannot read or set its own
+    # volume on a default install is broken, and the failure mode is worse than
+    # absence -- before these were installed, a model asked "what is my volume"
+    # simply invented a number. Both are small and pure Python.
+    "pycaw>=20240210; sys_platform == 'win32'",
+    "comtypes>=1.2; sys_platform == 'win32'",
+    "pyttsx3>=2.90; sys_platform == 'win32'",
+    "pytesseract>=0.3.13",
+    "rich>=13",
+    # The full-screen terminal interface (bare `grandpa`). Pure Python, works
+    # in Windows Terminal, PowerShell and the classic console.
+    "textual>=1.0",
+    "tomli>=2.0; python_version < '3.11'",
+    "tomlkit>=0.12",
+    "psutil>=7.2.2",
+    # Workflow files (grandpa workflow). safe_load only.
+    "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "maturin>=1.12.6",
+    "pytest>=8",
+    "pytest-asyncio>=0.24",
+    "pytest-cov>=5",
+    "pytest-timeout>=2.3",
+    "respx>=0.22",
+    "ruff>=0.4",
+    "pre-commit>=3.0",
+    # The avatar's socket is tested for real on loopback.
+    "websockets>=13.0",
+]
+tools-search = [
+    "tavily-python>=0.3",
+    "ddgs>=9.11.4",
+]
+memory-faiss = [
+    "faiss-cpu>=1.7",
+    "sentence-transformers>=2.2",
+    "numpy>=1.24",
+]
+memory-colbert = [
+    "colbert-ai>=0.2",
+    "torch>=2.0",
+]
+memory-pdf = ["pdfplumber>=0.10"]
+memory-bm25 = ["rank-bm25>=0.2.2"]
+server = [
+    "fastapi>=0.110",
+    "uvicorn>=0.30",
+    "pydantic>=2.0",
+    "python-multipart>=0.0.9",
+]
+gmail = [
+    "google-api-python-client>=2.0",
+    "google-auth>=2.0",
+    "google-auth-oauthlib>=1.0",
+    "google-auth-httplib2>=0.2",
+]
+calendar = [
+    "google-api-python-client>=2.0",
+    "google-auth>=2.0",
+    "google-auth-oauthlib>=1.0",
+    "google-auth-httplib2>=0.2",
+]
+browser = ["playwright>=1.40"]
+pdf = ["pdfplumber>=0.10"]
+scheduler = ["croniter>=2.0"]
+security-signing = ["cryptography>=43"]
+tray = ["pystray>=0.19.5", "pillow>=12.1.1"]
+# Phase A presence: `grandpa avatar`. pywebview hosts the page (WebView2 on
+# Windows); websockets carries states between Python and the page.
+avatar = [
+    "pywebview>=5.0; sys_platform == 'win32'",
+    "websockets>=13.0",
+    # "Hey Grandpa" and hold-to-talk on the orb: the microphone and a local Whisper
+    "faster-whisper>=1.0",
+    "numpy>=1.24",
+    "sounddevice>=0.4.6",
+    # phone pairing: the QR code shown in Settings > Phone
+    "segno>=1.6",
+    # "brightness 70" by voice (the desktop-hardware extra, needed by the orb)
+    "screen-brightness-control>=0.23; sys_platform == 'win32'",
+    # due reminders also pop a Windows notification
+    "winotify>=1.1; sys_platform == 'win32'",
+]
+# B3: Piper, a local neural voice (onnxruntime on the CPU). Voices are fetched
+# separately: python -m grandpa.speech.piper_tts download
+piper = [
+    "piper-tts>=1.3",
+]
+# B4: a local Tamil voice (Meta MMS "tam", CC-BY-NC) run with sherpa-onnx.
+# Model fetched separately: python -m grandpa.speech.tamil_tts download
+tamil-voice = [
+    "sherpa-onnx>=1.10",
+]
+# B1: "Hey Grandpa" wake word, local (ONNX on the CPU). Feature models are
+# fetched once with: grandpa wake setup
+wake = [
+    "openwakeword>=0.6",
+    "numpy>=1.24",
+    "sounddevice>=0.4.6",
+]
+windows-notifications =["winotify>=1.1; sys_platform == 'win32'"]
+speech = ["faster-whisper>=1.0"]
+native = ["llama-cpp-python>=0.3.0"]
+screen = [
+    "mss>=9.0",
+    "pywin32>=306; sys_platform == 'win32'",
+]
+# Brightness only. pycaw and comtypes moved into the base dependencies -- see
+# the comment there. screen-brightness-control stays optional because it needs
+# WMI or DDC/CI support that many external monitors and virtual machines simply
+# do not have, so a hard dependency would buy nothing on that hardware.
+desktop-hardware = [
+    "screen-brightness-control>=0.23",
+]
+voice = [
+    "faster-whisper>=1.0",
+    "numpy>=1.24",
+    "pyttsx3>=2.90; sys_platform == 'win32'",
+    "sounddevice>=0.4.6",
+    "soundfile>=0.12",
+]
+docs = [
+    "mkdocs>=1.6,<2.0",
+    "mkdocs-material>=9.5,<9.7",
+    "mkdocstrings[python]>=0.25",
+    "mkdocs-gen-files>=0.5",
+    "mkdocs-literate-nav>=0.6",
+]
+
+[project.urls]
+Homepage = "https://github.com/trhariharasudhan/Grandpa"
+Documentation = "https://github.com/trhariharasudhan/Grandpa/tree/main/docs"
+Repository = "https://github.com/trhariharasudhan/Grandpa"
+Issues = "https://github.com/trhariharasudhan/Grandpa/issues"
+
+[project.scripts]
+grandpa = "grandpa.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/grandpa"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# No single test should run for five minutes. Without this, a test that blocks
+# on real hardware (microphone, TTS, an external service) hangs the whole run
+# indefinitely instead of failing. Requires pytest-timeout, in the dev extra.
+timeout = 300
+markers = [
+    "amd: requires AMD hardware or an AMD-specific fixture",
+    "apple: requires Apple hardware or an Apple-specific fixture",
+    "browser: requires a real browser runtime",
+    "core: core deterministic unit/smoke test",
+    "e2e: runs the real CLI as a subprocess in a sandbox; deselected unless -m selects e2e (see scripts/run_e2e.py)",
+    "environment: depends on machine-specific local state, credentials, devices, or services",
+    "integration: cross-component integration test",
+    "live: requires running inference engine",
+    "microphone: requires microphone hardware and local speech dependencies",
+    "nvidia: requires NVIDIA hardware or an NVIDIA-specific fixture",
+    "optional: optional feature/dependency test",
+    "real_actions(reason): run the real implementation of a catalogued action. Nothing actuates in a test by default (tests/actuation_guard.py); this says why this one needs the real thing and what keeps it off the machine",
+    "real_host_state(reason): read the live foreground window instead of a pinned one. Host state is pinned by default (tests/host_state.py) because active_window_is_protected() reads the real window title, so a Chrome tab titled 'Sign in' once turned 13 tests red on an unchanged tree; this says what live state the test needs and why it cannot be stated",
+    "real_writes(reason): write outside tmp_path and GRANDPA_HOME. Writes are confined by default (tests/write_guard.py); this says what this test writes and why it cannot go in the sandbox. Separate from real_actions because running a real implementation almost never needs this as well",
+    "release: release-gate deterministic test",
+    "slow: long-running test",
+]
+
+[tool.ruff]
+target-version = "py310"
+src = ["src", "tests"]
+exclude = ["*.backup*.py"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W"]
+ignore = ["E501"]
+
+[dependency-groups]
+dev = [
+    "maturin>=1.12.6",
+]

@@ -1,0 +1,29 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python scripts/hooks/block_escaped_heredoc.py"
+          },
+          {
+            "type": "command",
+            "command": "python scripts/hooks/require_sandboxed_probe.py"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python scripts/hooks/require_pushed_commits.py"
+          }
+        ]
+      }
+    ]
+  }
+}
