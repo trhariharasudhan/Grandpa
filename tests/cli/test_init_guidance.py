@@ -33,7 +33,7 @@ def test_init_shows_local_next_steps(tmp_path: Path) -> None:
     assert result.exit_code == 0
     assert "Getting Started" in result.output
     assert "ollama serve" in result.output
-    assert "grandpa ask" in result.output.lower()
+    assert "grandpa chat" in result.output.lower()
     assert "grandpa doctor" in result.output.lower()
 
 
