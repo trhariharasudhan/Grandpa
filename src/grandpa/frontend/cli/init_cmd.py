@@ -42,7 +42,7 @@ def _next_steps_text(engine: str, model: str = "") -> str:
         "  2. Pull a model:\n"
         f"     ollama pull {model or 'grandpa-mini:latest'}\n\n"
         "  3. Try it:\n"
-        '     grandpa ask "Hello"\n\n'
+        "     grandpa chat\n\n"
         "  `grandpa doctor` checks the whole setup."
     )
 

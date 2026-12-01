@@ -96,7 +96,7 @@ uv run python -m grandpa workflow trigger check     # check time/file/app trigge
   (half-finished downloads are ignored). If the workflow has a `file` variable,
   it gets the new file's path.
 - An **app** trigger fires when the program starts, not while it stays open.
-- A **phrase** trigger works in chat, `grandpa ask`, voice and from the phone:
+- A **phrase** trigger works in chat, voice and from the phone:
   "Hey Grandpa, run my morning routine".
 - A triggered run has nobody to ask, so a step that needs your yes is
   **refused**, not run. `trigger add` warns you about such steps.
