@@ -32,9 +32,16 @@ src/grandpa/
   (now `core/settings/`), `core/types.py`, `core/events.py`,
   `ai/intelligence/model_catalog.py`, `frontend/speech` contracts and picker,
   and the CLI entry point, `init`, `config` and logging.
-- Still to measure and finish: the remaining `frontend/cli` commands
-  (`daemon`, `doctor`, `model`, `vault`), `frontend/speech/faster_whisper.py`,
-  and any file the similarity script still flags.
+- A wider scan (every current file against every upstream file, not only
+  the mapped ones) still flags, by shared lines: `ai/runtime/` (interface,
+  ollama/native adapters, utils), `backend/approvals.py` and
+  `core/server/approval_routes.py` (same table schema), `frontend/cli/`
+  `daemon_cmd`, `vault_cmd`, `model`, `doctor_cmd`, `serve`, `server_cmd`,
+  `ai/engine/remote.py` and `cloud.py`, `frontend/speech/faster_whisper.py`,
+  and about 30 inherited test files (`tests/engine`, `tests/hardware`,
+  `tests/cli/test_config_*`, `tests/core/test_registry.py`, ...). Short
+  shared lines such as signatures and field names are expected; long shared
+  implementation is what batch 2 rewrites.
 
 ## Phases
 
