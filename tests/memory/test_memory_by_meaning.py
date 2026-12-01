@@ -224,9 +224,5 @@ def test_recall_test_measures_personal_memory() -> None:
     assert "--backend" not in result.output
 
 
-def test_context_min_score_default_is_above_zero() -> None:
-    from grandpa.core.config import StorageConfig
-
-    assert StorageConfig().context_min_score > 0
 
 

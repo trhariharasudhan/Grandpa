@@ -37,10 +37,10 @@ def _parse_vars(values: tuple[str, ...]) -> dict[str, Any]:
 
 
 def _load(name: str, directory: Path | None):
-    from grandpa.backend.workflow.loader import (
+    from grandpa.backend.workflow.routine import (
         WorkflowFileError,
         find_workflow,
-        load_yaml_workflow,
+        load_routine,
     )
 
     try:
@@ -48,7 +48,7 @@ def _load(name: str, directory: Path | None):
     except FileNotFoundError as exc:
         raise click.ClickException(str(exc)) from exc
     try:
-        return load_yaml_workflow(path)
+        return load_routine(path)
     except WorkflowFileError as exc:
         click.echo(f"{path} has problems:", err=True)
         for problem in exc.problems:
@@ -74,10 +74,10 @@ def workflow() -> None:
 @_dir_option
 def list_cmd(directory: Path | None) -> None:
     """Show the workflows in the workflow folder."""
-    from grandpa.backend.workflow.loader import (
+    from grandpa.backend.workflow.routine import (
         WorkflowFileError,
         list_workflow_files,
-        load_yaml_workflow,
+        load_routine,
         workflow_dir,
     )
 
@@ -89,7 +89,7 @@ def list_cmd(directory: Path | None) -> None:
     click.echo(f"Workflows in {folder}:")
     for path in files:
         try:
-            graph = load_yaml_workflow(path)
+            graph = load_routine(path)
         except WorkflowFileError as exc:
             click.echo(f"  {path.stem:<24} INVALID ({len(exc.problems)} problem(s))")
             continue
@@ -134,7 +134,7 @@ def run_cmd(
     name: str, execute: bool, variables: tuple[str, ...], directory: Path | None
 ) -> None:
     """Run a workflow (dry run unless --yes)."""
-    from grandpa.backend.workflow.engine import WorkflowEngine
+    from grandpa.backend.workflow.runner import RoutineRunner
 
     graph = _load(name, directory)
     extra = _parse_vars(variables)
@@ -148,7 +148,7 @@ def run_cmd(
 
     if not execute:
         click.echo(f"Dry run of {graph.name} (nothing is done; add --yes to run):")
-    result = WorkflowEngine().run(
+    result = RoutineRunner().run(
         graph,
         variables=extra,
         dry_run=not execute,

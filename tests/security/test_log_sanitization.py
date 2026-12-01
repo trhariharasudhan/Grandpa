@@ -23,7 +23,7 @@ class TestSanitizingFormatter:
         )
         result = fmt.format(record)
         assert "sk-proj-" not in result
-        assert "[REDACTED" in result
+        assert "[hidden" in result
 
     def test_redacts_aws_key(self) -> None:
         from grandpa.frontend.cli.log_config import SanitizingFormatter

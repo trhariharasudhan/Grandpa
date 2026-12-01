@@ -90,7 +90,7 @@ workflow_router = APIRouter(prefix="/v1/workflows", tags=["workflows"])
 @workflow_router.get("")
 def list_workflows() -> dict[str, Any]:
     """Workflow files and their triggers on this node. Read-only."""
-    from grandpa.backend.workflow.loader import list_workflow_files, workflow_dir
+    from grandpa.backend.workflow.routine import list_workflow_files, workflow_dir
 
     workflows = [p.stem for p in list_workflow_files()]
     triggers: list[dict[str, Any]] = []

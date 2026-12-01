@@ -70,7 +70,7 @@ def test_locked_invalid_config_uses_session_defaults_without_overwrite(
 
     with pytest.MonkeyPatch.context() as monkeypatch:
         monkeypatch.setattr(
-            "grandpa.core.config._recover_invalid_config",
+            "grandpa.core.settings.files._recover_invalid_config",
             lambda *_args: (_ for _ in ()).throw(PermissionError("locked")),
         )
         config = load_config(config_path)

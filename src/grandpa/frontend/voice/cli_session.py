@@ -11,7 +11,7 @@ from difflib import SequenceMatcher
 from enum import StrEnum
 from typing import Callable, Protocol
 
-from grandpa.ai.engine._base import (
+from grandpa.ai.engine import (
     EngineConnectionError,
     EngineModelLoadError,
     EngineModelNotFoundError,

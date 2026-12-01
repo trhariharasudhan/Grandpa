@@ -1,4 +1,4 @@
-"""Intelligence primitive — the model definition and catalog."""
+"""Which models Grandpa knows, and what each ODIN role model is for."""
 
 from __future__ import annotations
 

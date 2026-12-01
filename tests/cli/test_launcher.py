@@ -16,7 +16,7 @@ from grandpa.frontend.cli.launcher import launcher as launcher_cmd
 @pytest.fixture
 def temp_config(tmp_path: Path, monkeypatch) -> Path:
     config_file = tmp_path / "config.toml"
-    monkeypatch.setenv("Grandpa_CONFIG", str(config_file))
+    monkeypatch.setenv("GRANDPA_CONFIG", str(config_file))
     monkeypatch.setenv("GRANDPA_TESTING", "1")
     atomic_update_profile(
         config_file,

@@ -54,7 +54,7 @@ def save_last_used_mode(mode_name: str) -> None:
     import tomlkit
 
     config_path = Path(
-        os.environ.get("Grandpa_CONFIG", DEFAULT_CONFIG_DIR / "config.toml")
+        os.environ.get("GRANDPA_CONFIG", DEFAULT_CONFIG_DIR / "config.toml")
     )
     try:
         if config_path.exists():
@@ -285,10 +285,7 @@ def run_settings_submenu(
     ctx: click.Context, console: Console, config: GrandpaConfig, username: str
 ) -> bool:
     """Settings submenu exposing config/status options."""
-    from grandpa.frontend.cli.config_cmd import (
-        _show_hardware_info,
-        _show_loaded_config,
-    )
+    from grandpa.frontend.cli.config_cmd import _hardware_table, _show_effective
     from grandpa.frontend.cli.daemon_cmd import status as status_cmd
 
     menu_items = [
@@ -300,7 +297,7 @@ def run_settings_submenu(
     ]
 
     config_path = Path(
-        os.environ.get("Grandpa_CONFIG", DEFAULT_CONFIG_DIR / "config.toml")
+        os.environ.get("GRANDPA_CONFIG", DEFAULT_CONFIG_DIR / "config.toml")
     )
 
     invalid_results = 0
@@ -316,7 +313,7 @@ def run_settings_submenu(
 
         if action == "loaded":
             console.print()
-            _show_loaded_config(console, config_path, as_json=False)
+            _show_effective(config_path, as_json=False)
             console.print()
             try:
                 input("Press Enter to return to Settings...")
@@ -324,7 +321,7 @@ def run_settings_submenu(
                 pass
         elif action == "hardware":
             console.print()
-            _show_hardware_info(console, show_recommendations=True)
+            _hardware_table()
             console.print()
             try:
                 input("Press Enter to return to Settings...")

@@ -57,7 +57,7 @@ class LocalProfile:
 def config_path(path: Path | None = None) -> Path:
     if path is not None:
         return Path(path)
-    return Path(os.environ.get("Grandpa_CONFIG", DEFAULT_CONFIG_PATH)).expanduser()
+    return Path(os.environ.get("GRANDPA_CONFIG", DEFAULT_CONFIG_PATH)).expanduser()
 
 
 def profile_from_config(config: GrandpaConfig) -> LocalProfile:

@@ -1,23 +1,22 @@
-"""Speech subsystem — speech-to-text and text-to-speech backends."""
+"""Speech backends: hearing (faster-whisper) and the voices Grandpa speaks with.
+
+Importing this package registers every backend whose libraries are
+installed; a missing optional library just leaves that backend out.
+"""
 
 import importlib
 
-# Local STT backend.
-for _mod in ("faster_whisper",):
-    try:
-        importlib.import_module(f".{_mod}", __name__)
-    except ImportError:
-        pass
-
-# Optional local TTS backend.
-for _mod in (
+_BACKENDS = (
+    "faster_whisper",
     "piper_tts",
     "tamil_tts",
     "elevenlabs_tts",
     "kokoro_tts",
     "grandpa_voice_tts",
-):
+)
+
+for _name in _BACKENDS:
     try:
-        importlib.import_module(f".{_mod}", __name__)
+        importlib.import_module(f".{_name}", __name__)
     except ImportError:
         pass

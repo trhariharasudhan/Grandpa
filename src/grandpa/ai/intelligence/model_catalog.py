@@ -1,223 +1,158 @@
-"""Built-in metadata for models available through the local Ollama runtime."""
+"""The models Grandpa knows about before asking Ollama.
+
+Two groups: Grandpa's own ODIN role models (from
+:mod:`grandpa.ai.intelligence.grandpa_models`) and a short table of common
+open models people pull. A model Ollama reports that is in neither gets a
+plain entry from :func:`merge_discovered_models`, with family, version and
+capabilities read off its tag.
+"""
 
 from __future__ import annotations
 
-from typing import List
+from typing import List, Optional, Tuple
 
 from grandpa.ai.intelligence.grandpa_models import GRANDPA_MODEL_ROLES
 from grandpa.core.registry import ModelRegistry
 from grandpa.core.types import ModelSpec
 
+# Tag fragment -> family name. First match wins, so "deepseek-coder" is
+# "deepseek", not "code".
+_FAMILIES: Tuple[str, ...] = (
+    "qwen", "llama", "deepseek", "gemma", "mistral", "granite", "phi",
+    "nomic", "llava", "gpt",
+)
 
-def _infer_family(model_id: str, provider: str = "") -> str:
-    mid = model_id.lower()
-    if "qwen" in mid:
-        return "qwen"
-    if "llama" in mid:
-        return "llama"
-    if "deepseek" in mid:
-        return "deepseek"
-    if "gemma" in mid:
-        return "gemma"
-    if "mistral" in mid:
-        return "mistral"
-    if "granite" in mid:
-        return "granite"
-    if "phi" in mid:
-        return "phi"
-    if "nomic" in mid:
-        return "nomic"
-    if "llava" in mid:
-        return "llava"
-    if "gpt" in mid:
-        return "gpt"
-    return provider.lower() if provider else mid.split(":")[0].split("-")[0]
+# Tag fragments -> what the model is for. First match wins.
+_CAPABILITY_HINTS: Tuple[Tuple[Tuple[str, ...], Tuple[str, ...]], ...] = (
+    (("embed",), ("embeddings",)),
+    (("eyes", "vision", "image", "llava"), ("text", "image")),
+    (("coder", "code"), ("text", "code")),
+)
+_DEFAULT_CAPABILITIES = ("text", "chat")
 
 
-def _infer_version(model_id: str) -> str:
-    if ":" in model_id:
-        return model_id.split(":", 1)[1]
-    return "latest"
+def family_of(tag: str, provider: str = "") -> str:
+    lowered = tag.lower()
+    for family in _FAMILIES:
+        if family in lowered:
+            return family
+    if provider:
+        return provider.lower()
+    return lowered.split(":")[0].split("-")[0]
 
 
-def _infer_capabilities(model_id: str) -> tuple[str, ...]:
-    mid = model_id.lower()
-    if "embed" in mid:
-        return ("embeddings",)
-    if any(k in mid for k in ("eyes", "vision", "image", "llava")):
-        return ("text", "image")
-    if any(k in mid for k in ("coder", "code")):
-        return ("text", "code")
-    return ("text", "chat")
+def version_of(tag: str) -> str:
+    """``"qwen3:8b"`` -> ``"8b"``; no tag means ``"latest"``."""
+    return tag.split(":", 1)[1] if ":" in tag else "latest"
 
 
-def _local_model(
-    model_id: str,
+def capabilities_of(tag: str) -> Tuple[str, ...]:
+    lowered = tag.lower()
+    for fragments, capabilities in _CAPABILITY_HINTS:
+        if any(f in lowered for f in fragments):
+            return capabilities
+    return _DEFAULT_CAPABILITIES
+
+
+def _spec(
+    tag: str,
     name: str,
-    parameter_count_b: float,
-    context_length: int,
+    size_b: float,
+    context: int,
+    provider: str,
+    active_b: Optional[float] = None,
     *,
-    active_parameter_count_b: float | None = None,
-    provider: str = "",
-    architecture: str = "dense",
     family: str = "",
-    capabilities: tuple[str, ...] | None = None,
-    backend: str = "ollama",
-    status: str = "available",
+    capabilities: Optional[Tuple[str, ...]] = None,
 ) -> ModelSpec:
-    derived_family = family or _infer_family(model_id, provider)
-    derived_caps = capabilities or _infer_capabilities(model_id)
-    derived_version = _infer_version(model_id)
     return ModelSpec(
-        model_id=model_id,
+        model_id=tag,
         name=name,
-        parameter_count_b=parameter_count_b,
-        active_parameter_count_b=active_parameter_count_b,
-        context_length=context_length,
-        supported_engines=(backend,),
+        version=version_of(tag),
+        family=family or family_of(tag, provider),
         provider=provider,
-        metadata={"architecture": architecture},
-        version=derived_version,
-        family=derived_family,
-        capabilities=derived_caps,
-        backend=backend,
-        status=status,
+        backend="ollama",
+        status="available",
+        capabilities=capabilities or capabilities_of(tag),
+        supported_engines=("ollama",),
+        parameter_count_b=size_b,
+        active_parameter_count_b=active_b,
+        context_length=context,
+        metadata={"architecture": "moe" if active_b else "dense"},
     )
 
 
-BUILTIN_MODELS: List[ModelSpec] = [
-    *[
-        _local_model(
-            entry.ollama_tag,
-            entry.display_name,
-            entry.parameter_count_b,
-            entry.context_length,
-            provider="grandpa-odin",
-            architecture="dense",
-            family=entry.base_family.lower().split()[0],
-            capabilities=tuple(entry.capabilities),
-            backend="ollama",
-            status="available",
-        )
-        for entry in GRANDPA_MODEL_ROLES
-        if "embeddings" not in entry.capabilities
-    ],
-    _local_model("qwen3:0.6b", "Qwen3 0.6B", 0.6, 40960, provider="alibaba"),
-    _local_model("qwen3:1.7b", "Qwen3 1.7B", 1.7, 40960, provider="alibaba"),
-    _local_model("qwen3:4b", "Qwen3 4B", 4.0, 262144, provider="alibaba"),
-    _local_model("qwen3:8b", "Qwen3 8B", 8.2, 32768, provider="alibaba"),
-    _local_model("qwen3:14b", "Qwen3 14B", 14.0, 40960, provider="alibaba"),
-    _local_model("qwen3:30b", "Qwen3 30B", 30.0, 262144, provider="alibaba"),
-    _local_model("qwen3:32b", "Qwen3 32B", 32.0, 32768, provider="alibaba"),
-    _local_model(
-        "qwen3.5:2b",
-        "Qwen3.5 2B",
-        2.0,
-        131072,
-        active_parameter_count_b=0.4,
-        provider="alibaba",
-        architecture="moe",
-    ),
-    _local_model(
-        "qwen3.5:4b",
-        "Qwen3.5 4B",
-        4.0,
-        131072,
-        active_parameter_count_b=0.8,
-        provider="alibaba",
-        architecture="moe",
-    ),
-    _local_model(
-        "qwen3.5:9b",
-        "Qwen3.5 9B",
-        9.0,
-        131072,
-        active_parameter_count_b=1.5,
-        provider="alibaba",
-        architecture="moe",
-    ),
-    _local_model(
-        "qwen3.5:27b",
-        "Qwen3.5 27B",
-        27.0,
-        131072,
-        active_parameter_count_b=3.0,
-        provider="alibaba",
-        architecture="moe",
-    ),
-    _local_model(
-        "qwen3.5:35b",
-        "Qwen3.5 35B",
-        35.0,
-        131072,
-        active_parameter_count_b=3.0,
-        provider="alibaba",
-        architecture="moe",
-    ),
-    _local_model(
-        "gpt-oss:120b",
-        "GPT-OSS 120B",
-        117.0,
-        131072,
-        active_parameter_count_b=5.1,
-        provider="open-weight",
-        architecture="moe",
-    ),
-    _local_model(
-        "deepseek-coder-v2:16b",
-        "DeepSeek Coder V2 Lite",
-        16.0,
-        128000,
-        provider="deepseek",
-    ),
-    _local_model(
-        "llama3.2:3b",
-        "Llama 3.2 3B",
-        3.0,
-        131072,
-        provider="meta",
-    ),
-    _local_model(
-        "mistral:7b",
-        "Mistral 7B",
-        7.0,
-        32768,
-        provider="mistral",
-    ),
-    _local_model(
-        "granite3.3:8b",
-        "Granite 3.3 8B",
-        8.0,
-        128000,
-        provider="ibm",
-    ),
+# tag, display name, size (B params), context (tokens), provider,
+# active params for mixture-of-experts models.
+_COMMON_MODELS: Tuple[Tuple, ...] = (
+    ("qwen3:0.6b", "Qwen3 0.6B", 0.6, 40960, "alibaba"),
+    ("qwen3:1.7b", "Qwen3 1.7B", 1.7, 40960, "alibaba"),
+    ("qwen3:4b", "Qwen3 4B", 4.0, 262144, "alibaba"),
+    ("qwen3:8b", "Qwen3 8B", 8.2, 32768, "alibaba"),
+    ("qwen3:14b", "Qwen3 14B", 14.0, 40960, "alibaba"),
+    ("qwen3:30b", "Qwen3 30B", 30.0, 262144, "alibaba"),
+    ("qwen3:32b", "Qwen3 32B", 32.0, 32768, "alibaba"),
+    ("qwen3.5:2b", "Qwen3.5 2B", 2.0, 131072, "alibaba", 0.4),
+    ("qwen3.5:4b", "Qwen3.5 4B", 4.0, 131072, "alibaba", 0.8),
+    ("qwen3.5:9b", "Qwen3.5 9B", 9.0, 131072, "alibaba", 1.5),
+    ("qwen3.5:27b", "Qwen3.5 27B", 27.0, 131072, "alibaba", 3.0),
+    ("qwen3.5:35b", "Qwen3.5 35B", 35.0, 131072, "alibaba", 3.0),
+    ("gpt-oss:120b", "GPT-OSS 120B", 117.0, 131072, "open-weight", 5.1),
+    ("deepseek-coder-v2:16b", "DeepSeek Coder V2 Lite", 16.0, 128000, "deepseek"),
+    ("llama3.2:3b", "Llama 3.2 3B", 3.0, 131072, "meta"),
+    ("mistral:7b", "Mistral 7B", 7.0, 32768, "mistral"),
+    ("granite3.3:8b", "Granite 3.3 8B", 8.0, 128000, "ibm"),
+)
+
+_ODIN_MODELS: List[ModelSpec] = [
+    _spec(
+        role.ollama_tag,
+        role.display_name,
+        role.parameter_count_b,
+        role.context_length,
+        "grandpa-odin",
+        family=role.base_family.lower().split()[0],
+        capabilities=tuple(role.capabilities),
+    )
+    for role in GRANDPA_MODEL_ROLES
+    if "embeddings" not in role.capabilities
 ]
+
+BUILTIN_MODELS: List[ModelSpec] = _ODIN_MODELS + [_spec(*row) for row in _COMMON_MODELS]
 
 
 def register_builtin_models() -> None:
-    """Populate ``ModelRegistry`` with known local models."""
+    """Add the known models to the registry, keeping any entry already there."""
     for spec in BUILTIN_MODELS:
         if not ModelRegistry.contains(spec.model_id):
             ModelRegistry.register_value(spec.model_id, spec)
 
 
 def merge_discovered_models(engine_key: str, model_ids: List[str]) -> None:
-    """Create minimal entries for models discovered from the local runtime."""
-    for model_id in model_ids:
-        if not ModelRegistry.contains(model_id):
-            spec = ModelSpec(
-                model_id=model_id,
-                name=model_id,
-                parameter_count_b=0.0,
-                context_length=0,
-                supported_engines=(engine_key,),
-                version=_infer_version(model_id),
-                family=_infer_family(model_id),
-                capabilities=_infer_capabilities(model_id),
+    """Add a plain entry for each model an engine reported that is not known."""
+    for tag in model_ids:
+        if ModelRegistry.contains(tag):
+            continue
+        ModelRegistry.register_value(
+            tag,
+            ModelSpec(
+                model_id=tag,
+                name=tag,
+                version=version_of(tag),
+                family=family_of(tag),
                 backend=engine_key,
                 status="available",
-            )
-            ModelRegistry.register_value(model_id, spec)
+                capabilities=capabilities_of(tag),
+                supported_engines=(engine_key,),
+            ),
+        )
 
 
-__all__ = ["BUILTIN_MODELS", "merge_discovered_models", "register_builtin_models"]
+__all__ = [
+    "BUILTIN_MODELS",
+    "capabilities_of",
+    "family_of",
+    "merge_discovered_models",
+    "register_builtin_models",
+    "version_of",
+]

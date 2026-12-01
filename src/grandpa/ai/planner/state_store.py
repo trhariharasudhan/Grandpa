@@ -68,9 +68,9 @@ class PlanStateStore:
         self._path(session_id).unlink(missing_ok=True)
 
     def _write_snapshot(self, plan: ExecutionPlan) -> None:
-        from grandpa.core.security.file_utils import secure_mkdir
+        from grandpa.core.security.protect import private_dir
 
-        secure_mkdir(self.root)
+        private_dir(self.root)
         payload = sanitize_plan_data(model_to_dict(plan))
         path = self._path(plan.session_id)
         temporary = path.with_suffix(".tmp")

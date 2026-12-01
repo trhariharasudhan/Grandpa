@@ -125,7 +125,7 @@ says it does not know.
 
 ### CLI
 
-`cli.commands` holds 52 entries; `grandpa --help` prints 50 of them (`_bootstrap` is internal and `agent` is hidden). 623 tests. 36 slash commands
+`cli.commands` holds 52 entries (51 commands plus the `models` alias), all listed in `grandpa --help`. 623 tests. 36 slash commands
 inside the interactive surface, of which the module's own `implemented` flag
 marks **35 as implemented** and one (`/tasks`) as "Planned / Partially
 available".

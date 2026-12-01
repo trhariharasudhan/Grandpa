@@ -89,7 +89,7 @@ def serve(
 
     speech = None
     try:
-        from grandpa.frontend.speech._discovery import get_speech_backend
+        from grandpa.frontend.speech.pick import get_speech_backend
 
         speech = get_speech_backend(config)
     except Exception as exc:  # noqa: BLE001 - voice from phones is optional

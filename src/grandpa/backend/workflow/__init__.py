@@ -1,23 +1,13 @@
-"""Workflow engine — DAG-based multi-agent pipelines."""
+"""Routines: named lists of PC actions in YAML files, plus their triggers."""
 
-from grandpa.backend.workflow.builder import WorkflowBuilder
-from grandpa.backend.workflow.engine import WorkflowEngine
-from grandpa.backend.workflow.graph import WorkflowGraph
-from grandpa.backend.workflow.loader import load_workflow
-from grandpa.backend.workflow.types import (
-    WorkflowEdge,
-    WorkflowNode,
-    WorkflowResult,
-    WorkflowStepResult,
-)
+from grandpa.backend.workflow.routine import Routine, Step, load_routine
+from grandpa.backend.workflow.runner import RoutineOutcome, RoutineRunner, StepOutcome
 
 __all__ = [
-    "WorkflowBuilder",
-    "WorkflowEdge",
-    "WorkflowEngine",
-    "WorkflowGraph",
-    "WorkflowNode",
-    "WorkflowResult",
-    "WorkflowStepResult",
-    "load_workflow",
+    "Routine",
+    "RoutineOutcome",
+    "RoutineRunner",
+    "Step",
+    "StepOutcome",
+    "load_routine",
 ]

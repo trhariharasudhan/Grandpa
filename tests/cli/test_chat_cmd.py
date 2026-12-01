@@ -11,16 +11,14 @@ import pytest
 from click.testing import CliRunner
 from rich.console import Console
 
-from grandpa.ai.engine._base import (
+from grandpa.ai.engine import (
     EngineConnectionError,
     EngineModelLoadError,
     EngineModelNotFoundError,
     EngineModelPullError,
 )
 from grandpa.backend.reminders import ReminderStore
-from grandpa.backend.tools._stubs import BaseTool, ToolSpec
 from grandpa.core.config import GrandpaConfig
-from grandpa.core.types import ToolResult
 from grandpa.database.memory_context import MemoryStore
 from grandpa.frontend.cli import input_ui, theme
 from grandpa.frontend.cli.chat_cmd import (
@@ -49,27 +47,6 @@ from grandpa.frontend.cli.slash_commands import (
     validate_command_registry,
 )
 from grandpa.frontend.cli.theme import render_help, render_user_message
-
-
-class _DangerousChatTool(BaseTool):
-    tool_id = "dangerous_chat"
-
-    @property
-    def spec(self) -> ToolSpec:
-        return ToolSpec(
-            name="dangerous_chat",
-            description="Confirmation-gated chat tool.",
-            requires_confirmation=True,
-        )
-
-    def execute(self, **params) -> ToolResult:
-        return ToolResult(
-            tool_name="dangerous_chat",
-            content="chat executed!",
-            success=True,
-        )
-
-
 
 
 class TestChatCommand:
@@ -1893,7 +1870,6 @@ def test_bare_grandpa_and_chat_parity() -> None:
     with (
         patch("grandpa.frontend.cli._first_run.check_and_route") as mock_route,
         patch("grandpa.frontend.cli.log_config.setup_logging"),
-        patch("grandpa.frontend.cli._version_check.check_for_updates"),
     ):
         CliRunner().invoke(cli, ["--no-fullscreen"])
         mock_route.assert_called_once()

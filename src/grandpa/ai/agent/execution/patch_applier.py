@@ -7,7 +7,7 @@ from pathlib import Path
 
 from grandpa.ai.agent.execution.models import PatchApplicationResult, PatchProposal
 from grandpa.ai.agent.execution.patch_builder import calculate_file_hash
-from grandpa.backend.tools.apply_patch import ApplyPatchTool
+from grandpa.backend.patching import patch_file
 
 
 def apply_patch_proposal(
@@ -29,13 +29,11 @@ def apply_patch_proposal(
     failed = False
     err_msg = None
 
-    tool = ApplyPatchTool()
-
     # 2. Iterate and apply
     for change in proposal.file_changes:
         try:
             # We explicitly enforce backup creation
-            res = tool.execute(patch=change.diff_text, path=change.path, backup=True)
+            res = patch_file(change.path, change.diff_text, backup=True)
             if not res.success:
                 failed = True
                 err_msg = (

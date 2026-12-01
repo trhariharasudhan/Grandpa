@@ -361,7 +361,6 @@ def _models() -> dict[str, Any]:
         "tts_backend_configured": getattr(config.tts, "backend", ""),
         "tts_enabled": getattr(config.tts, "enabled", None),
         "scheduler_enabled": getattr(config.scheduler, "enabled", None),
-        "memory_backend": getattr(config.memory, "default_backend", ""),
     }
 
 

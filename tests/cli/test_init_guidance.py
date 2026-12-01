@@ -47,7 +47,7 @@ def test_init_generates_minimal_config(tmp_path: Path) -> None:
     assert result.exit_code == 0
     content = config_path.read_text()
     assert "[engine.ollama]" in content
-    assert "Grandpa init --full" in content
+    assert "grandpa init --full" in content
 
 
 def test_init_full_generates_reference_config(tmp_path: Path) -> None:

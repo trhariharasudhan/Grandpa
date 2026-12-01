@@ -488,7 +488,7 @@ def test_the_profile_is_saved_with_title_and_email(tmp_path, monkeypatch) -> Non
     from grandpa.frontend.app import window
 
     config = tmp_path / "config.toml"
-    monkeypatch.setenv("Grandpa_CONFIG", str(config))
+    monkeypatch.setenv("GRANDPA_CONFIG", str(config))
     monkeypatch.setattr(
         "grandpa.core.config.DEFAULT_CONFIG_PATH", config, raising=False
     )

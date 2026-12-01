@@ -6,7 +6,7 @@ import logging
 from dataclasses import dataclass, field
 from typing import Any
 
-from grandpa.ai.engine._base import (
+from grandpa.ai.engine import (
     EngineConnectionError,
     EngineModelLoadError,
     EngineModelNotFoundError,

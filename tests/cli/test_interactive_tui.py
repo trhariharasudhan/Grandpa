@@ -319,7 +319,7 @@ def test_tui_voice_command_subcommands(tmp_path, monkeypatch) -> None:
     session = make_session()
     # Mock config path so it writes to temp path
     config_file = tmp_path / "config.toml"
-    monkeypatch.setenv("Grandpa_CONFIG", str(config_file))
+    monkeypatch.setenv("GRANDPA_CONFIG", str(config_file))
 
     # 1. Test empty /voice
     res = INTERACTIVE_COMMANDS.dispatch(session, "/voice")

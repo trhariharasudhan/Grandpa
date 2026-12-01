@@ -179,7 +179,6 @@ def test_it_captures_the_settings_that_have_diverged_before(home) -> None:
         "llm_model",
         "tts_backend_configured",
         "scheduler_enabled",
-        "memory_backend",
     ):
         assert field in models, f"{field} is one of the fields that has lied before"
 

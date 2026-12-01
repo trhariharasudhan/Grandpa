@@ -40,21 +40,21 @@ def test_precedence_is_env_then_caller_then_default(
 
 
 def test_the_config_field_reaches_the_adapter() -> None:
-    from grandpa.ai.engine._discovery import _make_engine
+    from grandpa.ai.engine.finder import build_engine
 
     config = GrandpaConfig()
     config.engine.ollama.keep_alive = "45m"
 
-    assert _make_engine("ollama", config)._keep_alive == "45m"
+    assert build_engine("ollama", config)._keep_alive == "45m"
 
 
 def test_an_empty_config_value_means_the_default() -> None:
-    from grandpa.ai.engine._discovery import _make_engine
+    from grandpa.ai.engine.finder import build_engine
 
     config = GrandpaConfig()
     assert config.engine.ollama.keep_alive == ""
 
-    assert _make_engine("ollama", config)._keep_alive == DEFAULT_KEEP_ALIVE
+    assert build_engine("ollama", config)._keep_alive == DEFAULT_KEEP_ALIVE
 
 
 def test_generate_actually_sends_it() -> None:

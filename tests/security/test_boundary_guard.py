@@ -6,8 +6,6 @@ import re
 from dataclasses import dataclass, field
 from typing import List
 
-from grandpa.core.types import ToolCall
-
 # ---------------------------------------------------------------------------
 # Lightweight mock scanners that don't depend on Rust
 # ---------------------------------------------------------------------------
@@ -79,7 +77,7 @@ class TestEngineTagging:
     """Cloud engines must have is_cloud=True, local engines is_cloud=False."""
 
     def test_inference_engine_default_is_local(self) -> None:
-        from grandpa.ai.engine._stubs import InferenceEngine
+        from grandpa.ai.engine.contract import InferenceEngine
 
         assert InferenceEngine.is_cloud is False
 
@@ -89,73 +87,5 @@ class TestEngineTagging:
         assert OllamaEngine.is_cloud is False
 
 
-class TestToolTagging:
-    """External tools must have is_local=False, local tools is_local=True."""
-
-    def test_base_tool_default_is_local(self) -> None:
-        from grandpa.backend.tools._stubs import BaseTool
-
-        assert BaseTool.is_local is True
-
-    def test_web_search_is_external(self) -> None:
-        from grandpa.backend.tools.web_search import WebSearchTool
-
-        assert WebSearchTool.is_local is False
 
 
-    def test_think_tool_is_local(self) -> None:
-        from grandpa.backend.tools.think import ThinkTool
-
-        assert ThinkTool.is_local is True
-
-    def test_calculator_is_local(self) -> None:
-        from grandpa.backend.tools.calculator import CalculatorTool
-
-        assert CalculatorTool.is_local is True
-
-
-class TestToolExecutorBoundaryIntegration:
-    """ToolExecutor should use BoundaryGuard for external tool calls."""
-
-    def _make_executor(self, boundary_guard=None):
-        from grandpa.backend.tools._stubs import BaseTool, ToolExecutor, ToolSpec
-
-        class FakeExternalTool(BaseTool):
-            tool_id = "fake_external"
-            is_local = False
-
-            @property
-            def spec(self):
-                return ToolSpec(
-                    name="fake_external",
-                    description="test",
-                    parameters={
-                        "type": "object",
-                        "properties": {"q": {"type": "string"}},
-                    },
-                )
-
-            def execute(self, **params):
-                from grandpa.core.types import ToolResult
-
-                return ToolResult(
-                    tool_name="fake_external",
-                    content=f"result for {params.get('q', '')}",
-                    success=True,
-                )
-
-        return ToolExecutor(
-            tools=[FakeExternalTool()],
-            boundary_guard=boundary_guard,
-        )
-
-
-    def test_no_guard_passes_through(self) -> None:
-        executor = self._make_executor(boundary_guard=None)
-        tc = ToolCall(
-            id="t2",
-            name="fake_external",
-            arguments='{"q": "sk-proj-abc123def456ghi789jkl012mno345pqr678stu"}',
-        )
-        result = executor.execute(tc)
-        assert "sk-proj-" in result.content

@@ -101,7 +101,7 @@ class TestCLI:
         command = cli.commands["reminders"]
         assert isinstance(command, click.Command)
 
-        with mock.patch.object(command, "_load", side_effect=RuntimeError("boom")):
+        with mock.patch.object(command, "real_command", side_effect=RuntimeError("boom")):
             with pytest.raises(RuntimeError, match="boom"):
                 CliRunner().invoke(
                     cli,

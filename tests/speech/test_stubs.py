@@ -1,6 +1,10 @@
 """Tests for speech ABC and data types."""
 
-from grandpa.frontend.speech._stubs import Segment, SpeechBackend, TranscriptionResult
+from grandpa.frontend.speech.contracts import (
+    Segment,
+    SpeechBackend,
+    TranscriptionResult,
+)
 
 
 def test_transcription_result():

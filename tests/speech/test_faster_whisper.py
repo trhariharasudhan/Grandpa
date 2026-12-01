@@ -28,7 +28,7 @@ def test_faster_whisper_backend_registers():
 
 def test_faster_whisper_transcribe():
     """Transcribe returns a TranscriptionResult."""
-    from grandpa.frontend.speech._stubs import TranscriptionResult
+    from grandpa.frontend.speech.contracts import TranscriptionResult
 
     mock_model = MagicMock()
     mock_segment = MagicMock()

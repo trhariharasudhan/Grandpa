@@ -7,7 +7,7 @@ from typing import List
 
 from grandpa.core.config import load_config
 from grandpa.core.registry import TTSRegistry
-from grandpa.frontend.speech.tts import TTSBackend, TTSResult
+from grandpa.frontend.speech.contracts import TTSBackend, TTSResult
 
 logger = logging.getLogger(__name__)
 

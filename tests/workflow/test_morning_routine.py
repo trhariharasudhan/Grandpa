@@ -18,8 +18,8 @@ import pytest
 
 from grandpa.backend import briefing
 from grandpa.backend.reminders import ReminderStore
-from grandpa.backend.workflow.engine import WorkflowEngine
-from grandpa.backend.workflow.loader import load_yaml_workflow
+from grandpa.backend.workflow.routine import load_routine
+from grandpa.backend.workflow.runner import RoutineRunner
 
 _ROUTINE_REASON = (
     "runs the real grandpa.backend.briefing; HTTP, the battery sensor and the speaker "
@@ -96,7 +96,7 @@ def test_morning_routine_speaks_weather_reminders_and_battery(
     world.store.create("pay the electricity bill", _today_at(23, 45))
     world.store.create("dentist", _today_at(10) + timedelta(days=2))
 
-    result = WorkflowEngine().run(load_yaml_workflow(ROUTINE))
+    result = RoutineRunner().run(load_routine(ROUTINE))
 
     assert result.success, result
     assert len(world.speaker.said) == 1
@@ -129,7 +129,7 @@ def test_offline_morning_still_speaks_the_rest(
     monkeypatch.setattr(briefing, "_fetch_json", offline)
     world.battery.power_plugged = True
 
-    result = WorkflowEngine().run(load_yaml_workflow(ROUTINE))
+    result = RoutineRunner().run(load_routine(ROUTINE))
 
     assert result.success, result
     said = world.speaker.said[0]
@@ -145,7 +145,7 @@ def test_dry_run_touches_nothing(
         raise AssertionError("dry run fetched the weather")
 
     monkeypatch.setattr(briefing, "_fetch_json", must_not_run)
-    result = WorkflowEngine().run(load_yaml_workflow(ROUTINE), dry_run=True)
+    result = RoutineRunner().run(load_routine(ROUTINE), dry_run=True)
     assert result.success
     assert world.speaker.said == []
 

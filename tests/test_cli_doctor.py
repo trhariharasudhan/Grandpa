@@ -18,7 +18,6 @@ def test_grandpa_doctor_smoke_without_optional_services() -> None:
         {
             "CI": "1",
             "GRANDPA_NO_UPDATE_CHECK": "1",
-            "Grandpa_NO_UPDATE_CHECK": "1",
             "PYTHONIOENCODING": "utf-8",
         }
     )

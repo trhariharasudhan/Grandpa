@@ -429,7 +429,7 @@ def _check_engines() -> List[CheckResult]:
 
     _ensure_engines_imported()
 
-    from grandpa.ai.engine import _discovery
+    from grandpa.ai.engine import finder
     from grandpa.core.registry import EngineRegistry
 
     config = _get_config()
@@ -447,7 +447,7 @@ def _check_engines() -> List[CheckResult]:
             )
             continue
         try:
-            engine = _discovery._make_engine(key, config)
+            engine = finder.build_engine(key, config)
             if engine.health():
                 results.append(CheckResult(f"Engine: {key}", "ok", "Reachable"))
             else:
@@ -469,7 +469,7 @@ def _check_models() -> List[CheckResult]:
 
     _ensure_engines_imported()
 
-    from grandpa.ai.engine import _discovery
+    from grandpa.ai.engine import finder
     from grandpa.core.registry import EngineRegistry
 
     config = _get_config()
@@ -479,7 +479,7 @@ def _check_models() -> List[CheckResult]:
         if key not in active_engines:
             continue
         try:
-            engine = _discovery._make_engine(key, config)
+            engine = finder.build_engine(key, config)
             if engine.health():
                 models = engine.list_models()
                 if models:
@@ -528,7 +528,7 @@ def _check_default_model() -> CheckResult:
 
     _ensure_engines_imported()
 
-    from grandpa.ai.engine import _discovery
+    from grandpa.ai.engine import finder
     from grandpa.core.registry import EngineRegistry
 
     preferred = config.intelligence.preferred_engine or config.engine.default
@@ -539,7 +539,7 @@ def _check_default_model() -> CheckResult:
 
     for key in check_order:
         try:
-            engine = _discovery._make_engine(key, config)
+            engine = finder.build_engine(key, config)
             if engine.health():
                 models = engine.list_models()
                 if default_model in models:

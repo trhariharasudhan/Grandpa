@@ -9,7 +9,7 @@ import httpx
 import pytest
 import respx
 
-from grandpa.ai.engine._base import (
+from grandpa.ai.engine import (
     EngineConnectionError,
     EngineModelLoadError,
     EngineModelNotFoundError,

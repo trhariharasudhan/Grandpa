@@ -10,7 +10,7 @@ def test_set_works_on_a_config_that_starts_with_a_bom(tmp_path, monkeypatch) -> 
 
     path = tmp_path / "config.toml"
     path.write_bytes(b"\xef\xbb\xbf[speech]\nmodel = \"base.en\"\n")
-    monkeypatch.setenv("Grandpa_CONFIG", str(path))
+    monkeypatch.setenv("GRANDPA_CONFIG", str(path))
     result = CliRunner().invoke(cli, ["config", "set", "speech.model", "small.en"])
     assert result.exit_code == 0, result.output
     assert 'model = "small.en"' in path.read_text(encoding="utf-8-sig")

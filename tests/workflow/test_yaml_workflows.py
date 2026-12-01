@@ -17,18 +17,17 @@ from click.testing import CliRunner
 
 from grandpa.backend.action_layer import executor
 from grandpa.backend.action_layer.model import ActionResult
-from grandpa.backend.workflow.engine import WorkflowEngine
 from grandpa.backend.workflow.expressions import (
     ExpressionError,
     evaluate_condition,
     render,
 )
-from grandpa.backend.workflow.loader import (
+from grandpa.backend.workflow.routine import (
     WorkflowFileError,
     find_workflow,
-    load_workflow,
-    load_yaml_workflow,
+    load_routine,
 )
+from grandpa.backend.workflow.runner import RoutineRunner
 from grandpa.frontend.cli.workflow_cmd import workflow
 
 
@@ -140,11 +139,10 @@ def test_a_condition_is_never_python() -> None:
 
 
 def test_load_valid_workflow(wf_dir: Path) -> None:
-    graph = load_workflow(write(wf_dir, "quiet", QUIET))
-    assert graph.name == "quiet"
-    assert [n.id for n in graph.nodes] == ["before", "lower"]
-    assert graph.variables == {"level": 20}
-    assert graph.execution_stages() == [["before"], ["lower"]]
+    routine = load_routine(write(wf_dir, "quiet", QUIET))
+    assert routine.name == "quiet"
+    assert [s.id for s in routine.steps] == ["before", "lower"]
+    assert routine.variables == {"level": 20}
 
 
 def test_validation_reports_every_problem(wf_dir: Path) -> None:
@@ -167,7 +165,7 @@ steps:
 """,
     )
     with pytest.raises(WorkflowFileError) as info:
-        load_yaml_workflow(path)
+        load_routine(path)
     text = "\n".join(info.value.problems)
     assert "no catalogued action called 'no_such_action'" in text
     assert "needs parameter 'level'" in text
@@ -190,8 +188,8 @@ def test_find_by_file_name_or_by_name_field(wf_dir: Path) -> None:
 
 
 def test_dry_run_performs_nothing(wf_dir: Path, actuators: Actuators) -> None:
-    graph = load_yaml_workflow(write(wf_dir, "quiet", QUIET))
-    result = WorkflowEngine().run(graph, dry_run=True)
+    graph = load_routine(write(wf_dir, "quiet", QUIET))
+    result = RoutineRunner().run(graph, dry_run=True)
     assert result.success
     assert actuators.calls == []
     assert "Would run volume_set {'level': 20}" in result.steps[1].output
@@ -200,8 +198,8 @@ def test_dry_run_performs_nothing(wf_dir: Path, actuators: Actuators) -> None:
 def test_run_passes_variables_and_step_results(
     wf_dir: Path, actuators: Actuators
 ) -> None:
-    graph = load_yaml_workflow(write(wf_dir, "quiet", QUIET))
-    result = WorkflowEngine().run(graph, variables={"level": 35})
+    graph = load_routine(write(wf_dir, "quiet", QUIET))
+    result = RoutineRunner().run(graph, variables={"level": 35})
     assert result.success
     assert actuators.calls == [("volume_get", {}), ("volume_set", {"level": 35})]
 
@@ -213,7 +211,7 @@ def test_false_condition_skips_the_step(wf_dir: Path, actuators: Actuators) -> N
         "q",
         QUIET.replace("id: before", "id: before\n    continue_on_error: true"),
     )
-    result = WorkflowEngine().run(load_yaml_workflow(path))
+    result = RoutineRunner().run(load_routine(path))
     assert actuators.names() == ["volume_get"]
     assert result.steps[1].metadata.get("skipped") is True
     assert result.success  # the failure was allowed to continue
@@ -221,7 +219,7 @@ def test_false_condition_skips_the_step(wf_dir: Path, actuators: Actuators) -> N
 
 def test_a_failed_step_stops_the_workflow(wf_dir: Path, actuators: Actuators) -> None:
     actuators.behaviour["volume_get"] = ActionResult.failed("no audio device")
-    result = WorkflowEngine().run(load_yaml_workflow(write(wf_dir, "quiet", QUIET)))
+    result = RoutineRunner().run(load_routine(write(wf_dir, "quiet", QUIET)))
     assert not result.success
     assert actuators.names() == ["volume_get"]
     assert len(result.steps) == 1
@@ -239,7 +237,7 @@ def test_retries_until_success(
         "r",
         "steps:\n  - id: v\n    action: volume_get\n    retries: 2\n    retry_delay: 0\n",
     )
-    result = WorkflowEngine().run(load_yaml_workflow(path))
+    result = RoutineRunner().run(load_routine(path))
     assert result.success
     assert result.steps[0].metadata["attempts"] == 3
 
@@ -251,7 +249,7 @@ def test_retries_give_up(wf_dir: Path, actuators: Actuators) -> None:
         "r",
         "steps:\n  - id: v\n    action: volume_get\n    retries: 1\n    retry_delay: 0\n",
     )
-    result = WorkflowEngine().run(load_yaml_workflow(path))
+    result = RoutineRunner().run(load_routine(path))
     assert not result.success
     assert actuators.names() == ["volume_get", "volume_get"]
 
@@ -264,7 +262,7 @@ def test_timeout(wf_dir: Path, actuators: Actuators) -> None:
         "steps:\n  - id: v\n    action: volume_get\n    timeout: 0.2\n    retries: 3\n",
     )
     started = time.monotonic()
-    result = WorkflowEngine().run(load_yaml_workflow(path))
+    result = RoutineRunner().run(load_routine(path))
     assert not result.success
     assert "did not finish within 0.2 seconds" in result.steps[0].output
     assert time.monotonic() - started < 0.9
@@ -283,7 +281,7 @@ steps:
 def test_risky_step_without_a_way_to_ask_is_refused(
     wf_dir: Path, actuators: Actuators, audit_log: Path
 ) -> None:
-    result = WorkflowEngine().run(load_yaml_workflow(write(wf_dir, "risky", RISKY)))
+    result = RoutineRunner().run(load_routine(write(wf_dir, "risky", RISKY)))
     assert not result.success
     assert actuators.calls == []
     assert result.steps[0].metadata["attempts"] == 1
@@ -302,8 +300,8 @@ def test_risky_step_declined_is_not_run_or_retried(
         asked.append(action)
         return False
 
-    result = WorkflowEngine().run(
-        load_yaml_workflow(write(wf_dir, "risky", RISKY)), confirm_callback=no
+    result = RoutineRunner().run(
+        load_routine(write(wf_dir, "risky", RISKY)), confirm_callback=no
     )
     assert not result.success
     assert asked == ["empty_recycle_bin"]
@@ -318,7 +316,7 @@ def test_risky_step_runs_after_yes_and_the_wait_is_not_timed(
         return True
 
     path = write(wf_dir, "risky", RISKY.replace("retries: 3", "timeout: 1.0"))
-    result = WorkflowEngine().run(load_yaml_workflow(path), confirm_callback=slow_yes)
+    result = RoutineRunner().run(load_routine(path), confirm_callback=slow_yes)
     assert result.success, result.steps[0].output
     assert actuators.names() == ["empty_recycle_bin"]
 
@@ -380,19 +378,19 @@ EXAMPLES = Path(__file__).resolve().parents[2] / "examples" / "workflows"
 def test_shipped_examples_validate_and_dry_run(
     path: Path, actuators: Actuators
 ) -> None:
-    graph = load_yaml_workflow(path)
-    result = WorkflowEngine().run(graph, dry_run=True)
+    graph = load_routine(path)
+    result = RoutineRunner().run(graph, dry_run=True)
     assert result.success
     assert actuators.calls == []
 
 
 def test_example_lowers_only_a_loud_volume(actuators: Actuators) -> None:
-    graph = load_yaml_workflow(EXAMPLES / "check-my-pc.yaml")
+    graph = load_routine(EXAMPLES / "check-my-pc.yaml")
     actuators.behaviour["volume_get"] = ActionResult.ok("Volume is 80%.", level=80)
-    assert WorkflowEngine().run(graph).success
+    assert RoutineRunner().run(graph).success
     assert actuators.calls[-1] == ("volume_set", {"level": 30})
 
     actuators.calls.clear()
     actuators.behaviour["volume_get"] = ActionResult.ok("Volume is 10%.", level=10)
-    assert WorkflowEngine().run(graph).success
+    assert RoutineRunner().run(graph).success
     assert "volume_set" not in actuators.names()

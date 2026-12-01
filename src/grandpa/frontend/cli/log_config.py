@@ -1,4 +1,4 @@
-"""Global logging configuration for the Grandpa CLI."""
+"""Logging for the ``grandpa`` command: quiet by default, keys never written."""
 
 from __future__ import annotations
 
@@ -7,17 +7,18 @@ from logging.handlers import RotatingFileHandler
 from pathlib import Path
 from typing import Optional, Union
 
-from grandpa.core.security.credential_stripper import CredentialStripper
+from grandpa.core.security.protect import hide_secrets, private_dir
 
-_stripper = CredentialStripper()
+LOG_FILE_NAME = "cli.log"
+_MAX_BYTES = 5 * 1024 * 1024
+_KEEP = 3
 
 
 class SanitizingFormatter(logging.Formatter):
-    """Formatter that redacts credentials from log messages."""
+    """Formats a record, then hides anything that looks like a key or token."""
 
     def format(self, record: logging.LogRecord) -> str:
-        msg = super().format(record)
-        return _stripper.strip(msg)
+        return hide_secrets(super().format(record))
 
 
 def setup_logging(
@@ -25,63 +26,34 @@ def setup_logging(
     quiet: bool = False,
     log_file: Optional[Union[str, Path]] = None,
 ) -> logging.Logger:
-    """Configure the ``grandpa`` logger.
+    """Set up the ``grandpa`` logger and return it.
 
-    Parameters
-    ----------
-    verbose:
-        Set log level to DEBUG.
-    quiet:
-        Set log level to ERROR (overrides verbose if both set).
-    log_file:
-        Path for a rotating file handler.  When *verbose* is ``True``
-        and no *log_file* is given, defaults to
-        ``~/.grandpa/cli.log``.
-
-    Returns
-    -------
-    The configured ``grandpa`` logger.
+    Warnings only by default; ``verbose`` shows debug lines, ``quiet`` shows
+    errors only (and wins over ``verbose``). With ``verbose`` or an explicit
+    ``log_file``, everything also goes to a rotating file
+    (``~/.grandpa/cli.log`` unless a path is given).
     """
     logger = logging.getLogger("grandpa")
-
-    # Clear existing handlers to avoid duplication across calls
     logger.handlers.clear()
 
-    if quiet:
-        level = logging.ERROR
-    elif verbose:
-        level = logging.DEBUG
-    else:
-        level = logging.WARNING
-
+    level = logging.ERROR if quiet else logging.DEBUG if verbose else logging.WARNING
     logger.setLevel(level)
 
-    # Console handler
-    console_handler = logging.StreamHandler()
-    console_handler.setLevel(level)
-    fmt = SanitizingFormatter("%(levelname)s %(name)s: %(message)s")
-    console_handler.setFormatter(fmt)
-    logger.addHandler(console_handler)
+    screen = logging.StreamHandler()
+    screen.setLevel(level)
+    screen.setFormatter(SanitizingFormatter("%(levelname)s %(name)s: %(message)s"))
+    logger.addHandler(screen)
 
-    # File handler (verbose or explicit path)
     if verbose or log_file is not None:
         if log_file is None:
             from grandpa.core.config import DEFAULT_CONFIG_DIR
-            from grandpa.core.security.file_utils import secure_mkdir
 
-            log_dir = DEFAULT_CONFIG_DIR
-            secure_mkdir(log_dir)
-            log_file = log_dir / "cli.log"
-        file_handler = RotatingFileHandler(
-            str(log_file),
-            maxBytes=5 * 1024 * 1024,
-            backupCount=3,
+            log_file = private_dir(DEFAULT_CONFIG_DIR) / LOG_FILE_NAME
+        to_file = RotatingFileHandler(str(log_file), maxBytes=_MAX_BYTES, backupCount=_KEEP)
+        to_file.setLevel(logging.DEBUG)
+        to_file.setFormatter(
+            SanitizingFormatter("%(asctime)s %(levelname)s %(name)s: %(message)s")
         )
-        file_handler.setLevel(logging.DEBUG)
-        file_fmt = SanitizingFormatter(
-            "%(asctime)s %(levelname)s %(name)s: %(message)s"
-        )
-        file_handler.setFormatter(file_fmt)
-        logger.addHandler(file_handler)
+        logger.addHandler(to_file)
 
     return logger

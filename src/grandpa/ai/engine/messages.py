@@ -14,7 +14,7 @@ from __future__ import annotations
 import logging
 from pathlib import Path
 
-from grandpa.ai.engine._base import (
+from grandpa.ai.engine import (
     EngineConnectionError,
     EngineModelLoadError,
     EngineModelNotFoundError,

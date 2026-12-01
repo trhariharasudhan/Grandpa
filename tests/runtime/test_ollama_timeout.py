@@ -58,23 +58,23 @@ def test_an_unusable_env_value_is_ignored_not_obeyed(
 
 
 def test_the_config_field_reaches_the_adapter() -> None:
-    from grandpa.ai.engine._discovery import _make_engine
+    from grandpa.ai.engine.finder import build_engine
 
     config = GrandpaConfig()
     config.engine.ollama.timeout = 123.0
 
-    engine = _make_engine("ollama", config)
+    engine = build_engine("ollama", config)
 
     assert engine._timeout == 123.0
 
 
 def test_a_zero_in_config_means_use_the_default() -> None:
-    from grandpa.ai.engine._discovery import _make_engine
+    from grandpa.ai.engine.finder import build_engine
 
     config = GrandpaConfig()
     assert config.engine.ollama.timeout == 0.0
 
-    assert _make_engine("ollama", config)._timeout == DEFAULT_OLLAMA_TIMEOUT
+    assert build_engine("ollama", config)._timeout == DEFAULT_OLLAMA_TIMEOUT
 
 
 def test_a_dead_server_is_still_detected_quickly() -> None:

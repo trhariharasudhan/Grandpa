@@ -295,7 +295,7 @@ def _voice(session: InteractiveSession, argument: str) -> LocalCommandResult:
         from grandpa.core.config import DEFAULT_CONFIG_DIR
 
         config_path = Path(
-            os.environ.get("Grandpa_CONFIG", DEFAULT_CONFIG_DIR / "config.toml")
+            os.environ.get("GRANDPA_CONFIG", DEFAULT_CONFIG_DIR / "config.toml")
         )
         if config_path.exists():
             try:

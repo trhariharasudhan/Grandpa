@@ -10,26 +10,31 @@ Decisions (Captain, 2026-12-01):
   private backup, `D:\Grandpa-backup`).
 - Folders are grouped **by job**.
 
-## Target layout
+## Layout
 
 ```
 src/grandpa/
-  interface/   cli, full-screen terminal app, orb, desktop app, phone page, voice in/out
-  brain/       chat engine, planner, prompts, model runtime
-  actions/     Windows control, browser, files, downloads, reminders, gmail, calendar
-  memory/      memory, notes, knowledge, profile, databases
-  platform/    config, security, logs, paths, settings
-  skills/      Grandpa's own skills
+  frontend/   cli, full-screen terminal app, orb, desktop app, phone page, voice in/out
+  ai/         chat engine, planner, prompts, model runtime, engines
+  backend/    Windows control, browser, files, reminders, routines, approvals
+  database/   memory, notes, knowledge, profile
+  core/       settings, security, events, local API, plugins, MCP
+  skills/     Grandpa's own skills
 ```
 
 ## Where things stand
 
-- 596 Python files under `src/grandpa/` (2026-12-01, after A3).
-- 75 of them are still inherited: `backend/tools` (19), `frontend/cli` (13), `core/security` (13), `ai/engine` (6), `backend/workflow` (6), `core/mcp` (5), `frontend/speech` (5), `platform/core` (4), and 4 more.
-  Some are heavily rewritten (`cli/chat_cmd.py`), some are untouched inherited platform
-  code (`mcp/`, `server/`, `sdk.py`, `workflow/`, `learning/`, `telemetry/`).
-- The chat path still imports `mcp`, `agents`, `engine`, `security` and
-  `core`, so these cannot simply be deleted; they are untangled one at a time.
+- 2026-12-01, after phase C batch 1: rewritten as Grandpa's own or removed --
+  `backend/tools` (removed, its actions live in the action catalogue),
+  `backend/workflow` (now `routine.py` + `runner.py`), `core/mcp` (own
+  JSON-RPC client), `core/security` (now `protect.py` + `secret_store.py`),
+  `ai/engine` (now `contract.py`, `finder.py`, `ollama.py`), `core/config.py`
+  (now `core/settings/`), `core/types.py`, `core/events.py`,
+  `ai/intelligence/model_catalog.py`, `frontend/speech` contracts and picker,
+  and the CLI entry point, `init`, `config` and logging.
+- Still to measure and finish: the remaining `frontend/cli` commands
+  (`daemon`, `doctor`, `model`, `vault`), `frontend/speech/faster_whisper.py`,
+  and any file the similarity script still flags.
 
 ## Phases
 
@@ -44,7 +49,7 @@ pytest`), `grandpa`, `grandpa chat`, `grandpa orb`, `grandpa app` and
 | A3 | Agents, learning router, document stores, unused tools and the manifest skill system removed; chat answers without the agent layer | Done |
 | A4 | Top level, docs, README, GitHub files: own versions only | Done |
 | B  | Move the remaining folders into the six groups above; update imports and tests | Done |
-| C  | Rewrite the remaining inherited files that are kept (`core/`, `ai/engine/`, `core/security/`, `backend/tools/`, `frontend/cli/` commands, `frontend/speech/`) as Grandpa's own | Planned |
+| C  | Rewrite the remaining inherited files that are kept (`core/`, `ai/engine/`, `core/security/`, `backend/tools/`, `frontend/cli/` commands, `frontend/speech/`) as Grandpa's own | In progress (batch 1 done) |
 | D  | When no inherited file is left: update `NOTICE` and `LICENSE` (check with a lawyer first) | Planned |
 | E  | Grandpa's own skills: SKILL.md guide skills next to the action skills (`grandpa skill`) | Done |
 

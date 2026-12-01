@@ -27,10 +27,8 @@ none of which a config file can loosen:
   MCP action unknown at once and stops running servers. ``grandpa mcp on``
   removes the flag.
 
-The older ``[tools.mcp] servers`` JSON setting is read by
-``SystemBuilder._discover_external_mcp`` for the agent tool executor, without
-these rules. This module does not use it, so a server is only reachable
-through the gated path if it is listed here.
+A server is reachable only through this gated path, and only if it is
+listed in this file.
 """
 
 from __future__ import annotations
@@ -345,9 +343,9 @@ TransportFactory = Callable[[ServerConfig], Any]
 
 
 def _stdio_transport(server: ServerConfig) -> Any:
-    from grandpa.core.mcp.transport import StdioTransport
+    from grandpa.core.mcp.client import StdioChannel
 
-    return StdioTransport(
+    return StdioChannel(
         list(server.command),
         timeout=server.timeout,
         cwd=server.cwd,
@@ -416,10 +414,10 @@ class MCPHub:
             existing = self._connections.get(server.name)
             if existing is not None:
                 return existing
-            from grandpa.core.mcp.client import MCPClient
+            from grandpa.core.mcp.client import McpClient
 
             transport = self._factory(server)
-            client = MCPClient(transport)
+            client = McpClient(transport)
             try:
                 client.initialize()
                 tools = {spec.name: spec for spec in client.list_tools()}
@@ -469,8 +467,7 @@ class MCPHub:
 
     def call(self, name: str, arguments: Mapping[str, Any]) -> ActionResult:
         """Call one tool. Only the executor calls this, after it has asked."""
-        from grandpa.core.mcp.protocol import MCPError
-        from grandpa.core.mcp.transport import MCPTimeoutError
+        from grandpa.core.mcp.client import McpError, McpTimeout
 
         try:
             server_name, tool = _split(name)
@@ -494,10 +491,10 @@ class MCPHub:
         try:
             connection = self._connect(server)
             raw = connection.client.call_tool(tool, dict(arguments))
-        except MCPTimeoutError as exc:
+        except McpTimeout as exc:
             self._drop(server_name)
             return ActionResult.failed("mcp_timeout", message=str(exc))
-        except MCPError as exc:
+        except McpError as exc:
             return ActionResult.failed("mcp_error", message=str(exc))
         except Exception as exc:  # noqa: BLE001 - a broken server is a failure
             self._drop(server_name)

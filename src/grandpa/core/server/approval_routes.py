@@ -5,7 +5,7 @@ from __future__ import annotations
 import logging
 from typing import Any, Dict, Optional
 
-from grandpa.backend.tools.approval_store import (
+from grandpa.backend.approvals import (
     STATUS_APPROVED,
     STATUS_DENIED,
     ApprovalStore,

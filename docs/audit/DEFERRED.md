@@ -6,10 +6,10 @@ not dead code to delete blindly.
 
 | Item | State | Why it was kept |
 |---|---|---|
-| `src/grandpa/core/security/subprocess_sandbox.py` | Unused; nothing imports it | A runner with an allowlisted environment, a timeout and process-tree cleanup, written to back `shell_exec`. It was never wired up: `shell_exec` and `code_interpreter` still call `subprocess.run` directly. |
-| `intelligence.top_p`, `intelligence.repetition_penalty` (`core/config.py`) | Declared, never sent to Ollama | Sampling knobs a user reasonably expects to work. Wiring them is pending a decision; note `repetition_penalty` defaults to 1.0 while the Ollama adapter sends `repeat_penalty` 1.08. |
-| `grandpa_voice.character_voice` (`core/config.py`) | In use | Listed as dead in audit finding 26, but `voice_runtime/scripts/run_service.py` reads it. The audit scanned only `src/`. |
-| `EventType.A2A_TASK_RECEIVED`, `EventType.A2A_TASK_COMPLETED` (`core/events.py`) | Unused since the a2a package was removed | Left in place to avoid changing the public `EventType` enum inside a deletion batch. |
+| `grandpa_voice.character_voice` (`core/settings/sections.py`) | In use | Listed as dead in an old audit, but `voice_runtime/scripts/run_service.py` reads it. That audit scanned only `src/`. |
+
+Removed since: the unused subprocess sandbox, the never-sent sampling knobs
+(`intelligence.top_p`, `repetition_penalty`) and the a2a event types.
 
 ## Debt: the ddgs whitespace patch
 

@@ -42,7 +42,7 @@ from typing import Any
 
 import pytest
 
-from grandpa.frontend.speech._stubs import TranscriptionResult
+from grandpa.frontend.speech.contracts import TranscriptionResult
 from grandpa.frontend.speech.faster_whisper import build_transcription_options
 from grandpa.frontend.voice.errors import VoiceRecognitionError
 from grandpa.frontend.voice.microphone import CapturedAudio

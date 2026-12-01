@@ -14,7 +14,7 @@ import pytest
 
 from grandpa.core.config import GrandpaConfig
 from grandpa.core.registry import TTSRegistry
-from grandpa.frontend.speech.tts import TTSResult
+from grandpa.frontend.speech.contracts import TTSResult
 from grandpa.frontend.voice.speech_output import (
     SpeechOutputEngine,
 )

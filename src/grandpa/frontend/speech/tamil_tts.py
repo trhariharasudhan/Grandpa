@@ -27,7 +27,7 @@ from pathlib import Path
 from typing import Any, List
 
 from grandpa.core.registry import TTSRegistry
-from grandpa.frontend.speech.tts import TTSBackend, TTSResult
+from grandpa.frontend.speech.contracts import TTSBackend, TTSResult
 
 MODEL_SUBDIR = ("voices", "mms-tam")
 """Under ~/.Grandpa, resolved by :func:`model_dir` when asked (never at import)."""

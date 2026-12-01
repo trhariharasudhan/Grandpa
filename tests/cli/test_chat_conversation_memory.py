@@ -116,14 +116,13 @@ def test_the_agent_call_site_passes_a_context() -> None:
     """
     # .callback, because click wraps the function in a Command object.
     source = inspect.getsource(chat_cmd.chat.callback)
-    call = source[source.index("if agent is not None:") :]
-    call = call[: call.index("else:")]
+    call = source[source.index("chat_tool_turn(") :]
+    call = call[: call.index(")\n")]
 
-    assert "context=" in call, (
-        "agent.run must be given the conversation; without it every turn is a "
-        "fresh single-turn prompt"
+    assert "history=_recent_exchanges" in call, (
+        "the tool loop must be given the conversation; without it every turn "
+        "is a fresh single-turn prompt"
     )
-    assert "_recent_exchanges" in call
 
 
 # --- the panel and the CLI agree ---------------------------------------------

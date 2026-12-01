@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from unittest import mock
 
-from grandpa.ai.engine._base import InferenceEngine
-from grandpa.ai.engine._discovery import (
+from grandpa.ai.engine import InferenceEngine
+from grandpa.ai.engine.finder import (
     discover_engines,
     discover_models,
     get_engine,
@@ -53,7 +53,7 @@ class TestDiscoverEngines:
 
         cfg = GrandpaConfig()
         with mock.patch(
-            "grandpa.ai.engine._discovery._make_engine",
+            "grandpa.ai.engine.finder.build_engine",
             side_effect=lambda k, c: _FakeEngine(healthy=(k == "healthy")),
         ):
             result = discover_engines(cfg)
@@ -67,7 +67,7 @@ class TestDiscoverEngines:
         cfg = GrandpaConfig()
         cfg.engine.default = "b"
         with mock.patch(
-            "grandpa.ai.engine._discovery._make_engine",
+            "grandpa.ai.engine.finder.build_engine",
             side_effect=lambda k, c: _FakeEngine(healthy=True),
         ):
             result = discover_engines(cfg)
@@ -94,7 +94,7 @@ class TestGetEngine:
             return _FakeEngine(healthy=(k == "good"))
 
         with mock.patch(
-            "grandpa.ai.engine._discovery._make_engine",
+            "grandpa.ai.engine.finder.build_engine",
             side_effect=_make,
         ):
             result = get_engine(cfg)
@@ -117,7 +117,7 @@ class TestGetEngine:
             return _FakeEngine(healthy=(k == "running"))
 
         with mock.patch(
-            "grandpa.ai.engine._discovery._make_engine",
+            "grandpa.ai.engine.finder.build_engine",
             side_effect=_make,
         ):
             # Explicit key "requested" is unhealthy, but "running" is healthy

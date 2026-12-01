@@ -19,7 +19,7 @@ from typing import Any, Dict, List
 
 import httpx
 
-from grandpa.ai.engine._stubs import InferenceEngine
+from grandpa.ai.engine.contract import InferenceEngine
 from grandpa.ai.runtime.exceptions import RuntimeConnectionError
 from grandpa.core.types import Message
 

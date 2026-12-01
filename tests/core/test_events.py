@@ -57,15 +57,15 @@ class TestEventBus:
 
     def test_clear_history(self) -> None:
         bus = EventBus(record_history=True)
-        bus.publish(EventType.AGENT_TURN_START)
+        bus.publish(EventType.SESSION_START)
         bus.clear_history()
         assert len(bus.history) == 0
 
     def test_publish_returns_event(self) -> None:
         bus = EventBus()
-        event = bus.publish(EventType.TELEMETRY_RECORD, {"k": "v"})
+        event = bus.publish(EventType.INFERENCE_END, {"k": "v"})
         assert isinstance(event, Event)
-        assert event.event_type == EventType.TELEMETRY_RECORD
+        assert event.event_type == EventType.INFERENCE_END
 
     def test_different_event_types_isolated(self) -> None:
         bus = EventBus()
@@ -92,21 +92,10 @@ class TestEventBus:
         assert len(bus.history) == 4 * n
 
 
-class TestAgentEventTypes:
-    def test_agent_tick_events_exist(self):
-        from grandpa.core.events import EventType
-
-        assert EventType.AGENT_TICK_START
-        assert EventType.AGENT_TICK_END
-        assert EventType.AGENT_TICK_ERROR
-
-    def test_agent_operational_events_exist(self):
-        from grandpa.core.events import EventType
-
-        assert EventType.AGENT_BUDGET_EXCEEDED
-        assert EventType.AGENT_STALL_DETECTED
-        assert EventType.AGENT_MESSAGE_RECEIVED
-        assert EventType.AGENT_CHECKPOINT_SAVED
+class TestNames:
+    def test_plugin_names_are_the_values(self) -> None:
+        assert EventType("workflow_end") is EventType.WORKFLOW_END
+        assert EventType("tool_call_start") is EventType.TOOL_CALL_START
 
 
 class TestSingleton:

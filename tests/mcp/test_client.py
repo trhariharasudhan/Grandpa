@@ -1,103 +1,73 @@
-"""Tests for the MCP client."""
+"""The MCP client against a real stdio server process (tests/mcp/fake_stdio_server.py)."""
 
 from __future__ import annotations
 
+import sys
+from pathlib import Path
+
 import pytest
 
-from grandpa.backend.tools._stubs import ToolSpec
-from grandpa.backend.tools.calculator import CalculatorTool
-from grandpa.backend.tools.think import ThinkTool
-from grandpa.core.mcp.client import MCPClient
-from grandpa.core.mcp.protocol import MCPError
-from grandpa.core.mcp.server import MCPServer
-from grandpa.core.mcp.transport import InProcessTransport
+from grandpa.core.mcp.client import McpClient, McpError, McpTimeout, StdioChannel
+
+REAL = pytest.mark.real_actions(
+    reason="starts tests/mcp/fake_stdio_server.py, which only echoes JSON"
+)
+
+FAKE_SERVER = str(Path(__file__).with_name("fake_stdio_server.py"))
 
 
 @pytest.fixture
 def client():
-    """MCP client connected via in-process transport."""
-    server = MCPServer([CalculatorTool(), ThinkTool()])
-    transport = InProcessTransport(server)
-    return MCPClient(transport)
+    session = McpClient(StdioChannel([sys.executable, FAKE_SERVER], timeout=5))
+    yield session
+    session.close()
 
 
-class TestMCPClient:
-    def test_initialize_handshake(self, client):
-        result = client.initialize()
-        assert "protocolVersion" in result
-        assert "serverInfo" in result
-        assert result["serverInfo"]["name"] == "grandpa"
-        assert client._initialized is True
+@REAL
+def test_a_session_starts_and_lists_tools(client):
+    info = client.initialize()
+    assert info["serverInfo"]["name"] == "fake"
+    names = [tool.name for tool in client.list_tools()]
+    assert names == ["echo", "slow", "fail", "secret"]
+    echo = client.list_tools()[0]
+    assert echo.parameters["required"] == ["text"]
 
-    def test_initialize_sets_capabilities(self, client):
-        client.initialize()
-        assert "tools" in client._capabilities
 
-    def test_list_tools(self, client):
-        tools = client.list_tools()
-        assert len(tools) == 2
-        assert all(isinstance(t, ToolSpec) for t in tools)
-        names = {t.name for t in tools}
-        assert "calculator" in names
-        assert "think" in names
+@REAL
+def test_a_call_returns_the_servers_content_past_its_noise(client):
+    client.initialize()
+    result = client.call_tool("echo", {"text": "hi"})
+    assert result["content"][0]["text"] == "echo:hi"
 
-    def test_list_tools_have_descriptions(self, client):
-        tools = client.list_tools()
-        for t in tools:
-            assert t.description  # non-empty
 
-    def test_list_tools_have_parameters(self, client):
-        tools = client.list_tools()
-        for t in tools:
-            assert "properties" in t.parameters
+@REAL
+def test_a_tool_error_is_a_result_not_an_exception(client):
+    client.initialize()
+    assert client.call_tool("fail", {})["isError"] is True
 
-    def test_call_tool_calculator(self, client):
-        result = client.call_tool("calculator", {"expression": "10 + 5"})
-        assert result["isError"] is False
-        assert "15" in result["content"][0]["text"]
 
-    def test_call_tool_think(self, client):
-        result = client.call_tool("think", {"thought": "Reasoning step."})
-        assert result["isError"] is False
-        assert "Reasoning step." in result["content"][0]["text"]
+@REAL
+def test_an_unknown_method_raises_with_the_code():
+    channel = StdioChannel([sys.executable, FAKE_SERVER], timeout=5)
+    try:
+        with pytest.raises(McpError) as caught:
+            channel.request("nope/nothing", {})
+        assert caught.value.code == -32601
+    finally:
+        channel.close()
 
-    def test_call_tool_error(self, client):
-        # Rust calculator (meval) returns inf for 1/0 rather than an error
-        result = client.call_tool("calculator", {"expression": "1/0"})
-        assert result["isError"] is False
-        assert "inf" in result["content"][0]["text"]
 
-    def test_call_unknown_tool_raises(self, client):
-        with pytest.raises(MCPError) as exc_info:
-            client.call_tool("nonexistent", {})
-        assert "Unknown tool" in str(exc_info.value)
+@REAL
+def test_a_slow_tool_times_out():
+    session = McpClient(StdioChannel([sys.executable, FAKE_SERVER], timeout=0.5))
+    try:
+        session.initialize()
+        with pytest.raises(McpTimeout):
+            session.call_tool("slow", {"seconds": 3})
+    finally:
+        session.close()
 
-    def test_client_server_roundtrip(self, client):
-        """Full lifecycle: initialize -> list -> call -> close."""
-        info = client.initialize()
-        assert "serverInfo" in info
 
-        tools = client.list_tools()
-        assert len(tools) >= 1
-
-        result = client.call_tool("calculator", {"expression": "7 * 8"})
-        assert "56" in result["content"][0]["text"]
-
-        client.close()
-
-    def test_close(self, client):
-        client.close()
-        # Close should not raise even if called multiple times
-        client.close()
-
-    def test_incremental_ids(self, client):
-        """Each request should get a unique ID."""
-        id1 = client._next_id()
-        id2 = client._next_id()
-        assert id2 > id1
-
-    def test_call_tool_with_no_arguments(self, client):
-        """Calling a tool with no arguments passes empty dict."""
-        result = client.call_tool("think")
-        # Think tool echoes empty thought
-        assert result["isError"] is False
+def test_an_empty_command_is_refused():
+    with pytest.raises(ValueError):
+        StdioChannel([])

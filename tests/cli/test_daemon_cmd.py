@@ -137,7 +137,6 @@ class TestDaemonCommands:
                 port=18766,
                 engine_key="ollama",
                 model_name="tiny",
-                agent_name=None,
             )
             result = CliRunner().invoke(cli, ["status"])
 
@@ -152,7 +151,6 @@ class TestDaemonCommands:
                 port=9001,
                 engine_key=None,
                 model_name=None,
-                agent_name=None,
             )
             state = _read_daemon_state()
 
@@ -181,7 +179,6 @@ class TestDaemonCommands:
                 port=18766,
                 engine_key="ollama",
                 model_name="tiny",
-                agent_name="default",
             )
             result = CliRunner().invoke(cli, ["restart"])
 

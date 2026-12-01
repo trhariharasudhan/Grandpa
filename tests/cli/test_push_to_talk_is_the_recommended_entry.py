@@ -23,7 +23,7 @@ pytestmark = pytest.mark.core
 def _readme() -> str:
     import grandpa
 
-    path = Path(grandpa.__file__).parents[2] / "README.md"
+    path = Path(grandpa.__file__).parents[2] / "docs" / "user-guide" / "everyday-use.md"
     assert path.exists(), path
     return path.read_text(encoding="utf-8")
 

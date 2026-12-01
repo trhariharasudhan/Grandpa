@@ -533,7 +533,7 @@ def _safe_expression(value: str) -> str | None:
 
 def _calculator_result(expression: str) -> str | None:
     try:
-        from grandpa.backend.tools.calculator import safe_eval
+        from grandpa.backend.arithmetic import evaluate as safe_eval
 
         value = float(safe_eval(expression))
     except (ArithmeticError, TypeError, ValueError):

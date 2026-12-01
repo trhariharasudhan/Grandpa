@@ -5,7 +5,7 @@ from __future__ import annotations
 import pytest
 
 from grandpa.core.registry import ModelRegistry
-from grandpa.core.types import ModelSpec, Quantization
+from grandpa.core.types import ModelSpec
 
 
 @pytest.fixture(autouse=True)
@@ -60,7 +60,7 @@ class TestModelSpecMetadata:
         assert spec.size_bytes is None
         assert spec.backend == "local"
         assert spec.status == "available"
-        assert spec.quantization == Quantization.NONE
+        assert spec.quantization == "none"
 
     def test_to_dict_serialization(self) -> None:
         spec = ModelSpec(

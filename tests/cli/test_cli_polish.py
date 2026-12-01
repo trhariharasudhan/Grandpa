@@ -126,10 +126,8 @@ def test_trailing_space_is_not_left_behind() -> None:
 def test_the_system_prompt_forbids_emoji() -> None:
     """Layer one. Not sufficient on its own, which is why layer two exists."""
     from grandpa.ai.prompt.identity import GENERAL_CONVERSATION_PROMPT
-    from grandpa.core.config import GrandpaConfig
 
     assert "emoji" in GENERAL_CONVERSATION_PROMPT.casefold()
-    assert "emoji" in GrandpaConfig().agent.default_system_prompt.casefold()
 
 
 def test_grandpa_does_not_emit_emoji_in_its_own_strings() -> None:
@@ -236,23 +234,11 @@ def test_chat_answers_the_clock_before_the_model() -> None:
 
     source = inspect.getsource(chat_cmd.chat.callback)
     clock_at = source.index("parse_datetime_intent")
-    model_at = source.index("agent.run(")
+    model_at = source.index("chat_tool_turn(")
 
     assert clock_at < model_at, "the clock must be decided before the model is asked"
     # And the branch must stop the turn, not fall through into the model.
     assert "continue" in source[clock_at:model_at]
-
-
-def test_the_http_route_answers_the_clock_before_the_model() -> None:
-    """This route had no deterministic date layer at all."""
-    from pathlib import Path
-
-    source = Path("src/grandpa/core/server/routes.py").read_text(encoding="utf-8")
-
-    assert "handle_datetime_intent" in source
-    assert source.index("handle_datetime_intent") < source.index(
-        "handle_memory_command(effective_user_text)"
-    )
 
 
 # --- the palette ------------------------------------------------------------

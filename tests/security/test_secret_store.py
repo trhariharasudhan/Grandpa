@@ -269,7 +269,7 @@ def test_api_key_moves_out_of_config_toml(
     config_toml.write_text(f'[server.auth]\napi_key = "{SECRET}"\n', encoding="utf-8")
     monkeypatch.setattr(serve, "_config_path", lambda: config_toml)
     monkeypatch.delenv("GRANDPA_API_KEY", raising=False)
-    monkeypatch.delenv("Grandpa_API_KEY", raising=False)
+    monkeypatch.delenv("GRANDPA_API_KEY", raising=False)
 
     key = serve._resolve_api_key(
         _config_with_key(SECRET), Console(file=None, quiet=True)
@@ -303,7 +303,7 @@ def test_api_key_stays_in_config_without_encryption(
     config_toml.write_text('[server.auth]\napi_key = "abc"\n', encoding="utf-8")
     monkeypatch.setattr(serve, "_config_path", lambda: config_toml)
     monkeypatch.delenv("GRANDPA_API_KEY", raising=False)
-    monkeypatch.delenv("Grandpa_API_KEY", raising=False)
+    monkeypatch.delenv("GRANDPA_API_KEY", raising=False)
     assert serve._resolve_api_key(_config_with_key("abc"), Console(quiet=True)) == "abc"
     assert "abc" in config_toml.read_text(encoding="utf-8")
 

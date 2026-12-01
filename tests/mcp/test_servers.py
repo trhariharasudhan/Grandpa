@@ -18,7 +18,7 @@ from grandpa.backend.action_layer.executor import (
 )
 from grandpa.backend.action_layer.model import ActionRequest, Origin, RiskLevel
 from grandpa.core.mcp import servers
-from grandpa.core.mcp.protocol import MCPResponse
+from grandpa.core.mcp.client import McpError
 from grandpa.core.mcp.servers import MCPHub, parse_settings
 from tests.mcp.fake_stdio_server import TOOLS
 
@@ -32,29 +32,21 @@ class FakeTransport:
         self.calls: list[tuple[str, dict]] = []
         self.closed = False
 
-    def send(self, request):
-        if request.method == "initialize":
-            result = {"capabilities": {}, "serverInfo": {"name": "fake"}}
-        elif request.method == "tools/list":
-            result = {"tools": TOOLS}
-        elif request.method == "tools/call":
-            name = request.params["name"]
-            args = request.params.get("arguments", {})
+    def request(self, method, params):
+        if method == "initialize":
+            return {"capabilities": {}, "serverInfo": {"name": "fake"}}
+        if method == "tools/list":
+            return {"tools": TOOLS}
+        if method == "tools/call":
+            name = params["name"]
+            args = params.get("arguments", {})
             self.calls.append((name, args))
             if name == "fail":
-                result = {
-                    "content": [{"type": "text", "text": "nope"}],
-                    "isError": True,
-                }
-            else:
-                result = {
-                    "content": [{"type": "text", "text": f"{name}:{args.get('text')}"}]
-                }
-        else:
-            return MCPResponse.error_response(request.id, -32601, "no")
-        return MCPResponse(result=result, id=request.id)
+                return {"content": [{"type": "text", "text": "nope"}], "isError": True}
+            return {"content": [{"type": "text", "text": f"{name}:{args.get('text')}"}]}
+        raise McpError("no", -32601)
 
-    def send_notification(self, request) -> None:
+    def notify(self, method, params) -> None:
         pass
 
     def close(self) -> None:
@@ -275,8 +267,8 @@ def test_disabled_server(runtime):
 
 
 def test_workflow_step_on_an_mcp_tool_still_asks(fake, tmp_path):
-    from grandpa.backend.workflow.engine import WorkflowEngine
-    from grandpa.backend.workflow.loader import load_yaml_workflow
+    from grandpa.backend.workflow.routine import load_routine
+    from grandpa.backend.workflow.runner import RoutineRunner
 
     path = tmp_path / "say.yaml"
     path.write_text(
@@ -284,10 +276,10 @@ def test_workflow_step_on_an_mcp_tool_still_asks(fake, tmp_path):
         "    params:\n      text: hello\n",
         encoding="utf-8",
     )
-    graph = load_yaml_workflow(path)
-    refused = WorkflowEngine().run(graph, dry_run=False, confirm_callback=None)
+    graph = load_routine(path)
+    refused = RoutineRunner().run(graph, dry_run=False, confirm_callback=None)
     assert not refused.success and fake.calls == []
-    done = WorkflowEngine().run(graph, dry_run=False, confirm_callback=lambda *a: True)
+    done = RoutineRunner().run(graph, dry_run=False, confirm_callback=lambda *a: True)
     assert done.success
     assert fake.calls == [("echo", {"text": "hello"})]
 

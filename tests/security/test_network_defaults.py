@@ -32,11 +32,6 @@ class TestServerConfigDefaults:
 class TestSecurityConfigDefaults:
     """SecurityConfig should default to redact mode with rate limiting."""
 
-    def test_default_mode_is_redact(self) -> None:
-        from grandpa.core.config import SecurityConfig
-
-        cfg = SecurityConfig()
-        assert cfg.mode == "redact"
 
     def test_removed_keys_are_not_silently_accepted(self) -> None:
         """rate_limit_* and local_*_bypass were never read by any code path.

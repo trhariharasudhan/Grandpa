@@ -7,7 +7,7 @@ from typing import Any, Dict, List
 
 import pytest
 
-from grandpa.ai.engine._stubs import InferenceEngine, StreamChunk
+from grandpa.ai.engine.contract import InferenceEngine, StreamChunk
 from grandpa.core.types import Message, Role
 
 

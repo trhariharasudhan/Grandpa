@@ -8,7 +8,7 @@ import httpx
 import pytest
 import respx
 
-from grandpa.ai.engine._base import EngineConnectionError
+from grandpa.ai.engine import EngineConnectionError
 from grandpa.ai.engine.ollama import OllamaEngine
 from grandpa.core.registry import EngineRegistry
 from grandpa.core.types import Message, Role
@@ -17,7 +17,7 @@ OLLAMA_HOST = "http://testhost:11434"
 NEW_MODELS = ["gpt-oss:120b", "qwen3:8b", "glm-4.7-flash", "trinity-mini"]
 
 
-def _make_engine() -> OllamaEngine:
+def build_engine() -> OllamaEngine:
     if not EngineRegistry.contains("ollama"):
         EngineRegistry.register_value("ollama", OllamaEngine)
     return OllamaEngine(host=OLLAMA_HOST)
@@ -52,7 +52,7 @@ def _ollama_response(
 @pytest.mark.parametrize("model_id", NEW_MODELS)
 class TestOllamaGenerate:
     def test_generate_basic(self, respx_mock, model_id: str) -> None:
-        engine = _make_engine()
+        engine = build_engine()
         respx_mock.post(f"{OLLAMA_HOST}/api/chat").mock(
             return_value=httpx.Response(
                 200, json=_ollama_response(content="Test reply", model=model_id)
@@ -68,7 +68,7 @@ class TestOllamaGenerate:
         assert result["usage"]["total_tokens"] >= 15
 
     def test_generate_with_tools(self, respx_mock, model_id: str) -> None:
-        engine = _make_engine()
+        engine = build_engine()
         tool_calls = [
             {
                 "function": {
@@ -97,7 +97,7 @@ class TestOllamaGenerate:
         assert result["tool_calls"][0]["id"] == "call_0"
 
     def test_generate_with_multiple_tool_calls(self, respx_mock, model_id: str) -> None:
-        engine = _make_engine()
+        engine = build_engine()
         tool_calls = [
             {"function": {"name": "tool_a", "arguments": "{}"}},
             {"function": {"name": "tool_b", "arguments": "{}"}},
@@ -120,7 +120,7 @@ class TestOllamaGenerate:
         assert result["tool_calls"][1]["name"] == "tool_b"
 
     def test_generate_streaming(self, respx_mock, model_id: str) -> None:
-        engine = _make_engine()
+        engine = build_engine()
         lines = [
             json.dumps({"message": {"content": "Hello"}, "done": False}),
             json.dumps({"message": {"content": " world"}, "done": True}),
@@ -151,7 +151,7 @@ class TestOllamaGenerate:
 
 class TestOllamaModelDiscovery:
     def test_list_models(self, respx_mock) -> None:
-        engine = _make_engine()
+        engine = build_engine()
         respx_mock.get(f"{OLLAMA_HOST}/api/tags").mock(
             return_value=httpx.Response(
                 200,
@@ -162,28 +162,28 @@ class TestOllamaModelDiscovery:
         assert models == NEW_MODELS
 
     def test_list_models_empty(self, respx_mock) -> None:
-        engine = _make_engine()
+        engine = build_engine()
         respx_mock.get(f"{OLLAMA_HOST}/api/tags").mock(
             return_value=httpx.Response(200, json={"models": []})
         )
         assert engine.list_models() == []
 
     def test_list_models_connection_error(self, respx_mock) -> None:
-        engine = _make_engine()
+        engine = build_engine()
         respx_mock.get(f"{OLLAMA_HOST}/api/tags").mock(
             side_effect=httpx.ConnectError("refused")
         )
         assert engine.list_models() == []
 
     def test_health_healthy(self, respx_mock) -> None:
-        engine = _make_engine()
+        engine = build_engine()
         respx_mock.get(f"{OLLAMA_HOST}/api/tags").mock(
             return_value=httpx.Response(200, json={"models": []})
         )
         assert engine.health() is True
 
     def test_health_unhealthy(self) -> None:
-        engine = _make_engine()
+        engine = build_engine()
         with respx.mock:
             respx.get(f"{OLLAMA_HOST}/api/tags").mock(
                 side_effect=httpx.ConnectError("refused")
@@ -198,7 +198,7 @@ class TestOllamaModelDiscovery:
 
 class TestOllamaErrors:
     def test_connection_refused(self) -> None:
-        engine = _make_engine()
+        engine = build_engine()
         with respx.mock:
             respx.post(f"{OLLAMA_HOST}/api/chat").mock(
                 side_effect=httpx.ConnectError("refused")
@@ -209,7 +209,7 @@ class TestOllamaErrors:
                 )
 
     def test_timeout_raises_connection_error(self) -> None:
-        engine = _make_engine()
+        engine = build_engine()
         with respx.mock:
             respx.post(f"{OLLAMA_HOST}/api/chat").mock(
                 side_effect=httpx.TimeoutException("timed out")
@@ -221,7 +221,7 @@ class TestOllamaErrors:
 
     def test_tools_payload_included(self, respx_mock) -> None:
         """Tools are included in the Ollama payload when provided."""
-        engine = _make_engine()
+        engine = build_engine()
         captured = {}
 
         def capture(request):
@@ -238,7 +238,7 @@ class TestOllamaErrors:
 
     def test_no_tools_no_tools_key(self, respx_mock) -> None:
         """Without tools kwarg, payload has no tools key."""
-        engine = _make_engine()
+        engine = build_engine()
         captured = {}
 
         def capture(request):

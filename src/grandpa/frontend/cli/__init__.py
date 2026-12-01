@@ -1,58 +1,108 @@
-"""Command-line interface for Grandpa (Click-based)."""
+"""The ``grandpa`` command.
+
+Every subcommand is listed once in :data:`COMMANDS` and imported only when it
+runs, so ``grandpa --help`` and quick commands start fast and a broken or
+missing optional library only affects its own command.
+"""
 
 from __future__ import annotations
 
 import importlib
-from collections.abc import Sequence
+from typing import NamedTuple
 
 import click
 
 import grandpa
 
 
+class Entry(NamedTuple):
+    name: str
+    target: str
+    """``module:attribute`` of the click command."""
+    help: str
+
+
+C = "grandpa.frontend.cli."
+
+COMMANDS: tuple[Entry, ...] = (
+    # talking to Grandpa
+    Entry("chat", C + "chat_cmd:chat", "Chat with Grandpa in the terminal."),
+    Entry("tui", C + "tui_cmd:tui", "Full-screen terminal interface (also bare `grandpa`)."),
+    Entry("app", C + "app_cmd:app", "Desktop app: a chat window."),
+    Entry("orb", C + "avatar_cmd:orb", 'The orb: "Hey Grandpa", Ctrl+Win, chat panel.'),
+    Entry("avatar", C + "avatar_cmd:avatar_3d", "3D avatar preview (on hold; use `grandpa orb`)."),
+    Entry("voice", C + "voice_cmd:voice", "Talk by voice, or check the microphone and speakers."),
+    Entry("voice-operator", C + "voice_operator_cmd:voice_operator", "Hands-free voice operator mode."),
+    Entry("wake", C + "wake_cmd:wake", 'The "Hey Grandpa" wake word.'),
+    Entry("speak", C + "speak_cmd:speak", "Say some text aloud."),
+    Entry("launcher", C + "launcher:launcher", "Numbered menu of everything."),
+    # doing things on the PC
+    Entry("do", C + "do_cmd:do", "Run one quick command: grandpa do open notepad"),
+    Entry("approve", C + "approve_cmd:approve", "Approve a staged action with its code."),
+    Entry("apps", C + "apps_cmd:apps", "Find installed apps."),
+    Entry("screen", C + "screen_cmd:screen", "Look at the screen (read-only)."),
+    Entry("vision", C + "vision_cmd:vision", "List the controls visible on screen."),
+    Entry("automation", C + "automation_cmd:automation", "Press visible Windows controls safely."),
+    Entry("browser", C + "browser_cmd:browser", "Open and read web pages."),
+    Entry("search", C + "search_cmd:search", "Search the web."),
+    Entry("downloads", C + "downloads_cmd:downloads", "Look at and tidy the Downloads folder."),
+    Entry("workflow", C + "workflow_cmd:workflow", "List, check and run routines (YAML)."),
+    Entry("plan", C + "plan_cmd:plan", "Make and run checked multi-step plans."),
+    Entry("reminders", C + "reminders_cmd:reminders", "Reminders."),
+    Entry("notes", C + "notes_cmd:notes", "Notes."),
+    Entry("gmail", C + "gmail_cmd:gmail", "Gmail."),
+    Entry("calendar", C + "calendar_cmd:calendar", "Google Calendar."),
+    # building software with Grandpa
+    Entry("projects", C + "projects_cmd:projects", "Your code projects."),
+    Entry("project", C + "project_cmd:project_group", "Develop a project step by step."),
+    Entry("roadmap", C + "roadmap_cmd:roadmap_group", "Project roadmaps and milestones."),
+    Entry("sprint", C + "sprint_cmd:sprint_group", "Run a planned sprint of tasks."),
+    Entry("agent", C + "agent_run_cmd:agent_group", "Run a task with Grandpa's agent."),
+    # what Grandpa knows and can do
+    Entry("memory", C + "memory_cmd:memory", "What Grandpa remembers about you."),
+    Entry("profile", C + "profile_cmd:profile", "Your name and title."),
+    Entry("skill", C + "skill_cmd:skill", "Skills: list, show, run, add, remove."),
+    Entry("plugin", C + "plugin_cmd:plugin", "Plugins: list, enable, disable, call."),
+    Entry("mcp", C + "mcp_cmd:mcp", "MCP servers: list, test, call, off/on."),
+    Entry("model", C + "model:model", "Models: list, pull, use, remove."),
+    # setup and upkeep
+    Entry("setup", C + "setup_cmd:setup", "First-run wizard: config, models, voices."),
+    Entry("init", C + "init_cmd:init", "Write ~/.grandpa/config.toml for this PC."),
+    Entry("config", C + "config_cmd:config", "Show and change settings."),
+    Entry("doctor", C + "doctor_cmd:doctor", "Check that everything works."),
+    Entry("oops", C + "oops_cmd:oops", "Note a problem with what was going on at the time."),
+    Entry("vault", C + "vault_cmd:vault", "Keys and passwords Grandpa keeps encrypted."),
+    Entry("startup", C + "startup_cmd:startup", "Start Grandpa with Windows."),
+    Entry("tray", C + "tray_cmd:tray", "System tray icon."),
+    Entry("start", C + "daemon_cmd:start", "Start the background services."),
+    Entry("stop", C + "daemon_cmd:stop", "Stop the background services."),
+    Entry("restart", C + "daemon_cmd:restart", "Restart the background services."),
+    Entry("status", C + "daemon_cmd:status", "Are the background services running?"),
+    # the local API and other devices
+    Entry("serve", C + "serve:serve", "Run Grandpa's local API."),
+    Entry("server", C + "server_cmd:server", "Home server: pair, status, --headless."),
+    Entry("devices", C + "devices_cmd:devices", "Pair phones on your Wi-Fi."),
+)
+
+
 class LazyCommand(click.Command):
-    """Click command that imports its implementation only when invoked."""
+    """Looks like a command in ``--help``; imports the real one when run."""
 
-    def __init__(
-        self,
-        name: str,
-        import_path: str,
-        *,
-        short_help: str = "",
-        optional_modules: Sequence[str] = (),
-        install_hint: str = "",
-    ) -> None:
+    def __init__(self, entry: Entry) -> None:
         super().__init__(
-            name=name,
-            short_help=short_help,
+            name=entry.name,
+            short_help=entry.help,
             add_help_option=False,
-            context_settings={
-                "ignore_unknown_options": True,
-                "allow_extra_args": True,
-            },
+            context_settings={"ignore_unknown_options": True, "allow_extra_args": True},
         )
-        self.import_path = import_path
-        self.optional_modules = tuple(optional_modules)
-        self.install_hint = install_hint
+        self.import_path = entry.target
 
-    def _load(self) -> click.Command:
-        module_name, command_name = self.import_path.rsplit(":", 1)
-        try:
-            module = importlib.import_module(module_name)
-        except ModuleNotFoundError as exc:
-            if exc.name in self.optional_modules:
-                hint = self.install_hint or f"Install missing dependency: {exc.name}"
-                raise click.ClickException(
-                    f'The "{self.name}" command requires optional dependencies.\n'
-                    f"{hint}\n"
-                    "Then retry the command."
-                ) from exc
-            raise
-        return getattr(module, command_name)
+    def real_command(self) -> click.Command:
+        module, attribute = self.import_path.split(":")
+        return getattr(importlib.import_module(module), attribute)
 
     def invoke(self, ctx: click.Context) -> object:
-        command = self._load()
-        return command.main(
+        return self.real_command().main(
             args=list(ctx.args),
             prog_name=ctx.info_name,
             standalone_mode=False,
@@ -60,414 +110,65 @@ class LazyCommand(click.Command):
         )
 
 
-def _lazy(
-    name: str,
-    import_path: str,
-    *,
-    short_help: str = "",
-    optional_modules: Sequence[str] = (),
-    install_hint: str = "",
-    hidden: bool = False,
-) -> LazyCommand:
-    command = LazyCommand(
-        name,
-        import_path,
-        short_help=short_help,
-        optional_modules=optional_modules,
-        install_hint=install_hint,
-    )
-    command.hidden = hidden
-    return command
-
-
 @click.group(
     name="grandpa",
-    help="Grandpa — modular AI assistant backend",
+    help="Grandpa -- your local AI assistant for Windows.",
     invoke_without_command=True,
 )
 @click.version_option(version=grandpa.__version__, prog_name="Grandpa")
-@click.option("--verbose", is_flag=True, default=False, help="Enable debug logging")
-@click.option("--quiet", is_flag=True, default=False, help="Suppress non-error output")
+@click.option("--verbose", is_flag=True, help="Show debug logging.")
+@click.option("--quiet", is_flag=True, help="Show errors only.")
 @click.option(
     "--fullscreen/--no-fullscreen",
     "fullscreen",
     default=None,
-    help="Run chat in full-screen alternate terminal buffer.",
+    help="Chat in the terminal's full-screen buffer.",
 )
 @click.pass_context
-def cli(
-    ctx: click.Context, verbose: bool, quiet: bool, fullscreen: bool | None
-) -> None:
-    """Top-level CLI group."""
+def cli(ctx: click.Context, verbose: bool, quiet: bool, fullscreen: bool | None) -> None:
+    """Runs before every subcommand."""
     from grandpa.frontend.cli.log_config import setup_logging
-
-    # Before anything else can print. quiet_model_downloads() has always done
-    # the right thing and was called from three places -- bubble_cmd,
-    # voice_cmd and ui/bridge -- none of which is where onboarding runs. A
-    # huggingface_hub bar drew over an interactive prompt and its text ended
-    # up stored as a display name, greeting the user as "Mr. vocabulary.txt:
-    # 460kB [00:00, 2.65MB/s]" on every launch. Three doors were guarded and
-    # the building had more, so the guard belongs at the entrance: every
-    # command, including the launcher's onboarding, is now covered by one
-    # call. It only sets an environment variable and flips a library flag, so
-    # it is cheap enough to run unconditionally, and it never raises.
     from grandpa.frontend.voice.accuracy import quiet_model_downloads
 
+    # Download progress bars must never draw over a prompt (one once ended up
+    # saved as the user's display name), so they are silenced here, before
+    # any command can print.
     quiet_model_downloads()
 
     ctx.ensure_object(dict)
-    ctx.obj["verbose"] = verbose
-    ctx.obj["quiet"] = quiet
-    ctx.obj["fullscreen"] = fullscreen
+    ctx.obj.update(verbose=verbose, quiet=quiet, fullscreen=fullscreen)
     setup_logging(verbose=verbose, quiet=quiet)
 
-    # Check for updates on interactive commands.
     if ctx.invoked_subcommand:
-        # One small file replace, so `grandpa oops` can say what was
-        # running when something broke. Guarded on there being a
-        # subcommand, so `grandpa --help` writes nothing, and it never
-        # raises -- a breadcrumb must not be able to fail a command.
-        from grandpa.core.diagnostics.oops import (
-            command_for_breadcrumb,
-            record_command,
-        )
+        # Remember what ran, for `grandpa oops`. Never raises.
+        from grandpa.core.diagnostics.oops import command_for_breadcrumb, record_command
 
-        # Corroborated against what click parsed, so an embedding's own
-        # command line cannot be recorded as grandpa's.
         record_command(command_for_breadcrumb(ctx.invoked_subcommand))
-
-    if not quiet and ctx.invoked_subcommand:
-        from grandpa.frontend.cli._version_check import check_for_updates
-
-        check_for_updates(ctx.invoked_subcommand)
-
-    # First-run guard — routes bare `Grandpa` to chat or init.
-    if ctx.invoked_subcommand is None:
+    else:
         from grandpa.frontend.cli._first_run import check_and_route
 
         check_and_route(ctx)
 
 
-cli.add_command(
-    _lazy("init", "grandpa.frontend.cli.init_cmd:init", short_help="Initialize Grandpa.")
-)
-cli.add_command(
-    _lazy(
-        "launcher",
-        "grandpa.frontend.cli.launcher:launcher",
-        short_help="Launch interactive menu.",
-    )
-)
-cli.add_command(
-    _lazy(
-        "approve",
-        "grandpa.frontend.cli.approve_cmd:approve",
-        short_help="Redeem an approval code for a staged action.",
-    )
-)
-cli.add_command(
-    _lazy("chat", "grandpa.frontend.cli.chat_cmd:chat", short_help="Start chat mode.")
-)
-cli.add_command(
-    _lazy(
-        "app",
-        "grandpa.frontend.cli.app_cmd:app",
-        short_help="Desktop app: chat window like ChatGPT/Claude.",
-    )
-)
-cli.add_command(
-    _lazy(
-        "tui",
-        "grandpa.frontend.cli.tui_cmd:tui",
-        short_help="Full-screen terminal interface (also bare `grandpa`).",
-    )
-)
-cli.add_command(
-    _lazy(
-        "apps", "grandpa.frontend.cli.apps_cmd:apps", short_help="Scan and query installed apps."
-    )
-)
-cli.add_command(
-    _lazy(
-        "projects",
-        "grandpa.frontend.cli.projects_cmd:projects",
-        short_help="Manage developer projects.",
-    )
-)
-cli.add_command(
-    _lazy(
-        "project",
-        "grandpa.frontend.cli.project_cmd:project_group",
-        short_help="Autonomous development workflow V1.",
-    )
-)
-cli.add_command(
-    _lazy(
-        "roadmap",
-        "grandpa.frontend.cli.roadmap_cmd:roadmap_group",
-        short_help="Manage project roadmaps and milestones.",
-    )
-)
-cli.add_command(
-    _lazy(
-        "screen",
-        "grandpa.frontend.cli.screen_cmd:screen",
-        short_help="Inspect the screen read-only.",
-    )
-)
-cli.add_command(
-    _lazy(
-        "vision",
-        "grandpa.frontend.cli.vision_cmd:vision",
-        short_help="Inspect the visible UI element graph.",
-    )
-)
-cli.add_command(
-    _lazy(
-        "automation",
-        "grandpa.frontend.cli.automation_cmd:automation",
-        short_help="Safely automate visible Windows controls.",
-    )
-)
-cli.add_command(
-    _lazy(
-        "workflow",
-        "grandpa.frontend.cli.workflow_cmd:workflow",
-        short_help="List, check and run YAML workflows.",
-    )
-)
-cli.add_command(
-    _lazy(
-        "mcp",
-        "grandpa.frontend.cli.mcp_cmd:mcp",
-        short_help="External MCP servers: list, test, call, off/on.",
-    )
-)
-cli.add_command(
-    _lazy(
-        "plugin",
-        "grandpa.frontend.cli.plugin_cmd:plugin",
-        short_help="Plugins: list, enable, disable, call.",
-    )
-)
-cli.add_command(
-    _lazy(
-        "plan",
-        "grandpa.frontend.cli.plan_cmd:plan",
-        short_help="Create and run verified multi-step plans.",
-    )
-)
-cli.add_command(
-    _lazy("serve", "grandpa.frontend.cli.serve:serve", short_help="Run the API server.")
-)
-cli.add_command(
-    _lazy(
-        "server",
-        "grandpa.frontend.cli.server_cmd:server",
-        short_help="Pironman home server: pair, status, --headless.",
-    )
-)
-_model_command = _lazy("model", "grandpa.frontend.cli.model:model", short_help="Manage models.")
-cli.add_command(_model_command)
-# `grandpa models` is an alias: the same command object under a second name.
-cli.add_command(_model_command, name="models")
-cli.add_command(
-    _lazy("memory", "grandpa.frontend.cli.memory_cmd:memory", short_help="Manage memory.")
-)
-cli.add_command(
-    _lazy(
-        "profile", "grandpa.frontend.cli.profile_cmd:profile", short_help="Manage local profile."
-    )
-)
-cli.add_command(
-    _lazy(
-        "reminders",
-        "grandpa.frontend.cli.reminders_cmd:reminders",
-        short_help="Local reminders.",
-    )
-)
-cli.add_command(
-    _lazy(
-        "startup",
-        "grandpa.frontend.cli.startup_cmd:startup",
-        short_help="Windows startup integration.",
-    )
-)
-cli.add_command(
-    _lazy(
-        "tray",
-        "grandpa.frontend.cli.tray_cmd:tray",
-        short_help="Windows system tray controller.",
-    )
-)
-cli.add_command(
-    _lazy("doctor", "grandpa.frontend.cli.doctor_cmd:doctor", short_help="Check readiness.")
-)
-cli.add_command(
-    _lazy(
-        "setup",
-        "grandpa.frontend.cli.setup_cmd:setup",
-        short_help="First-run wizard: config, models, voices.",
-    )
-)
-cli.add_command(
-    _lazy("speak", "grandpa.frontend.cli.speak_cmd:speak", short_help="Speak text aloud.")
-)
-cli.add_command(
-    _lazy(
-        "do",
-        "grandpa.frontend.cli.do_cmd:do",
-        short_help="Run one quick command: grandpa do open notepad",
-    )
-)
-cli.add_command(
-    _lazy(
-        "voice-operator",
-        "grandpa.frontend.cli.voice_operator_cmd:voice_operator",
-        short_help="Start voice operator mode.",
-    )
-)
-cli.add_command(
-    _lazy(
-        "devices",
-        "grandpa.frontend.cli.devices_cmd:devices",
-        short_help="Pair phones on your Wi-Fi.",
-    )
-)
-cli.add_command(
-    _lazy(
-        "wake",
-        "grandpa.frontend.cli.wake_cmd:wake",
-        short_help='The "Hey Grandpa" wake word.',
-    )
-)
-cli.add_command(
-    _lazy(
-        "voice",
-        "grandpa.frontend.cli.voice_cmd:voice",
-        short_help="Start voice assistant or run voice diagnostics.",
-    )
-)
-cli.add_command(
-    _lazy(
-        "gmail", "grandpa.frontend.cli.gmail_cmd:gmail", short_help="Manage Gmail integration."
-    )
-)
-cli.add_command(
-    _lazy(
-        "calendar",
-        "grandpa.frontend.cli.calendar_cmd:calendar",
-        short_help="Manage Google Calendar integration.",
-    )
-)
-cli.add_command(
-    _lazy("notes", "grandpa.frontend.cli.notes_cmd:notes", short_help="Manage local notes.")
-)
-cli.add_command(
-    _lazy(
-        "oops",
-        "grandpa.frontend.cli.oops_cmd:oops",
-        short_help="Record a problem, with the context that makes it diagnosable.",
-    )
-)
-cli.add_command(
-    _lazy(
-        "downloads",
-        "grandpa.frontend.cli.downloads_cmd:downloads",
-        short_help="Inspect and organize Downloads.",
-    )
-)
-cli.add_command(
-    _lazy("search", "grandpa.frontend.cli.search_cmd:search", short_help="Search the web.")
-)
-cli.add_command(
-    _lazy(
-        "browser",
-        "grandpa.frontend.cli.browser_cmd:browser",
-        short_help="Browser intelligence & page understanding.",
-    )
-)
-cli.add_command(
-    _lazy(
-        "orb",
-        "grandpa.frontend.cli.avatar_cmd:orb",
-        short_help="Grandpa's orb ring: \"Hey Grandpa\", Ctrl+Win, chat panel.",
-    )
-)
-cli.add_command(
-    _lazy(
-        "avatar",
-        "grandpa.frontend.cli.avatar_cmd:avatar_3d",
-        short_help="Grandpa's 3D avatar (on hold; early preview). The ring is `grandpa orb`.",
-    )
-)
-cli.add_command(
-    _lazy(
-        "agent",
-        "grandpa.frontend.cli.agent_run_cmd:agent_group",
-        short_help="Grandpa Agent Runtime V1.",
-    )
-)
-cli.add_command(
-    _lazy("skill", "grandpa.frontend.cli.skill_cmd:skill", short_help="Manage skills.")
-)
-cli.add_command(
-    _lazy(
-        "sprint",
-        "grandpa.frontend.cli.sprint_cmd:sprint_group",
-        short_help="Autonomous Sprint Runner V1.",
-    )
-)
-cli.add_command(
-    _lazy(
-        "start", "grandpa.frontend.cli.daemon_cmd:start", short_help="Start background services."
-    )
-)
-cli.add_command(
-    _lazy("stop", "grandpa.frontend.cli.daemon_cmd:stop", short_help="Stop background services.")
-)
-cli.add_command(
-    _lazy(
-        "restart",
-        "grandpa.frontend.cli.daemon_cmd:restart",
-        short_help="Restart background services.",
-    )
-)
-cli.add_command(
-    _lazy("status", "grandpa.frontend.cli.daemon_cmd:status", short_help="Show service status.")
-)
-cli.add_command(
-    _lazy("vault", "grandpa.frontend.cli.vault_cmd:vault", short_help="Manage vault secrets.")
-)
-cli.add_command(
-    _lazy("config", "grandpa.frontend.cli.config_cmd:config", short_help="Manage config.")
-)
-cli.add_command(
-    _lazy(
-        "_bootstrap",
-        "grandpa.frontend.cli._bootstrap:bootstrap_cmd",
-        short_help="Bootstrap helper.",
-        hidden=True,
-    )
-)
+for _entry in COMMANDS:
+    cli.add_command(LazyCommand(_entry))
+# `grandpa models` is the same command as `grandpa model`.
+cli.add_command(cli.commands["model"], name="models")
 
 
 def main() -> None:
-    """Entry point registered as ``Grandpa`` console script."""
+    """The ``grandpa`` console script."""
     import sys
 
     if sys.platform == "win32":
-        for _stream in (sys.stdout, sys.stderr):
-            if hasattr(_stream, "reconfigure"):
-                try:
-                    _stream.reconfigure(encoding="utf-8", errors="replace")
-                except (AttributeError, OSError):
-                    pass
+        for stream in (sys.stdout, sys.stderr):
+            try:
+                stream.reconfigure(encoding="utf-8", errors="replace")  # type: ignore[union-attr]
+            except (AttributeError, OSError):
+                pass
 
-    # A command that hangs should say what it was doing. Off unless
-    # GRANDPA_STALL_TIMEOUT is set, so nobody pays for a watchdog they did not
-    # ask for; when it is set, a stalled process writes every thread's stack to
-    # GRANDPA_HOME/stalled-stacks.log instead of dying silently under a kill.
+    # With GRANDPA_STALL_TIMEOUT set, a hung command writes every thread's
+    # stack to GRANDPA_HOME/stalled-stacks.log instead of dying silently.
     from grandpa.core.diagnostics import stall
 
     stall.arm()
@@ -477,4 +178,4 @@ def main() -> None:
         stall.disarm()
 
 
-__all__ = ["cli", "main"]
+__all__ = ["COMMANDS", "cli", "main"]

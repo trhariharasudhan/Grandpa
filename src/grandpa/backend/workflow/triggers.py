@@ -340,15 +340,15 @@ def run_workflow(
     confirm_callback: Callable[..., bool] | None = None,
 ) -> dict[str, Any]:
     """Load and run a workflow for real, and audit the run."""
-    from grandpa.backend.workflow.engine import WorkflowEngine
-    from grandpa.backend.workflow.loader import (
+    from grandpa.backend.workflow.routine import (
         WorkflowFileError,
         find_workflow,
-        load_yaml_workflow,
+        load_routine,
     )
+    from grandpa.backend.workflow.runner import RoutineRunner
 
     try:
-        graph = load_yaml_workflow(find_workflow(name))
+        graph = load_routine(find_workflow(name))
     except (FileNotFoundError, WorkflowFileError) as exc:
         record_run(
             name,
@@ -361,7 +361,7 @@ def run_workflow(
         return {"ok": False, "status": "not_runnable", "message": str(exc)}
 
     usable = {k: v for k, v in (variables or {}).items() if k in graph.variables}
-    result = WorkflowEngine().run(
+    result = RoutineRunner().run(
         graph, variables=usable, confirm_callback=confirm_callback
     )
     steps = [

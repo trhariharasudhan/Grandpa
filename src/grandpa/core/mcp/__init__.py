@@ -1,35 +1,15 @@
-"""MCP (Model Context Protocol) layer for Grandpa."""
+"""MCP: Grandpa calls tools on MCP servers the user configured (``grandpa mcp``),
+and lists its own skills in MCP's tool shape."""
 
 from grandpa.core.mcp.bridge import execute_tool, list_tools, tool_diagnostics
-from grandpa.core.mcp.client import MCPClient
-from grandpa.core.mcp.protocol import (
-    MCPError,
-    MCPNotification,
-    MCPRequest,
-    MCPResponse,
-)
-from grandpa.core.mcp.server import MCPServer
-from grandpa.core.mcp.transport import (
-    InProcessTransport,
-    MCPTransport,
-    SSETransport,
-    StdioTransport,
-    StreamableHTTPTransport,
-)
+from grandpa.core.mcp.client import McpClient, McpError, McpTimeout, StdioChannel
 
 __all__ = [
-    "MCPClient",
-    "MCPError",
-    "MCPNotification",
-    "MCPRequest",
-    "MCPResponse",
-    "MCPServer",
-    "MCPTransport",
+    "McpClient",
+    "McpError",
+    "McpTimeout",
+    "StdioChannel",
     "execute_tool",
-    "InProcessTransport",
     "list_tools",
-    "SSETransport",
-    "StdioTransport",
-    "StreamableHTTPTransport",
     "tool_diagnostics",
 ]

@@ -64,7 +64,7 @@ ALLOWED: dict[str, set[str]] = {
     # import DEFAULT_CONFIG_DIR` and uses it directly; 59 modules do.
     #
     # Left deliberately, not overlooked. Converting it is its own task.
-    "src/grandpa/core/config.py": {"DEFAULT_CONFIG_DIR"},
+    "src/grandpa/core/settings/files.py": {"DEFAULT_CONFIG_DIR"},
 }
 
 

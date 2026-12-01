@@ -15,7 +15,7 @@ class TestConfigSet:
     def test_set_creates_config_file(self, tmp_path: Path) -> None:
         """config set creates config.toml if it doesn't exist."""
         config_file = tmp_path / "config.toml"
-        env = {"grandpa_CONFIG": str(config_file)}
+        env = {"GRANDPA_CONFIG": str(config_file)}
         with mock.patch.dict(os.environ, env):
             result = CliRunner().invoke(
                 cli, ["config", "set", "engine.default", "vllm"]
@@ -29,7 +29,7 @@ class TestConfigSet:
         """config set writes engine.ollama.host correctly."""
         config_file = tmp_path / "config.toml"
         config_file.write_text('[engine]\ndefault = "ollama"\n')
-        env = {"grandpa_CONFIG": str(config_file)}
+        env = {"GRANDPA_CONFIG": str(config_file)}
         with (
             mock.patch.dict(os.environ, env),
             mock.patch("grandpa.frontend.cli.config_cmd.httpx"),
@@ -50,7 +50,7 @@ class TestConfigSet:
             "[intelligence]\n"
             'default_model = "qwen2.5:3b"\n'
         )
-        env = {"grandpa_CONFIG": str(config_file)}
+        env = {"GRANDPA_CONFIG": str(config_file)}
         with mock.patch.dict(os.environ, env):
             result = CliRunner().invoke(
                 cli, ["config", "set", "engine.default", "vllm"]
@@ -64,7 +64,7 @@ class TestConfigSet:
         """config set rejects unknown keys."""
         config_file = tmp_path / "config.toml"
         config_file.write_text("")
-        env = {"grandpa_CONFIG": str(config_file)}
+        env = {"GRANDPA_CONFIG": str(config_file)}
         with mock.patch.dict(os.environ, env):
             result = CliRunner().invoke(
                 cli, ["config", "set", "engine.olllama.host", "http://x:1234"]
@@ -76,7 +76,7 @@ class TestConfigSet:
         """config set probes engine host and reports reachability."""
         config_file = tmp_path / "config.toml"
         config_file.write_text("")
-        env = {"grandpa_CONFIG": str(config_file)}
+        env = {"GRANDPA_CONFIG": str(config_file)}
         with (
             mock.patch.dict(os.environ, env),
             mock.patch("grandpa.frontend.cli.config_cmd.httpx") as mock_httpx,
@@ -93,7 +93,7 @@ class TestConfigSet:
         """config set warns when engine host is unreachable, but still writes."""
         config_file = tmp_path / "config.toml"
         config_file.write_text("")
-        env = {"grandpa_CONFIG": str(config_file)}
+        env = {"GRANDPA_CONFIG": str(config_file)}
         with (
             mock.patch.dict(os.environ, env),
             mock.patch("grandpa.frontend.cli.config_cmd.httpx") as mock_httpx,
@@ -113,7 +113,7 @@ class TestConfigSet:
         """config set coerces integer values."""
         config_file = tmp_path / "config.toml"
         config_file.write_text("")
-        env = {"grandpa_CONFIG": str(config_file)}
+        env = {"GRANDPA_CONFIG": str(config_file)}
         with mock.patch.dict(os.environ, env):
             result = CliRunner().invoke(
                 cli, ["config", "set", "intelligence.max_tokens", "2048"]
@@ -126,7 +126,7 @@ class TestConfigSet:
         """config set coerces float values."""
         config_file = tmp_path / "config.toml"
         config_file.write_text("")
-        env = {"grandpa_CONFIG": str(config_file)}
+        env = {"GRANDPA_CONFIG": str(config_file)}
         with mock.patch.dict(os.environ, env):
             result = CliRunner().invoke(
                 cli, ["config", "set", "intelligence.temperature", "0.9"]
@@ -144,7 +144,7 @@ class TestConfigSet:
         """config set prints a confirmation message."""
         config_file = tmp_path / "config.toml"
         config_file.write_text("")
-        env = {"grandpa_CONFIG": str(config_file)}
+        env = {"GRANDPA_CONFIG": str(config_file)}
         with mock.patch.dict(os.environ, env):
             result = CliRunner().invoke(
                 cli, ["config", "set", "engine.default", "vllm"]

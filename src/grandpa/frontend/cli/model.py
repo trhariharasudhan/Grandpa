@@ -209,7 +209,7 @@ def _render_model_info(
         f"[bold]Parameters:[/bold]     {params}",
         f"[bold]Active Params:[/bold]  {active}",
         f"[bold]Context Length:[/bold] {ctx_len}",
-        f"[bold]Quantization:[/bold]   {spec.quantization.value}",
+        f"[bold]Quantization:[/bold]   {spec.quantization}",
         f"[bold]Min VRAM:[/bold]       {vram}",
         f"[bold]Backend:[/bold]        {spec.backend}",
         f"[bold]Engines:[/bold]        {engines_str}",

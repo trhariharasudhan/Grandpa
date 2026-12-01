@@ -113,7 +113,7 @@ def test_profile_edit_updates_existing_profile(tmp_path: Path) -> None:
         profile,
         ["edit"],
         input="1\nHari\n",
-        env={"Grandpa_CONFIG": str(path)},
+        env={"GRANDPA_CONFIG": str(path)},
     )
 
     assert result.exit_code == 0
@@ -141,7 +141,7 @@ def test_profile_reset_requires_confirmation_and_resets_onboarding(
     result = CliRunner().invoke(
         profile,
         ["reset", "--yes"],
-        env={"Grandpa_CONFIG": str(path)},
+        env={"GRANDPA_CONFIG": str(path)},
     )
 
     assert result.exit_code == 0
@@ -163,7 +163,7 @@ def test_profile_reset_can_be_cancelled(monkeypatch, tmp_path: Path) -> None:
         profile,
         ["reset"],
         input="n\n",
-        env={"Grandpa_CONFIG": str(path)},
+        env={"GRANDPA_CONFIG": str(path)},
     )
 
     assert result.exit_code == 0
@@ -181,7 +181,7 @@ def test_profile_reset_refuses_a_piped_answer(tmp_path: Path) -> None:
         profile,
         ["reset"],
         input="y\n",
-        env={"Grandpa_CONFIG": str(path)},
+        env={"GRANDPA_CONFIG": str(path)},
     )
 
     assert result.exit_code == 1
@@ -277,7 +277,7 @@ def test_profile_title_can_be_edited_and_removed(tmp_path: Path) -> None:
         profile,
         ["edit"],
         input="2\n4\n",
-        env={"Grandpa_CONFIG": str(path)},
+        env={"GRANDPA_CONFIG": str(path)},
     )
     assert edited.exit_code == 0
     assert load_profile(path).title == "Mx."
@@ -286,7 +286,7 @@ def test_profile_title_can_be_edited_and_removed(tmp_path: Path) -> None:
         profile,
         ["edit"],
         input="2\n5\n",
-        env={"Grandpa_CONFIG": str(path)},
+        env={"GRANDPA_CONFIG": str(path)},
     )
     assert removed.exit_code == 0
     assert load_profile(path).title == ""

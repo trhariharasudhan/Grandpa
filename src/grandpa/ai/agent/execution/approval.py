@@ -6,7 +6,7 @@ from dataclasses import asdict
 
 from grandpa.ai.agent.execution.models import PatchFileChange, PatchProposal
 from grandpa.ai.agent.execution.patch_builder import calculate_file_hash
-from grandpa.backend.tools.approval_store import (
+from grandpa.backend.approvals import (
     STATUS_APPROVED,
     STATUS_DENIED,
     STATUS_EXECUTED,
@@ -59,7 +59,7 @@ class PatchApprovalManager:
 
     def get_proposal(self, proposal_id: str) -> PatchProposal | None:
         """Retrieve and deserialize a queued PatchProposal from the database, invalidating placeholder proposals."""
-        from grandpa.backend.tools.approval_store import PendingAction
+        from grandpa.backend.approvals import PendingAction
 
         cursor = self.store._conn.execute(
             "SELECT id, action_type, description, payload, permission_key, "

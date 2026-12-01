@@ -146,7 +146,7 @@ def test_the_voice_section_is_settable(key: str) -> None:
 def _set_and_point_reader(monkeypatch, tmp_path, pairs) -> None:
     """Run `config set` for each pair, then aim the reader at the same file.
 
-    The path is read from ``_get_config_path``, the helper the command itself
+    The path is read from ``_config_path``, the helper the command itself
     uses, rather than guessed: conftest rebinds ``DEFAULT_CONFIG_PATH`` at
     import and guessing made the test fail for reasons unrelated to the fix.
     """
@@ -154,14 +154,14 @@ def _set_and_point_reader(monkeypatch, tmp_path, pairs) -> None:
 
     from grandpa.core import config as core_config
     from grandpa.frontend.cli import cli
-    from grandpa.frontend.cli.config_cmd import _get_config_path
+    from grandpa.frontend.cli.config_cmd import _config_path
 
-    # Both: _get_config_path resolves the read path from DEFAULT_CONFIG_PATH
+    # Both: _config_path resolves the read path from DEFAULT_CONFIG_PATH
     # while the writer builds its own from DEFAULT_CONFIG_DIR, so patching one
     # made config set report success and write somewhere else entirely.
     monkeypatch.setattr(core_config, "DEFAULT_CONFIG_DIR", tmp_path)
     monkeypatch.setattr(core_config, "DEFAULT_CONFIG_PATH", tmp_path / "config.toml")
-    written = _get_config_path(None)
+    written = _config_path(None)
 
     runner = CliRunner()
     for key, value in pairs:

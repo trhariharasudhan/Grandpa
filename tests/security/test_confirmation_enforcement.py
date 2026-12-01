@@ -27,8 +27,6 @@ from unittest.mock import MagicMock
 import pytest
 from click.testing import CliRunner
 
-from grandpa.backend.tools._stubs import BaseTool, ToolSpec
-from grandpa.core.types import ToolCall, ToolResult
 from grandpa.frontend.cli import cli
 
 # Command the probe agent asks ``shell_exec`` to run. Set per-test so the
@@ -111,42 +109,8 @@ class TestAskShellExecConfirmation:
 # ---------------------------------------------------------------------------
 
 
-class _GatedTool(BaseTool):
-    """Confirmation-gated tool that records whether it actually ran."""
-
-    tool_id = "gated_probe"
-    executed: list[str] = []
-
-    @property
-    def spec(self) -> ToolSpec:
-        return ToolSpec(
-            name="gated_probe",
-            description="Confirmation-gated probe tool.",
-            requires_confirmation=True,
-        )
-
-    def execute(self, **params: Any) -> ToolResult:
-        _GatedTool.executed.append("ran")
-        return ToolResult(tool_name="gated_probe", content="executed!", success=True)
 
 
-class _FakeAgentExecutor:
-    """Stand-in for AgentExecutor that mirrors its confirm propagation.
-
-    Mirrors ``agents/executor.py:344-356``: the callback stored on the
-    executor is forwarded into the agent's own ToolExecutor.
-    """
-
-    def execute_tick(self, agent_id: str) -> None:
-        from grandpa.backend.tools._stubs import ToolExecutor
-
-        kwargs: dict[str, Any] = {}
-        callback = getattr(self, "_confirm_callback", None)
-        if callback is not None:
-            kwargs["interactive"] = True
-            kwargs["confirm_callback"] = callback
-        executor = ToolExecutor([_GatedTool()], **kwargs)
-        executor.execute(ToolCall(id="1", name="gated_probe", arguments="{}"))
 
 
 class _FakeManager:

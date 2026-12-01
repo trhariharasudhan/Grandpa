@@ -11,7 +11,11 @@ from pathlib import Path
 from typing import Any, List, Optional
 
 from grandpa.core.registry import SpeechRegistry
-from grandpa.frontend.speech._stubs import Segment, SpeechBackend, TranscriptionResult
+from grandpa.frontend.speech.contracts import (
+    Segment,
+    SpeechBackend,
+    TranscriptionResult,
+)
 from grandpa.frontend.speech.vocabulary import build_initial_prompt
 
 logger = logging.getLogger(__name__)

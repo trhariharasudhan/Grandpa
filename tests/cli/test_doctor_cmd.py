@@ -192,7 +192,7 @@ class TestCheckEngineProbing:
         mock_engine_down = MagicMock()
         mock_engine_down.health.return_value = False
 
-        def mock_make_engine(key, config):
+        def mockbuild_engine(key, config):
             if key == "ollama":
                 return mock_engine_healthy
             return mock_engine_down
@@ -204,7 +204,7 @@ class TestCheckEngineProbing:
 
         results = []
         for key in sorted(keys):
-            engine = mock_make_engine(key, mock_config)
+            engine = mockbuild_engine(key, mock_config)
             if engine.health():
                 results.append(CheckResult(f"Engine: {key}", "ok", "Reachable"))
             else:

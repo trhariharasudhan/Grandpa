@@ -48,8 +48,6 @@ def _current_direct_imports() -> dict[str, set[str]]:
                     and not inside_the_local_package
                 ):
                     categories.add("local_actions")
-                if node.module == "grandpa.backend.tools._stubs" and "ToolExecutor" in names:
-                    categories.add("tool_executor")
                 if node.module == "grandpa.backend.handlers.router":
                     categories.add("legacy_action_router")
         for category in categories:

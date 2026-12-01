@@ -46,7 +46,7 @@ def test_repo_launcher_runs_the_module_not_the_exe() -> None:
     commands = [
         line for line in text.splitlines() if not line.lower().startswith("rem ")
     ]
-    assert not any(".exe" in line for line in commands)
+    assert not any("grandpa.exe" in line for line in commands)
     assert "exit /b %ERRORLEVEL%" in text
     assert "GRANDPA_LAUNCHER=grandpa.cmd" in text
 
@@ -78,7 +78,7 @@ def test_cmd_files_are_checked_out_with_crlf() -> None:
     ("env", "active", "expected"),
     [
         ("grandpa.cmd", "x", "grandpa.cmd (repo folder)"),
-        ("shim", "x", "install_launcher.ps1"),
+        ("shim", "x", "install_launcher"),
         ("", "D:\\Grandpa\\.venv\\Scripts\\grandpa.exe", "grandpa.exe"),
         ("", "C:\\py\\python.exe (Python module invocation)", "python -m grandpa"),
     ],

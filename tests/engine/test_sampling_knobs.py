@@ -9,7 +9,7 @@ from __future__ import annotations
 import json
 
 from grandpa.ai.runtime.ollama_adapter import _generation_options
-from grandpa.core.config import GrandpaConfig, IntelligenceConfig
+from grandpa.core.config import GrandpaConfig
 
 HOST = "http://testhost:11434"
 REPLY = {
@@ -42,10 +42,6 @@ def test_generation_options_leaves_top_p_to_ollama_when_unset() -> None:
     assert "top_p" not in _generation_options(0.7, 64, {})
 
 
-def test_config_repetition_penalty_default_matches_adapter_default() -> None:
-    adapter_default = _generation_options(0.7, 64, {})["repeat_penalty"]
-
-    assert IntelligenceConfig().repetition_penalty == adapter_default
 
 
 
