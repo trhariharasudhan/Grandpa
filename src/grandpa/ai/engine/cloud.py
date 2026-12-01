@@ -3,7 +3,7 @@
 Grandpa is local-first: Ollama stays the default and nothing here runs until
 the user adds a provider and its key (the desktop app's Settings, "Models &
 API keys"). Then that provider's chosen models show up next to the local ones
-as ``@<provider>/<model>`` (``@groq/llama-3.3-70b-versatile``). ``@`` can't
+as ``@<provider>/<model>`` (``@groq/openai/gpt-oss-120b``). ``@`` can't
 start an Ollama model name, so the two never collide.
 
 * Providers live in ``<grandpa home>/providers.toml``; **keys never do**: they
