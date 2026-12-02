@@ -443,9 +443,76 @@ class OutputBlock(Message):
             out.append(f"  {self.at:%H:%M}", style=colors.muted)
             if self.seconds is not None:
                 out.append(f"  ·  {self.seconds:.1f}s", style=colors.muted)
+                out.append("  ·  F3 copy", style=colors.muted)
             out.append("\n")
         out.append_text(body)
         self.update(out)
+
+
+_STEP_WORDS = (
+    ("web_search", "searching the web"),
+    ("browser", "using the browser"),
+    ("datetime", "checking the time"),
+    ("weather", "checking the weather"),
+    ("volume", "changing the volume"),
+    ("brightness", "changing the brightness"),
+    ("app_", "working with apps"),
+    ("file", "looking at files"),
+    ("folder", "looking at folders"),
+    ("screen", "reading the screen"),
+    ("reminder", "setting the reminder"),
+    ("note", "working on notes"),
+    ("memory", "checking what I remember"),
+    ("gmail", "checking Gmail"),
+    ("calendar", "checking the calendar"),
+)
+
+# "✓ web_search" / "✗ app_open  blocked" lines printed by chat's tool loop.
+_ACTION_LINE = re.compile(r"^\s*([\u2713\u2717])\s+([a-z][a-z0-9_]*)", re.MULTILINE)
+
+
+def step_words(action: str) -> str:
+    """What Grandpa is doing, in plain words, for an action name."""
+    for fragment, words in _STEP_WORDS:
+        if fragment in action:
+            return words
+    return action.replace("_", " ")
+
+
+class WorkingCard(Static):
+    """Shown while Grandpa works on a message: a spinner, what it is doing
+    now, and how long it has taken."""
+
+    FRAMES = "\u280b\u2819\u2839\u2838\u283c\u2834\u2826\u2827\u2807\u280f"
+
+    def __init__(self) -> None:
+        super().__init__("", classes="working")
+        self.started = time.monotonic()
+        self.frame = 0
+        self.step = "understanding your message"
+        self.done = 0
+
+    def advance(self, action: str) -> None:
+        self.done += 1
+        self.step = f"{step_words(action)}, then thinking"
+
+    def repaint(self, colors: ThemeColors) -> None:
+        self.frame = (self.frame + 1) % len(self.FRAMES)
+        text = Text()
+        text.append("\u25cf ", style=colors.error)
+        text.append("\u25cf ", style=colors.thinking)
+        text.append("\u25cf ", style=colors.success)
+        text.append("  Grandpa is working\n\n", style=colors.muted)
+        text.append(
+            f"{self.FRAMES[self.frame]} ", style=Style(color=colors.thinking, bold=True)
+        )
+        text.append(self.step, style=colors.text)
+        seconds = int(time.monotonic() - self.started)
+        extra = f"   {seconds}s"
+        if self.done:
+            extra += f"  ·  {self.done} step{'s' if self.done != 1 else ''} done"
+        text.append(extra, style=colors.muted)
+        self.update(text)
 
 
 HELP_TEXT = (
@@ -476,15 +543,18 @@ class GrandpaApp(App):
     Screen { background: $background; }
     #header { height: 1; padding: 0 1; background: $panel; }
     #log { padding: 0 1; scrollbar-size-vertical: 1; }
-    .msg { margin: 0 0 1 0; padding: 0 0 0 1; }
-    .msg.user { border-left: outer $secondary; }
-    .msg.grandpa { border-left: outer $accent; }
-    .msg.system { padding: 0; }
+    .msg { margin: 0 0 1 0; padding: 0 1; }
+    .msg.user { border: round $secondary; }
+    .msg.grandpa { border: round $accent; }
+    .msg.system { padding: 0 1; }
+    .working { width: 64; height: auto; margin: 0 0 1 0; padding: 0 1;
+               border: round $border; }
     #help { display: none; height: auto; margin: 0 1; padding: 0 1;
             border: round $primary; background: $surface; }
     #help.visible { display: block; }
     #question { display: none; height: auto; padding: 0 1; margin: 0 1;
-                border: round $warning; background: $surface; }
+                border: round $warning; border-title-color: $warning;
+                border-title-style: bold; background: $surface; }
     #question.visible { display: block; }
     #question-text { width: 1fr; color: $warning; padding: 1 0 0 0; }
     #question Button { min-width: 10; margin: 0 0 0 1; }
@@ -529,6 +599,7 @@ class GrandpaApp(App):
         self.bridge = bridge
         self._block: OutputBlock | None = None
         self._live: OutputBlock | None = None  # a reply being written
+        self._card: WorkingCard | None = None  # "Grandpa is working" while busy
         self._queued: str | None = None  # typed while Grandpa was busy
         self._question: Question | None = None
         self._busy_since: float | None = None
@@ -612,7 +683,22 @@ class GrandpaApp(App):
         log = self.query_one("#log", VerticalScroll)
         widget.repaint(self.palette)
         log.mount(widget)
+        if self._card is not None and self._card.parent is log:
+            log.move_child(self._card, after=widget)  # the card stays last
         log.scroll_end(animate=False)
+
+    def _show_card(self) -> None:
+        self._hide_card()
+        log = self.query_one("#log", VerticalScroll)
+        self._card = WorkingCard()
+        self._card.repaint(self.palette)
+        log.mount(self._card)
+        log.scroll_end(animate=False)
+
+    def _hide_card(self) -> None:
+        if self._card is not None:
+            self._card.remove()
+            self._card = None
 
     def _on_stream(self, text: str) -> None:
         """The reply's words while the model writes them (tool-loop replies).
@@ -652,6 +738,9 @@ class GrandpaApp(App):
             self._block = OutputBlock("system")
             self._mount_message(self._block)
         self._block.feed(text)
+        if self._card is not None:
+            for found in _ACTION_LINE.finditer(clean_terminal_text(text)):
+                self._card.advance(found.group(2))
         switched = _MODEL_SWITCH.search(clean_terminal_text(text))
         if switched:
             self._model_cache = switched.group(1)
@@ -676,6 +765,7 @@ class GrandpaApp(App):
             if took is not None and took >= LONG_REPLY_SECONDS:
                 self.bell()
         self._drop_live()
+        self._hide_card()
         self._busy_since = None
         self._block = None  # the next turn starts a new block
         self._update_status()
@@ -686,6 +776,7 @@ class GrandpaApp(App):
     def _on_question(self, question: Question) -> None:
         self._question = question
         self._busy_since = None
+        self._hide_card()
         if question.kind == "choose":
             choices = self.query_one("#choices", OptionList)
             choices.clear_options()
@@ -698,6 +789,7 @@ class GrandpaApp(App):
             choices.focus()
         else:
             bar = self.query_one("#question", Horizontal)
+            bar.border_title = "Confirm" if question.yes_no else "Grandpa asks"
             self.query_one("#question-text", Label).update(
                 question.prompt or "Grandpa asks:"
             )
@@ -715,6 +807,7 @@ class GrandpaApp(App):
         screen, because closing would hide the reason (the old silent exit)."""
         self._exit_code = code
         self._busy_since = None
+        self._hide_card()
         if code == 0:
             self.exit(code)
             return
@@ -787,6 +880,7 @@ class GrandpaApp(App):
         if text.strip().lower() in {"/clear", "/new"}:
             self.action_clear_screen()
         self._busy_since = time.monotonic()
+        self._show_card()
         self.bridge.send(message)  # type: ignore[union-attr]
         self._update_status()
 
@@ -946,6 +1040,7 @@ class GrandpaApp(App):
             and self._busy_since is not None
             and self.bridge.cancel()
         ):
+            self._hide_card()
             self._on_output("\n[cancelled]\n")
 
     def action_quit_grandpa(self) -> None:
@@ -1136,6 +1231,8 @@ class GrandpaApp(App):
     _FRAMES = "⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏"
 
     def _tick(self) -> None:
+        if self._card is not None:
+            self._card.repaint(self.palette)
         if self._busy_since is not None or self.talk.recording or self._notice:
             self._spinner = (self._spinner + 1) % len(self._FRAMES)
             self._update_status()

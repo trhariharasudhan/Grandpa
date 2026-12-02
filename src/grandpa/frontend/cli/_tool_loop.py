@@ -265,6 +265,14 @@ CHAT_HISTORY_MESSAGES = 8
 make it 40" to mean the volume, small enough not to swamp a local model."""
 
 
+def action_line(action: str, success: bool, error: str = "") -> str:
+    """One finished action, as chat shows it: green tick or red cross."""
+    if success:
+        return f" [bold green]\u2713[/bold green] {action}"
+    reason = error.replace("_", " ") if error else "failed"
+    return f" [bold red]\u2717[/bold red] {action}  [red]{reason}[/red]"
+
+
 def chat_tool_turn(
     goal: str,
     *,
@@ -285,8 +293,7 @@ def chat_tool_turn(
     """
 
     def announce(entry) -> None:
-        mark = "[green]ok[/green]" if entry.success else f"[red]{entry.error}[/red]"
-        console.print(f"  · {entry.action} {mark}")
+        console.print(action_line(entry.action, entry.success, entry.error or ""))
 
     try:
         result = run(

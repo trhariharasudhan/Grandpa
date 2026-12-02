@@ -633,9 +633,33 @@ def test_the_terminal_uses_no_emoji() -> None:
 
     for path in Path(tui.__file__).parent.glob("*.py"):
         text = path.read_text(encoding="utf-8")
+        # The plain check mark and ballot x (U+2713, U+2717) are allowed: they
+        # have no colour-emoji form, so every terminal draws them as text.
         found = [
             c
             for c in text
-            if 0x1F300 <= ord(c) <= 0x1FAFF or 0x2600 <= ord(c) <= 0x27BF
+            if (0x1F300 <= ord(c) <= 0x1FAFF or 0x2600 <= ord(c) <= 0x27BF)
+            and c not in "\u2713\u2717"
         ]
         assert not found, f"{path.name}: {found[:5]}"
+
+
+def test_the_working_card_follows_the_actions() -> None:
+    from grandpa.frontend.tui.app import _ACTION_LINE, WorkingCard, step_words
+
+    assert step_words("web_search") == "searching the web"
+    assert step_words("something_new") == "something new"
+    card = WorkingCard()
+    assert card.step == "understanding your message"
+    for found in _ACTION_LINE.finditer(" ✓ web_search\n ✗ app_open  blocked\n"):
+        card.advance(found.group(2))
+    assert card.done == 2
+    assert card.step == "working with apps, then thinking"
+
+
+def test_chat_prints_ticks_and_crosses() -> None:
+    from grandpa.frontend.cli._tool_loop import action_line
+
+    assert "✓" in action_line("web_search", True)
+    assert "✗" in action_line("app_open", False, "not_allowed")
+    assert "not allowed" in action_line("app_open", False, "not_allowed")
