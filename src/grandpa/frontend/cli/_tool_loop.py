@@ -92,7 +92,10 @@ def warn_if_cold(console: Console, engine: object, model: str, tools: list) -> b
     broken install, so this prints what is happening and roughly how long.
 
     Returns whether it warned, so a caller can tell the two cases apart.
+    A cloud model (``@provider/name``) is never "loading", so it never warns.
     """
+    if model.startswith("@"):
+        return False
     client = getattr(engine, "_client", None)
     get = getattr(client, "get", None)
     if not callable(get):
