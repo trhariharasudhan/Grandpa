@@ -41,8 +41,8 @@ def _doctor_json() -> list[dict]:
     ``logging.StreamHandler()`` with no stream argument, which writes to
     stderr. Reading ``result.output`` therefore produced
 
-        WARNING grandpa.ai.runtime.ollama_adapter: Failed to list models ...
-        WARNING grandpa.ai.runtime.ollama_adapter: Failed to list models ...
+        WARNING grandpa.ai.runtime.ollama_adapter: Could not list Ollama models ...
+        WARNING grandpa.ai.runtime.ollama_adapter: Could not list Ollama models ...
         [
           {"name": "Python version", ...
 
@@ -148,5 +148,5 @@ class TestDoctorJsonStdoutStaysMachineReadable:
         assert isinstance(payload, list) and payload
 
         # The warning must be present but confined to stderr.
-        assert "Failed to list models" in result.stderr
+        assert "Could not list Ollama models" in result.stderr
         assert "WARNING" not in result.stdout

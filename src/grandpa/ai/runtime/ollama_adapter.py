@@ -1,4 +1,4 @@
-"""Ollama backend adapter conforming to Grandpa ModelRuntime interface."""
+"""Grandpa's connection to Ollama, the local model server."""
 
 from __future__ import annotations
 
@@ -6,7 +6,7 @@ import json
 import logging
 import os
 import time
-from collections.abc import AsyncIterator, Sequence
+from collections.abc import AsyncIterator, Iterator, Sequence
 from typing import Any, Dict, List
 
 import httpx
@@ -249,7 +249,11 @@ def _first_reasoning_end(lower_text: str) -> int | None:
 
 
 class OllamaBackendAdapter(BackendAdapter):
-    """Adapter bridging Ollama REST API to Grandpa ModelRuntime interface."""
+    """Talks to Ollama's HTTP API (``/api/chat``, ``/api/tags``, ...).
+
+    A model name starting with ``@`` belongs to a cloud provider and is handed
+    to :mod:`grandpa.ai.engine.cloud`, so every caller can use one adapter.
+    """
 
     adapter_name = "ollama"
     supports_streaming = True
@@ -264,18 +268,52 @@ class OllamaBackendAdapter(BackendAdapter):
         num_ctx: int = 8192,
         keep_alive: str | None = None,
     ) -> None:
-        if host is None:
-            env_host = os.environ.get("OLLAMA_HOST")
-            host = env_host or self._DEFAULT_HOST
-        self._host = normalize_ollama_host(host)
+        self._host = normalize_ollama_host(
+            host or os.environ.get("OLLAMA_HOST") or self._DEFAULT_HOST
+        )
         self._timeout = resolve_ollama_timeout(timeout)
         self._keep_alive = resolve_keep_alive(keep_alive)
+        self._num_ctx = validate_ollama_num_ctx(num_ctx)
         self._client = httpx.Client(
             base_url=self._host,
             timeout=httpx.Timeout(self._timeout, connect=_CONNECT_TIMEOUT),
         )
-        self._num_ctx = validate_ollama_num_ctx(num_ctx)
         self._last_stream_usage: Dict[str, int] = {}
+
+    # -- building the request -----------------------------------------------------
+
+    def _payload(
+        self,
+        messages: Sequence[Message],
+        model: str,
+        temperature: float,
+        max_tokens: int,
+        *,
+        stream: bool,
+        options: Dict[str, Any],
+    ) -> Dict[str, Any]:
+        """The ``/api/chat`` body. Always the same ``num_ctx`` and
+        ``keep_alive``: a different context size makes Ollama reload the
+        model. Thinking is off unless the caller asks for it."""
+        body: Dict[str, Any] = {
+            "model": model,
+            "messages": _ollama_messages(messages),
+            "stream": stream,
+            "keep_alive": self._keep_alive,
+            "options": _generation_options(
+                temperature, max_tokens, {"num_ctx": self._num_ctx, **options}
+            ),
+            "think": options.get("think", False),
+        }
+        if body["think"] is None:
+            del body["think"]
+        if options.get("tools"):
+            body["tools"] = options["tools"]
+        if options.get("response_format") is not None:
+            body["format"] = "json"
+        return body
+
+    # -- errors -----------------------------------------------------------------------
 
     def _transport_error(
         self,
@@ -302,6 +340,71 @@ class OllamaBackendAdapter(BackendAdapter):
             )
         return RuntimeConnectionError(f"Ollama not reachable at {self._host}{waited}")
 
+    @staticmethod
+    def _refused(model: str, response: httpx.Response) -> Exception:
+        """The error to raise for an HTTP error answer from Ollama."""
+        body = response.text[:500]
+        if _is_model_not_found_error(response.status_code, body):
+            return RuntimeModelNotFoundError(
+                model, f"Ollama model {model!r} is not installed."
+            )
+        if _is_model_load_error(body):
+            return RuntimeModelLoadError(
+                model,
+                _format_model_load_error(model, body),
+                low_memory=_is_low_memory_error(body),
+            )
+        return RuntimeError(
+            f"Ollama returned {response.status_code}: {_extract_ollama_error(body)}"
+        )
+
+    # -- reading the answer -------------------------------------------------------------
+
+    @staticmethod
+    def _usage(done: Dict[str, Any], messages: Sequence[Message]) -> Dict[str, int]:
+        """Token counts. Ollama reports 0 prompt tokens when the prompt was
+        cached, so the estimate is the floor for the full size."""
+        evaluated = int(done.get("prompt_eval_count", 0) or 0)
+        prompt = max(evaluated, estimate_prompt_tokens(messages))
+        completion = int(done.get("eval_count", 0) or 0)
+        return {
+            "prompt_tokens": prompt,
+            "prompt_tokens_evaluated": evaluated or prompt,
+            "completion_tokens": completion,
+            "total_tokens": prompt + completion,
+        }
+
+    def _result(
+        self,
+        text: str,
+        calls: List[Dict[str, Any]],
+        done: Dict[str, Any],
+        model: str,
+        messages: Sequence[Message],
+    ) -> Dict[str, Any]:
+        result: Dict[str, Any] = {
+            "content": clean_assistant_response(text, fallback=""),
+            "usage": self._usage(done, messages),
+            "model": done.get("model", model),
+            "finish_reason": "stop",
+            "ttft": done.get("prompt_eval_duration", 0) / 1e9,
+            "engine_timing": {
+                key: done[key]
+                for key in (
+                    "total_duration",
+                    "load_duration",
+                    "prompt_eval_duration",
+                    "eval_duration",
+                )
+                if key in done
+            },
+        }
+        if calls:
+            result["tool_calls"] = [_flat_call(call, i) for i, call in enumerate(calls)]
+        return result
+
+    # -- the model's reply --------------------------------------------------------------
+
     def generate(
         self,
         messages: Sequence[Message],
@@ -311,10 +414,8 @@ class OllamaBackendAdapter(BackendAdapter):
         max_tokens: int = 1024,
         **kwargs: Any,
     ) -> Dict[str, Any]:
-        if model.startswith("@"):  # a cloud provider (grandpa.ai.engine.cloud)
-            from grandpa.ai.engine.cloud import client_for
-
-            client, name = client_for(model)
+        if _is_cloud(model):
+            client, name = _cloud_client(model)
             return client.generate(
                 messages,
                 model=name,
@@ -323,125 +424,46 @@ class OllamaBackendAdapter(BackendAdapter):
                 **kwargs,
             )
         messages = ensure_grandpa_identity(messages, model)
-        msg_dicts = messages_to_dicts(messages)
-        for md in msg_dicts:
-            for tc in md.get("tool_calls", []):
-                fn = tc.get("function", {})
-                args = fn.get("arguments")
-                if isinstance(args, str):
-                    try:
-                        fn["arguments"] = json.loads(args)
-                    except (json.JSONDecodeError, TypeError):
-                        pass
-        payload: Dict[str, Any] = {
-            "model": model,
-            "messages": msg_dicts,
-            "stream": False,
-            "options": _generation_options(
-                temperature,
-                max_tokens,
-                {"num_ctx": self._num_ctx, **kwargs},
-            ),
-        }
-        payload["keep_alive"] = self._keep_alive
-        if "think" not in kwargs:
-            payload["think"] = False
-        elif kwargs["think"] is not None:
-            payload["think"] = kwargs["think"]
-
-        tools = kwargs.get("tools")
-        if tools:
-            payload["tools"] = tools
-
-        response_format = kwargs.get("response_format")
-        if response_format is not None:
-            from grandpa.ai.runtime.interface import ResponseFormat
-
-            if isinstance(response_format, ResponseFormat):
-                payload["format"] = "json"
-            elif isinstance(response_format, dict):
-                payload["format"] = "json"
+        body = self._payload(
+            messages, model, temperature, max_tokens, stream=False, options=kwargs
+        )
         started = time.monotonic()
         try:
-            resp = self._client.post("/api/chat", json=payload)
-            if resp.status_code == 400 and tools:
-                payload.pop("tools", None)
-                resp = self._client.post("/api/chat", json=payload)
-            resp.raise_for_status()
+            resp = self._client.post("/api/chat", json=body)
+            if resp.status_code == 400 and "tools" in body:
+                # An older Ollama, or a model without tool support: ask again
+                # without them rather than fail the whole turn.
+                del body["tools"]
+                resp = self._client.post("/api/chat", json=body)
         except (httpx.ConnectError, httpx.TimeoutException) as exc:
             raise self._transport_error(exc, model=model, started=started) from exc
-        except httpx.HTTPStatusError as exc:
-            body = exc.response.text[:500] if exc.response else ""
-            if _is_model_not_found_error(exc.response.status_code, body):
-                raise RuntimeModelNotFoundError(
-                    model,
-                    f"Ollama model {model!r} is not installed.",
-                ) from exc
-            if _is_model_load_error(body):
-                raise RuntimeModelLoadError(
-                    model,
-                    _format_model_load_error(model, body),
-                    low_memory=_is_low_memory_error(body),
-                ) from exc
-            raise RuntimeError(
-                f"Ollama returned {exc.response.status_code}: {_extract_ollama_error(body)}"
-            ) from exc
-
+        if resp.status_code >= 400:
+            raise self._refused(model, resp)
         data = resp.json()
-        reported_prompt = data.get("prompt_eval_count", 0)
-        estimated_prompt = estimate_prompt_tokens(messages)
-        prompt_tokens = max(reported_prompt, estimated_prompt)
-        prompt_tokens_evaluated = (
-            reported_prompt if reported_prompt > 0 else prompt_tokens
+        message = data.get("message", {}) or {}
+        return self._result(
+            message.get("content", ""),
+            message.get("tool_calls") or [],
+            data,
+            model,
+            messages,
         )
-        completion_tokens = data.get("eval_count", 0)
-        content = clean_assistant_response(
-            data.get("message", {}).get("content", ""),
-            fallback="",
-        )
-        result: Dict[str, Any] = {
-            "content": content,
-            "usage": {
-                "prompt_tokens": prompt_tokens,
-                "prompt_tokens_evaluated": prompt_tokens_evaluated,
-                "completion_tokens": completion_tokens,
-                "total_tokens": prompt_tokens + completion_tokens,
-            },
-            "model": data.get("model", model),
-            "finish_reason": "stop",
-        }
-        result["ttft"] = data.get("prompt_eval_duration", 0) / 1e9
-        result["engine_timing"] = {
-            k: data[k]
-            for k in (
-                "total_duration",
-                "load_duration",
-                "prompt_eval_duration",
-                "eval_duration",
-            )
-            if k in data
-        }
-        raw_tool_calls = data.get("message", {}).get("tool_calls", [])
-        if raw_tool_calls:
-            tool_calls = []
-            for i, tc in enumerate(raw_tool_calls):
-                raw_args = tc.get("function", {}).get(
-                    "arguments",
-                    "{}",
+
+    def _lines(self, body: Dict[str, Any], model: str) -> Iterator[Dict[str, Any]]:
+        """The streamed JSON objects of one ``/api/chat`` call."""
+        with self._client.stream("POST", "/api/chat", json=body) as resp:
+            if not getattr(resp, "is_success", getattr(resp, "status_code", 200) < 400):
+                resp.read()
+                raise httpx.HTTPStatusError(
+                    "refused", request=resp.request, response=resp
                 )
-                tool_calls.append(
-                    {
-                        "id": tc.get("id", f"call_{i}"),
-                        "name": tc.get("function", {}).get("name", ""),
-                        "arguments": (
-                            json.dumps(raw_args)
-                            if isinstance(raw_args, dict)
-                            else raw_args
-                        ),
-                    }
-                )
-            result["tool_calls"] = tool_calls
-        return result
+            for line in resp.iter_lines():
+                if not line.strip():
+                    continue
+                try:
+                    yield json.loads(line)
+                except json.JSONDecodeError:
+                    logger.debug("skipping a broken stream line from Ollama")
 
     async def stream(
         self,
@@ -452,10 +474,8 @@ class OllamaBackendAdapter(BackendAdapter):
         max_tokens: int = 1024,
         **kwargs: Any,
     ) -> AsyncIterator[str]:
-        if model.startswith("@"):  # a cloud provider (grandpa.ai.engine.cloud)
-            from grandpa.ai.engine.cloud import client_for
-
-            client, name = client_for(model)
+        if _is_cloud(model):
+            client, name = _cloud_client(model)
             async for piece in client.stream(
                 messages,
                 model=name,
@@ -466,76 +486,26 @@ class OllamaBackendAdapter(BackendAdapter):
                 yield piece
             return
         messages = ensure_grandpa_identity(messages, model)
-        payload: Dict[str, Any] = {
-            "model": model,
-            "messages": messages_to_dicts(messages),
-            "stream": True,
-            "options": _generation_options(
-                temperature,
-                max_tokens,
-                {"num_ctx": self._num_ctx, **kwargs},
-            ),
-        }
-        payload["keep_alive"] = self._keep_alive
-        if "think" not in kwargs:
-            payload["think"] = False
-        elif kwargs["think"] is not None:
-            payload["think"] = kwargs["think"]
+        options = {k: v for k, v in kwargs.items() if k != "tools"}
+        body = self._payload(
+            messages, model, temperature, max_tokens, stream=True, options=options
+        )
+        hidden = {"in_reasoning": False}
         try:
-            with self._client.stream("POST", "/api/chat", json=payload) as resp:
-                if not resp.is_success:
-                    resp.read()
-                resp.raise_for_status()
-                stream_state = {"in_reasoning": False}
-                for line in resp.iter_lines():
-                    if not line.strip():
-                        continue
-                    try:
-                        chunk = json.loads(line)
-                    except json.JSONDecodeError:
-                        logger.warning("Ignoring malformed Ollama stream chunk")
-                        continue
-                    content = _visible_stream_delta(
-                        chunk.get("message", {}).get("content", ""),
-                        stream_state,
-                    )
-                    if content:
-                        yield content
-                    if chunk.get("done", False):
-                        reported_prompt = chunk.get("prompt_eval_count", 0)
-                        est_prompt = estimate_prompt_tokens(messages)
-                        full_prompt = max(reported_prompt, est_prompt)
-                        evaluated = (
-                            reported_prompt if reported_prompt > 0 else full_prompt
-                        )
-                        comp = chunk.get("eval_count", 0)
-                        self._last_stream_usage = {
-                            "prompt_tokens": full_prompt,
-                            "prompt_tokens_evaluated": evaluated,
-                            "completion_tokens": comp,
-                            "total_tokens": full_prompt + comp,
-                        }
-                        break
+            for chunk in self._lines(body, model):
+                piece = _visible_stream_delta(
+                    (chunk.get("message", {}) or {}).get("content", ""), hidden
+                )
+                if piece:
+                    yield piece
+                if chunk.get("done"):
+                    self._last_stream_usage = self._usage(chunk, messages)
+                    break
+        except httpx.HTTPStatusError as exc:
+            raise self._refused(model, exc.response) from exc
         except httpx.RequestError as exc:
             raise RuntimeConnectionError(
                 f"Ollama stream was interrupted at {self._host}"
-            ) from exc
-        except httpx.HTTPStatusError as exc:
-            body = exc.response.text[:500] if exc.response else ""
-            if _is_model_not_found_error(exc.response.status_code, body):
-                raise RuntimeModelNotFoundError(
-                    model,
-                    f"Ollama model {model!r} is not installed.",
-                ) from exc
-            if _is_model_load_error(body):
-                raise RuntimeModelLoadError(
-                    model,
-                    _format_model_load_error(model, body),
-                    low_memory=_is_low_memory_error(body),
-                ) from exc
-            raise RuntimeError(
-                f"Ollama returned {exc.response.status_code}: "
-                f"{_extract_ollama_error(body)}"
             ) from exc
 
     def generate_streaming(
@@ -548,18 +518,11 @@ class OllamaBackendAdapter(BackendAdapter):
         max_tokens: int = 1024,
         **kwargs: Any,
     ) -> Dict[str, Any]:
-        """:meth:`generate`, but the reply's text is passed to ``on_text`` as
-        it arrives. Returns the same dict as :meth:`generate`.
-
-        Same options as :meth:`generate` (``num_ctx``, ``keep_alive``): a
-        different context size would make Ollama reload the model. Anything
-        that goes wrong before the first word falls back to :meth:`generate`,
-        so streaming can only ever make a reply appear sooner.
-        """
-        if model.startswith("@"):  # a cloud provider (grandpa.ai.engine.cloud)
-            from grandpa.ai.engine.cloud import client_for
-
-            client, name = client_for(model)
+        """:meth:`generate`, but the reply's text goes to ``on_text`` as it
+        arrives. Anything that goes wrong before the first word falls back to
+        :meth:`generate`, so streaming can only make a reply appear sooner."""
+        if _is_cloud(model):
+            client, name = _cloud_client(model)
             return client.generate_streaming(
                 messages,
                 model=name,
@@ -569,72 +532,30 @@ class OllamaBackendAdapter(BackendAdapter):
                 **kwargs,
             )
         messages = ensure_grandpa_identity(messages, model)
-        msg_dicts = messages_to_dicts(messages)
-        for md in msg_dicts:
-            for tc in md.get("tool_calls", []):
-                fn = tc.get("function", {})
-                args = fn.get("arguments")
-                if isinstance(args, str):
-                    try:
-                        fn["arguments"] = json.loads(args)
-                    except (json.JSONDecodeError, TypeError):
-                        pass
-        payload: Dict[str, Any] = {
-            "model": model,
-            "messages": msg_dicts,
-            "stream": True,
-            "options": _generation_options(
-                temperature,
-                max_tokens,
-                {"num_ctx": self._num_ctx, **kwargs},
-            ),
-            "keep_alive": self._keep_alive,
-        }
-        if "think" not in kwargs:
-            payload["think"] = False
-        elif kwargs["think"] is not None:
-            payload["think"] = kwargs["think"]
-        tools = kwargs.get("tools")
-        if tools:
-            payload["tools"] = tools
-
-        text_parts: List[str] = []
-        raw_calls: List[Dict[str, Any]] = []
-        data_done: Dict[str, Any] = {}
-        state = {"in_reasoning": False}
-        started_output = False
+        body = self._payload(
+            messages, model, temperature, max_tokens, stream=True, options=kwargs
+        )
+        text: List[str] = []
+        calls: List[Dict[str, Any]] = []
+        done: Dict[str, Any] = {}
+        hidden = {"in_reasoning": False}
         try:
-            with self._client.stream("POST", "/api/chat", json=payload) as resp:
-                if resp.status_code >= 400:
-                    resp.read()
-                    raise httpx.HTTPStatusError(
-                        "stream refused", request=resp.request, response=resp
-                    )
-                for line in resp.iter_lines():
-                    if not line.strip():
-                        continue
+            for chunk in self._lines(body, model):
+                message = chunk.get("message", {}) or {}
+                piece = _visible_stream_delta(message.get("content", ""), hidden)
+                if piece:
+                    text.append(piece)
                     try:
-                        chunk = json.loads(line)
-                    except json.JSONDecodeError:
-                        continue
-                    message = chunk.get("message", {}) or {}
-                    delta = _visible_stream_delta(message.get("content", ""), state)
-                    if delta:
-                        text_parts.append(delta)
-                        started_output = True
-                        try:
-                            on_text(delta)
-                        except Exception:  # noqa: BLE001 - a display never stops a reply
-                            logger.debug("stream sink failed", exc_info=True)
-                    raw_calls.extend(message.get("tool_calls") or [])
-                    if chunk.get("done", False):
-                        data_done = chunk
-                        break
+                        on_text(piece)
+                    except Exception:  # noqa: BLE001 - a display never stops a reply
+                        logger.debug("stream sink failed", exc_info=True)
+                calls.extend(message.get("tool_calls") or [])
+                if chunk.get("done"):
+                    done = chunk
+                    break
         except Exception:
-            if started_output:
+            if text:
                 raise
-            # Nothing shown yet: the plain request gives the same answer
-            # (and the same, well-tested error messages).
             return self.generate(
                 messages,
                 model=model,
@@ -642,41 +563,7 @@ class OllamaBackendAdapter(BackendAdapter):
                 max_tokens=max_tokens,
                 **kwargs,
             )
-
-        reported_prompt = data_done.get("prompt_eval_count", 0)
-        prompt_tokens = max(reported_prompt, estimate_prompt_tokens(messages))
-        completion_tokens = data_done.get("eval_count", 0)
-        result: Dict[str, Any] = {
-            "content": clean_assistant_response("".join(text_parts), fallback=""),
-            "usage": {
-                "prompt_tokens": prompt_tokens,
-                "prompt_tokens_evaluated": reported_prompt or prompt_tokens,
-                "completion_tokens": completion_tokens,
-                "total_tokens": prompt_tokens + completion_tokens,
-            },
-            "model": data_done.get("model", model),
-            "finish_reason": "stop",
-            "ttft": data_done.get("prompt_eval_duration", 0) / 1e9,
-        }
-        if raw_calls:
-            result["tool_calls"] = [
-                {
-                    "id": tc.get("id", f"call_{i}"),
-                    "name": (tc.get("function", {}) or {}).get("name", ""),
-                    "arguments": (
-                        json.dumps(raw_args)
-                        if isinstance(
-                            raw_args := (tc.get("function", {}) or {}).get(
-                                "arguments", "{}"
-                            ),
-                            dict,
-                        )
-                        else raw_args
-                    ),
-                }
-                for i, tc in enumerate(raw_calls)
-            ]
-        return result
+        return self._result("".join(text), calls, done, model, messages)
 
     async def stream_full(
         self,
@@ -687,35 +574,14 @@ class OllamaBackendAdapter(BackendAdapter):
         max_tokens: int = 1024,
         **kwargs: Any,
     ) -> AsyncIterator[StreamChunk]:
+        """Text pieces, tool-call fragments, and a last chunk with the finish
+        reason and token counts."""
         messages = ensure_grandpa_identity(messages, model)
-        msg_dicts = messages_to_dicts(messages)
-        for md in msg_dicts:
-            for tc in md.get("tool_calls", []):
-                fn = tc.get("function", {})
-                args = fn.get("arguments")
-                if isinstance(args, str):
-                    try:
-                        fn["arguments"] = json.loads(args)
-                    except (json.JSONDecodeError, TypeError):
-                        pass
-
-        payload: Dict[str, Any] = {
-            "model": model,
-            "messages": msg_dicts,
-            "stream": True,
-            "options": _generation_options(temperature, max_tokens, kwargs),
-        }
-        if "think" not in kwargs:
-            payload["think"] = False
-        elif kwargs["think"] is not None:
-            payload["think"] = kwargs["think"]
-
-        tools = kwargs.get("tools")
-        if tools:
-            payload["tools"] = tools
-
+        body = self._payload(
+            messages, model, temperature, max_tokens, stream=True, options=kwargs
+        )
         async for chunk in self._run_stream(
-            payload, messages, retry_without_tools=bool(tools)
+            body, messages, retry_without_tools="tools" in body
         ):
             yield chunk
 
@@ -726,104 +592,69 @@ class OllamaBackendAdapter(BackendAdapter):
         *,
         retry_without_tools: bool,
     ) -> AsyncIterator[StreamChunk]:
+        model = str(payload.get("model", ""))
+        finish: str | None = None
+        hidden = {"in_reasoning": False}
         try:
-            with self._client.stream("POST", "/api/chat", json=payload) as resp:
-                if resp.status_code == 400 and retry_without_tools:
-                    payload.pop("tools", None)
-                    async for c in self._run_stream(
-                        payload, messages, retry_without_tools=False
-                    ):
-                        yield c
-                    return
-                resp.raise_for_status()
-
-                finish_reason: str | None = None
-                stream_state = {"in_reasoning": False}
-                for line in resp.iter_lines():
-                    if not line.strip():
-                        continue
-                    try:
-                        chunk = json.loads(line)
-                    except json.JSONDecodeError:
-                        continue
-
-                    message = chunk.get("message", {}) or {}
-                    content = _visible_stream_delta(
-                        message.get("content", ""),
-                        stream_state,
+            for chunk in self._lines(payload, model):
+                message = chunk.get("message", {}) or {}
+                piece = _visible_stream_delta(message.get("content", ""), hidden)
+                if piece:
+                    yield StreamChunk(content=piece)
+                raw = message.get("tool_calls") or []
+                if raw:
+                    yield StreamChunk(
+                        tool_calls=[
+                            {
+                                "index": i,
+                                "type": "function",
+                                "id": flat["id"],
+                                "function": {
+                                    "name": flat["name"],
+                                    "arguments": flat["arguments"],
+                                },
+                            }
+                            for i, flat in enumerate(
+                                _flat_call(c, i) for i, c in enumerate(raw)
+                            )
+                        ]
                     )
-                    raw_tool_calls = message.get("tool_calls") or []
-
-                    if content:
-                        yield StreamChunk(content=content)
-
-                    if raw_tool_calls:
-                        fragments: List[Dict[str, Any]] = []
-                        for i, tc in enumerate(raw_tool_calls):
-                            fn = tc.get("function", {}) or {}
-                            raw_args = fn.get("arguments", "{}")
-                            args_str = (
-                                json.dumps(raw_args)
-                                if isinstance(raw_args, dict)
-                                else str(raw_args)
-                            )
-                            fragments.append(
-                                {
-                                    "index": i,
-                                    "id": tc.get("id", f"call_{i}"),
-                                    "type": "function",
-                                    "function": {
-                                        "name": fn.get("name", ""),
-                                        "arguments": args_str,
-                                    },
-                                }
-                            )
-                        yield StreamChunk(tool_calls=fragments)
-                        finish_reason = "tool_calls"
-
-                    if chunk.get("done", False):
-                        reported_prompt = chunk.get("prompt_eval_count", 0)
-                        est_prompt = estimate_prompt_tokens(messages)
-                        full_prompt = max(reported_prompt, est_prompt)
-                        evaluated = (
-                            reported_prompt if reported_prompt > 0 else full_prompt
-                        )
-                        comp = chunk.get("eval_count", 0)
-                        self._last_stream_usage = {
-                            "prompt_tokens": full_prompt,
-                            "prompt_tokens_evaluated": evaluated,
-                            "completion_tokens": comp,
-                            "total_tokens": full_prompt + comp,
-                        }
-                        if finish_reason is None:
-                            finish_reason = chunk.get("done_reason") or "stop"
-                        yield StreamChunk(
-                            finish_reason=finish_reason,
-                            usage=dict(self._last_stream_usage),
-                        )
-                        break
+                    finish = "tool_calls"
+                if chunk.get("done"):
+                    self._last_stream_usage = self._usage(chunk, messages)
+                    yield StreamChunk(
+                        finish_reason=finish or chunk.get("done_reason") or "stop",
+                        usage=dict(self._last_stream_usage),
+                    )
+                    return
+        except httpx.HTTPStatusError as exc:
+            if exc.response.status_code == 400 and retry_without_tools:
+                payload.pop("tools", None)
+                async for chunk in self._run_stream(
+                    payload, messages, retry_without_tools=False
+                ):
+                    yield chunk
+                return
+            raise self._refused(model, exc.response) from exc
         except (httpx.ConnectError, httpx.TimeoutException) as exc:
-            raise self._transport_error(
-                exc, model=str(payload.get("model", ""))
-            ) from exc
+            raise self._transport_error(exc, model=model) from exc
+
+    # -- models on the server -----------------------------------------------------------
 
     def list_models(self) -> List[str]:
+        """Installed Ollama models, then any cloud models the user added."""
         try:
             resp = self._client.get("/api/tags")
             resp.raise_for_status()
+            local = [entry["name"] for entry in resp.json().get("models", [])]
         except (
             httpx.ConnectError,
             httpx.TimeoutException,
             httpx.HTTPStatusError,
         ) as exc:
-            logger.warning(
-                "Failed to list models from Ollama at %s: %s",
-                self._host,
-                exc,
-            )
-            return self._cloud_models()
-        data = resp.json()
-        return [m["name"] for m in data.get("models", [])] + self._cloud_models()
+            logger.warning("Could not list Ollama models at %s: %s", self._host, exc)
+            local = []
+        return local + self._cloud_models()
 
     @staticmethod
     def _cloud_models() -> List[str]:
@@ -837,20 +668,15 @@ class OllamaBackendAdapter(BackendAdapter):
             return []
 
     def pull_model(self, model: str) -> Dict[str, Any]:
-        """Pull an Ollama model through the local Ollama HTTP API."""
-        payload = {"name": model, "stream": False}
+        """Download ``model`` into Ollama (waits until it is done)."""
         try:
-            resp = self._client.post("/api/pull", json=payload)
-            resp.raise_for_status()
+            resp = self._client.post("/api/pull", json={"name": model, "stream": False})
         except (httpx.ConnectError, httpx.TimeoutException) as exc:
-            raise self._transport_error(
-                exc, model=str(payload.get("model", ""))
-            ) from exc
-        except httpx.HTTPStatusError as exc:
-            body = exc.response.text[:500] if exc.response else ""
+            raise self._transport_error(exc, model=model) from exc
+        if resp.status_code >= 400:
             raise RuntimeModelPullError(
-                model, f"Ollama pull failed with {exc.response.status_code}: {body}"
-            ) from exc
+                model, f"Ollama pull failed with {resp.status_code}: {resp.text[:500]}"
+            )
         try:
             data = resp.json() if resp.content else {}
         except ValueError as exc:
@@ -862,42 +688,69 @@ class OllamaBackendAdapter(BackendAdapter):
         return {"model": model, "status": data.get("status", "success")}
 
     def delete_model(self, model: str) -> Dict[str, Any]:
-        """Delete an Ollama model through the local Ollama HTTP API."""
+        """Remove ``model`` from Ollama."""
         try:
-            resp = self._client.request(
-                "DELETE",
-                "/api/delete",
-                json={"name": model},
-            )
-            resp.raise_for_status()
+            resp = self._client.request("DELETE", "/api/delete", json={"name": model})
         except (httpx.ConnectError, httpx.TimeoutException) as exc:
             raise self._transport_error(exc, model=model) from exc
-        except httpx.HTTPStatusError as exc:
-            body = exc.response.text[:500] if exc.response else ""
+        if resp.status_code >= 400:
             raise RuntimeError(
-                f"Ollama delete failed with {exc.response.status_code}: {body}"
-            ) from exc
+                f"Ollama delete failed with {resp.status_code}: {resp.text[:500]}"
+            )
         return {"model": model, "status": "deleted"}
 
     def health(self) -> bool:
+        """A quick yes/no: is something listening, and does it answer?"""
+        if not local_port_is_open(self._host):
+            return False
+        quick = httpx.Timeout(1.0, connect=0.25, read=0.75, write=0.25, pool=0.25)
         try:
-            if not local_port_is_open(self._host):
-                return False
-            timeout = httpx.Timeout(
-                1.0,
-                connect=0.25,
-                read=0.75,
-                write=0.25,
-                pool=0.25,
-            )
-            resp = self._client.get("/api/tags", timeout=timeout)
-            return resp.status_code == 200
-        except Exception as exc:
+            return self._client.get("/api/tags", timeout=quick).status_code == 200
+        except Exception as exc:  # noqa: BLE001
             logger.debug("Ollama health check failed at %s: %s", self._host, exc)
             return False
 
     def close(self) -> None:
         self._client.close()
+
+
+def _is_cloud(model: str) -> bool:
+    return model.startswith("@")
+
+
+def _cloud_client(model: str):
+    from grandpa.ai.engine.cloud import client_for
+
+    return client_for(model)
+
+
+def _ollama_messages(messages: Sequence[Message]) -> List[Dict[str, Any]]:
+    """Chat JSON, with tool-call arguments as objects: Ollama wants a dict
+    where the chat-completions format has a JSON string."""
+    out = messages_to_dicts(messages)
+    for message in out:
+        for call in message.get("tool_calls", ()):
+            function = call.get("function", {})
+            if isinstance(function.get("arguments"), str):
+                try:
+                    function["arguments"] = json.loads(function["arguments"])
+                except (json.JSONDecodeError, TypeError):
+                    pass
+    return out
+
+
+def _flat_call(call: Dict[str, Any], index: int) -> Dict[str, Any]:
+    """Ollama's tool call as ``{"id", "name", "arguments"}`` with the
+    arguments as a JSON string, the shape every caller expects."""
+    function = call.get("function", {}) or {}
+    arguments = function.get("arguments", "{}")
+    return {
+        "id": call.get("id", f"call_{index}"),
+        "name": function.get("name", ""),
+        "arguments": json.dumps(arguments)
+        if isinstance(arguments, dict)
+        else str(arguments),
+    }
 
 
 def _is_model_not_found_error(status_code: int, body: str) -> bool:
