@@ -112,3 +112,17 @@ def test_the_ollama_adapter_hands_cloud_models_over(monkeypatch) -> None:
     )
     adapter = OllamaBackendAdapter()
     assert adapter.generate([], model="@groq/llama")["content"] == "cloud llama"
+
+
+def test_rate_limit_wait_reads_the_providers_hint() -> None:
+    import httpx
+
+    from grandpa.ai.engine.cloud import rate_limit_wait
+
+    def resp(text: str, headers: dict | None = None) -> httpx.Response:
+        return httpx.Response(429, text=text, headers=headers or {})
+
+    assert rate_limit_wait(resp("Please try again in 1.8525s. Need more")) == 1.8525
+    assert rate_limit_wait(resp("try again in 1m2.5s")) == 62.5
+    assert rate_limit_wait(resp("", {"retry-after": "7"})) == 7.0
+    assert rate_limit_wait(resp("slow down")) is None

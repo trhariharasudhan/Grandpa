@@ -19,6 +19,7 @@ from __future__ import annotations
 import json
 import logging
 import re
+import time
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Sequence
@@ -186,8 +187,42 @@ def _openai_tools(tools: Any) -> list[dict[str, Any]] | None:
     ]
 
 
+MAX_RATE_WAIT = 25.0
+"""Longest pause, in seconds, Grandpa takes by itself when a provider says
+"too many tokens this minute". Free tiers (Groq: 8,000 tokens a minute) hit
+this after two or three web searches in a row."""
+
+_WAIT_IN_TEXT = re.compile(r"try again in (?:(\d+)m)?(\d+(?:\.\d+)?)s", re.IGNORECASE)
+
+
+def rate_limit_wait(resp: httpx.Response) -> float | None:
+    """Seconds the provider asks us to wait after a 429, if it says."""
+    header = resp.headers.get("retry-after")
+    if header:
+        try:
+            return float(header)
+        except ValueError:
+            pass
+    try:
+        text = resp.text
+    except Exception:  # noqa: BLE001
+        return None
+    found = _WAIT_IN_TEXT.search(text or "")
+    if not found:
+        return None
+    minutes = float(found.group(1) or 0)
+    return minutes * 60 + float(found.group(2))
+
+
 class CloudClient:
-    """One provider. Same call shapes and results as the Ollama adapter."""
+    """One provider. Same call shapes and results as the Ollama adapter.
+
+    A "too many requests" answer (HTTP 429) is waited out and retried, up to
+    :data:`MAX_RATE_WAIT` seconds in total; ``on_wait`` (if set) is told how
+    long, so the screen can say why nothing is happening.
+    """
+
+    on_wait: Callable[[float], None] | None = None
 
     def __init__(
         self, provider: Provider, api_key: str | None, *, timeout: float = 120.0
@@ -213,7 +248,32 @@ class CloudClient:
             payload["tools"] = openai_tools
         return payload
 
+    def _post_with_wait(self, payload: dict) -> httpx.Response:
+        """POST, waiting out rate limits within :data:`MAX_RATE_WAIT`."""
+        waited = 0.0
+        while True:
+            resp = self._client.post("/chat/completions", json=payload)
+            if resp.status_code != 429:
+                return resp
+            wait = rate_limit_wait(resp)
+            if wait is None or waited + wait > MAX_RATE_WAIT:
+                return resp
+            wait += 0.5
+            if self.on_wait is not None:
+                try:
+                    self.on_wait(wait)
+                except Exception:  # noqa: BLE001
+                    pass
+            time.sleep(wait)
+            waited += wait
+
     def _error(self, resp: httpx.Response) -> RuntimeError:
+        if resp.status_code == 429:
+            wait = rate_limit_wait(resp)
+            when = f" Try again in about {wait:.0f} seconds." if wait else ""
+            return RuntimeError(
+                f"{self.provider.label} free limit reached for this minute.{when}"
+            )
         try:
             detail = resp.json().get("error", {})
             message = detail.get("message") if isinstance(detail, dict) else str(detail)
@@ -261,11 +321,10 @@ class CloudClient:
         max_tokens: int = 1024,
         **kwargs,
     ) -> Dict[str, Any]:
-        resp = self._client.post(
-            "/chat/completions",
-            json=self._payload(
+        resp = self._post_with_wait(
+            self._payload(
                 messages, model, temperature, max_tokens, kwargs.get("tools"), False
-            ),
+            )
         )
         if resp.status_code >= 400:
             raise self._error(resp)
@@ -301,41 +360,61 @@ class CloudClient:
         payload = self._payload(
             messages, model, temperature, max_tokens, kwargs.get("tools"), True
         )
-        with self._client.stream("POST", "/chat/completions", json=payload) as resp:
-            if resp.status_code >= 400:
-                resp.read()
-                raise self._error(resp)
-            for line in resp.iter_lines():
-                line = line.strip()
-                if not line.startswith("data:"):
-                    continue
-                body = line[5:].strip()
-                if body == "[DONE]":
-                    break
-                try:
-                    chunk = json.loads(body)
-                except json.JSONDecodeError:
-                    continue
-                delta = ((chunk.get("choices") or [{}])[0]).get("delta", {}) or {}
-                piece = delta.get("content") or ""
-                if piece:
-                    text.append(piece)
-                    try:
-                        on_text(piece)
-                    except Exception:  # noqa: BLE001 - a display never stops a reply
-                        logger.debug("stream sink failed", exc_info=True)
-                for part in delta.get("tool_calls") or []:
-                    slot = calls.setdefault(
-                        int(part.get("index", 0)),
-                        {"id": None, "name": "", "arguments": ""},
-                    )
-                    slot["id"] = part.get("id") or slot["id"]
-                    fn = part.get("function") or {}
-                    slot["name"] += fn.get("name") or ""
-                    slot["arguments"] += fn.get("arguments") or ""
+        waited = 0.0
+        while True:
+            with self._client.stream("POST", "/chat/completions", json=payload) as resp:
+                if resp.status_code == 429:
+                    resp.read()
+                    wait = rate_limit_wait(resp)
+                    if wait is not None and waited + wait <= MAX_RATE_WAIT:
+                        wait += 0.5
+                        if self.on_wait is not None:
+                            try:
+                                self.on_wait(wait)
+                            except Exception:  # noqa: BLE001
+                                pass
+                        time.sleep(wait)
+                        waited += wait
+                        continue
+                if resp.status_code >= 400:
+                    resp.read()
+                    raise self._error(resp)
+                self._read_stream(resp, text, calls, on_text)
+                break
         return self._result(
             "".join(text), [calls[i] for i in sorted(calls)], model, None
         )
+
+    def _read_stream(self, resp, text, calls, on_text) -> None:
+        """Collect the streamed text and tool-call pieces."""
+        for line in resp.iter_lines():
+            line = line.strip()
+            if not line.startswith("data:"):
+                continue
+            body = line[5:].strip()
+            if body == "[DONE]":
+                break
+            try:
+                chunk = json.loads(body)
+            except json.JSONDecodeError:
+                continue
+            delta = ((chunk.get("choices") or [{}])[0]).get("delta", {}) or {}
+            piece = delta.get("content") or ""
+            if piece:
+                text.append(piece)
+                try:
+                    on_text(piece)
+                except Exception:  # noqa: BLE001 - a display never stops a reply
+                    logger.debug("stream sink failed", exc_info=True)
+            for part in delta.get("tool_calls") or []:
+                slot = calls.setdefault(
+                    int(part.get("index", 0)),
+                    {"id": None, "name": "", "arguments": ""},
+                )
+                slot["id"] = part.get("id") or slot["id"]
+                fn = part.get("function") or {}
+                slot["name"] += fn.get("name") or ""
+                slot["arguments"] += fn.get("arguments") or ""
 
     async def stream(
         self,
