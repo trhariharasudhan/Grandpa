@@ -1,4 +1,5 @@
-"""Runtime message serialization and token estimation utilities."""
+"""Small helpers shared by the backends: message JSON, a size estimate,
+and a quick check that a local server is listening."""
 
 from __future__ import annotations
 
@@ -13,36 +14,35 @@ from grandpa.core.types import Message
 _LOCAL_HOSTS = {"localhost", "127.0.0.1", "::1", "0.0.0.0"}
 
 
+def _call_dict(call: Any) -> Dict[str, Any]:
+    return {
+        "id": call.id,
+        "type": "function",
+        "function": {"name": call.name, "arguments": call.arguments},
+    }
+
+
 def messages_to_dicts(messages: Sequence[Message]) -> List[Dict[str, Any]]:
-    """Convert ``Message`` objects to OpenAI-format dicts."""
-    out: List[Dict[str, Any]] = []
-    for m in messages:
-        d: Dict[str, Any] = {"role": m.role.value, "content": m.content}
-        if m.name:
-            d["name"] = m.name
-        if m.tool_calls:
-            d["tool_calls"] = [
-                {
-                    "id": tc.id,
-                    "type": "function",
-                    "function": {
-                        "name": tc.name,
-                        "arguments": tc.arguments,
-                    },
-                }
-                for tc in m.tool_calls
-            ]
-        if m.tool_call_id:
-            d["tool_call_id"] = m.tool_call_id
-        out.append(d)
-    return out
+    """Messages in the chat-completions JSON shape every backend accepts.
+    Empty optional fields are left out."""
+    payload: List[Dict[str, Any]] = []
+    for message in messages:
+        item: Dict[str, Any] = {"role": message.role.value, "content": message.content}
+        optional = {
+            "name": message.name,
+            "tool_call_id": message.tool_call_id,
+            "tool_calls": [_call_dict(c) for c in message.tool_calls or ()],
+        }
+        item.update({key: value for key, value in optional.items() if value})
+        payload.append(item)
+    return payload
 
 
 def estimate_prompt_tokens(messages: Sequence[Message]) -> int:
-    """Estimate full prompt token count from message content."""
-    total_chars = sum(len(m.content) for m in messages)
-    overhead = len(messages) * 4
-    return max(1, total_chars // 4 + overhead)
+    """Rough prompt size: about four characters per token, plus a few tokens
+    of framing per message. Good enough to warn before a slow first reply."""
+    characters = sum(len(message.content) for message in messages)
+    return max(1, characters // 4 + 4 * len(messages))
 
 
 def local_port_is_open(base_url: str, timeout: float = 0.25) -> bool:
