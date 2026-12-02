@@ -401,7 +401,7 @@ class UserMessage(Message):
         body = Text()
         body.append(self.label, style=Style(color=colors.user, bold=True))
         body.append(f"  {self.at:%H:%M}\n", style=colors.muted)
-        body.append(self.text, style=colors.user)
+        body.append(self.text, style=colors.text)
         for name in self.attached:
             body.append(f"\n+ {name}", style=colors.muted)
         self.update(body)
@@ -430,7 +430,7 @@ class OutputBlock(Message):
 
     def repaint(self, colors: ThemeColors) -> None:
         self._colors = colors
-        base = colors.grandpa if self.role == "grandpa" else colors.text
+        base = colors.text
         cleaned = clean_terminal_text(self.raw).rstrip("\n").lstrip("\n")
         body = Text.from_ansi(cleaned, style=base)
         body = fit_text(body, colors)
@@ -443,7 +443,6 @@ class OutputBlock(Message):
             out.append(f"  {self.at:%H:%M}", style=colors.muted)
             if self.seconds is not None:
                 out.append(f"  ·  {self.seconds:.1f}s", style=colors.muted)
-                out.append("  ·  F3 copy", style=colors.muted)
             out.append("\n")
         out.append_text(body)
         self.update(out)
@@ -477,6 +476,49 @@ def step_words(action: str) -> str:
         if fragment in action:
             return words
     return action.replace("_", " ")
+
+
+_ACTION_FULL = re.compile(r"^\s*([\u2713\u2717])\s+([a-z][a-z0-9_]*)(?:\s+(.*))?$")
+
+
+class ActionRow(Static):
+    """One finished action. An empty circle winds away and the tick (or
+    cross) draws in its place, in the spirit of the "circle to checkmark"
+    checkbox by WhiteNervosa (Uiverse, MIT), redrawn with text."""
+
+    FRAMES = ("\u25cb", "\u25d4", "\u25d1", "\u25d5", "\u25cf")
+
+    def __init__(self, action: str, ok: bool, reason: str = "") -> None:
+        super().__init__("", classes="action")
+        self.action = action
+        self.ok = ok
+        self.reason = reason
+        self.frame = 0
+        self._colors: ThemeColors | None = None
+
+    def on_mount(self) -> None:
+        self._timer = self.set_interval(0.07, self._step)
+
+    def _step(self) -> None:
+        self.frame += 1
+        if self.frame > len(self.FRAMES):
+            self._timer.stop()
+        if self._colors is not None:
+            self.repaint(self._colors)
+
+    def repaint(self, colors: ThemeColors) -> None:
+        self._colors = colors
+        text = Text()
+        if self.frame < len(self.FRAMES):
+            text.append(self.FRAMES[self.frame] + " ", style=colors.muted)
+        elif self.ok:
+            text.append("\u2713 ", style=Style(color=colors.success, bold=True))
+        else:
+            text.append("\u2717 ", style=Style(color=colors.error, bold=True))
+        text.append(self.action, style=colors.text)
+        if self.reason and self.frame >= len(self.FRAMES):
+            text.append(f"  {self.reason}", style=colors.error)
+        self.update(text)
 
 
 class WorkingCard(Static):
@@ -543,12 +585,13 @@ class GrandpaApp(App):
     Screen { background: $background; }
     #header { height: 1; padding: 0 1; background: $panel; }
     #log { padding: 0 1; scrollbar-size-vertical: 1; }
-    .msg { margin: 0 0 1 0; padding: 0 1; }
-    .msg.user { border: round $secondary; }
-    .msg.grandpa { border: round $accent; }
-    .msg.system { padding: 0 1; }
-    .working { width: 64; height: auto; margin: 0 0 1 0; padding: 0 1;
-               border: round $border; }
+    .msg { margin: 0 0 1 0; padding: 0 0 0 1; }
+    .msg.user { border-left: outer $secondary; }
+    .msg.grandpa { border-left: outer $accent; }
+    .msg.system { padding: 0; }
+    .working { height: auto; margin: 0 0 1 0; padding: 0 0 0 1;
+               border-left: outer $border; }
+    .action { height: 1; padding: 0 0 0 1; }
     #help { display: none; height: auto; margin: 0 1; padding: 0 1;
             border: round $primary; background: $surface; }
     #help.visible { display: block; }
@@ -732,6 +775,8 @@ class GrandpaApp(App):
         self._mount_message(self._block)
 
     def _on_output(self, text: str) -> None:
+        if self._show_actions(text):
+            return
         if self._block is None:
             if not clean_terminal_text(text).strip():
                 return  # blank lines between turns: the layout spaces turns itself
@@ -746,6 +791,27 @@ class GrandpaApp(App):
             self._model_cache = switched.group(1)
             self._paint_chrome()
         self.query_one("#log", VerticalScroll).scroll_end(animate=False)
+
+    def _show_actions(self, text: str) -> bool:
+        """Tick / cross lines from the tool loop become their own animated
+        rows (no box). False when the text is anything else."""
+        lines = [ln for ln in clean_terminal_text(text).splitlines() if ln.strip()]
+        found = [_ACTION_FULL.match(ln) for ln in lines]
+        if not lines or not all(found):
+            return False
+        log = self.query_one("#log", VerticalScroll)
+        for match in found:
+            row = ActionRow(
+                match.group(2), match.group(1) == "\u2713", match.group(3) or ""
+            )
+            row.repaint(self.palette)
+            log.mount(row)
+            if self._card is not None:
+                self._card.advance(match.group(2))
+                if self._card.parent is log:
+                    log.move_child(self._card, after=row)
+        log.scroll_end(animate=False)
+        return True
 
     def _on_ready(self, _prompt: str) -> None:
         took = (

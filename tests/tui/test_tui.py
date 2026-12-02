@@ -663,3 +663,39 @@ def test_chat_prints_ticks_and_crosses() -> None:
     assert "✓" in action_line("web_search", True)
     assert "✗" in action_line("app_open", False, "not_allowed")
     assert "not allowed" in action_line("app_open", False, "not_allowed")
+
+
+def test_action_lines_become_rows_not_boxes() -> None:
+    import asyncio
+
+    from grandpa.frontend.tui.app import ActionRow, GrandpaApp
+
+    class Bridge:
+        def __init__(self) -> None:
+            self.sent: list[str] = []
+
+        def start(self) -> None:
+            pass
+
+        def send(self, text: str) -> None:
+            self.sent.append(text)
+
+        def cancel(self) -> bool:
+            return False
+
+        def stop(self) -> None:
+            pass
+
+    async def run() -> None:
+        app = GrandpaApp(bridge=Bridge())
+        async with app.run_test(size=(100, 30)) as pilot:
+            app._on_ready("You > ")
+            app.send_message("news?")
+            app._on_output(" ✓ web_search\n ✗ app_open  not allowed\n")
+            await pilot.pause(0.6)
+            rows = list(app.query(ActionRow))
+            assert [r.action for r in rows] == ["web_search", "app_open"]
+            assert rows[0].ok and not rows[1].ok and rows[1].reason == "not allowed"
+            assert app._card is not None and app._card.done == 2
+
+    asyncio.run(run())
