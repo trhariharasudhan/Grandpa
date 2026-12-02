@@ -79,3 +79,12 @@ class TestVaultCmd:
             result = CliRunner().invoke(vault, ["remove", "nonexistent"])
             assert result.exit_code == 0
             assert "not found" in result.output.lower()
+
+
+def test_a_value_pasted_three_times_is_kept_once() -> None:
+    from grandpa.frontend.cli.vault_cmd import _one_copy
+
+    key = "gsk_" + "a1" * 26
+    assert _one_copy(key * 3) == key
+    assert _one_copy(key) == key
+    assert _one_copy("abcabd") == "abcabd"

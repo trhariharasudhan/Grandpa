@@ -127,6 +127,20 @@ def vault() -> None:
     """Manage encrypted credentials."""
 
 
+def _one_copy(value: str) -> str:
+    """A hidden prompt shows nothing, so people often paste twice or three
+    times. If the text is one piece repeated, keep a single copy."""
+    for times in range(2, 6):
+        if len(value) % times == 0:
+            piece = value[: len(value) // times]
+            if piece and piece * times == value:
+                Console(stderr=True).print(
+                    f"[yellow]Pasted {times} times -- kept one copy.[/yellow]"
+                )
+                return piece
+    return value
+
+
 @vault.command("set")
 @click.argument("key")
 @click.argument("value", required=False)
@@ -138,11 +152,14 @@ def vault_set(key: str, value: str | None) -> None:
     """
     console = Console(stderr=True)
     if value is None:
-        value = click.prompt(f"Value for {key}", hide_input=True).strip()
+        value = _one_copy(click.prompt(f"Value for {key}", hide_input=True).strip())
     try:
         store = _store(console)
         store.set(key, value)
-        console.print(f"[green]Stored credential: {key}[/green] ({store.describe()})")
+        console.print(
+            f"[green]Stored credential: {key}[/green] "
+            f"({len(value)} characters, {store.describe()})"
+        )
     except SecretStoreError as exc:
         console.print(f"[red]{exc}[/red]")
         sys.exit(1)
