@@ -109,23 +109,22 @@ def find_matches(
     needle = str(query or "").strip().strip('"').casefold()
     if not needle:
         return []
+    from grandpa.core import native
+
     found: list[Path] = []
+    folders: list[str] = []
     for root in roots or safe_roots():
         if not root.exists():
             continue
         if root.is_file():
-            candidates = [root]
+            if _matches_query(root, needle):
+                found.append(root.resolve(strict=False))
         else:
-            candidates = _walk(root)
-        for path in candidates:
-            try:
-                if _matches_query(path, needle):
-                    found.append(path.resolve(strict=False))
-                    if len(found) >= limit:
-                        return _sort_matches(found)
-            except OSError:
-                continue
-    return _sort_matches(found)
+            folders.append(str(root))
+    # The walk itself runs in Rust on several threads when it is installed.
+    for hit in native.find_files(folders, needle, SKIP_DIR_NAMES, limit - len(found)):
+        found.append(Path(hit).resolve(strict=False))
+    return _sort_matches(found[:limit])
 
 
 def latest_by_suffix(

@@ -1533,7 +1533,9 @@ def _deserialize_vector(
 def _cosine_similarity(left: list[float], right: list[float]) -> float:
     if len(left) != len(right):
         return 0.0
-    return max(0.0, min(1.0, sum(a * b for a, b in zip(left, right))))
+    from grandpa.core import native
+
+    return max(0.0, min(1.0, native.dot(left, right)))
 
 
 def _slug(text: str) -> str:

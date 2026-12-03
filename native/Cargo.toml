@@ -1,0 +1,20 @@
+[package]
+name = "grandpa-native"
+version = "0.1.0"
+edition = "2021"
+description = "Grandpa's fast parts in Rust: file search and vector similarity"
+license = "MIT"
+publish = false
+
+[lib]
+name = "grandpa_native"
+crate-type = ["cdylib"]
+
+[dependencies]
+pyo3 = { version = "0.30", features = ["extension-module", "abi3-py310", "generate-import-lib"] }
+ignore = "0.4"
+rayon = "1.12"
+
+[profile.release]
+lto = true
+codegen-units = 1

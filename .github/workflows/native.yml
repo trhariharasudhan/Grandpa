@@ -1,0 +1,33 @@
+name: native (Rust)
+
+on:
+  push:
+    paths: ["native/**", ".github/workflows/native.yml"]
+  pull_request:
+    paths: ["native/**"]
+  workflow_dispatch:
+
+jobs:
+  wheel:
+    strategy:
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Rust tests
+        working-directory: native
+        run: cargo test --release
+      - name: Build the wheel
+        uses: PyO3/maturin-action@v1
+        with:
+          working-directory: native
+          args: --release --out dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: grandpa-native-${{ matrix.os }}
+          path: native/dist/*.whl

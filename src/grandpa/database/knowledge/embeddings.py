@@ -170,7 +170,9 @@ def normalize_vector(vector: list[float]) -> list[float]:
 def cosine_similarity(left: list[float], right: list[float]) -> float:
     if not left or not right or len(left) != len(right):
         return 0.0
-    return max(-1.0, min(1.0, sum(a * b for a, b in zip(left, right))))
+    from grandpa.core import native
+
+    return max(-1.0, min(1.0, native.dot(left, right)))
 
 
 def encode_vector(vector: list[float]) -> str:

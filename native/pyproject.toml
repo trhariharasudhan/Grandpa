@@ -1,0 +1,12 @@
+[build-system]
+requires = ["maturin>=1.7,<2"]
+build-backend = "maturin"
+
+[project]
+name = "grandpa-native"
+version = "0.1.0"
+description = "Grandpa's fast parts in Rust: file search and vector similarity"
+requires-python = ">=3.10"
+
+[tool.maturin]
+module-name = "grandpa_native"
