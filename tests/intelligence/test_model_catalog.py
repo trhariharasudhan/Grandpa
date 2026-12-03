@@ -21,7 +21,9 @@ def test_every_built_in_model_is_registered_and_complete() -> None:
 
 def test_a_users_own_entry_is_never_replaced() -> None:
     first = BUILTIN_MODELS[0].model_id
-    mine = ModelSpec(model_id=first, name="Mine", parameter_count_b=1.0, context_length=1)
+    mine = ModelSpec(
+        model_id=first, name="Mine", parameter_count_b=1.0, context_length=1
+    )
     ModelRegistry.register_value(first, mine)
     register_builtin_models()
     merge_discovered_models("ollama", [first])
