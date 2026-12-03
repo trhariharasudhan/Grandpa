@@ -14,7 +14,6 @@ import sys
 
 import click
 from rich.console import Console
-from rich.table import Table
 
 from grandpa.core.config import DEFAULT_CONFIG_DIR
 from grandpa.core.security.secret_store import SecretStore, SecretStoreError
@@ -165,52 +164,50 @@ def vault_set(key: str, value: str | None) -> None:
         sys.exit(1)
 
 
-@vault.command("get")
-@click.argument("key")
-def vault_get(key: str) -> None:
-    """Retrieve a credential from the vault."""
-    console = Console(stderr=True)
+def _or_stop(console: Console, job):
+    """Run ``job``; a store error is printed and ends the command."""
     try:
-        value = _store(console).get(key)
+        return job()
     except SecretStoreError as exc:
         console.print(f"[red]{exc}[/red]")
         sys.exit(1)
+
+
+@vault.command("get")
+@click.argument("key")
+def vault_get(key: str) -> None:
+    """Print one saved credential."""
+    console = Console(stderr=True)
+    value = _or_stop(console, lambda: _store(console).get(key))
     if value is None:
-        console.print(f"[yellow]Key not found: {key}[/yellow]")
-    else:
-        console.print(value, markup=False, highlight=False)
+        console.print(f"[yellow]Nothing saved as {key}.[/yellow]")
+        return
+    console.print(value, markup=False, highlight=False)
 
 
 @vault.command("list")
 def vault_list() -> None:
-    """List stored credential names (never their values)."""
+    """The names of saved credentials (never the values)."""
     console = Console(stderr=True)
     store = _store(console)
     names = store.names()
     if not names:
-        console.print(f"[dim]Vault is empty.[/dim] Storage: {store.describe()}")
+        console.print(f"[dim]The vault is empty.[/dim] Kept in: {store.describe()}")
         return
-    table = Table(title=f"Vault keys — {store.describe()}")
-    table.add_column("Key", style="cyan")
+    console.print(f"[bold]{len(names)} saved[/bold] ({store.describe()})")
     for name in names:
-        table.add_row(name)
-    console.print(table)
+        console.print(f"  [cyan]{name}[/cyan]")
 
 
 @vault.command("remove")
 @click.argument("key")
 def vault_remove(key: str) -> None:
-    """Remove a credential from the vault."""
+    """Delete one saved credential."""
     console = Console(stderr=True)
-    try:
-        removed = _store(console).delete(key)
-    except SecretStoreError as exc:
-        console.print(f"[red]{exc}[/red]")
-        sys.exit(1)
-    if removed:
-        console.print(f"[green]Removed: {key}[/green]")
+    if _or_stop(console, lambda: _store(console).delete(key)):
+        console.print(f"[green]{key} removed.[/green]")
     else:
-        console.print(f"[yellow]Key not found: {key}[/yellow]")
+        console.print(f"[yellow]Nothing saved as {key}.[/yellow]")
 
 
 @vault.command("migrate")

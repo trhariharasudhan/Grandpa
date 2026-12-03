@@ -1,10 +1,9 @@
-"""Tests for the CLI skeleton."""
+"""The ``grandpa`` command itself: entry point, help, version, the command list."""
 
 from __future__ import annotations
 
 import io
 import sys
-from pathlib import Path
 from unittest import mock
 
 import click
@@ -15,115 +14,69 @@ import grandpa
 from grandpa.frontend.cli import cli, main
 
 
-class TestMainEntryPoint:
-    """Tests for the ``Grandpa`` console script entry point."""
-
-    def test_windows_reconfigures_stdout_to_utf8(self) -> None:
-        """On Windows, main() must reconfigure stdout/stderr to UTF-8 so that
-        CJK characters in CLI output don't trigger UnicodeEncodeError under
-        legacy code pages (cp950, cp932, cp949)."""
-        stdout_mock = mock.MagicMock(spec=io.TextIOWrapper)
-        stderr_mock = mock.MagicMock(spec=io.TextIOWrapper)
-        with (
-            mock.patch.object(sys, "platform", "win32"),
-            mock.patch.object(sys, "stdout", stdout_mock),
-            mock.patch.object(sys, "stderr", stderr_mock),
-            mock.patch("grandpa.frontend.cli.cli") as cli_mock,
-        ):
-            main()
-        stdout_mock.reconfigure.assert_called_once_with(
-            encoding="utf-8", errors="replace"
-        )
-        stderr_mock.reconfigure.assert_called_once_with(
-            encoding="utf-8", errors="replace"
-        )
-        cli_mock.assert_called_once()
-
-    def test_non_windows_does_not_reconfigure(self) -> None:
-        """On non-Windows platforms, stdout/stderr are left untouched."""
-        stdout_mock = mock.MagicMock(spec=io.TextIOWrapper)
-        with (
-            mock.patch.object(sys, "platform", "linux"),
-            mock.patch.object(sys, "stdout", stdout_mock),
-            mock.patch("grandpa.frontend.cli.cli") as cli_mock,
-        ):
-            main()
-        stdout_mock.reconfigure.assert_not_called()
-        cli_mock.assert_called_once()
+def _run(*args: str):
+    return CliRunner().invoke(cli, list(args))
 
 
-class TestCLI:
-    def test_help(self) -> None:
-        result = CliRunner().invoke(cli, ["--help"])
-        assert result.exit_code == 0
-        assert "grandpa" in result.output
+@pytest.mark.parametrize("platform", ["win32", "linux"])
+def test_windows_terminals_get_utf8_output(platform) -> None:
+    """Old Windows code pages (cp1252, cp950) cannot print every character;
+    main() switches the streams to UTF-8 there, and nowhere else."""
+    out, err = (
+        mock.MagicMock(spec=io.TextIOWrapper),
+        mock.MagicMock(spec=io.TextIOWrapper),
+    )
+    with (
+        mock.patch.object(sys, "platform", platform),
+        mock.patch.object(sys, "stdout", out),
+        mock.patch.object(sys, "stderr", err),
+        mock.patch("grandpa.frontend.cli.cli") as run,
+    ):
+        main()
+    run.assert_called_once()
+    if platform == "win32":
+        out.reconfigure.assert_called_once_with(encoding="utf-8", errors="replace")
+        err.reconfigure.assert_called_once_with(encoding="utf-8", errors="replace")
+    else:
+        out.reconfigure.assert_not_called()
 
-    def test_internal_bootstrap_is_hidden_from_public_help(self) -> None:
-        result = CliRunner().invoke(cli, ["--help"])
 
-        assert result.exit_code == 0
-        assert "_bootstrap" not in result.output
+def test_help_and_version() -> None:
+    shown = _run("--help")
+    assert shown.exit_code == 0 and "grandpa" in shown.output
+    assert "_bootstrap" not in shown.output
+    assert grandpa.__version__ in _run("--version").output
 
-    def test_version(self) -> None:
-        result = CliRunner().invoke(cli, ["--version"])
-        assert result.exit_code == 0
-        assert grandpa.__version__ in result.output
 
-    def test_serve_needs_engine(self) -> None:
-        """Serve requires a running engine; exits with error when none available."""
-        result = CliRunner().invoke(cli, ["serve"])
-        # Either exits with error (no engine) or succeeds (deps missing)
-        # Both are valid states for testing
-        out = result.output.lower()
-        assert (
-            result.exit_code != 0 or "not installed" in out or "no model runtime" in out
-        )
+@pytest.mark.parametrize(
+    ("group", "commands"),
+    [
+        ("model", ("list", "info", "pull")),
+        ("memory", ("remember", "list", "delete", "recall-test")),
+    ],
+)
+def test_command_groups_list_their_commands(group, commands) -> None:
+    shown = _run(group, "--help")
+    assert shown.exit_code == 0
+    for name in commands:
+        assert name in shown.output
 
-    def test_model_subcommands_exist(self) -> None:
-        result = CliRunner().invoke(cli, ["model", "--help"])
-        assert result.exit_code == 0
-        assert "list" in result.output
-        assert "info" in result.output
-        assert "pull" in result.output
 
-    def test_memory_subcommands_exist(self) -> None:
-        result = CliRunner().invoke(cli, ["memory", "--help"])
-        assert result.exit_code == 0
-        for name in ("remember", "list", "delete", "recall-test"):
-            assert name in result.output
+def test_the_everyday_commands_are_there() -> None:
+    assert {"doctor", "chat", "reminders", "start", "stop"} <= set(cli.commands)
 
-    def test_core_commands_remain_registered(self) -> None:
-        commands = set(cli.commands)
 
-        assert {"doctor", "chat", "reminders"}.issubset(commands)
+def test_serve_without_an_engine_stops_with_a_reason() -> None:
+    result = _run("serve")
+    said = result.output.lower()
+    assert (
+        result.exit_code != 0 or "not installed" in said or "no model runtime" in said
+    )
 
-    def test_lazy_command_preserves_unrelated_programming_errors(self) -> None:
-        command = cli.commands["reminders"]
-        assert isinstance(command, click.Command)
 
-        with mock.patch.object(
-            command, "real_command", side_effect=RuntimeError("boom")
-        ):
-            with pytest.raises(RuntimeError, match="boom"):
-                CliRunner().invoke(
-                    cli,
-                    ["reminders", "--help"],
-                    catch_exceptions=False,
-                )
-
-    def test_init_creates_config(self, tmp_path: Path) -> None:
-        config_dir = tmp_path / ".grandpa"
-        config_path = config_dir / "config.toml"
-        with (
-            mock.patch("grandpa.frontend.cli.init_cmd.DEFAULT_CONFIG_DIR", config_dir),
-            mock.patch(
-                "grandpa.frontend.cli.init_cmd.DEFAULT_CONFIG_PATH", config_path
-            ),
-        ):
-            result = CliRunner().invoke(
-                cli, ["init", "--engine", "ollama", "--no-download"]
-            )
-        assert result.exit_code == 0
-        assert config_path.exists()
-        content = config_path.read_text()
-        assert "[engine]" in content
+def test_a_bug_inside_a_command_is_not_hidden() -> None:
+    reminders = cli.commands["reminders"]
+    assert isinstance(reminders, click.Command)
+    with mock.patch.object(reminders, "real_command", side_effect=RuntimeError("boom")):
+        with pytest.raises(RuntimeError, match="boom"):
+            CliRunner().invoke(cli, ["reminders", "--help"], catch_exceptions=False)

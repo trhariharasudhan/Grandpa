@@ -15,57 +15,70 @@ from grandpa.frontend.speech.vocabulary import build_initial_prompt
 
 
 @pytest.fixture(autouse=True)
-def _register_faster_whisper():
-    """Re-register after any registry clear."""
-    if not SpeechRegistry.contains("faster-whisper"):
-        SpeechRegistry.register_value("faster-whisper", FasterWhisperBackend)
+def _whisper_is_registered():
+    SpeechRegistry.register_or_replace("faster-whisper", FasterWhisperBackend)
 
 
-def test_faster_whisper_backend_registers():
-    """Backend registers itself in SpeechRegistry."""
-    assert SpeechRegistry.contains("faster-whisper")
+class _Part:
+    """One stretch of transcript, as faster-whisper returns it."""
+
+    def __init__(self, text: str, start: float = 0.0, end: float = 1.0) -> None:
+        self.text, self.start, self.end = text, start, end
+        self.avg_logprob, self.no_speech_prob, self.compression_ratio = -0.3, 0.1, 1.2
 
 
-def test_faster_whisper_transcribe():
-    """Transcribe returns a TranscriptionResult."""
-    from grandpa.frontend.speech.contracts import TranscriptionResult
+class _Info:
+    language, language_probability, duration = "en", 0.95, 1.5
 
-    mock_model = MagicMock()
-    mock_segment = MagicMock()
-    mock_segment.text = " Hello world"
-    mock_segment.start = 0.0
-    mock_segment.end = 1.2
-    mock_segment.avg_logprob = -0.3
 
-    mock_info = MagicMock()
-    mock_info.language = "en"
-    mock_info.language_probability = 0.95
-    mock_info.duration = 1.5
+def _listening(*parts: _Part, seen: list | None = None) -> MagicMock:
+    """A Whisper model that hears ``parts``; ``seen`` collects the audio paths."""
 
-    mock_model.transcribe.return_value = ([mock_segment], mock_info)
+    def transcribe(path, **options):
+        if seen is not None:
+            seen.append(path)
+        return list(parts), _Info()
 
+    return MagicMock(transcribe=MagicMock(side_effect=transcribe))
+
+
+def _backend(model: MagicMock) -> FasterWhisperBackend:
     with patch(
-        "grandpa.frontend.speech.faster_whisper.WhisperModel",
-        return_value=mock_model,
+        "grandpa.frontend.speech.faster_whisper.WhisperModel", return_value=model
     ):
-        from grandpa.frontend.speech.faster_whisper import FasterWhisperBackend
-
         backend = FasterWhisperBackend(model_size="base", device="cpu")
-        result = backend.transcribe(b"fake audio bytes")
+        backend._ensure_model()
+    return backend
 
-        assert isinstance(result, TranscriptionResult)
-        assert result.text == "Hello world"
-        assert result.language == "en"
-        assert result.duration_seconds == 1.5
-        options = mock_model.transcribe.call_args.kwargs
-        assert options == build_transcription_options(None)
-        # The policy now carries a domain vocabulary prompt biasing Whisper
-        # toward the app names Grandpa controls; it is no longer None.
-        assert (
-            options["initial_prompt"]
-            == (CANONICAL_TRANSCRIPTION_OPTIONS["initial_prompt"])
-        )
-        assert options["condition_on_previous_text"] is False
+
+def test_words_language_and_length_come_back() -> None:
+    model = _listening(_Part(" Hello"), _Part(" world", 1.0, 1.2))
+    heard = _backend(model).transcribe(b"audio")
+    assert heard.text == "Hello world"
+    assert (heard.language, heard.duration_seconds) == ("en", 1.5)
+    assert [p.text for p in heard.segments] == ["Hello", "world"]
+    options = model.transcribe.call_args.kwargs
+    assert options == build_transcription_options(None)
+    assert options["initial_prompt"] == build_initial_prompt()  # Grandpa's app names
+    assert options["condition_on_previous_text"] is False
+
+
+def test_the_temporary_audio_file_is_gone_afterwards() -> None:
+    seen: list[str] = []
+    heard = _backend(_listening(_Part(" Hello"), seen=seen)).transcribe(b"audio")
+    assert heard.text == "Hello" and seen
+    assert not any(Path(path).exists() for path in seen)
+
+
+def test_without_faster_whisper_it_is_not_healthy() -> None:
+    with patch("grandpa.frontend.speech.faster_whisper.WhisperModel", new=None):
+        assert FasterWhisperBackend(device="cpu").health() is False
+
+
+def test_the_usual_audio_formats() -> None:
+    assert {"wav", "mp3", "webm"} <= set(
+        FasterWhisperBackend(device="cpu").supported_formats()
+    )
 
 
 #: The production decoding policy, pinned so drift has to be acknowledged.
@@ -127,63 +140,6 @@ def test_the_thresholds_are_faster_whispers_own_defaults() -> None:
         "compression_ratio_threshold",
     ):
         assert options[name] == parameters[name].default, name
-
-
-def test_faster_whisper_closes_and_deletes_temp_audio_before_transcribe():
-    mock_segment = MagicMock()
-    mock_segment.text = " Hello"
-    mock_segment.start = 0.0
-    mock_segment.end = 0.5
-
-    mock_info = MagicMock()
-    mock_info.language = "en"
-    mock_info.language_probability = 0.9
-    mock_info.duration = 0.5
-    seen_paths: list[str] = []
-
-    def fake_transcribe(path: str, **_kwargs):
-        seen_paths.append(path)
-        with open(path, "ab") as temp_audio:
-            temp_audio.write(b"")
-        return [mock_segment], mock_info
-
-    mock_model = MagicMock()
-    mock_model.transcribe.side_effect = fake_transcribe
-
-    with patch(
-        "grandpa.frontend.speech.faster_whisper.WhisperModel", return_value=mock_model
-    ):
-        backend = FasterWhisperBackend(model_size="base", device="cpu")
-        result = backend.transcribe(b"fake audio bytes")
-
-    assert result.text == "Hello"
-    assert seen_paths
-    assert not any(Path(path).exists() for path in seen_paths)
-
-
-def test_faster_whisper_health_no_model():
-    """Health returns False before model is loaded."""
-    with patch(
-        "grandpa.frontend.speech.faster_whisper.WhisperModel",
-        new=None,
-    ):
-        from grandpa.frontend.speech.faster_whisper import FasterWhisperBackend
-
-        backend = FasterWhisperBackend.__new__(FasterWhisperBackend)
-        backend._model = None
-        assert backend.health() is False
-
-
-def test_faster_whisper_supported_formats():
-    """Backend supports standard audio formats."""
-    with patch("grandpa.frontend.speech.faster_whisper.WhisperModel"):
-        from grandpa.frontend.speech.faster_whisper import FasterWhisperBackend
-
-        backend = FasterWhisperBackend.__new__(FasterWhisperBackend)
-        formats = backend.supported_formats()
-        assert "wav" in formats
-        assert "mp3" in formats
-        assert "webm" in formats
 
 
 def test_cpu_uses_non_float16_compute_type():

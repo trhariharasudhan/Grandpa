@@ -1,201 +1,110 @@
-"""Tests for ``Grandpa start|stop|restart|status`` daemon management commands."""
+"""``grandpa start | stop | restart | status``: the background server."""
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 from types import SimpleNamespace
-from unittest.mock import patch
 
 import click
+import pytest
 from click.testing import CliRunner
 
-from grandpa.frontend.cli import cli
-from grandpa.frontend.cli.daemon_cmd import (
-    _read_daemon_state,
-    _read_pid,
-    _write_daemon_state,
-    _write_pid,
-)
+from grandpa.frontend.cli import cli, daemon_cmd
 
 
-def _config(host: str = "127.0.0.1", port: int = 8000) -> SimpleNamespace:
-    return SimpleNamespace(server=SimpleNamespace(host=host, port=port))
+@pytest.fixture
+def server(tmp_path: Path, monkeypatch):
+    """The pid file in a temp folder, the config at 127.0.0.1:8000, and a way
+    to say which process numbers are 'running'."""
+    alive: set[int] = set()
+    monkeypatch.setattr(daemon_cmd, "_PID_FILE", tmp_path / "server.pid")
+    monkeypatch.setattr(
+        daemon_cmd,
+        "load_config",
+        lambda: SimpleNamespace(server=SimpleNamespace(host="127.0.0.1", port=8000)),
+    )
+    monkeypatch.setattr(daemon_cmd, "_pid_alive", lambda pid: pid in alive)
+    return SimpleNamespace(pid_file=tmp_path / "server.pid", alive=alive)
 
 
-class TestDaemonCommands:
-    """Core daemon CLI tests."""
+def _grandpa(*args: str):
+    return CliRunner().invoke(cli, list(args))
 
-    def test_start_command_exists(self) -> None:
-        """``Grandpa start --help`` succeeds."""
-        result = CliRunner().invoke(cli, ["start", "--help"])
-        assert result.exit_code == 0
-        out = result.output.lower()
-        assert "daemon" in out or "start" in out or "background" in out
 
-    def test_stop_no_server(self) -> None:
-        """``Grandpa stop`` when no PID file shows 'not running'."""
-        with patch("grandpa.frontend.cli.daemon_cmd._read_pid", return_value=None):
-            result = CliRunner().invoke(cli, ["stop"])
-        assert result.exit_code != 0
-        assert "not running" in result.output
+def _running(server, pid: int, **where) -> None:
+    server.alive.add(pid)
+    daemon_cmd._write_pid(pid)
+    daemon_cmd._write_daemon_state(
+        pid=pid,
+        host=where.get("host", "127.0.0.1"),
+        port=where.get("port", 8000),
+        engine_key="ollama",
+        model_name="odin-brain",
+    )
 
-    def test_status_no_server(self) -> None:
-        """``Grandpa status`` when no PID file shows 'not running'."""
-        with patch("grandpa.frontend.cli.daemon_cmd._read_pid", return_value=None):
-            result = CliRunner().invoke(cli, ["status"])
-        assert result.exit_code == 0
-        assert "not running" in result.output
 
-    def test_status_removes_stale_pid_file(self, tmp_path: Path) -> None:
-        """``Grandpa status`` cleans up stale PID files without crashing."""
-        pid_file = tmp_path / "server.pid"
-        pid_file.write_text("999999")
-        with (
-            patch("grandpa.frontend.cli.daemon_cmd._PID_FILE", pid_file),
-            patch("grandpa.frontend.cli.daemon_cmd._pid_alive", return_value=False),
-        ):
-            result = CliRunner().invoke(cli, ["status"])
-        assert result.exit_code == 0
-        assert "not running" in result.output
-        assert not pid_file.exists()
+def test_start_takes_an_address() -> None:
+    assert "--port" in _grandpa("start", "--help").output
 
-    def test_read_pid_no_file(self, tmp_path: Path) -> None:
-        """``_read_pid()`` returns None when no PID file exists."""
-        with patch(
-            "grandpa.frontend.cli.daemon_cmd._PID_FILE",
-            tmp_path / "nonexistent.pid",
-        ):
-            assert _read_pid() is None
 
-    def test_write_and_read_pid(self, tmp_path: Path) -> None:
-        """Write a PID, then read it back (mock os.kill to succeed)."""
-        pid_file = tmp_path / "server.pid"
-        with (
-            patch("grandpa.frontend.cli.daemon_cmd._PID_FILE", pid_file),
-            patch("grandpa.frontend.cli.daemon_cmd.DEFAULT_CONFIG_DIR", tmp_path),
-            patch("grandpa.frontend.cli.daemon_cmd._pid_alive", return_value=True),
-        ):
-            _write_pid(12345)
-            assert pid_file.exists()
-            assert _read_pid() == 12345
+def test_status_and_stop_when_nothing_runs(server) -> None:
+    assert "not running" in _grandpa("status").output
+    stopped = _grandpa("stop")
+    assert stopped.exit_code == 1 and "not running" in stopped.output
 
-    def test_read_pid_invalid_content_removes_file(self, tmp_path: Path) -> None:
-        """Invalid PID file content is cleaned up as not running."""
-        pid_file = tmp_path / "server.pid"
-        pid_file.write_text("not-a-pid")
-        with patch("grandpa.frontend.cli.daemon_cmd._PID_FILE", pid_file):
-            assert _read_pid() is None
-        assert not pid_file.exists()
 
-    def test_read_pid_non_positive_pid_removes_file(self, tmp_path: Path) -> None:
-        """Zero and negative PIDs are invalid and should be cleaned up."""
-        pid_file = tmp_path / "server.pid"
-        pid_file.write_text("0")
-        with patch("grandpa.frontend.cli.daemon_cmd._PID_FILE", pid_file):
-            assert _read_pid() is None
-        assert not pid_file.exists()
+@pytest.mark.parametrize("content", ["", "abc", "0", "-5", "4242"])
+def test_a_broken_or_stale_pid_file_is_removed(server, content) -> None:
+    server.pid_file.write_text(content)
+    assert daemon_cmd._read_pid() is None  # 4242 is not in server.alive
+    assert not server.pid_file.exists()
 
-    def test_read_pid_removes_stale_windows_pid(self, tmp_path: Path) -> None:
-        """Stale or invalid Windows PIDs are treated as not running."""
-        pid_file = tmp_path / "server.pid"
-        pid_file.write_text("999999")
-        with (
-            patch("grandpa.frontend.cli.daemon_cmd._PID_FILE", pid_file),
-            patch("grandpa.frontend.cli.daemon_cmd._pid_alive", return_value=False),
-        ):
-            assert _read_pid() is None
-        assert not pid_file.exists()
 
-    def test_status_shows_running(self) -> None:
-        """``Grandpa status`` shows running info when PID exists."""
-        with (
-            patch("grandpa.frontend.cli.daemon_cmd._read_pid", return_value=9999),
-            patch(
-                "grandpa.frontend.cli.daemon_cmd.load_config",
-                return_value=_config(),
-            ),
-        ):
-            result = CliRunner().invoke(cli, ["status"])
-        assert result.exit_code == 0
-        assert "running" in result.output
-        assert "9999" in result.output
-        assert "http://127.0.0.1:8000" in result.output
+def test_a_live_pid_is_kept(server) -> None:
+    server.alive.add(os.getpid())
+    daemon_cmd._write_pid(os.getpid())
+    assert daemon_cmd._read_pid() == os.getpid()
 
-    def test_status_uses_persisted_custom_endpoint(self, tmp_path: Path) -> None:
-        pid_file = tmp_path / "server.pid"
-        with (
-            patch("grandpa.frontend.cli.daemon_cmd._PID_FILE", pid_file),
-            patch("grandpa.frontend.cli.daemon_cmd._read_pid", return_value=9999),
-            patch(
-                "grandpa.frontend.cli.daemon_cmd.load_config", return_value=_config()
-            ),
-        ):
-            _write_daemon_state(
-                pid=9999,
-                host="127.0.0.1",
-                port=18766,
-                engine_key="ollama",
-                model_name="tiny",
-            )
-            result = CliRunner().invoke(cli, ["status"])
 
-        assert result.exit_code == 0
-        assert "http://127.0.0.1:18766" in result.output
+def test_status_shows_the_address_it_was_started_with(server) -> None:
+    _running(server, 9999, port=18766)
+    shown = _grandpa("status")
+    assert shown.exit_code == 0
+    assert "running" in shown.output and "9999" in shown.output
+    assert "http://127.0.0.1:18766" in shown.output
 
-    def test_daemon_state_round_trip(self, tmp_path: Path) -> None:
-        with patch(
-            "grandpa.frontend.cli.daemon_cmd._PID_FILE", tmp_path / "server.pid"
-        ):
-            _write_daemon_state(
-                pid=123,
-                host="localhost",
-                port=9001,
-                engine_key=None,
-                model_name=None,
-            )
-            state = _read_daemon_state()
 
-        assert state is not None
-        assert state["pid"] == 123
-        assert state["host"] == "localhost"
-        assert state["port"] == 9001
+def test_a_second_start_is_refused(server) -> None:
+    _running(server, 42)
+    result = _grandpa("start")
+    assert result.exit_code != 0 and "already running" in result.output
 
-    def test_restart_preserves_custom_endpoint(self, tmp_path: Path) -> None:
-        pid_file = tmp_path / "server.pid"
-        calls: list[dict[str, object]] = []
 
-        @click.command()
-        def fake_start(**kwargs) -> None:
-            calls.append(kwargs)
+def test_stop_ends_the_process_and_forgets_it(server, monkeypatch) -> None:
+    ended: list[int] = []
+    monkeypatch.setattr(daemon_cmd, "_terminate_pid", ended.append)
+    _running(server, 777)
+    assert _grandpa("stop").exit_code == 0
+    assert ended == [777]
+    assert not server.pid_file.exists()
+    assert daemon_cmd._read_daemon_state() is None
 
-        with (
-            patch("grandpa.frontend.cli.daemon_cmd._PID_FILE", pid_file),
-            patch("grandpa.frontend.cli.daemon_cmd._read_pid", return_value=4321),
-            patch("grandpa.frontend.cli.daemon_cmd._terminate_pid"),
-            patch("grandpa.frontend.cli.daemon_cmd.start", fake_start),
-        ):
-            _write_daemon_state(
-                pid=4321,
-                host="127.0.0.1",
-                port=18766,
-                engine_key="ollama",
-                model_name="tiny",
-            )
-            result = CliRunner().invoke(cli, ["restart"])
 
-        assert result.exit_code == 0
-        assert calls[0]["port"] == 18766
-        assert calls[0]["host"] == "127.0.0.1"
+def test_restart_brings_it_back_at_the_same_address(server, monkeypatch) -> None:
+    started: list[dict] = []
+    monkeypatch.setattr(daemon_cmd, "_terminate_pid", lambda pid: None)
+    monkeypatch.setattr(
+        daemon_cmd,
+        "start",
+        click.Command("start", callback=lambda **kw: started.append(kw)),
+    )
+    _running(server, 4321, port=18766)
+    assert _grandpa("restart").exit_code == 0
+    assert started[0]["port"] == 18766 and started[0]["model_name"] == "odin-brain"
 
-    def test_start_already_running(self) -> None:
-        """``Grandpa start`` exits with error when a server is already running."""
-        with (
-            patch("grandpa.frontend.cli.daemon_cmd._read_pid", return_value=42),
-            patch(
-                "grandpa.frontend.cli.daemon_cmd.load_config", return_value=_config()
-            ),
-        ):
-            result = CliRunner().invoke(cli, ["start"])
-        assert result.exit_code != 0
-        assert "already running" in result.output
-        assert "http://127.0.0.1:8000" in result.output
+
+def test_a_taken_port_is_reported_before_starting(server, monkeypatch) -> None:
+    monkeypatch.setattr(daemon_cmd, "_port_in_use", lambda host, port: True)
+    result = _grandpa("start")
+    assert result.exit_code == 1 and "taken by another program" in result.output

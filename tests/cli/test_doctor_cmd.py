@@ -3,13 +3,14 @@
 from __future__ import annotations
 
 import json
+import sys
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 import pytest
 from click.testing import CliRunner
 
-from grandpa.frontend.cli import cli
+from grandpa.frontend.cli import cli, doctor_cmd
 from grandpa.frontend.cli.doctor_cmd import (
     CheckResult,
     DoctorSection,
@@ -21,86 +22,51 @@ from grandpa.frontend.cli.doctor_cmd import (
 )
 
 
-class TestDoctorHelp:
-    def test_doctor_help(self) -> None:
-        result = CliRunner().invoke(cli, ["doctor", "--help"])
-        assert result.exit_code == 0
-        out = result.output.lower()
-        assert "diagnostic" in out or "doctor" in out
+def _one_section(*checks: CheckResult) -> list[DoctorSection]:
+    return [DoctorSection("Core Runtime", list(checks))]
 
 
-class TestDoctorRuns:
-    def test_doctor_runs(self) -> None:
-        """Doctor command runs without error when engines are mocked."""
-        mock_config = MagicMock()
-        mock_config.intelligence.default_model = ""
-
-        with (
-            patch(
-                "grandpa.frontend.cli.doctor_cmd.load_config", return_value=mock_config
-            ),
-            patch(
-                "grandpa.frontend.cli.doctor_cmd.DEFAULT_CONFIG_PATH",
-                Path("/tmp/nonexistent/config.toml"),
-            ),
-            patch(
-                "grandpa.frontend.cli.doctor_cmd._build_doctor_dashboard",
-                return_value=[
-                    DoctorSection(
-                        "Core Runtime",
-                        [CheckResult("Runtime sample", "ok", "Ready")],
-                    )
-                ],
-            ),
-        ):
-            result = CliRunner().invoke(cli, ["doctor"])
-        assert result.exit_code == 0
-        assert "Doctor Dashboard" in result.output
-        assert "Core Runtime" in result.output
+@pytest.fixture
+def dashboard():
+    """Doctor with a fixed dashboard, so the test does not depend on the PC."""
+    with patch(
+        "grandpa.frontend.cli.doctor_cmd._build_doctor_dashboard",
+        return_value=_one_section(
+            CheckResult("Ollama", "ok", "Ready"),
+            CheckResult("Default model", "warn", "odin-x is not on any running engine"),
+        ),
+    ):
+        yield
 
 
-class TestDoctorJsonOutput:
-    def test_doctor_json_output(self) -> None:
-        """--json flag produces valid JSON."""
-        mock_config = MagicMock()
-        mock_config.intelligence.default_model = ""
-
-        with (
-            patch(
-                "grandpa.frontend.cli.doctor_cmd.load_config", return_value=mock_config
-            ),
-            patch(
-                "grandpa.frontend.cli.doctor_cmd.DEFAULT_CONFIG_PATH",
-                Path("/tmp/nonexistent/config.toml"),
-            ),
-            patch(
-                "grandpa.frontend.cli.doctor_cmd._build_doctor_dashboard",
-                return_value=[
-                    DoctorSection(
-                        "Core Runtime",
-                        [CheckResult("Runtime sample", "ok", "Ready")],
-                    )
-                ],
-            ),
-        ):
-            result = CliRunner().invoke(cli, ["doctor", "--json"])
-        assert result.exit_code == 0
-        data = json.loads(result.output)
-        assert isinstance(data, list)
-        assert len(data) > 0
-        # Each entry should have required fields
-        for entry in data:
-            assert "name" in entry
-            assert "status" in entry
-            assert "message" in entry
+def test_doctor_explains_itself() -> None:
+    result = CliRunner().invoke(cli, ["doctor", "--help"])
+    assert result.exit_code == 0 and "doctor" in result.output.lower()
 
 
-class TestCheckPythonVersion:
-    def test_check_python_version(self) -> None:
-        """Python version check passes on any supported Python."""
-        result = _check_python_version()
-        assert result.status == "ok"
-        assert result.name == "Python version"
+def test_the_dashboard_summary_and_fixes(dashboard) -> None:
+    result = CliRunner().invoke(cli, ["doctor"])
+    assert result.exit_code == 0
+    for part in (
+        "Doctor Dashboard",
+        "Core Runtime",
+        "1 passed",
+        "1 warnings",
+        "How to fix",
+    ):
+        assert part in result.output
+
+
+def test_json_gives_every_check_with_its_fields(dashboard) -> None:
+    rows = json.loads(CliRunner().invoke(cli, ["doctor", "--json"]).output)
+    assert [row["name"] for row in rows] == ["Ollama", "Default model"]
+    assert all({"name", "status", "message"} <= set(row) for row in rows)
+
+
+def test_python_version_passes_here() -> None:
+    assert _check_python_version() == CheckResult(
+        "Python version", "ok", ".".join(map(str, sys.version_info[:3]))
+    )
 
 
 class TestRuntimeEnvironmentChecks:
@@ -172,68 +138,55 @@ class TestRuntimeEnvironmentChecks:
         assert str(other) in details
 
 
-class TestCheckConfigMissing:
-    def test_check_config_missing(self) -> None:
-        """Warning when config file does not exist."""
-        with patch(
-            "grandpa.frontend.cli.doctor_cmd.DEFAULT_CONFIG_PATH",
-            Path("/tmp/nonexistent/config.toml"),
-        ):
-            result = _check_config_exists()
-        assert result.status == "warn"
-        assert "Not found" in result.message
+def test_a_missing_config_is_a_warning() -> None:
+    with patch(
+        "grandpa.frontend.cli.doctor_cmd.DEFAULT_CONFIG_PATH",
+        Path("/tmp/nonexistent/config.toml"),
+    ):
+        result = _check_config_exists()
+    assert result.status == "warn" and "Not found" in result.message
 
 
-class TestCheckEngineProbing:
-    def test_check_engine_probing(self) -> None:
-        """Engine health check reports reachable/unreachable engines."""
-        from grandpa.frontend.cli.doctor_cmd import CheckResult
+@pytest.fixture
+def engines(monkeypatch):
+    """Two engines in use: 'ollama' answers with models, 'spare' does not."""
+    from grandpa.ai.engine import finder
+    from grandpa.core.registry import EngineRegistry
 
-        mock_engine_healthy = MagicMock()
-        mock_engine_healthy.health.return_value = True
-
-        mock_engine_down = MagicMock()
-        mock_engine_down.health.return_value = False
-
-        def mockbuild_engine(key, config):
-            if key == "ollama":
-                return mock_engine_healthy
-            return mock_engine_down
-
-        # Directly test the engine probing logic without calling _check_engines
-        # to avoid complex module-level mock interactions
-        mock_config = MagicMock()
-        keys = ["ollama", "custom-local"]
-
-        results = []
-        for key in sorted(keys):
-            engine = mockbuild_engine(key, mock_config)
-            if engine.health():
-                results.append(CheckResult(f"Engine: {key}", "ok", "Reachable"))
-            else:
-                results.append(CheckResult(f"Engine: {key}", "warn", "Unreachable"))
-
-        names = [r.name for r in results]
-        assert "Engine: ollama" in names
-        assert "Engine: custom-local" in names
-        # Ollama should be ready; an explicitly configured custom runtime warns.
-        ollama_result = next(r for r in results if r.name == "Engine: ollama")
-        custom_result = next(r for r in results if r.name == "Engine: custom-local")
-        assert ollama_result.status == "ok"
-        assert custom_result.status == "warn"
+    for name in ("ollama", "spare", "unused"):
+        EngineRegistry.register_or_replace(name, object)
+    up = MagicMock(
+        health=lambda: True, list_models=lambda: [f"odin-{i}" for i in range(7)]
+    )
+    down = MagicMock(health=lambda: False)
+    monkeypatch.setattr(
+        finder, "build_engine", lambda name, config: up if name == "ollama" else down
+    )
+    monkeypatch.setattr(
+        doctor_cmd, "_active_engine_keys", lambda config=None: {"ollama", "spare"}
+    )
+    monkeypatch.setattr(doctor_cmd, "_ensure_engines_imported", lambda: None)
 
 
-class TestCheckDefaultModel:
-    def test_empty_default_model_is_not_a_warning(self) -> None:
-        """Leaving default model empty should be treated as valid auto-routing."""
-        mock_config = MagicMock()
-        mock_config.intelligence.default_model = ""
-        with patch(
-            "grandpa.frontend.cli.doctor_cmd.load_config", return_value=mock_config
-        ):
-            result = _check_default_model()
-        assert result.status == "ok"
-        assert "auto" in result.message.lower()
+def test_engines_in_use_are_probed_and_others_are_optional(engines) -> None:
+    found = {c.name: (c.status, c.message) for c in doctor_cmd._check_engines()}
+    assert found["Engine: ollama"] == ("ok", "Reachable")
+    assert found["Engine: spare"][0] == "warn"
+    assert found["Engine: unused"] == ("info", "Not in use")
+
+
+def test_models_are_listed_five_then_a_count(engines) -> None:
+    (models,) = doctor_cmd._check_models()
+    assert models.name == "Models: ollama"
+    assert models.message.endswith("and 2 more")
+
+
+def test_no_default_model_means_grandpa_picks() -> None:
+    config = MagicMock()
+    config.intelligence.default_model = ""
+    with patch("grandpa.frontend.cli.doctor_cmd.load_config", return_value=config):
+        result = _check_default_model()
+    assert result.status == "ok" and "auto" in result.message.lower()
 
 
 class TestBackgroundSchedulerReadiness:

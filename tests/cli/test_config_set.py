@@ -1,154 +1,76 @@
-"""Tests for ``Grandpa config set`` command."""
+"""``grandpa config set KEY VALUE``: change one setting, keep the rest."""
 
 from __future__ import annotations
 
-import os
 from pathlib import Path
 from unittest import mock
 
+import pytest
 from click.testing import CliRunner
 
 from grandpa.frontend.cli import cli
 
 
-class TestConfigSet:
-    def test_set_creates_config_file(self, tmp_path: Path) -> None:
-        """config set creates config.toml if it doesn't exist."""
-        config_file = tmp_path / "config.toml"
-        env = {"GRANDPA_CONFIG": str(config_file)}
-        with mock.patch.dict(os.environ, env):
-            result = CliRunner().invoke(
-                cli, ["config", "set", "engine.default", "vllm"]
-            )
-        assert result.exit_code == 0
-        assert config_file.exists()
-        content = config_file.read_text()
-        assert "vllm" in content
+@pytest.fixture
+def config_file(tmp_path: Path, monkeypatch) -> Path:
+    path = tmp_path / "config.toml"
+    monkeypatch.setenv("GRANDPA_CONFIG", str(path))
+    return path
 
-    def test_set_engine_ollama_host(self, tmp_path: Path) -> None:
-        """config set writes engine.ollama.host correctly."""
-        config_file = tmp_path / "config.toml"
-        config_file.write_text('[engine]\ndefault = "ollama"\n')
-        env = {"GRANDPA_CONFIG": str(config_file)}
-        with (
-            mock.patch.dict(os.environ, env),
-            mock.patch("grandpa.frontend.cli.config_cmd.httpx"),
-        ):
-            result = CliRunner().invoke(
-                cli,
-                ["config", "set", "engine.ollama.host", "http://192.168.1.50:11434"],
-            )
-        assert result.exit_code == 0
-        content = config_file.read_text()
-        assert "http://192.168.1.50:11434" in content
 
-    def test_set_preserves_existing_keys(self, tmp_path: Path) -> None:
-        """config set preserves other keys in the file."""
-        config_file = tmp_path / "config.toml"
-        config_file.write_text(
-            '[engine]\ndefault = "ollama"\n\n'
-            "[intelligence]\n"
-            'default_model = "qwen2.5:3b"\n'
-        )
-        env = {"GRANDPA_CONFIG": str(config_file)}
-        with mock.patch.dict(os.environ, env):
-            result = CliRunner().invoke(
-                cli, ["config", "set", "engine.default", "vllm"]
-            )
-        assert result.exit_code == 0
-        content = config_file.read_text()
-        assert "vllm" in content
-        assert "qwen2.5:3b" in content
+def _set(*args: str):
+    return CliRunner().invoke(cli, ["config", "set", *args])
 
-    def test_set_invalid_key_rejected(self, tmp_path: Path) -> None:
-        """config set rejects unknown keys."""
-        config_file = tmp_path / "config.toml"
-        config_file.write_text("")
-        env = {"GRANDPA_CONFIG": str(config_file)}
-        with mock.patch.dict(os.environ, env):
-            result = CliRunner().invoke(
-                cli, ["config", "set", "engine.olllama.host", "http://x:1234"]
-            )
-        assert result.exit_code != 0
-        assert "Unknown config key" in result.output
 
-    def test_set_engine_host_probes_reachable(self, tmp_path: Path) -> None:
-        """config set probes engine host and reports reachability."""
-        config_file = tmp_path / "config.toml"
-        config_file.write_text("")
-        env = {"GRANDPA_CONFIG": str(config_file)}
-        with (
-            mock.patch.dict(os.environ, env),
-            mock.patch("grandpa.frontend.cli.config_cmd.httpx") as mock_httpx,
-        ):
-            mock_httpx.get.return_value = mock.Mock(status_code=200)
-            result = CliRunner().invoke(
-                cli,
-                ["config", "set", "engine.ollama.host", "http://myserver:11434"],
-            )
-        assert result.exit_code == 0
-        assert "Reachable" in result.output
+def test_the_file_is_made_when_missing_and_the_change_is_confirmed(config_file) -> None:
+    result = _set("engine.default", "native")
+    assert result.exit_code == 0
+    assert "Set" in result.output and "engine.default" in result.output
+    assert 'default = "native"' in config_file.read_text()
 
-    def test_set_engine_host_probes_unreachable(self, tmp_path: Path) -> None:
-        """config set warns when engine host is unreachable, but still writes."""
-        config_file = tmp_path / "config.toml"
-        config_file.write_text("")
-        env = {"GRANDPA_CONFIG": str(config_file)}
-        with (
-            mock.patch.dict(os.environ, env),
-            mock.patch("grandpa.frontend.cli.config_cmd.httpx") as mock_httpx,
-        ):
-            mock_httpx.get.side_effect = Exception("Connection refused")
-            result = CliRunner().invoke(
-                cli,
-                ["config", "set", "engine.ollama.host", "http://myserver:11434"],
-            )
-        assert result.exit_code == 0
-        output_lower = result.output.lower()
-        assert "unreachable" in output_lower or "warning" in output_lower
-        content = config_file.read_text()
-        assert "http://myserver:11434" in content
 
-    def test_set_integer_value(self, tmp_path: Path) -> None:
-        """config set coerces integer values."""
-        config_file = tmp_path / "config.toml"
-        config_file.write_text("")
-        env = {"GRANDPA_CONFIG": str(config_file)}
-        with mock.patch.dict(os.environ, env):
-            result = CliRunner().invoke(
-                cli, ["config", "set", "intelligence.max_tokens", "2048"]
-            )
-        assert result.exit_code == 0
-        content = config_file.read_text()
-        assert "2048" in content
+def test_other_settings_stay(config_file) -> None:
+    config_file.write_text('[intelligence]\ndefault_model = "odin-brain"\n')
+    assert _set("engine.default", "native").exit_code == 0
+    written = config_file.read_text()
+    assert "odin-brain" in written and "native" in written
 
-    def test_set_float_value(self, tmp_path: Path) -> None:
-        """config set coerces float values."""
-        config_file = tmp_path / "config.toml"
-        config_file.write_text("")
-        env = {"GRANDPA_CONFIG": str(config_file)}
-        with mock.patch.dict(os.environ, env):
-            result = CliRunner().invoke(
-                cli, ["config", "set", "intelligence.temperature", "0.9"]
-            )
-        assert result.exit_code == 0
-        content = config_file.read_text()
-        assert "0.9" in content
 
-    def test_set_missing_args(self) -> None:
-        """config set with missing args shows usage error."""
-        result = CliRunner().invoke(cli, ["config", "set"])
-        assert result.exit_code != 0
+@pytest.mark.parametrize(
+    ("key", "value", "written"),
+    [
+        ("intelligence.max_tokens", "2048", "max_tokens = 2048"),
+        ("intelligence.temperature", "0.9", "temperature = 0.9"),
+    ],
+)
+def test_numbers_are_written_as_numbers(config_file, key, value, written) -> None:
+    assert _set(key, value).exit_code == 0
+    assert written in config_file.read_text()
 
-    def test_set_shows_confirmation(self, tmp_path: Path) -> None:
-        """config set prints a confirmation message."""
-        config_file = tmp_path / "config.toml"
-        config_file.write_text("")
-        env = {"GRANDPA_CONFIG": str(config_file)}
-        with mock.patch.dict(os.environ, env):
-            result = CliRunner().invoke(
-                cli, ["config", "set", "engine.default", "vllm"]
-            )
-        assert result.exit_code == 0
-        assert "Set" in result.output
-        assert "engine.default" in result.output
+
+def test_an_unknown_key_is_refused(config_file) -> None:
+    result = _set("engine.olllama.host", "http://x:1234")
+    assert result.exit_code != 0
+    assert "Unknown config key" in result.output
+
+
+def test_both_parts_are_needed() -> None:
+    assert _set().exit_code != 0
+
+
+@pytest.mark.parametrize(
+    ("answer", "said"),
+    [(mock.Mock(status_code=200), "reachable"), (Exception("refused"), "unreachable")],
+)
+def test_a_new_ollama_address_is_tried_and_saved_either_way(
+    config_file, answer, said
+) -> None:
+    with mock.patch("grandpa.frontend.cli.config_cmd.httpx") as web:
+        if isinstance(answer, Exception):
+            web.get.side_effect = answer
+        else:
+            web.get.return_value = answer
+        result = _set("engine.ollama.host", "http://192.168.1.50:11434")
+    assert result.exit_code == 0
+    assert said in result.output.lower()
+    assert "http://192.168.1.50:11434" in config_file.read_text()

@@ -328,7 +328,7 @@ def test_vault_cli_round_trip_and_list_hides_values(fake_store: MemoryBackend) -
     listed = runner.invoke(vault, ["list"])
     assert "MY_API_KEY" in listed.output
     assert SECRET[:4] + "****" not in listed.output and SECRET not in listed.output
-    assert "Removed" in runner.invoke(vault, ["remove", "MY_API_KEY"]).output
+    assert "removed" in runner.invoke(vault, ["remove", "MY_API_KEY"]).output
 
 
 def test_old_fernet_vault_is_migrated(
