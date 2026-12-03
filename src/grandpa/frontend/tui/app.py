@@ -31,6 +31,7 @@ from pathlib import Path
 from typing import Iterable
 
 from rich.style import Style
+from rich.table import Table
 from rich.text import Text
 from textual import events
 from textual.app import App, ComposeResult
@@ -440,9 +441,12 @@ class OutputBlock(Message):
         out = Text()
         if self.role == "grandpa":
             out.append("Grandpa", style=Style(color=colors.grandpa, bold=True))
-            out.append(f"  {self.at:%H:%M}", style=colors.muted)
             if self.seconds is not None:
-                out.append(f"  ·  {self.seconds:.1f}s", style=colors.muted)
+                out.append(
+                    f"  {self.seconds:.1f}s  ·  {self.at:%H:%M}", style=colors.muted
+                )
+            else:
+                out.append(f"  {self.at:%H:%M}", style=colors.muted)
             out.append("\n")
         out.append_text(body)
         self.update(out)
@@ -522,38 +526,46 @@ class ActionRow(Static):
 
 
 class WorkingCard(Static):
-    """Shown while Grandpa works on a message: a spinner, what it is doing
-    now, and how long it has taken."""
+    """Shown while Grandpa works on a message: what it has done so far and
+    what it is doing now, in plain words, the way the tool loop reports it
+    ("Reading your message", "Searching the web for ..."), with a spinner
+    on the current step and the seconds so far."""
 
     FRAMES = "\u280b\u2819\u2839\u2838\u283c\u2834\u2826\u2827\u2807\u280f"
+    SHOWN = 4
 
     def __init__(self) -> None:
         super().__init__("", classes="working")
         self.started = time.monotonic()
         self.frame = 0
-        self.step = "understanding your message"
+        self.step = "Thinking"
+        self.past: list[str] = []
         self.done = 0
 
+    def status(self, line: str) -> None:
+        """A new stage of the turn; the previous one counts as done."""
+        line = line.strip()
+        if not line or line == self.step:
+            return
+        if self.step != "Thinking":
+            self.past.append(self.step)
+        self.step = line
+
     def advance(self, action: str) -> None:
+        """An action finished (from its tick / cross line)."""
         self.done += 1
-        self.step = f"{step_words(action)}, then thinking"
 
     def repaint(self, colors: ThemeColors) -> None:
         self.frame = (self.frame + 1) % len(self.FRAMES)
         text = Text()
-        text.append("\u25cf ", style=colors.error)
-        text.append("\u25cf ", style=colors.thinking)
-        text.append("\u25cf ", style=colors.success)
-        text.append("  Grandpa is working\n\n", style=colors.muted)
+        for line in self.past[-self.SHOWN :]:
+            text.append("\u2713 ", style=colors.success)
+            text.append(f"{line}\n", style=colors.muted)
         text.append(
             f"{self.FRAMES[self.frame]} ", style=Style(color=colors.thinking, bold=True)
         )
         text.append(self.step, style=colors.text)
-        seconds = int(time.monotonic() - self.started)
-        extra = f"   {seconds}s"
-        if self.done:
-            extra += f"  ·  {self.done} step{'s' if self.done != 1 else ''} done"
-        text.append(extra, style=colors.muted)
+        text.append(f"   {int(time.monotonic() - self.started)}s", style=colors.muted)
         self.update(text)
 
 
@@ -583,7 +595,7 @@ class GrandpaApp(App):
     ENABLE_COMMAND_PALETTE = False
     CSS = """
     Screen { background: $background; }
-    #header { height: 1; padding: 0 1; background: $panel; }
+    #header { height: 1; padding: 0 2; margin: 0 0 1 0; }
     #log { padding: 0 1; scrollbar-size-vertical: 1; }
     .msg { margin: 0 0 1 0; padding: 0 0 0 1; }
     .msg.user { border-left: outer $secondary; }
@@ -607,9 +619,10 @@ class GrandpaApp(App):
     #choices { display: none; height: auto; max-height: 12; margin: 0 1;
                border: round $primary; background: $surface; }
     #choices.visible { display: block; }
-    #prompt { height: auto; min-height: 3; max-height: 10; margin: 0 1;
-              border: round $border; background: $surface; color: $foreground; }
-    #prompt:focus { border: round $primary; }
+    #prompt { height: auto; min-height: 2; max-height: 10; margin: 0 1;
+              padding: 0 1; border: none; border-left: outer $border;
+              background: $surface; color: $foreground; }
+    #prompt:focus { border-left: outer $secondary; }
     #prompt .text-area--cursor-line { background: transparent; }
     #status { height: 1; padding: 0 2; }
     """
@@ -686,7 +699,7 @@ class GrandpaApp(App):
 
     def on_mount(self) -> None:
         prompt = self.query_one("#prompt", PromptBox)
-        prompt.border_title = "Ask Grandpa anything · / commands · @ files · F2 talk"
+        prompt.placeholder = "Ask Grandpa anything..."
         prompt.focus()
         self._paint_chrome()
         self.set_interval(0.12, self._tick)
@@ -705,6 +718,7 @@ class GrandpaApp(App):
                 finished=lambda code: self.call_from_thread(self._on_finished, code),
                 turn=lambda role: self.call_from_thread(self._on_turn, role),
                 stream=lambda text: self.call_from_thread(self._on_stream, text),
+                status=lambda line: self.call_from_thread(self._on_status, line),
             )
             self.bridge = ChatBridge(hooks, width=width, chat_args=self._chat_args)
         self._busy_since = time.monotonic()
@@ -791,6 +805,11 @@ class GrandpaApp(App):
             self._model_cache = switched.group(1)
             self._paint_chrome()
         self.query_one("#log", VerticalScroll).scroll_end(animate=False)
+
+    def _on_status(self, line: str) -> None:
+        if self._card is not None:
+            self._card.status(line)
+            self._card.repaint(self.palette)
 
     def _show_actions(self, text: str) -> bool:
         """Tick / cross lines from the tool loop become their own animated
@@ -1236,22 +1255,24 @@ class GrandpaApp(App):
 
     def _paint_chrome(self) -> None:
         colors = self.palette
-        header = Text()
-        header.append(
-            " ● GRANDPA ",
-            style=Style(color=colors.background, bgcolor=colors.brand, bold=True),
-        )
-        header.append(f"  v{grandpa.__version__}", style=colors.muted)
+        left = Text()
+        left.append("\u25c6 ", style=colors.brand)
+        left.append("Grandpa", style=Style(color=colors.brand, bold=True))
+        left.append(f"  v{grandpa.__version__}", style=colors.muted)
+        right = Text()
+        if self.reply_voice.enabled:
+            right.append("speaking replies  ·  ", style=colors.voice)
         model = self._model_name()
         if model:
-            header.append("  ·  ", style=colors.muted)
-            header.append(model, style=colors.text)
-        header.append("  ·  ", style=colors.muted)
-        header.append(_short_cwd(), style=colors.muted)
-        header.append(f"  ·  {colors.name}", style=colors.muted)
-        if self.reply_voice.enabled:
-            header.append("  ·  ", style=colors.muted)
-            header.append("voice: speaking replies", style=colors.voice)
+            right.append("\u25cf ", style=colors.success)
+            right.append(model, style=colors.text)
+            right.append("  ·  ", style=colors.muted)
+        right.append(_short_cwd(), style=colors.muted)
+        right.append(f"  ·  {colors.name}", style=colors.muted)
+        header = Table.grid(expand=True)
+        header.add_column()
+        header.add_column(justify="right")
+        header.add_row(left, right)
         try:
             self.query_one("#header", Static).update(header)
         except NoMatches:

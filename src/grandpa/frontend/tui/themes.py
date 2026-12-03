@@ -163,26 +163,29 @@ DARK = ThemeColors(
     text=LIGHT_GRAY,
     muted=shade(LIGHT_GRAY, 40),  # #898b8d
     faint=shade(LIGHT_GRAY, 58),
+    # Every colour below is a 50% tint (half the base, half white): the
+    # owner asked for light, soft colours everywhere in the terminal.
     user=USER_PURPLE,
     grandpa=GRANDPA_YELLOW,
-    brand=YELLOW,
-    info=tint(BLUE, 25),
-    thinking=YELLOW,
-    action=tint(PURPLE, 5),
-    voice=ORANGE,
-    success=GREEN,
-    error=RED,
-    extra=(tint(GREEN, 30), tint(ORANGE, 30), tint(RED, 25), tint(BLUE, 45)),
+    brand=tint(YELLOW, 50),
+    info=tint(BLUE, 50),
+    thinking=tint(YELLOW, 50),
+    action=tint(PURPLE, 50),
+    voice=tint(ORANGE, 50),
+    success=tint(GREEN, 50),
+    error=tint(RED, 50),
+    extra=(tint(GREEN, 60), tint(ORANGE, 60), tint(RED, 60), tint(BLUE, 60)),
     accents={
-        "yellow": YELLOW,
-        "orange": ORANGE,
-        "green": GREEN,
-        "blue": tint(BLUE, 25),
-        "purple": tint(PURPLE, 25),
-        "red": tint(RED, 10),
-        "gray": LIGHT_GRAY,
+        "yellow": tint(YELLOW, 50),
+        "orange": tint(ORANGE, 50),
+        "green": tint(GREEN, 50),
+        "blue": tint(BLUE, 50),
+        "purple": tint(PURPLE, 50),
+        "red": tint(RED, 50),
+        "gray": tint(LIGHT_GRAY, 50),
     },
 )
+
 
 LIGHT = ThemeColors(
     name="light",

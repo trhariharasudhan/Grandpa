@@ -616,10 +616,10 @@ def render_compact_header(session: InteractiveSession) -> None:
     """The full-screen terminal's start: its own top bar already shows the
     version and the model, so only the greeting and how to begin."""
     greeting = time_greeting(session.username or resolve_display_name(session.config))
-    session.console.print(f"[bold {ACCENT}]{greeting}[/bold {ACCENT}] I'm Grandpa.")
-    session.console.print(
-        "[dim]Ask anything · / for commands · @ to attach a file · F2 to talk[/dim]"
-    )
+    session.console.print()
+    session.console.print(f"[bold {ACCENT}]{greeting.rstrip('!')}[/bold {ACCENT}]")
+    session.console.print("What can I do for you today?")
+    session.console.print("[dim]/ commands  ·  @ attach a file  ·  F2 talk[/dim]")
 
 
 def chat_helper_text(console: Console) -> str:

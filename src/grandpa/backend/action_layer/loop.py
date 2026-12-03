@@ -39,6 +39,7 @@ from grandpa.backend.action_layer.model import (
     Origin,
     RiskLevel,
 )
+from grandpa.backend.action_layer.narrate import describe, report
 from grandpa.backend.action_layer.tool_schema import (
     LOAD_TOOLS,
     as_tool_definitions,
@@ -526,6 +527,7 @@ def run(
     limit = max(1, int(step_limit))
 
     for step in range(1, limit + 1):
+        report("Reading your message" if step == 1 else "Looking at what I found")
         turn = _ask_model(engine, model, messages, tools, temperature)
 
         if not turn.calls:
@@ -574,6 +576,8 @@ def run(
                 )
                 continue
 
+            if parameters is not None:
+                report(describe(action, parameters))
             if parameters is None:
                 result = ActionResult.failed(
                     "invalid_arguments", message=f"{action}: {problem}"

@@ -116,6 +116,9 @@ class UiHooks:
     #: Optional: the words of a reply while the model writes them (tool-loop
     #: replies). ``""`` means "drop what was shown, that was a tool call".
     stream: Callable[[str], None] | None = None
+    #: Optional: what the tool loop is doing now, in plain words
+    #: ("Searching the web for ...").
+    status: Callable[[str], None] | None = None
 
 
 _YES_NO = re.compile(r"\[\s*y\s*/\s*n\s*\]\s*$", re.IGNORECASE)
@@ -305,6 +308,10 @@ class ChatBridge:
             from grandpa.backend.action_layer.loop import set_stream_sink
 
             set_stream_sink(self.hooks.stream)
+        if self.hooks.status is not None:
+            from grandpa.backend.action_layer.narrate import set_status_sink
+
+            set_status_sink(self.hooks.status)
         try:
             command.main(
                 args=["--no-fullscreen", *self.chat_args],
@@ -324,6 +331,10 @@ class ChatBridge:
                 from grandpa.backend.action_layer.loop import set_stream_sink
 
                 set_stream_sink(None)
+            if self.hooks.status is not None:
+                from grandpa.backend.action_layer.narrate import set_status_sink
+
+                set_status_sink(None)
             restore_logs()
             builtins.input = _real_input
             for (module, name), value in saved.items():

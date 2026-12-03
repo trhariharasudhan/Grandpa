@@ -650,11 +650,15 @@ def test_the_working_card_follows_the_actions() -> None:
     assert step_words("web_search") == "searching the web"
     assert step_words("something_new") == "something new"
     card = WorkingCard()
-    assert card.step == "understanding your message"
-    for found in _ACTION_LINE.finditer(" ✓ web_search\n ✗ app_open  blocked\n"):
+    assert card.step == "Thinking"
+    card.status("Reading your message")
+    card.status("Searching the web")
+    card.status("Looking at what I found")
+    assert card.past == ["Reading your message", "Searching the web"]
+    assert card.step == "Looking at what I found"
+    for found in _ACTION_LINE.finditer(" \u2713 web_search\n \u2717 app_open  blocked\n"):
         card.advance(found.group(2))
     assert card.done == 2
-    assert card.step == "working with apps, then thinking"
 
 
 def test_chat_prints_ticks_and_crosses() -> None:
