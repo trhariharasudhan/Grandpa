@@ -206,3 +206,10 @@ class TestBackgroundSchedulerReadiness:
         assert result.message == "Missing/optional"
         assert result.details is not None
         assert "server extra" in result.details
+
+
+def test_fixes_use_the_windows_launcher_with_its_backslash(monkeypatch) -> None:
+    """``.\\grandpa.cmd`` broke the regex replacement and crashed doctor."""
+    monkeypatch.setenv("GRANDPA_LAUNCHER", "grandpa.cmd")
+    check = CheckResult("Thing", "warn", "Off", details="Run `grandpa setup` to fix it")
+    assert ".\\grandpa.cmd setup" in doctor_cmd.fix_for(check)

@@ -213,7 +213,7 @@ def main() -> None:
 
     stall.arm()
     try:
-        cli()
+        cli(prog_name="grandpa")  # not "python -m grandpa" in help and errors
     finally:
         stall.disarm()
 

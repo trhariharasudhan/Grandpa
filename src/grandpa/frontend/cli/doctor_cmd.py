@@ -1518,7 +1518,11 @@ def _with_prefix(text: str, prefix: str) -> str:
     """Rewrite `grandpa <cmd>` in a fix to the launcher that works here."""
     import re
 
-    return re.sub(r"(`|: )[Gg]randpa (?=[a-z])", rf"\g<1>{prefix} ", text)
+    # A function, not a template: the Windows prefix ".\\grandpa.cmd" has a
+    # backslash that a replacement template would read as an escape.
+    return re.sub(
+        r"(`|: )[Gg]randpa (?=[a-z])", lambda m: f"{m.group(1)}{prefix} ", text
+    )
 
 
 def fix_for(check: CheckResult) -> str:
