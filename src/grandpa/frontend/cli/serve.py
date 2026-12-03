@@ -48,7 +48,9 @@ def serve(
     try:
         import uvicorn
     except ImportError:
-        console.print("Install the server parts first: [cyan]uv sync --extra server[/cyan]")
+        console.print(
+            "Install the server parts first: [cyan]uv sync --extra server[/cyan]"
+        )
         sys.exit(1)
 
     from grandpa.ai.engine import get_engine
@@ -63,7 +65,9 @@ def serve(
 
     found = get_engine(config, engine_key)
     if found is None:
-        console.print("[red]No model runtime is running.[/red] Start Ollama, then try again.")
+        console.print(
+            "[red]No model runtime is running.[/red] Start Ollama, then try again."
+        )
         sys.exit(1)
     engine_name, engine = found
     model = _pick_model(

@@ -347,7 +347,9 @@ def main(argv: list[str] | None = None) -> int:
 
     args = list(sys.argv[1:] if argv is None else argv)
     if not args:
-        print('usage: python -m grandpa.frontend.speech.elevenlabs_tts "text" [out.wav]')
+        print(
+            'usage: python -m grandpa.frontend.speech.elevenlabs_tts "text" [out.wav]'
+        )
         return 2
     if not api_key():
         print("Set ELEVENLABS_API_KEY first (see assets/avatar/README or docs).")

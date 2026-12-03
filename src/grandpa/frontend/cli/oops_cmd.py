@@ -82,7 +82,7 @@ def _run(
         return
 
     if not note or not note.strip():
-        click.echo('Say what went wrong, in quotes:')
+        click.echo("Say what went wrong, in quotes:")
         click.echo('  grandpa oops "voice did not hear me"')
         click.echo("")
         click.echo("  grandpa oops --list     what you have logged")
@@ -122,8 +122,6 @@ def _print_list(store: object, *, show_context: bool) -> None:
         click.echo("")
     click.echo("Full detail: grandpa oops --list --context")
     click.echo("One file:    grandpa oops --export")
-
-
 
 
 __all__ = ["oops"]

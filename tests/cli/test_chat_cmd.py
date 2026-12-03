@@ -271,7 +271,7 @@ class TestChatCommand:
         engine.engine_id = "mock"
         engine.supports_streaming = False
         config = GrandpaConfig()
-        config.intelligence.default_model = "grandpa-mini:latest"
+        config.intelligence.default_model = "odin-mini:latest"
 
         with (
             patch("grandpa.frontend.cli.chat_cmd.load_config", return_value=config),
@@ -280,7 +280,7 @@ class TestChatCommand:
         ):
             result = CliRunner().invoke(
                 chat,
-                ["--model", "grandpa-mini:latest"],
+                ["--model", "odin-mini:latest"],
                 input=f"{question}\n/quit\n",
             )
 
@@ -932,11 +932,11 @@ class TestSlashCommandRegistry:
         monkeypatch.setattr(
             input_ui,
             "_installed_ollama_models",
-            lambda: ["gemma3:4b", "grandpa-fast:latest"],
+            lambda: ["gemma3:4b", "odin-fast:latest"],
         )
 
         assert input_ui._picker_preview_lines("/model") == [
-            "Grandpa Models",
+            "Odin Models",
             "Fast",
         ]
         assert input_ui._command_preview_options("/model")[1] == (
@@ -952,7 +952,7 @@ class TestSlashCommandRegistry:
         assert "No local models found" in lines
         # The hint points at Grandpa's own command rather than a hard-coded
         # upstream tag: `qwen2.5:3b` is not a model this project ships, and the
-        # default is `grandpa-mini:latest` (see input_ui._picker_preview_lines).
+        # default is `odin-mini:latest` (see input_ui._picker_preview_lines).
         assert "Install with: grandpa models pull <model>" in lines
 
 
@@ -1268,12 +1268,12 @@ class TestChatSlashCommands:
             result = CliRunner().invoke(
                 chat,
                 ["--model", "test-model"],
-                input="/model grandpa-fast:latest\n/quit\n",
+                input="/model odin-fast:latest\n/quit\n",
             )
 
         assert result.exit_code == 0
         assert "Model changed to" in result.output
-        assert "grandpa-fast:latest" in result.output
+        assert "odin-fast:latest" in result.output
         engine.generate.assert_not_called()
 
     @pytest.mark.real_actions(
@@ -1580,17 +1580,17 @@ class TestChatOllamaUnavailable:
         engine = MagicMock()
         engine.engine_id = "ollama"
         engine.generate.side_effect = EngineModelLoadError(
-            "grandpa-fast:latest",
+            "odin-fast:latest",
             (
-                "Ollama could not load grandpa-fast:latest because available "
+                "Ollama could not load odin-fast:latest because available "
                 "memory is too low. Close memory-heavy apps or use "
-                "grandpa-mini:latest."
+                "odin-mini:latest."
             ),
             low_memory=True,
         )
         config = GrandpaConfig()
         config.agent.default_agent = "none"
-        config.intelligence.default_model = "grandpa-fast:latest"
+        config.intelligence.default_model = "odin-fast:latest"
         log_path = tmp_path / "server.log"
 
         with (
@@ -1606,13 +1606,13 @@ class TestChatOllamaUnavailable:
         ):
             result = CliRunner().invoke(
                 chat,
-                ["--model", "grandpa-fast:latest"],
+                ["--model", "odin-fast:latest"],
                 input="hello\n/quit\n",
             )
 
         assert result.exit_code == 0
         assert "available memory is too low" in result.output
-        assert "grandpa-mini:latest" in result.output
+        assert "odin-mini:latest" in result.output
         assert "Traceback" not in result.output
         assert "Chat generation failed" in log_path.read_text(encoding="utf-8")
 

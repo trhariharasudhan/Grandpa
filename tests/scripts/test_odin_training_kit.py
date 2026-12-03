@@ -2,7 +2,7 @@
 
 The notebook is run by Captain on Colab or Kaggle, never here. These tests
 check what can be checked without a GPU: the notebook is valid and its code
-parses, it trains the same base family as grandpa-brain on the O2 dataset and
+parses, it trains the same base family as odin-brain on the O2 dataset and
 exports Q4_K_M GGUF, and the Modelfile, build script and README agree on file
 names and never make Odin-1 the default.
 """
@@ -20,7 +20,7 @@ MODELFILE = REPO / "models" / "Modelfile.brain-odin1"
 BASE_MODELFILE = REPO / "models" / "Modelfile.brain"
 SCRIPT = REPO / "scripts" / "odin" / "create_odin1.ps1"
 README = REPO / "scripts" / "odin" / "README.md"
-GGUF_NAME = "grandpa-brain-odin1.Q4_K_M.gguf"
+GGUF_NAME = "odin-brain-odin1.Q4_K_M.gguf"
 
 
 def _notebook() -> dict:
@@ -80,7 +80,7 @@ def test_the_build_script_uses_the_modelfile_and_the_qwen3_template() -> None:
     assert "Modelfile.brain-odin1" in text
     assert GGUF_NAME in text
     assert "ollama show qwen3:8b --template" in text
-    assert "ollama create grandpa-brain-odin1" in text
+    assert "ollama create odin-brain-odin1" in text
 
 
 def test_the_readme_walks_every_step() -> None:

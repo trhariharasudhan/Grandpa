@@ -1,4 +1,4 @@
-""""Hey Grandpa" without a trained wake model.
+""" "Hey Grandpa" without a trained wake model.
 
 openWakeWord needs a ``hey_grandpa.onnx`` that is trained once on a GPU
 (``wake_engine.py``). Until that exists, this module listens a cheaper way:
@@ -97,7 +97,9 @@ def pcm_to_wav(samples: Any) -> bytes:
 class WhisperSpotter:
     """Reads one short segment with ``tiny.en``. Loaded on first use."""
 
-    def __init__(self, model: str = SPOTTER_MODEL, factory: Callable[..., Any] | None = None):
+    def __init__(
+        self, model: str = SPOTTER_MODEL, factory: Callable[..., Any] | None = None
+    ):
         self.model_name = model
         self._factory = factory
         self._model: Any = None
@@ -112,7 +114,9 @@ class WhisperSpotter:
                 from faster_whisper import WhisperModel
 
                 factory = WhisperModel
-            self._model = factory(self.model_name, device="cpu", compute_type="int8", cpu_threads=2)
+            self._model = factory(
+                self.model_name, device="cpu", compute_type="int8", cpu_threads=2
+            )
 
     def __call__(self, samples: Any) -> str:
         import numpy as np
@@ -192,8 +196,14 @@ class TranscriptWakeEngine:
         if not self.gate() or self.clock() < self._quiet_until:
             self._drop()
             return
-        rms = math.sqrt(float(np.mean(samples.astype(np.float64) ** 2))) if samples.size else 0.0
-        threshold = max(self.config.minimum_rms, self._floor * self.config.noise_multiplier)
+        rms = (
+            math.sqrt(float(np.mean(samples.astype(np.float64) ** 2)))
+            if samples.size
+            else 0.0
+        )
+        threshold = max(
+            self.config.minimum_rms, self._floor * self.config.noise_multiplier
+        )
         speech = rms >= threshold
         if not speech:
             # the floor follows the room, slowly, from quiet frames only
@@ -203,7 +213,10 @@ class TranscriptWakeEngine:
                 self._quiet_frames = 0
             else:
                 self._quiet_frames += 1
-                if self._quiet_frames * FRAME_SECONDS >= self.config.end_silence_seconds:
+                if (
+                    self._quiet_frames * FRAME_SECONDS
+                    >= self.config.end_silence_seconds
+                ):
                     self._skip_until_quiet = False
                     self._quiet_frames = 0
             return

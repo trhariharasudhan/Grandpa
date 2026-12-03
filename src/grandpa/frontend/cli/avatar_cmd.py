@@ -368,9 +368,11 @@ def avatar(
 
         # On unless --no-wake. (The panel's mic button is gone, so a setting it
         # once saved must not keep listening off with no way back.)
-        wake = WakeToTalk(controller, bridge, microphone_listener(bridge), enabled=not no_wake)
+        wake = WakeToTalk(
+            controller, bridge, microphone_listener(bridge), enabled=not no_wake
+        )
         if not wake.enabled:
-            click.echo('Wake: off (--no-wake). Hold Ctrl+Win to talk.')
+            click.echo("Wake: off (--no-wake). Hold Ctrl+Win to talk.")
         elif wake.start():
             click.echo(f'Wake: say "Hey Grandpa" ({wake.label}).')
         else:
@@ -452,7 +454,7 @@ def _orb_command() -> click.Command:
     command = copy.copy(avatar)
     command.name = "orb"
     command.help = _HELP.replace("grandpa avatar", "grandpa orb")
-    command.short_help = "Grandpa's orb ring: \"Hey Grandpa\", Ctrl+Win, chat panel."
+    command.short_help = 'Grandpa\'s orb ring: "Hey Grandpa", Ctrl+Win, chat panel.'
     command.params = [p for p in avatar.params if getattr(p, "name", "") != "character"]
     original = avatar.callback
 
@@ -471,11 +473,15 @@ def _avatar_command() -> click.Command:
     import copy
 
     command = copy.copy(avatar)
-    command.short_help = "Grandpa's 3D avatar (on hold; early preview). The ring is `grandpa orb`."
+    command.short_help = (
+        "Grandpa's 3D avatar (on hold; early preview). The ring is `grandpa orb`."
+    )
     original = avatar.callback
 
     def run(**kwargs):
-        click.echo("3D avatar: on hold, early preview. For the orb ring use: grandpa orb")
+        click.echo(
+            "3D avatar: on hold, early preview. For the orb ring use: grandpa orb"
+        )
         kwargs["character"] = True
         return original(**kwargs)
 

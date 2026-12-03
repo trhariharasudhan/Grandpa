@@ -1,4 +1,4 @@
-""""Hey Grandpa" for the orb.
+""" "Hey Grandpa" for the orb.
 
 The microphone stays open (16 kHz, in memory only) while wake listening is
 on. When the phrase is heard the ring turns to *listening* and what follows
@@ -30,8 +30,17 @@ logger = logging.getLogger(__name__)
 
 #: Phrases removed from the front of what was said after the wake.
 STRIP_PHRASES = (
-    "hey grandpa", "hi grandpa", "hello grandpa", "ok grandpa", "okay grandpa",
-    "hey grand pa", "hey granpa", "hey grampa", "grandpa", "granpa", "grampa",
+    "hey grandpa",
+    "hi grandpa",
+    "hello grandpa",
+    "ok grandpa",
+    "okay grandpa",
+    "hey grand pa",
+    "hey granpa",
+    "hey grampa",
+    "grandpa",
+    "granpa",
+    "grampa",
 )
 
 MAX_FOLLOW_UPS = 2
@@ -98,7 +107,9 @@ class WakeToTalk:
         self.engine_factory = engine_factory or self._default_engine
         self.listener_factory = listener_factory or self._default_listener
         self.clock = clock
-        self.spawn = spawn or (lambda job: threading.Thread(target=job, daemon=True).start())
+        self.spawn = spawn or (
+            lambda job: threading.Thread(target=job, daemon=True).start()
+        )
         self.chime = chime if chime is not None else _chime
         self.label = ""
         self.error = ""
@@ -114,11 +125,15 @@ class WakeToTalk:
             if self._listener is not None:
                 return True
             try:
-                engine = self.engine_factory(self._on_model_wake, self._on_spoken_wake, self._gate)
+                engine = self.engine_factory(
+                    self._on_model_wake, self._on_spoken_wake, self._gate
+                )
                 listener = self.listener_factory(engine, self._on_model_event)
                 listener.start()
             except Exception as exc:  # noqa: BLE001 - no mic, no model: say so
-                self.error = str(exc).splitlines()[0] if str(exc) else type(exc).__name__
+                self.error = (
+                    str(exc).splitlines()[0] if str(exc) else type(exc).__name__
+                )
                 logger.warning("wake listening unavailable", exc_info=True)
                 return False
             self.label = str(getattr(engine, "label", "") or "")
@@ -181,7 +196,9 @@ class WakeToTalk:
 
         try:
             heard = self.bridge.transcribe(
-                CapturedAudio(data=pcm_to_wav(samples), captured_frame_count=len(samples))
+                CapturedAudio(
+                    data=pcm_to_wav(samples), captured_frame_count=len(samples)
+                )
             )
         except Exception:  # noqa: BLE001 - fall back to asking
             logger.debug("re-reading the wake segment failed", exc_info=True)
@@ -270,9 +287,7 @@ def _chime() -> None:
     try:
         import winsound
 
-        threading.Thread(
-            target=lambda: winsound.Beep(880, 90), daemon=True
-        ).start()
+        threading.Thread(target=lambda: winsound.Beep(880, 90), daemon=True).start()
     except Exception:  # noqa: BLE001 - no sound is fine
         pass
 

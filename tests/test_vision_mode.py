@@ -30,7 +30,7 @@ def _mock_local_model_unavailable(monkeypatch: pytest.MonkeyPatch) -> None:
         lambda: {
             "available": False,
             "configured_model": None,
-            "fallback_models": ["grandpa-eyes", "llava:latest"],
+            "fallback_models": ["odin-eyes", "llava:latest"],
             "engine": "ollama",
         },
     )
@@ -173,7 +173,7 @@ def test_local_model_missing_model_guidance(monkeypatch: pytest.MonkeyPatch) -> 
 
     assert result == {
         "available": False,
-        "model": "grandpa-eyes:latest",
+        "model": "odin-eyes:latest",
         "analysis": "",
-        "error": "Vision model is not installed. Run: ollama pull grandpa-eyes:latest",
+        "error": "Vision model is not installed. Run: ollama pull odin-eyes:latest",
     }

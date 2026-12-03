@@ -10,7 +10,7 @@ from grandpa.core.types import Message, Role
 
 
 def test_identity_names_grandpa_and_discloses_known_base_truthfully() -> None:
-    prompt = identity_prompt("grandpa-mini:latest")
+    prompt = identity_prompt("odin-mini:latest")
     assert "Your name and product identity are Grandpa" in prompt
     assert "Active Grandpa role: mini" in prompt
     assert "Underlying foundation family: Qwen2.5" in prompt
@@ -36,7 +36,7 @@ def test_identity_injection_is_idempotent() -> None:
 
 
 def test_identity_prompt_sets_general_conversation_reliability_contract() -> None:
-    prompt = identity_prompt("grandpa-mini:latest")
+    prompt = identity_prompt("odin-mini:latest")
 
     assert GENERAL_CONVERSATION_PROMPT in prompt
     assert "Answer harmless general-knowledge" in prompt
@@ -60,24 +60,24 @@ def test_identity_questions_have_canonical_deterministic_answers(
     question: str,
     expected: str,
 ) -> None:
-    assert resolve_identity_response(question, "grandpa-mini:latest") == expected
+    assert resolve_identity_response(question, "odin-mini:latest") == expected
 
 
 def test_model_identity_discloses_product_role_and_foundation() -> None:
     response = resolve_identity_response(
         "What model powers you?",
-        "grandpa-mini:latest",
+        "odin-mini:latest",
     )
 
     assert response is not None
     assert "I'm Grandpa" in response
-    assert "Grandpa Mini" in response
+    assert "Odin Mini" in response
     assert "Qwen2.5" in response
     assert "through Ollama" in response
 
 
 def test_unrelated_conversation_is_left_to_the_model() -> None:
-    assert resolve_identity_response("What is Python?", "grandpa-mini:latest") is None
+    assert resolve_identity_response("What is Python?", "odin-mini:latest") is None
 
 
 def test_grandpa_is_told_to_talk_like_a_friend() -> None:

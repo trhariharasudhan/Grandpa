@@ -177,10 +177,10 @@ class TestModelsInfoCmd:
         monkeypatch.setattr("grandpa.frontend.cli.model.discover_engines", lambda c: [])
         monkeypatch.setattr("grandpa.frontend.cli.model.discover_models", lambda e: {})
 
-        # 'mini' should resolve to 'grandpa-mini:latest'
+        # 'mini' should resolve to 'odin-mini:latest'
         result = _runner().invoke(cli, ["models", "info", "mini"])
         assert result.exit_code == 0
-        assert "Grandpa Mini" in result.output
+        assert "Odin Mini" in result.output
 
     def test_models_info_json_output(self, monkeypatch) -> None:
         cfg = GrandpaConfig()
@@ -191,8 +191,8 @@ class TestModelsInfoCmd:
         result = _runner().invoke(cli, ["models", "info", "mini", "--json"])
         assert result.exit_code == 0
         data = json.loads(result.output)
-        assert data["model_id"] == "grandpa-mini:latest"
-        assert data["name"] == "Grandpa Mini"
+        assert data["model_id"] == "odin-mini:latest"
+        assert data["name"] == "Odin Mini"
 
     def test_models_info_missing_model_exits_nonzero(self, monkeypatch) -> None:
         cfg = GrandpaConfig()
@@ -215,7 +215,7 @@ class TestModelsInfoCmd:
 class TestModelsStatusCmd:
     def test_models_status_healthy_engine(self, monkeypatch) -> None:
         cfg = GrandpaConfig()
-        cfg.intelligence.default_model = "grandpa-mini:latest"
+        cfg.intelligence.default_model = "odin-mini:latest"
         cfg.engine.default = "mock"
         monkeypatch.setattr("grandpa.frontend.cli.model.load_config", lambda: cfg)
 
@@ -226,7 +226,7 @@ class TestModelsStatusCmd:
         )
         monkeypatch.setattr(
             "grandpa.frontend.cli.model.discover_models",
-            lambda e: {"mock": ["grandpa-mini:latest"]},
+            lambda e: {"mock": ["odin-mini:latest"]},
         )
 
         result = _runner().invoke(cli, ["models", "status"])
@@ -244,7 +244,7 @@ class TestModelsStatusCmd:
         )
         monkeypatch.setattr(
             "grandpa.frontend.cli.model.discover_models",
-            lambda e: {"mock": ["grandpa-mini:latest"]},
+            lambda e: {"mock": ["odin-mini:latest"]},
         )
 
         result = _runner().invoke(cli, ["models", "status", "--json"])

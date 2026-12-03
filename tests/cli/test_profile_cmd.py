@@ -65,7 +65,7 @@ def test_completed_onboarding_does_not_prompt_again(tmp_path: Path) -> None:
         username="Hari",
         title="Mrs.",
         engine="ollama",
-        model="grandpa-fast:latest",
+        model="odin-fast:latest",
         memory_enabled=True,
         onboarding_completed=True,
     )
@@ -133,7 +133,7 @@ def test_profile_reset_requires_confirmation_and_resets_onboarding(
         title="Mrs.",
         onboarding_completed=True,
         engine="ollama",
-        model="grandpa-fast:latest",
+        model="odin-fast:latest",
         memory_enabled=False,
     )
     load_config.cache_clear()
@@ -149,7 +149,7 @@ def test_profile_reset_requires_confirmation_and_resets_onboarding(
     assert load_profile(path).username == "Hari"
     assert load_profile(path).title == "Mrs."
     assert load_profile(path).engine == "ollama"
-    assert load_profile(path).model == "grandpa-fast:latest"
+    assert load_profile(path).model == "odin-fast:latest"
     assert load_profile(path).memory_enabled is False
 
 
@@ -310,12 +310,12 @@ def test_invalid_onboarding_runtime_values_are_repaired_without_pull(
     repaired = repair_runtime_configuration(
         config,
         resolved_engine="ollama",
-        available_models=["grandpa-fast:latest"],
+        available_models=["odin-fast:latest"],
         path=path,
     )
 
     assert repaired.engine.default == "ollama"
-    assert repaired.intelligence.default_model == "grandpa-fast:latest"
+    assert repaired.intelligence.default_model == "odin-fast:latest"
     assert repaired.agent.context_from_memory is False
     assert repaired.user.username == "Hari"
 
@@ -338,7 +338,7 @@ def test_runtime_repair_leaves_legitimate_configuration_unchanged(
     repaired = repair_runtime_configuration(
         load_config(path),
         resolved_engine="ollama",
-        available_models=["grandpa-fast:latest"],
+        available_models=["odin-fast:latest"],
         path=path,
     )
 
@@ -364,11 +364,11 @@ def test_runtime_repair_migrates_legacy_tiny_qwen_when_mini_is_installed(
     repaired = repair_runtime_configuration(
         load_config(path),
         resolved_engine="ollama",
-        available_models=[legacy, "grandpa-mini:latest"],
+        available_models=[legacy, "odin-mini:latest"],
         path=path,
     )
 
-    assert repaired.intelligence.default_model == "grandpa-mini:latest"
+    assert repaired.intelligence.default_model == "odin-mini:latest"
 
 
 def test_a_wrong_email_three_times_keeps_the_old_one_instead_of_asking_forever() -> None:

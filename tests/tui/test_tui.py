@@ -99,13 +99,15 @@ def test_a_risky_action_waits_for_yes_and_no_is_the_default() -> None:
             await pilot.press("enter")
             await _until(pilot, lambda: app._question is not None)
             assert app._question.yes_no
-            assert app.query_one("#question").has_class("visible")
+            assert app.query_one("#picker").has_class("visible")
             await pilot.press("escape")  # escape answers no
             await _until(pilot, lambda: "kept" in _log_text(app))
             await pilot.press(*"delete y")
             await pilot.press("enter")
             await _until(pilot, lambda: app._question is not None)
-            await pilot.click("#yes")
+            picker = app.query_one("#picker")
+            assert picker.has_class("visible") and picker.index == 1  # No first
+            await pilot.press("left", "enter")  # move to Yes, answer
             await _until(pilot, lambda: "deleted" in _log_text(app))
 
     asyncio.run(scenario())
@@ -147,13 +149,17 @@ def test_nothing_is_sent_while_grandpa_is_still_answering() -> None:
 
 def test_slash_commands_pop_up() -> None:
     names = [n for n, _ in matching_commands("/m")]
-    assert {"/model", "/memory", "/mode"} <= set(names)
-    assert names.index("/memory") < names.index("/mode")  # everyday ones first
+    assert {"/model", "/memory"} <= set(names)
     everything = [n for n, _ in matching_commands("/")]
     from grandpa.frontend.cli.slash_commands import SLASH_COMMANDS as REGISTRY
+    from grandpa.frontend.tui.app import MENU_HIDDEN
 
-    for command in REGISTRY:  # every working engine command is offered
-        if command.implemented and command.name != "/quit":
+    for command in REGISTRY:  # every engine command that does something
+        if (
+            command.implemented
+            and command.routing != "help"
+            and command.name not in MENU_HIDDEN
+        ):
             assert command.name in everything
     for name in ("/theme", "/talk", "/speak", "/copy", "/retry", "/export", "/keys"):
         assert name in everything
@@ -537,7 +543,7 @@ def test_reply_highlights_use_one_colour_per_kind() -> None:
 
     for colors in (DARK, LIGHT):
         text = Text(
-            "1. Model: grandpa-fast\n- Status: connected ✓\n- Voice: failed\n"
+            "1. Model: odin-fast\n- Status: connected ✓\n- Voice: failed\n"
             "see https://ollama.com and run `ollama ps`",
             style=colors.grandpa,
         )
@@ -749,3 +755,39 @@ def test_the_input_is_one_line_until_it_grows() -> None:
             assert app.query_one("#prompt").size.height == 1
 
     asyncio.run(scenario())
+
+
+def test_the_start_screen_shows_until_the_first_message() -> None:
+    async def scenario() -> None:
+        app = _app()
+        async with app.run_test(size=(100, 30)) as pilot:
+            await _until(pilot, lambda: "ready" in _log_text(app))
+            assert app.query("#welcome")
+            assert app.query_one("#status").has_class("idle")  # no hint line
+            await pilot.press(*"hi")
+            await pilot.press("enter")
+            await _until(pilot, lambda: "you said hi" in _log_text(app))
+            assert not app.query("#welcome")
+
+    asyncio.run(scenario())
+
+
+def test_the_menu_keeps_only_commands_that_do_something() -> None:
+    from grandpa.frontend.tui.app import all_commands
+
+    names = {name for name, _about, _subs in all_commands()}
+    for gone in ("/order", "/github", "/coding", "/quit", "/engine", "/mode"):
+        assert gone not in names
+    for kept in ("/gmail", "/notes", "/reminders", "/model", "/help", "/exit"):
+        assert kept in names
+
+
+def test_a_list_written_on_one_line_becomes_points() -> None:
+    from grandpa.frontend.tui.bridge import split_inline_list
+
+    text = "1. **a**: one. 2. **b**: has 2 cats. 3. **c**: three."
+    assert (
+        split_inline_list(text)
+        == "1. **a**: one.\n2. **b**: has 2 cats.\n3. **c**: three."
+    )
+    assert split_inline_list("I have 3 cats. 4. dogs") == "I have 3 cats. 4. dogs"

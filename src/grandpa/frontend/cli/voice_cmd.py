@@ -572,20 +572,41 @@ def _print_voices() -> None:
 
 
 @voice.command("accuracy-test")
-@click.option("--key", default=DEFAULT_HOLD_KEY, show_default=True,
-              callback=_hold_key_option,
-              help="Key or combination to hold while reading each phrase.")
+@click.option(
+    "--key",
+    default=DEFAULT_HOLD_KEY,
+    show_default=True,
+    callback=_hold_key_option,
+    help="Key or combination to hold while reading each phrase.",
+)
 @click.option("--device", type=int, default=None, help="Microphone input device index.")
 @click.option("--model", default=None, help="Whisper model to score, e.g. small.en.")
 @click.option("--language", default=None, help="Recognition language code.")
-@click.option("--phrases", type=click.Path(exists=True, dir_okay=False), default=None,
-              help="File of phrases, one per line, instead of the fixed ten.")
-@click.option("--count", type=int, default=3, show_default=True,
-              help="How many phrases to score. 0 scores the whole list.")
-@click.option("--json", "as_json", is_flag=True,
-              help="Print the report as JSON for comparing runs.")
-@click.option("--history", "show_history", is_flag=True,
-              help="Show what previous runs have accumulated, and stop.")
+@click.option(
+    "--phrases",
+    type=click.Path(exists=True, dir_okay=False),
+    default=None,
+    help="File of phrases, one per line, instead of the fixed ten.",
+)
+@click.option(
+    "--count",
+    type=int,
+    default=3,
+    show_default=True,
+    help="How many phrases to score. 0 scores the whole list.",
+)
+@click.option(
+    "--json",
+    "as_json",
+    is_flag=True,
+    help="Print the report as JSON for comparing runs.",
+)
+@click.option(
+    "--history",
+    "show_history",
+    is_flag=True,
+    help="Show what previous runs have accumulated, and stop.",
+)
 @handles_voice_errors
 def accuracy_test(
     key: str,
@@ -743,8 +764,7 @@ def accuracy_test(
                 )
                 report.failures.append(failure)
                 click.echo(
-                    f"    {click.style('SKIP', fg='red')} not scored: "
-                    f"{failure.advice}"
+                    f"    {click.style('SKIP', fg='red')} not scored: {failure.advice}"
                 )
                 click.echo("    Press the key again to retry this phrase.")
                 click.echo("")
@@ -772,8 +792,10 @@ def accuracy_test(
                 ),
             )
             report.scores.append(score)
-            marker = click.style("OK ", fg="green") if score.exact else click.style(
-                "ERR", fg="yellow"
+            marker = (
+                click.style("OK ", fg="green")
+                if score.exact
+                else click.style("ERR", fg="yellow")
             )
             click.echo(f"    {marker} heard: {score.actual or '<nothing>'}")
             if not score.actual:
@@ -853,7 +875,9 @@ def _print_accuracy_history() -> None:
     runs = load_history()
     if not runs:
         console.print("[dim]No runs recorded yet.[/dim]")
-        console.print("Run [bold]grandpa voice accuracy-test[/bold] once and it starts.")
+        console.print(
+            "Run [bold]grandpa voice accuracy-test[/bold] once and it starts."
+        )
         return
 
     table = Table(title="Accuracy history")
@@ -1042,9 +1066,7 @@ def _print_accuracy_report(report, *, as_json: bool) -> None:
     if len(mine) > 1:
         across = pooled(history, report.model)
         click.echo("")
-        click.echo(
-            f"Across {len(mine)} runs of {report.model}: {across}"
-        )
+        click.echo(f"Across {len(mine)} runs of {report.model}: {across}")
         click.echo(
             f"                 {across.words} words total, which resolves a "
             f"difference of {resolvable_difference(across.words):.2f}"
@@ -1075,14 +1097,19 @@ def _print_accuracy_report(report, *, as_json: bool) -> None:
 
 
 @voice.command("push-to-talk")
-@click.option("--key", default=DEFAULT_HOLD_KEY, show_default=True,
-              callback=_hold_key_option,
-              help="Key or combination to hold while speaking, e.g. ctrl+win.")
+@click.option(
+    "--key",
+    default=DEFAULT_HOLD_KEY,
+    show_default=True,
+    callback=_hold_key_option,
+    help="Key or combination to hold while speaking, e.g. ctrl+win.",
+)
 @click.option("--device", type=int, default=None, help="Microphone input device index.")
 @click.option("--no-tts", is_flag=True, help="Print responses instead of speaking.")
 @click.option("--once", is_flag=True, help="Handle one utterance and exit.")
-@click.option("--no-route", is_flag=True,
-              help="Print the transcript only. Do not act on it.")
+@click.option(
+    "--no-route", is_flag=True, help="Print the transcript only. Do not act on it."
+)
 @click.option("--model", default=None, help="Whisper model name, e.g. base.en.")
 @click.option("--language", default=None, help="Recognition language code, e.g. en.")
 @handles_voice_errors

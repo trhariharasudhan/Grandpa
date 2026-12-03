@@ -212,7 +212,9 @@ def main(argv: list[str] | None = None) -> int:
 
     args = list(sys.argv[1:] if argv is None else argv)
     if not args or args[0] not in {"download", "list"}:
-        print("usage: python -m grandpa.frontend.speech.piper_tts download [voice ...] | list")
+        print(
+            "usage: python -m grandpa.frontend.speech.piper_tts download [voice ...] | list"
+        )
         return 2
     if args[0] == "list":
         for name in PiperTTSBackend().available_voices():

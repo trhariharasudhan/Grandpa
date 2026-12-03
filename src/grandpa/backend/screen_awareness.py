@@ -235,7 +235,7 @@ def _discard_screenshot(path: str | None) -> None:
 def describe_screen(
     *, include_ocr: bool = True, include_eyes: bool = True
 ) -> ScreenContext:
-    """Capture the screen, read it with local OCR, and ask grandpa-eyes about it.
+    """Capture the screen, read it with local OCR, and ask odin-eyes about it.
 
     The vision model (``grandpa.backend.screen.eyes``) runs only after the credential
     check has passed, and is skipped quietly when Ollama or the model is not

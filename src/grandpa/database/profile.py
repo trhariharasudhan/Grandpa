@@ -517,7 +517,7 @@ def _select_repair_model(
     recommended = recommend_model(config.hardware, resolved_engine)
     from grandpa.ai.intelligence.grandpa_models import DEFAULT_MODEL_TAG
 
-    for candidate in (fallback, DEFAULT_MODEL_TAG, "grandpa-fast:latest", recommended):
+    for candidate in (fallback, DEFAULT_MODEL_TAG, "odin-fast:latest", recommended):
         if candidate and candidate in installed:
             return candidate
     if installed:

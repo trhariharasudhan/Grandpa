@@ -165,7 +165,7 @@ def reminders_add(phrase: str, due_in: str | None) -> None:
             # The phrase form is the one with rules. Say the way out rather
             # than leaving the user to guess a second time.
             console.print(
-                '[dim]Or skip the phrasing entirely: '
+                "[dim]Or skip the phrasing entirely: "
                 '[/dim][bold]grandpa reminders add "'
                 + " ".join(phrase.strip().split())[:40]
                 + '" --in 10m[/bold]'
@@ -365,12 +365,9 @@ def reminders_watch(interval: int) -> None:
     scheduler.db and never reads reminders.db, so it delivered nothing.
     """
     console = Console()
-    service = ReminderSchedulerService(
-        ReminderStore(), notifier=FirstWorkingNotifier()
-    )
+    service = ReminderSchedulerService(ReminderStore(), notifier=FirstWorkingNotifier())
     console.print(
-        f"[green]Watching for reminders every {interval}s.[/green] "
-        "Ctrl+C to stop."
+        f"[green]Watching for reminders every {interval}s.[/green] Ctrl+C to stop."
     )
     delivered = 0
     try:

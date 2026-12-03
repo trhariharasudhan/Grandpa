@@ -136,7 +136,7 @@ def resolve_model_tag(argument: str, installed: list[str]) -> str | None:
     """The installed tag the user meant, or None.
 
     Accepts a role (``brain``), a Grandpa short name (``general`` for
-    ``grandpa-general``), a tag with or without ``:latest``, in any case.
+    ``odin-general``), a tag with or without ``:latest``, in any case.
     """
     from grandpa.ai.intelligence.grandpa_models import canonical_model_tag
 
@@ -144,7 +144,7 @@ def resolve_model_tag(argument: str, installed: list[str]) -> str | None:
     if not wanted:
         return None
     by_base = {_base(name): name for name in installed}
-    for candidate in (canonical_model_tag(wanted), wanted, f"grandpa-{wanted}"):
+    for candidate in (canonical_model_tag(wanted), wanted, f"odin-{wanted}"):
         found = by_base.get(_base(candidate))
         if found is not None:
             return found
@@ -171,7 +171,7 @@ def model_menu(installed: list[str], current: str) -> list[tuple[str, str, bool]
         tag = have.get(_base(entry.ollama_tag), entry.ollama_tag)
         is_installed = _base(entry.ollama_tag) in have
         mark = "*" if _base(tag) == _base(current) else " "
-        name = entry.display_name.removeprefix("Grandpa ")
+        name = entry.display_name.removeprefix("Odin ")
         status = "" if is_installed else "  (not installed)"
         rows.append(
             (
@@ -184,10 +184,10 @@ def model_menu(installed: list[str], current: str) -> list[tuple[str, str, bool]
     others = [n for n in installed if _base(n) not in covered and "embed" not in n]
     for name in sorted(
         others,
-        key=lambda n: (n.startswith("@"), not _base(n).startswith("grandpa-"), n),
+        key=lambda n: (n.startswith("@"), not _base(n).startswith("odin-"), n),
     ):
         mark = "*" if _base(name) == _base(current) else " "
-        short = _base(name).removeprefix("grandpa-")
+        short = _base(name).removeprefix("odin-")
         if name.startswith("@"):  # a cloud provider's model (grandpa.ai.engine.cloud)
             provider, _, model_id = name[1:].partition("/")
             rows.append(
@@ -198,8 +198,8 @@ def model_menu(installed: list[str], current: str) -> list[tuple[str, str, bool]
                 )
             )
             continue
-        kind = "your model" if _base(name).startswith("grandpa-") else "other model"
-        rows.append((name, f"{mark} {short.title():<8} {kind} ({name})", True))
+        kind = "your model" if _base(name).startswith("odin-") else "other model"
+        rows.append((name, f"{mark} {short.title():<8} {kind} ({_base(name)})", True))
     return rows
 
 
@@ -217,7 +217,7 @@ def _model(session: InteractiveSession, argument: str) -> LocalCommandResult:
                 return LocalCommandResult(True, "Model unchanged.")
             argument = next(tag for tag, label in choices if label == picked)
         else:
-            lines = ["Grandpa Models", ""]
+            lines = ["Odin Models", ""]
             lines += [label for _, label, _ in rows]
             lines.append("\nUse /model <name>, for example /model fast.")
             return LocalCommandResult(True, "\n".join(lines))

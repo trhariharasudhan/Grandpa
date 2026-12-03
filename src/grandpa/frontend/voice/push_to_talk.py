@@ -84,9 +84,7 @@ def parse_hold_key(spec: str) -> tuple[str, ...]:
     the CLI can turn it into a message instead of a traceback.
     """
     parts = [
-        part.strip().lower()
-        for part in spec.split(COMBO_SEPARATOR)
-        if part.strip()
+        part.strip().lower() for part in spec.split(COMBO_SEPARATOR) if part.strip()
     ]
     if not parts:
         raise ValueError("a hold key cannot be empty")
@@ -108,6 +106,7 @@ def describe_hold_key(spec: str) -> str:
     except ValueError:
         return spec.upper()
     return COMBO_SEPARATOR.join(part.upper() for part in parts)
+
 
 #: The shipped hold key for every command that reads one -- ``grandpa bubble``,
 #: ``grandpa voice push-to-talk`` and ``grandpa voice accuracy-test`` -- with the

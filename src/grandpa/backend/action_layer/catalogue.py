@@ -2872,7 +2872,7 @@ service class happens to implement them.
 CORE_DOMAINS: tuple[str, ...] = ("apps", "clock", "volume")
 """The subjects sent in full on every request.
 
-**Whole domains only, and that is the point.** Measured on grandpa-brain: the
+**Whole domains only, and that is the point.** Measured on odin-brain: the
 model calls ``load_tools`` for a subject that is wholly absent from its list,
 and does not when part of the subject is already in front of it. Asked to pin a
 note while holding notes_create, notes_list, notes_read and notes_search, it
@@ -2934,7 +2934,7 @@ def extended_actions(domain: str) -> tuple[ActionSpec, ...]:
 # --- picking a domain from the request ---------------------------------------
 #
 # ``load_tools`` was supposed to make a deferred domain cost one round trip
-# instead of being unreachable. Measured on grandpa-brain, six goals x three
+# instead of being unreachable. Measured on odin-brain, six goals x three
 # attempts through the tool loop:
 #
 #     notes_list      0/3     volume_up    3/3  (core)

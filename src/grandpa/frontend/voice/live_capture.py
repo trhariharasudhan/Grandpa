@@ -275,9 +275,7 @@ class LiveMicrophone:
             capture_sample_rate=self._rate or int(self.sample_rate),
             capture_channels=self._channels or 1,
             native_frame_count=len(native) // (max(1, self._channels) * 2),
-            finalization_reason=(
-                "key_released" if self._live else "device_lost"
-            ),
+            finalization_reason=("key_released" if self._live else "device_lost"),
             chunks_read=len(chunks),
         )
 

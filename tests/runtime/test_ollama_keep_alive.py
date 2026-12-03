@@ -136,12 +136,12 @@ def test_a_cold_model_is_announced(capsys: pytest.CaptureFixture) -> None:
     from grandpa.frontend.cli._tool_loop import warn_if_cold
 
     warned = warn_if_cold(
-        Console(force_terminal=False), _Engine([]), "grandpa-brain:latest", _tools(50)
+        Console(force_terminal=False), _Engine([]), "odin-brain:latest", _tools(50)
     )
 
     assert warned is True
     printed = capsys.readouterr().out
-    assert "grandpa-brain:latest" in printed
+    assert "odin-brain:latest" in printed
     # Rich wraps the line, so match the parts rather than the whole phrase.
     assert "50 tool" in printed and "definitions" in printed
     assert "minute" in printed, "it does not say how long"
@@ -152,8 +152,8 @@ def test_a_loaded_model_says_nothing(capsys: pytest.CaptureFixture) -> None:
 
     warned = warn_if_cold(
         Console(force_terminal=False),
-        _Engine(["grandpa-brain:latest"]),
-        "grandpa-brain:latest",
+        _Engine(["odin-brain:latest"]),
+        "odin-brain:latest",
         _tools(50),
     )
 

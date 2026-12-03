@@ -98,6 +98,53 @@ class Question:
         return self._answer.get()
 
 
+def reply_markdown(markup: str) -> Any:
+    """A reply as Markdown: paragraphs justified, list points left-aligned
+    (justified points open wide gaps between words)."""
+    from rich.markdown import ListItem, Markdown, Paragraph
+
+    class _LeftItem(ListItem):
+        def on_child_close(self, context: Any, child: Any) -> bool:
+            if isinstance(child, Paragraph):
+                child.justify = "left"
+            return super().on_child_close(context, child)
+
+    class _ReplyMarkdown(Markdown):
+        elements = {**Markdown.elements, "list_item_open": _LeftItem}
+
+    return _ReplyMarkdown(markup, justify="full")
+
+
+_INLINE_POINT = re.compile(r"(?<=\S)[ \t]+(\d{1,2})[.)][ \t]+(?=\S)")
+
+
+def split_inline_list(markdown: str) -> str:
+    """Put each numbered point on its own line.
+
+    Small models sometimes write a list as one long line: "1. a ... 2. b ...
+    3. c". Markdown then shows a single point holding the whole list. A line
+    that starts with ``1.`` and goes on to ``2.``, ``3.`` in order is split
+    before each number; other numbers in the text are left alone.
+    """
+    out = []
+    for line in markdown.split("\n"):
+        start = re.match(r"^([ \t]*)(\d{1,2})[.)][ \t]", line)
+        if not start:
+            out.append(line)
+            continue
+        indent, expected = start.group(1), int(start.group(2)) + 1
+        pieces, last = [], 0
+        for found in _INLINE_POINT.finditer(line):
+            if int(found.group(1)) != expected:
+                continue
+            pieces.append(line[last : found.start()])
+            last = found.start() + len(found.group(0)) - len(found.group(0).lstrip())
+            expected += 1
+        pieces.append(line[last:])
+        out.append(("\n" + indent).join(p.rstrip() for p in pieces))
+    return "\n".join(out)
+
+
 @dataclass
 class UiHooks:
     """What the bridge calls; the interface provides these (thread-safe)."""
@@ -200,8 +247,10 @@ class ChatBridge:
             if isinstance(content, str) or isinstance(plain, str):
                 self.hooks.reply("text", content if isinstance(content, str) else plain)
                 return
-        if isinstance(getattr(content, "markup", None), str):
-            content.justify = "full"  # paragraphs end evenly on both sides
+        markup = getattr(content, "markup", None)
+        if isinstance(markup, str):
+            # Paragraphs end evenly on both sides; list points stay points.
+            content = reply_markdown(split_inline_list(markup))
         console.print(content)
 
     def _write_log(self, text: str) -> None:

@@ -1,15 +1,15 @@
-# Build the grandpa-brain-odin1 Ollama model from the GGUF the notebook exported.
+# Build the odin-brain-odin1 Ollama model from the GGUF the notebook exported.
 #
 #   powershell -ExecutionPolicy Bypass -File scripts\odin\create_odin1.ps1
 #
-# Needs: Ollama running, qwen3:8b pulled (grandpa-brain is built from it), and
-# models\odin\grandpa-brain-odin1.Q4_K_M.gguf in place. It never changes which
+# Needs: Ollama running, qwen3:8b pulled (odin-brain is built from it), and
+# models\odin\odin-brain-odin1.Q4_K_M.gguf in place. It never changes which
 # model Grandpa uses by default.
 $ErrorActionPreference = "Stop"
 
 $repo = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 $models = Join-Path $repo "models"
-$gguf = Join-Path $models "odin\grandpa-brain-odin1.Q4_K_M.gguf"
+$gguf = Join-Path $models "odin\odin-brain-odin1.Q4_K_M.gguf"
 $base = Join-Path $models "Modelfile.brain-odin1"
 
 if (-not (Test-Path -LiteralPath $gguf)) {
@@ -30,9 +30,9 @@ Set-Content -LiteralPath $built -Value $lines -Encoding UTF8
 
 Push-Location $models
 try {
-    & ollama create grandpa-brain-odin1 -f $built
+    & ollama create odin-brain-odin1 -f $built
     if ($LASTEXITCODE -ne 0) { throw "ollama create failed" }
 } finally {
     Pop-Location
 }
-Write-Host "Created grandpa-brain-odin1. Try: ollama run grandpa-brain-odin1 `"lock the screen`""
+Write-Host "Created odin-brain-odin1. Try: ollama run odin-brain-odin1 `"lock the screen`""

@@ -49,9 +49,9 @@ class TestDoctorNativeDiagnostics:
         cfg = GrandpaConfig()
         cfg.engine.default = "native"
         cfg.engine.native.models_dir = str(tmp_path)
-        cfg.intelligence.default_model = "grandpa-mini"
+        cfg.intelligence.default_model = "odin-mini"
 
-        (tmp_path / "grandpa-mini.gguf").write_bytes(b"GGUF_TEST_HEADER_DATA")
+        (tmp_path / "odin-mini.gguf").write_bytes(b"GGUF_TEST_HEADER_DATA")
 
         mock_llama = MagicMock()
         with patch.dict(sys.modules, {"llama_cpp": mock_llama}):
@@ -63,7 +63,7 @@ class TestDoctorNativeDiagnostics:
 
         assert "Selected native model" in names
         assert names["Selected native model"].status == "ok"
-        assert "Ready (grandpa-mini" in names["Selected native model"].message
+        assert "Ready (odin-mini" in names["Selected native model"].message
 
     def test_native_diagnostics_with_missing_selected_model(
         self, tmp_path: Path

@@ -111,9 +111,9 @@ def test_stop_answers_an_open_question_with_no() -> None:
 def test_model_switches_are_announced() -> None:
     session, bridge, published = _session()
     session.send("/model fast")
-    bridge.hooks.reply("text", "Model changed to Grandpa Fast (grandpa-fast:latest).")
-    assert session.model == "grandpa-fast:latest"
-    assert {"v": 1, "type": "model", "name": "grandpa-fast:latest"} in published
+    bridge.hooks.reply("text", "Model changed to Odin Fast (odin-fast:latest).")
+    assert session.model == "odin-fast:latest"
+    assert {"v": 1, "type": "model", "name": "odin-fast:latest"} in published
 
 
 def test_the_page_never_builds_html_from_strings() -> None:

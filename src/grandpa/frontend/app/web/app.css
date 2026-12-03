@@ -8,8 +8,8 @@
   --bg: #0b0c0c; --side: #171717; --surface: #171717; --panel: #252526; --border: #454547;
   --text: #E5E7EB; --muted: #898b8d; --faint: #606163;
   --user: #B0A2E2; --grandpa: #FFE2A4; --brand: #FFD21F;
-  --yellow: #FFD21F; --orange: #FF922B; --green: #22C55E; --blue: #50a8ff;
-  --purple: #be80f9; --red: #ff4f58; --gray: #E5E7EB;
+  --yellow: #FFD21F; --orange: #FF922B; --green: #22C55E; --blue: #8ac5ff;
+  --purple: #d4aafb; --red: #ff9da2; --gray: #E5E7EB;
   --glow: #E5E7EB; --shade: rgba(0, 0, 0, .55); --bubble: #252526;
 }
 [data-theme="light"] {

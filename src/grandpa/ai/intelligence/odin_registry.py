@@ -28,7 +28,7 @@ from grandpa.ai.intelligence.grandpa_models import (
 #: Where the ``Modelfile.<role>`` recipes live in a source checkout.
 DEFAULT_MODELFILE_DIR = Path(__file__).resolve().parents[4] / "models"
 
-MEMORY_MODEL_TAG = "grandpa-memory:latest"
+MEMORY_MODEL_TAG = "odin-memory:latest"
 MEMORY_SOURCE_TAG = "nomic-embed-text:latest"
 
 INSTALLED = "installed"
@@ -92,7 +92,7 @@ ODIN_ROLES: tuple[OdinRole, ...] = (
     _llm_role("eyes", "Modelfile.eyes"),
     OdinRole(
         role="guard",
-        name="grandpa-guard:latest",
+        name="odin-guard:latest",
         runtime="ollama",
         purpose="Safety classifier for actions",
         modelfile="Modelfile.guard",
@@ -107,7 +107,7 @@ ODIN_ROLES: tuple[OdinRole, ...] = (
     ),
     OdinRole(
         role="ears",
-        name="grandpa-ears",
+        name="odin-ears",
         runtime="faster-whisper",
         purpose="Speech-to-text (size from speech.model)",
         python_module="faster_whisper",
@@ -115,7 +115,7 @@ ODIN_ROLES: tuple[OdinRole, ...] = (
     ),
     OdinRole(
         role="voice",
-        name="grandpa-voice",
+        name="odin-voice",
         runtime="tts",
         purpose="Text-to-speech (backend from tts.backend)",
         install_hint='uv pip install -e ".[voice]"',
@@ -278,7 +278,7 @@ def role_statuses(
 
 
 def resolve_memory_embedding_tag(tags: Iterable[str]) -> str:
-    """grandpa-memory when installed, otherwise the original embedding tag."""
+    """odin-memory when installed, otherwise the original embedding tag."""
 
     installed = {normalize_tag(t) for t in tags}
     if MEMORY_MODEL_TAG in installed:

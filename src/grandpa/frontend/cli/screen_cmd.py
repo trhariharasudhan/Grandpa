@@ -179,10 +179,10 @@ def click_control(name: tuple[str, ...]) -> None:
 @click.option(
     "--no-eyes",
     is_flag=True,
-    help="Skip the grandpa-eyes vision model; describe from OCR only.",
+    help="Skip the odin-eyes vision model; describe from OCR only.",
 )
 def describe(monitor: int | None, active_window: bool, no_eyes: bool) -> None:
-    """What's on my screen: OCR plus the grandpa-eyes vision model."""
+    """What's on my screen: OCR plus the odin-eyes vision model."""
     from grandpa.backend.screen.eyes import look
 
     _run(

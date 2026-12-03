@@ -65,7 +65,7 @@ def test_core_is_small_enough_to_be_worth_having() -> None:
 def test_core_holds_whole_domains_only() -> None:
     """A split domain must fail the build. This is that assertion.
 
-    Measured on grandpa-brain: the model calls load_tools for a subject wholly
+    Measured on odin-brain: the model calls load_tools for a subject wholly
     absent from its list and does not when part of that subject is already in
     front of it -- "I cannot directly pin a note to the top", with four notes
     tools in hand. Splitting a domain hides its other actions rather than

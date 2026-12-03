@@ -682,10 +682,10 @@ def _model_preview_options() -> list[tuple[str, str]]:
     from grandpa.ai.intelligence.grandpa_models import user_visible_models
 
     installed = set(models)
-    options = [("/model", "Grandpa Models")]
+    options = [("/model", "Odin Models")]
     for entry in user_visible_models(capability="chat"):
         if entry.model_id in installed or entry.ollama_tag in installed:
-            label = entry.display_name.removeprefix("Grandpa ")
+            label = entry.display_name.removeprefix("Odin ")
             options.append((f"/model {entry.role}", label))
     return options
 

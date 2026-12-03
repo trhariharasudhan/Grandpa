@@ -22,9 +22,9 @@ Vision local model analysis is user-initiated and upload-only. It does not captu
 ## Model Missing
 
 1. Start Ollama.
-2. Do not install `grandpa-eyes` or `llava:latest`.
+2. Do not install `odin-eyes` or `llava:latest`.
 3. Upload an image and click Analyze with Local Model.
-4. Expected: friendly setup guidance, such as `ollama pull grandpa-eyes`.
+4. Expected: friendly setup guidance, such as `ollama pull odin-eyes`.
 
 ## Ollama Stopped
 
@@ -42,7 +42,7 @@ Vision local model analysis is user-initiated and upload-only. It does not captu
 ## Fallback Messages
 
 - If no prompt is supplied, Grandpa uses: `Describe this image clearly and mention any visible text.`
-- If `grandpa-eyes` is unavailable, Grandpa can fall back to `llava:latest` when installed.
+- If `odin-eyes` is unavailable, Grandpa can fall back to `llava:latest` when installed.
 - If no supported model is installed, Grandpa does not crash and returns setup guidance.
 
 ## Safety Checks

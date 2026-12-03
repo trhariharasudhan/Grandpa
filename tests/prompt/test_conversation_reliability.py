@@ -28,7 +28,7 @@ from grandpa.core.types import Message, Role
 def test_general_conversation_receives_reliability_contract(user_text: str) -> None:
     messages = ensure_grandpa_identity(
         [Message(role=Role.USER, content=user_text)],
-        "grandpa-mini:latest",
+        "odin-mini:latest",
     )
 
     assert messages[-1] == Message(role=Role.USER, content=user_text)
@@ -50,7 +50,7 @@ def test_general_conversation_receives_reliability_contract(user_text: str) -> N
     ),
 )
 def test_identity_acceptance_questions_are_resolved_locally(question: str) -> None:
-    response = resolve_identity_response(question, "grandpa-mini:latest")
+    response = resolve_identity_response(question, "odin-mini:latest")
 
     assert response is not None
     assert "Google's Grandpa" not in response
@@ -59,7 +59,7 @@ def test_identity_acceptance_questions_are_resolved_locally(question: str) -> No
 
 
 def test_reliability_contract_preserves_real_safety_boundary() -> None:
-    system = ensure_grandpa_identity([], "grandpa-mini:latest")[0].content
+    system = ensure_grandpa_identity([], "odin-mini:latest")[0].content
 
     assert "Reserve safety refusals for genuinely unsafe requests" in system
     assert (

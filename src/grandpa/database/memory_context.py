@@ -3,7 +3,7 @@
 This module is intentionally small and local-first. It stores user-approved
 facts and assistant activity in SQLite under the Grandpa config directory and
 does not call external services. The only network call is to the *local*
-Ollama daemon for embeddings (``grandpa-memory`` / ``nomic-embed-text``), so
+Ollama daemon for embeddings (``odin-memory`` / ``nomic-embed-text``), so
 memories match by meaning; when Ollama is unreachable it falls back to the
 offline hashed bag-of-words below.
 """
@@ -1455,9 +1455,9 @@ def _embed_texts(
     if not embedder.is_semantic or not texts:
         return [_embed_text(text) for text in texts]
     tag = str(embedder.ollama_tag)
-    # nomic-embed-text was trained with task prefixes; grandpa-memory is a copy.
+    # nomic-embed-text was trained with task prefixes; odin-memory is a copy.
     prefix = ""
-    if "nomic" in tag or tag.startswith("grandpa-memory"):
+    if "nomic" in tag or tag.startswith("odin-memory"):
         prefix = "search_query: " if kind == "query" else "search_document: "
     try:
         import httpx

@@ -45,8 +45,8 @@ the action catalogue's 60 tool definitions in the prompt (21 KB):
 ===============  ==========  =========
 model            cold        warm
 ===============  ==========  =========
-grandpa-brain    439s, 602s  7.4s
-grandpa-mini     63s         0.8s
+odin-brain    439s, 602s  7.4s
+odin-mini     63s         0.8s
 ===============  ==========  =========
 
 Only 15s of the 439 was model loading; the rest was prompt evaluation. Two cold
@@ -802,7 +802,7 @@ def _format_model_load_error(model: str, body: str) -> str:
     if _is_low_memory_error(body):
         return (
             f"Ollama could not load {model} because available memory is too low. "
-            "Close memory-heavy apps or use grandpa-mini:latest."
+            "Close memory-heavy apps or use odin-mini:latest."
         )
     return f"Ollama could not load {model}: {detail}"
 

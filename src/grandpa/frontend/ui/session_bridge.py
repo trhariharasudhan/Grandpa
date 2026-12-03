@@ -86,7 +86,11 @@ class SessionBridge:
             state = self._state
         if state == "stopped":
             reason = next(
-                (e.get("reason", "") for e in reversed(self._events) if e.get("type") == "engine_down"),
+                (
+                    e.get("reason", "")
+                    for e in reversed(self._events)
+                    if e.get("type") == "engine_down"
+                ),
                 "",
             )
             return False, (reason.splitlines() or ["The chat engine stopped."])[0]
@@ -125,7 +129,9 @@ class SessionBridge:
                     )
                 mark = len(self._events)
             if not self.session.send(cleaned):
-                return BridgeReply("I am still busy with the last thing.", status="busy", failed=True)
+                return BridgeReply(
+                    "I am still busy with the last thing.", status="busy", failed=True
+                )
             deadline = self._clock() + TURN_SECONDS
             with self._cond:
                 # session.send already announced "thinking"; wait for the end
@@ -176,13 +182,18 @@ def _reply_from(events: list[dict[str, Any]]) -> BridgeReply:
     notes = [
         str(e.get("text", ""))
         for e in events
-        if e.get("type") == "note" and not str(e.get("text", "")).lstrip().startswith("·")
+        if e.get("type") == "note"
+        and not str(e.get("text", "")).lstrip().startswith("·")
     ]
     asks = [e for e in events if e.get("type") == "ask"]
     if asks:
         # the engine also prints the question it asks: say it once
         asked = _spoken_question(str(asks[-1].get("prompt", "")))
-        notes = [n for n in notes if _spoken_question(n) != asked and asked not in _spoken_question(n)]
+        notes = [
+            n
+            for n in notes
+            if _spoken_question(n) != asked and asked not in _spoken_question(n)
+        ]
     failed = any(e.get("type") == "note" and e.get("failed") for e in events)
     parts = [t for t in replies if t.strip()] or [t for t in notes if t.strip()]
     status = "ok"
@@ -192,7 +203,9 @@ def _reply_from(events: list[dict[str, Any]]) -> BridgeReply:
         options = [str(o).strip() for o in ask.get("options") or [] if str(o).strip()]
         if ask.get("kind") == "confirm" or not options:
             prompt = _spoken_question(prompt)
-            question = f"{prompt} Say yes or no." if ask.get("kind") == "confirm" else prompt
+            question = (
+                f"{prompt} Say yes or no." if ask.get("kind") == "confirm" else prompt
+            )
         else:
             question = prompt + " " + ", ".join(options)
         parts.append(question)
@@ -200,7 +213,11 @@ def _reply_from(events: list[dict[str, Any]]) -> BridgeReply:
     text = "\n\n".join(p.strip() for p in parts if p.strip())
     # never "Done." on silence: saying something happened when nothing was
     # reported is exactly the fake-success bug this path exists to remove
-    return BridgeReply(text or "I have no answer for that.", status=status, failed=failed and not replies)
+    return BridgeReply(
+        text or "I have no answer for that.",
+        status=status,
+        failed=failed and not replies,
+    )
 
 
 _TECH = re.compile(
@@ -210,7 +227,7 @@ _TECH = re.compile(
 
 
 def _spoken_question(text: str) -> str:
-    """"Confirm: Close Calculator? ... (requires_confirmation) [y/N]" ->
+    """ "Confirm: Close Calculator? ... (requires_confirmation) [y/N]" ->
     "Close Calculator? Unsaved work may be lost." -- words meant to be heard."""
     cleaned = _TECH.sub("", text or "")
     cleaned = re.sub(r"^\s*confirm(?: [a-z ]+)?:\s*", "", cleaned, flags=re.IGNORECASE)

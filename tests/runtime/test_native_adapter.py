@@ -99,14 +99,14 @@ class TestNativeBackendAdapter:
             adapter.resolve_model_path("non_existent_model:latest")
 
     def test_resolves_model_from_models_dir(self, tmp_path: Path) -> None:
-        gguf_file = tmp_path / "grandpa-mini.gguf"
+        gguf_file = tmp_path / "odin-mini.gguf"
         gguf_file.write_bytes(b"GGUF_MAGIC_TEST")
 
         adapter = NativeBackendAdapter(models_dir=tmp_path)
-        resolved = adapter.resolve_model_path("grandpa-mini")
+        resolved = adapter.resolve_model_path("odin-mini")
         assert resolved == gguf_file
 
-        resolved_with_tag = adapter.resolve_model_path("grandpa-mini:latest")
+        resolved_with_tag = adapter.resolve_model_path("odin-mini:latest")
         assert resolved_with_tag == gguf_file
 
     def test_resolves_model_from_model_registry(self, tmp_path: Path) -> None:

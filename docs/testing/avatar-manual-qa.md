@@ -67,7 +67,7 @@ The first lines printed say which head is used (placeholder or your
 
 ## A7: the performance gate, with Ollama generating
 
-Two terminals. In the first, make Ollama work (`ollama run grandpa-brain "Write a 600-word story about a lighthouse keeper."`). In the second:
+Two terminals. In the first, make Ollama work (`ollama run odin-brain "Write a 600-word story about a lighthouse keeper."`). In the second:
 
 ```powershell
 uv run grandpa avatar --perf-log

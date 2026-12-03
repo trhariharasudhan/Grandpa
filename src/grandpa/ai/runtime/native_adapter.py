@@ -89,7 +89,7 @@ class NativeBackendAdapter(BackendAdapter):
             self.models_dir / f"{model}.Q4_K_M.gguf",
             self.models_dir / f"{model}.Q8_0.gguf",
         ]
-        # Also check model without tag suffix e.g. "grandpa-mini:latest" -> "grandpa-mini.gguf"
+        # Also check model without tag suffix e.g. "odin-mini:latest" -> "odin-mini.gguf"
         if ":" in model:
             base_name = model.split(":", 1)[0]
             candidates.extend(

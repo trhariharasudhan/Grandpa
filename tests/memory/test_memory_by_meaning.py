@@ -126,8 +126,8 @@ def test_nomic_task_prefixes_are_sent(tmp_path, ollama) -> None:
 
 
 def test_grandpa_memory_is_preferred_when_installed(ollama) -> None:
-    ollama.models = ["nomic-embed-text:latest", "grandpa-memory:latest"]
-    assert active_memory_embedder().ollama_tag == "grandpa-memory:latest"
+    ollama.models = ["nomic-embed-text:latest", "odin-memory:latest"]
+    assert active_memory_embedder().ollama_tag == "odin-memory:latest"
 
 
 def test_no_embedding_model_installed_means_hash(ollama) -> None:

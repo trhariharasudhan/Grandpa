@@ -24,7 +24,9 @@ def build_backend(name: str, config: "GrandpaConfig") -> Optional["SpeechBackend
         if name == "faster-whisper":
             speech = config.speech
             return backend_class(
-                model_size=speech.model, device=speech.device, compute_type=speech.compute_type
+                model_size=speech.model,
+                device=speech.device,
+                compute_type=speech.compute_type,
             )
         return backend_class()
     except Exception:  # noqa: BLE001 - a backend that cannot start is skipped

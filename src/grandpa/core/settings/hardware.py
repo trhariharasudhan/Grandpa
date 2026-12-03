@@ -150,19 +150,19 @@ def _available_memory_gb(hw: HardwareInfo) -> float:
     return 0.0
 
 
-BRAIN_MODEL = "grandpa-brain:latest"
-MINI_MODEL = "grandpa-mini:latest"
+BRAIN_MODEL = "odin-brain:latest"
+MINI_MODEL = "odin-mini:latest"
 BRAIN_MIN_GB = 6.0
-"""grandpa-brain (8.2B, ~5.2 GB on disk) needs about 6 GB free; below that a
-machine gets grandpa-mini, which loads in 0.4 GB."""
+"""odin-brain (8.2B, ~5.2 GB on disk) needs about 6 GB free; below that a
+machine gets odin-mini, which loads in 0.4 GB."""
 
 
 def recommend_model(hw: HardwareInfo, engine: str) -> str:
-    """grandpa-brain when it fits, else grandpa-mini, else nothing.
+    """odin-brain when it fits, else odin-mini, else nothing.
 
-    grandpa-brain is the default because it is the role model that calls
+    odin-brain is the default because it is the role model that calls
     actions reliably: 15/15 over five goals tried three times each, against
-    grandpa-mini's 0/15. A smaller machine still gets a working chat model.
+    odin-mini's 0/15. A smaller machine still gets a working chat model.
     """
     if engine != "ollama":
         return ""

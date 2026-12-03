@@ -67,7 +67,9 @@ def tint(colour: str, percent: float) -> str:
     """Mix *colour* toward white. 0 returns the base, 100 returns white."""
     r, g, b = _rgb(colour)
     factor = percent / 100.0
-    return _hex((r + (255 - r) * factor, g + (255 - g) * factor, b + (255 - b) * factor))
+    return _hex(
+        (r + (255 - r) * factor, g + (255 - g) * factor, b + (255 - b) * factor)
+    )
 
 
 def shade(colour: str, percent: float) -> str:

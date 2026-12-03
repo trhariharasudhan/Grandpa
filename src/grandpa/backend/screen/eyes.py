@@ -1,8 +1,8 @@
-"""grandpa-eyes: a local vision model's plain-language look at the screen.
+"""odin-eyes: a local vision model's plain-language look at the screen.
 
 OCR reads the letters on the screen; it cannot say "a YouTube video is playing
 next to a VS Code window with a red error". This asks the local vision model
-(the ``eyes`` role, ``grandpa-eyes`` in Ollama, falling back to ``llava``) for
+(the ``eyes`` role, ``odin-eyes`` in Ollama, falling back to ``llava``) for
 two or three calm sentences about the screenshot, with the redacted OCR text
 as a hint.
 
@@ -108,7 +108,7 @@ def prepare_image(source: Any) -> bytes | None:
         image.save(buffer, format="JPEG", quality=85)
         return buffer.getvalue()
     except Exception as exc:
-        logger.debug("grandpa-eyes could not open the screenshot: %s", exc)
+        logger.debug("odin-eyes could not open the screenshot: %s", exc)
         return None
 
 
@@ -145,8 +145,8 @@ def look(
             data, "screen.jpg", "image/jpeg", prompt, timeout=eyes_timeout()
         )
     except Exception as exc:
-        logger.info("grandpa-eyes failed: %s", exc)
-        return EyesSummary(False, note=f"grandpa-eyes failed: {exc}")
+        logger.info("odin-eyes failed: %s", exc)
+        return EyesSummary(False, note=f"odin-eyes failed: {exc}")
     model = result.get("model")
     if not result.get("available"):
         return EyesSummary(
@@ -154,13 +154,13 @@ def look(
         )
     text = " ".join(str(result.get("analysis") or "").split())
     if is_sensitive_screen(text=text):
-        logger.warning("grandpa-eyes described a sensitive screen; dropped")
+        logger.warning("odin-eyes described a sensitive screen; dropped")
         return EyesSummary(False, model=model, sensitive=True)
     text = redact_screen_text(text).text.strip()
     if len(text) > MAX_SUMMARY_CHARS:
         text = text[:MAX_SUMMARY_CHARS].rstrip() + "..."
     if not text:
-        return EyesSummary(False, model=model, note="grandpa-eyes said nothing.")
+        return EyesSummary(False, model=model, note="odin-eyes said nothing.")
     return EyesSummary(True, text, model)
 
 

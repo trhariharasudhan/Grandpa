@@ -437,7 +437,7 @@ def test_the_summary_reads_the_durable_fields_not_only_the_breadcrumbs(home) -> 
         "platform": {"sys_platform": "win32", "python": "3.11.9"},
         "models": {
             "stt_model": "base.en",
-            "llm_model": "grandpa-brain:latest",
+            "llm_model": "odin-brain:latest",
             "scheduler_enabled": False,
         },
         "reminders": {"pending": 0, "overdue": 0},

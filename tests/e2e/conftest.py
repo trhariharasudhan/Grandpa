@@ -40,13 +40,13 @@ EXIT_COULD_NOT_RUN = 2
 # Small models first: every model-backed test only needs a model that can
 # repeat a token. Override with GRANDPA_E2E_MODEL=<name>.
 PREFERRED_MODELS = (
-    "grandpa-mini",
+    "odin-mini",
     "qwen2.5",
-    "grandpa-fast",
+    "odin-fast",
     "llama3.2",
     "gemma3",
     "qwen3",
-    "grandpa-brain",
+    "odin-brain",
 )
 
 _COULD_NOT_RUN = pytest.StashKey[list]()

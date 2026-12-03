@@ -24,7 +24,7 @@ class TestApplicationDecoupling:
 
         mini_role = get_model_role("mini")
         assert mini_role is not None
-        assert mini_role.model_id == "grandpa-mini:latest"
+        assert mini_role.model_id == "odin-mini:latest"
 
 
     def test_chat_cmd_model_discovery_does_not_spawn_ollama_subprocess(self) -> None:

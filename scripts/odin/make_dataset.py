@@ -1,6 +1,6 @@
 """Build the Odin fine-tune dataset from the action-layer catalogue (O2).
 
-Writes JSONL chat examples with tool calls, for LoRA-tuning the grandpa-brain
+Writes JSONL chat examples with tool calls, for LoRA-tuning the odin-brain
 base family (see scripts/odin/README.md once O3 lands):
 
 * every catalogued action, several English phrasings each, with arguments

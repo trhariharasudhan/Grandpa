@@ -225,9 +225,9 @@ def test_cli_eval_with_baseline(monkeypatch, nothing_actuates, tmp_path) -> None
         [
             "models",
             "eval",
-            "grandpa-brain-odin1",
+            "odin-brain-odin1",
             "--baseline",
-            "grandpa-brain",
+            "odin-brain",
             "--dataset",
             str(path),
         ],

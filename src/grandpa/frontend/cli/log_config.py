@@ -49,7 +49,9 @@ def setup_logging(
             from grandpa.core.config import DEFAULT_CONFIG_DIR
 
             log_file = private_dir(DEFAULT_CONFIG_DIR) / LOG_FILE_NAME
-        to_file = RotatingFileHandler(str(log_file), maxBytes=_MAX_BYTES, backupCount=_KEEP)
+        to_file = RotatingFileHandler(
+            str(log_file), maxBytes=_MAX_BYTES, backupCount=_KEEP
+        )
         to_file.setLevel(logging.DEBUG)
         to_file.setFormatter(
             SanitizingFormatter("%(asctime)s %(levelname)s %(name)s: %(message)s")

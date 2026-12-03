@@ -110,6 +110,7 @@ def builtin_skills() -> list[dict[str, str]]:
             found.append({"name": item.name, "description": item.description})
     return found
 
+
 def save_skill(
     name: Any, description: Any, instructions: Any, enabled: Any = True
 ) -> dict[str, Any]:

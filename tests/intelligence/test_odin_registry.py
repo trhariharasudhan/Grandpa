@@ -70,7 +70,7 @@ def test_every_modelfile_role_has_a_modelfile_in_the_repo():
 
 
 def test_status_installed_missing_and_fallback():
-    statuses = _statuses({"grandpa-brain:latest", "nomic-embed-text"})
+    statuses = _statuses({"odin-brain:latest", "nomic-embed-text"})
     assert statuses["brain"].status == reg.INSTALLED
     assert statuses["fast"].status == reg.MISSING
     assert statuses["memory"].status == reg.FALLBACK
@@ -97,22 +97,22 @@ def test_memory_tag_resolution_falls_back():
     assert reg.resolve_memory_embedding_tag(["nomic-embed-text:latest"]) == (
         "nomic-embed-text:latest"
     )
-    assert reg.resolve_memory_embedding_tag(["grandpa-memory"]) == (
-        "grandpa-memory:latest"
+    assert reg.resolve_memory_embedding_tag(["odin-memory"]) == (
+        "odin-memory:latest"
     )
 
 
 def test_plan_covers_only_missing_ollama_roles():
     plan = reg.plan_setup(
-        {"grandpa-brain:latest", "nomic-embed-text:latest"}, REPO_MODELS
+        {"odin-brain:latest", "nomic-embed-text:latest"}, REPO_MODELS
     )
     by_role = {s.role: s for s in plan.steps}
     assert "brain" not in by_role
     assert by_role["fast"].action == "create"
-    assert "ollama create grandpa-fast -f" in by_role["fast"].command
+    assert "ollama create odin-fast -f" in by_role["fast"].command
     assert by_role["guard"].action == "create"
     assert by_role["memory"].action == "copy"
-    assert by_role["memory"].command == "ollama cp nomic-embed-text grandpa-memory"
+    assert by_role["memory"].command == "ollama cp nomic-embed-text odin-memory"
     assert "ears" not in by_role and "voice" not in by_role
 
 
@@ -128,18 +128,18 @@ def test_missing_modelfile_is_skipped(tmp_path):
 
 
 def test_run_setup_creates_and_copies_and_survives_one_failure():
-    client = FakeOllama({"nomic-embed-text:latest"}, fail={"grandpa-coder:latest"})
+    client = FakeOllama({"nomic-embed-text:latest"}, fail={"odin-coder:latest"})
     plan = reg.plan_setup(client.list_tags(), REPO_MODELS)
     reg.run_setup(plan, client, REPO_MODELS)
     done = {s.role for s in plan.runnable if s.done}
     failed = {s.role for s in plan.runnable if not s.done}
     assert failed == {"coder"}
     assert {"brain", "fast", "mini", "eyes", "guard", "memory"} <= done
-    assert ("copy", "nomic-embed-text:latest", "grandpa-memory:latest") in client.calls
+    assert ("copy", "nomic-embed-text:latest", "odin-memory:latest") in client.calls
 
 
 def test_memory_copy_failure_reports_fallback():
-    client = FakeOllama({"nomic-embed-text:latest"}, fail={"grandpa-memory:latest"})
+    client = FakeOllama({"nomic-embed-text:latest"}, fail={"odin-memory:latest"})
     plan = reg.plan_setup(client.list_tags(), REPO_MODELS)
     reg.run_setup(plan, client, REPO_MODELS)
     memory = next(s for s in plan.steps if s.role == "memory")
@@ -149,7 +149,7 @@ def test_memory_copy_failure_reports_fallback():
 
 @pytest.fixture
 def fake_client(monkeypatch):
-    client = FakeOllama({"grandpa-brain:latest"})
+    client = FakeOllama({"odin-brain:latest"})
     monkeypatch.setattr("grandpa.frontend.cli.model._ollama_client", lambda: client)
     return client
 
@@ -186,7 +186,7 @@ def test_cli_setup_yes_runs(fake_client):
     assert (
         "copy",
         "nomic-embed-text:latest",
-        "grandpa-memory:latest",
+        "odin-memory:latest",
     ) in fake_client.calls
     assert any(call[0] == "create" for call in fake_client.calls)
 

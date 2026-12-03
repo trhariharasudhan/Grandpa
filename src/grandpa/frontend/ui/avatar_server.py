@@ -116,7 +116,9 @@ class AvatarServer:
 
         self._worker = ThreadPoolExecutor(max_workers=1, thread_name_prefix="avatar")
         # Separate, so opening Skills never waits behind a long reply.
-        self._api_worker = ThreadPoolExecutor(max_workers=2, thread_name_prefix="app-api")
+        self._api_worker = ThreadPoolExecutor(
+            max_workers=2, thread_name_prefix="app-api"
+        )
         self._thread = threading.Thread(
             target=self._run, name="grandpa-avatar-ws", daemon=True
         )
@@ -231,7 +233,9 @@ class AvatarServer:
             name = (query.get("name") or [""])[0][:40]
             token = self.pair_claim(code, name)
             if not token:
-                body = json.dumps({"ok": False, "error": "That code is wrong or expired."})
+                body = json.dumps(
+                    {"ok": False, "error": "That code is wrong or expired."}
+                )
                 return reply(403, body.encode(), "application/json")
             body = json.dumps({"ok": True, "token": token})
             return reply(200, body.encode(), "application/json")
@@ -262,12 +266,16 @@ class AvatarServer:
                 }
                 await websocket.send(encode(announce))
                 await websocket.send(self.character)
-            request_path = str(getattr(getattr(websocket, "request", None), "path", "") or "")
+            request_path = str(
+                getattr(getattr(websocket, "request", None), "path", "") or ""
+            )
             # a paired phone gets the shorter list; the PC's own page the full one
             from_pc = self.token_ok(request_path)
             methods = self.api_methods if from_pc else self.device_methods
             if self.api is not None and methods:
-                await websocket.send(encode({"type": "api_methods", "methods": list(methods)}))
+                await websocket.send(
+                    encode({"type": "api_methods", "methods": list(methods)})
+                )
             async for raw in websocket:
                 call = parse_api(raw, methods) if self.api is not None else None
                 if call is not None:
@@ -294,7 +302,9 @@ class AvatarServer:
         finally:
             self._clients.discard(websocket)
 
-    async def _answer(self, websocket: Any, call_id: int, method: str, args: list) -> None:
+    async def _answer(
+        self, websocket: Any, call_id: int, method: str, args: list
+    ) -> None:
         """Run one API call off the loop and reply to the page that asked."""
         loop = asyncio.get_running_loop()
         try:
@@ -302,12 +312,22 @@ class AvatarServer:
             reply = {"type": "api_result", "id": call_id, "ok": True, "value": value}
         except Exception as exc:  # noqa: BLE001 - reported to the page
             logger.exception("app api %s failed", method)
-            reply = {"type": "api_result", "id": call_id, "ok": False, "error": str(exc)}
+            reply = {
+                "type": "api_result",
+                "id": call_id,
+                "ok": False,
+                "error": str(exc),
+            }
         try:
             payload = json.dumps(reply, ensure_ascii=False, default=str)
         except (TypeError, ValueError):
             payload = json.dumps(
-                {"type": "api_result", "id": call_id, "ok": False, "error": "bad result"}
+                {
+                    "type": "api_result",
+                    "id": call_id,
+                    "ok": False,
+                    "error": "bad result",
+                }
             )
         await self._safe_send(websocket, payload)
 
@@ -357,7 +377,9 @@ STATIC_TYPES = {
 }
 
 
-def parse_api(raw: str | bytes, allowed: tuple[str, ...]) -> tuple[int, str, list] | None:
+def parse_api(
+    raw: str | bytes, allowed: tuple[str, ...]
+) -> tuple[int, str, list] | None:
     """``(id, method, args)`` for a valid API call, else ``None``.
 
     Only names in ``allowed`` pass, and only plain JSON arguments; anything

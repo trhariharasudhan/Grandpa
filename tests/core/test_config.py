@@ -63,7 +63,7 @@ num_ctx = 1024
 host = "http://10.0.0.5:11434"
 
 [intelligence]
-default_model = "grandpa-mini:latest"
+default_model = "odin-mini:latest"
 
 [server]
 port = 9000
@@ -79,7 +79,7 @@ username = "Captain"
     cfg = load_config(path)
     assert cfg.engine.ollama.num_ctx == 1024
     assert cfg.engine.ollama_host == "http://10.0.0.5:11434"
-    assert cfg.intelligence.default_model == "grandpa-mini:latest"
+    assert cfg.intelligence.default_model == "odin-mini:latest"
     assert cfg.server.port == 9000
     assert cfg.server.cors_origins == ["http://localhost:3000"]
     assert cfg.voice.vocabulary == "Hari,Salem"
@@ -181,7 +181,7 @@ def test_ollama_is_the_engine() -> None:
 
 @pytest.mark.parametrize(
     ("ram", "model"),
-    [(16.0, "grandpa-brain:latest"), (8.0, "grandpa-mini:latest"), (0.0, "")],
+    [(16.0, "odin-brain:latest"), (8.0, "odin-mini:latest"), (0.0, "")],
 )
 def test_the_recommended_model_fits_the_memory(ram: float, model: str) -> None:
     assert recommend_model(HardwareInfo(ram_gb=ram), "ollama") == model

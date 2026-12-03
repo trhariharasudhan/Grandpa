@@ -40,7 +40,7 @@ def _next_steps_text(engine: str, model: str = "") -> str:
         f"     {ollama_installer()}\n"
         "     ollama serve\n\n"
         "  2. Pull a model:\n"
-        f"     ollama pull {model or 'grandpa-mini:latest'}\n\n"
+        f"     ollama pull {model or 'odin-mini:latest'}\n\n"
         "  3. Try it:\n"
         "     grandpa chat\n\n"
         "  `grandpa doctor` checks the whole setup."
@@ -53,7 +53,9 @@ def _show_hardware(console: Console, hw: HardwareInfo) -> None:
     console.print(f"  CPU    : {hw.cpu_brand} ({hw.cpu_count} cores)")
     console.print(f"  RAM    : {hw.ram_gb} GB")
     if hw.gpu:
-        console.print(f"  GPU    : {hw.gpu.name} ({hw.gpu.vram_gb} GB VRAM, x{hw.gpu.count})")
+        console.print(
+            f"  GPU    : {hw.gpu.name} ({hw.gpu.vram_gb} GB VRAM, x{hw.gpu.count})"
+        )
     else:
         console.print("  GPU    : none found")
 
@@ -63,12 +65,16 @@ def _check_host(console: Console, host: str) -> None:
     try:
         status = int(httpx.get(host.rstrip("/") + "/", timeout=2.0).status_code)
     except Exception:  # noqa: BLE001
-        console.print(f"  [yellow]Warning: {host} is unreachable[/yellow] -- writing the config anyway.")
+        console.print(
+            f"  [yellow]Warning: {host} is unreachable[/yellow] -- writing the config anyway."
+        )
         return
     if status < 500:
         console.print(f"  [green]Reachable[/green] ({host})")
     else:
-        console.print(f"  [yellow]{host} answered {status}[/yellow] -- writing the config anyway.")
+        console.print(
+            f"  [yellow]{host} answered {status}[/yellow] -- writing the config anyway."
+        )
 
 
 def _offer_model(console: Console, hw: HardwareInfo, model: str, ask: bool) -> None:
@@ -99,7 +105,12 @@ def _offer_model(console: Console, hw: HardwareInfo, model: str, ask: bool) -> N
     type=click.Path(exists=True, path_type=Path),
     help="Copy this file instead of generating one.",
 )
-@click.option("--full", "full_config", is_flag=True, help="Write every setting, not just the basics.")
+@click.option(
+    "--full",
+    "full_config",
+    is_flag=True,
+    help="Write every setting, not just the basics.",
+)
 @click.option(
     "--engine",
     type=click.Choice(ENGINES, case_sensitive=False),
@@ -108,8 +119,17 @@ def _offer_model(console: Console, hw: HardwareInfo, model: str, ask: bool) -> N
     help="Engine to use.",
 )
 @click.option("--no-download", is_flag=True, help="Do not offer to download the model.")
-@click.option("--host", default=None, help="Ollama on another machine, e.g. http://192.168.1.50:11434.")
-@click.option("--from-bare-grandpa", is_flag=True, hidden=True, help="Run without questions (first start).")
+@click.option(
+    "--host",
+    default=None,
+    help="Ollama on another machine, e.g. http://192.168.1.50:11434.",
+)
+@click.option(
+    "--from-bare-grandpa",
+    is_flag=True,
+    hidden=True,
+    help="Run without questions (first start).",
+)
 def init(
     force: bool,
     config: Optional[Path],
@@ -142,11 +162,19 @@ def init(
     DEFAULT_CONFIG_DIR.mkdir(parents=True, exist_ok=True)
     DEFAULT_CONFIG_PATH.write_text(text, encoding="utf-8")
     console.print()
-    console.print(Panel(escape(text), title=str(DEFAULT_CONFIG_PATH), border_style="green"))
+    console.print(
+        Panel(escape(text), title=str(DEFAULT_CONFIG_PATH), border_style="green")
+    )
     console.print("[green]Config written.[/green]")
 
     model = recommend_model(hw, engine)
     _offer_model(console, hw, model, ask=not (no_download or from_bare_grandpa))
 
     console.print()
-    console.print(Panel(_next_steps_text(engine, model), title="Getting Started", border_style="cyan"))
+    console.print(
+        Panel(
+            _next_steps_text(engine, model),
+            title="Getting Started",
+            border_style="cyan",
+        )
+    )

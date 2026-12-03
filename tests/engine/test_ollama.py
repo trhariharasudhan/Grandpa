@@ -166,13 +166,13 @@ class TestOllamaGenerate:
             with pytest.raises(EngineModelLoadError) as exc_info:
                 engine.generate(
                     [Message(role=Role.USER, content="Hi")],
-                    model="grandpa-fast:latest",
+                    model="odin-fast:latest",
                 )
 
-        assert exc_info.value.model == "grandpa-fast:latest"
+        assert exc_info.value.model == "odin-fast:latest"
         assert exc_info.value.low_memory is True
         assert "available memory is too low" in str(exc_info.value)
-        assert "grandpa-mini:latest" in str(exc_info.value)
+        assert "odin-mini:latest" in str(exc_info.value)
 
 
 class TestOllamaListModels:

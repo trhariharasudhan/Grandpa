@@ -1,7 +1,7 @@
 """Picking a domain from the request, because the model will not fetch one.
 
 ``load_tools`` was meant to make a deferred domain cost one round trip rather
-than being unreachable. Measured on grandpa-brain through the tool loop, six
+than being unreachable. Measured on odin-brain through the tool loop, six
 goals x three attempts: every goal needing a deferred domain failed and every
 goal CORE could answer passed -- 6/15, against the 15/15 recorded one day
 before tiering existed. Prompting was not the untried fix: the loop's system

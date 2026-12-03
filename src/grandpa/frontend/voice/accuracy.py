@@ -308,8 +308,7 @@ class AccuracyReport:
         expected = self.requested or (len(self.scores) + len(self.failures))
         if len(self.scores) < 0.6 * expected:
             return (
-                f"only {len(self.scores)} of {expected} requested phrase(s) "
-                f"were scored"
+                f"only {len(self.scores)} of {expected} requested phrase(s) were scored"
             )
         return ""
 

@@ -135,7 +135,7 @@ Evidence marked "probe" comes from replaying that exact chain against literal us
 |---|---|---|---|---|---|
 | Interactive text chat | `grandpa chat` | WORKING | `cli/chat_cmd.py:1236`; ran `printf 'what time is it\nexit\n' \| … chat` → banner + "It is 7:04 PM." + clean exit | `tests/cli/` chat tests pass | — |
 | One-shot ask | `grandpa ask` | WORKING | `cli/ask.py:586`; ran `ask --no-stream "Reply with exactly the word PONG…"` → `PONG` | passing | — |
-| Local LLM via Ollama | `ask`/`chat` → `engine/ollama.py` | WORKING | `curl localhost:11434/api/tags` → `grandpa-mini:latest` (qwen2.5:0.5b); real generation confirmed above | passing | — |
+| Local LLM via Ollama | `ask`/`chat` → `engine/ollama.py` | WORKING | `curl localhost:11434/api/tags` → `odin-mini:latest` (qwen2.5:0.5b); real generation confirmed above | passing | — |
 | Research mode | `grandpa ask --research` | **BROKEN** | `cli/ask.py:54` imports `grandpa.ai.agents.research_loop`, **which does not exist** (`ls src/grandpa/ai/agents/` — no such file; the only reference in the repo is this import). Ran it: unhandled `ModuleNotFoundError` traceback shown to the user. | none | The entire module. Also unguarded — the user gets a raw traceback. |
 | Research HTTP route | `POST /api/research` | **BROKEN** | Route does not exist; `TestClient(create_app(...)).post('/api/research')` → 404, and `[r.path for r in app.routes if 'research' in r.path]` → `[]`. Test at `tests/server/test_optional_research_router.py:33` skips instead of failing. | skip-hidden | The route. |
 | Slash commands in chat | `/…` in `grandpa chat` | PARTIAL | `cli/slash_commands.py`; 36 commands registered, **10 have `routing="help"`** — they print help and perform no action: `/mode /tasks /desktop /system /coding /git /github /voice /order /automation` | passing (they test that help prints) | Real handlers for 10 of 36 visible commands. |
@@ -311,7 +311,7 @@ Reached from `chat`/`voice` via `desktop/automation.py` then `local_actions.py`.
 | Windows startup | `grandpa startup enable/disable/status` | WORKING | `startup status` → real registered command `…python.exe -m grandpa.frontend.cli start` | passing | — |
 | System tray | `grandpa tray` | UNKNOWN | `tray.py` → `cli/tray_cmd.py`; not run (spawns a GUI) | 1 test file | Verification. |
 | Doctor | `grandpa doctor --json` | WORKING | ran, exit 0, structured output | passing | — |
-| Config | `grandpa config show loaded/json/toml/hardware`, `config set` | WORKING | all ran; `config show hardware` → *"Recommended Model: grandpa-mini:latest"* | passing | 19 dead keys — see §5 / finding 26. |
+| Config | `grandpa config show loaded/json/toml/hardware`, `config set` | WORKING | all ran; `config show hardware` → *"Recommended Model: odin-mini:latest"* | passing | 19 dead keys — see §5 / finding 26. |
 | Vault | `grandpa vault set/get/list/remove` | UNKNOWN | `vault list` → *"Vault is empty."*; the write path needs `cryptography`, **not installed** | **skipped** (`tests/cli/test_vault_cmd.py:41`) | The dependency, or a documented fallback. |
 | Telemetry | `grandpa telemetry stats/export/clear` | WORKING | `telemetry stats` → real table | passing | — |
 | Models | `grandpa model\|models list/info/pull/remove/status` | PARTIAL | read commands ran (`model status --json` OK). `models` is an exact alias group for `model` — two registrations at `cli/__init__.py:200-207`. `pull` not exercised (downloads). | passing | — |

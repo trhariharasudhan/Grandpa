@@ -18,28 +18,28 @@ def clean_registry():
 class TestModelSpecMetadata:
     def test_required_phase1_fields(self) -> None:
         spec = ModelSpec(
-            model_id="grandpa-mini:v1",
-            name="Grandpa Mini",
+            model_id="odin-mini:v1",
+            name="Odin Mini",
             parameter_count_b=0.5,
             context_length=32768,
             version="v1.0.0",
             family="qwen",
             capabilities=("text", "chat"),
-            local_path="/models/grandpa-mini.gguf",
+            local_path="/models/odin-mini.gguf",
             size_bytes=350_000_000,
             backend="grandpa-native",
             status="ready",
         )
 
-        assert spec.model_id == "grandpa-mini:v1"
-        assert spec.name == "Grandpa Mini"
-        assert spec.display_name == "Grandpa Mini"
+        assert spec.model_id == "odin-mini:v1"
+        assert spec.name == "Odin Mini"
+        assert spec.display_name == "Odin Mini"
         assert spec.version == "v1.0.0"
         assert spec.tag == "v1.0.0"
         assert spec.family == "qwen"
         assert spec.capability == "text"
         assert spec.capabilities == ("text", "chat")
-        assert spec.local_path == "/models/grandpa-mini.gguf"
+        assert spec.local_path == "/models/odin-mini.gguf"
         assert spec.size_bytes == 350_000_000
         assert spec.backend == "grandpa-native"
         assert spec.status == "ready"

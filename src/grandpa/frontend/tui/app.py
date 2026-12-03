@@ -38,7 +38,7 @@ from textual.app import App, ComposeResult
 from textual.binding import Binding
 from textual.containers import Horizontal, VerticalScroll
 from textual.css.query import NoMatches
-from textual.widgets import Button, Label, OptionList, Static, TextArea
+from textual.widgets import Label, OptionList, Static, TextArea
 from textual.widgets.option_list import Option
 
 from grandpa.frontend.tui.bridge import (
@@ -82,6 +82,12 @@ SLASH_COMMANDS: tuple[tuple[str, str], ...] = ()
 LONG_REPLY_SECONDS = 15.0
 
 
+#: Commands that still work when typed but stay out of the menu: each one
+#: repeats another (``/engine`` is ``/model``, ``/config`` is ``/settings``,
+#: ``/whoami`` is ``/profile``, ``/quit`` is ``/exit``) or is an internal tool.
+MENU_HIDDEN = frozenset({"/quit", "/engine", "/config", "/whoami", "/compact"})
+
+
 def _registry_commands() -> list[tuple[str, str, tuple[str, ...]]]:
     """``(name, description, subcommands)`` for every working engine command."""
     try:
@@ -90,7 +96,11 @@ def _registry_commands() -> list[tuple[str, str, tuple[str, ...]]]:
         return []
     found = []
     for command in REGISTRY:
-        if not command.implemented or command.name == "/quit":
+        if (
+            not command.implemented
+            or command.routing == "help"  # only prints a help page, does nothing
+            or command.name in MENU_HIDDEN
+        ):
             continue
         found.append((command.name, command.description, tuple(command.subcommands)))
     return found
@@ -117,8 +127,8 @@ def all_commands() -> list[tuple[str, str, tuple[str, ...]]]:
 SLASH_COMMANDS = tuple((name, about) for name, about, _ in all_commands())
 
 _SUBCOMMAND_TYPING = re.compile(r"^(/[\w-]+) (\S*)$")
-# "Model changed to Grandpa Fast (grandpa-fast:latest)." or the automatic
-# switch "... so Grandpa Fast (grandpa-fast:latest) is answering."
+# "Model changed to Odin Fast (odin-fast:latest)." or the automatic
+# switch "... so Odin Fast (odin-fast:latest) is answering."
 _MODEL_SWITCH = re.compile(r"(?:Model changed to|so)[^()\n]*\(([\w.:/\-]+)\)")
 
 
@@ -611,6 +621,150 @@ class ActionRow(Static):
         self.update(text)
 
 
+#: The Grandpa wordmark on the empty start screen.
+WORDMARK = """\
+ ██████╗ ██████╗  █████╗ ███╗   ██╗██████╗ ██████╗  █████╗
+██╔════╝ ██╔══██╗██╔══██╗████╗  ██║██╔══██╗██╔══██╗██╔══██╗
+██║  ███╗██████╔╝███████║██╔██╗ ██║██║  ██║██████╔╝███████║
+██║   ██║██╔══██╗██╔══██║██║╚██╗██║██║  ██║██╔═══╝ ██╔══██║
+╚██████╔╝██║  ██║██║  ██║██║ ╚████║██████╔╝██║     ██║  ██║
+ ╚═════╝ ╚═╝  ╚═╝╚═╝  ╚═╝╚═╝  ╚═══╝╚═════╝ ╚═╝     ╚═╝  ╚═╝"""
+
+
+def model_label(tag: str) -> str:
+    """How a model is named on screen: the current name, without ``:latest``."""
+    try:
+        from grandpa.ai.intelligence.grandpa_models import canonical_model_tag
+
+        tag = canonical_model_tag(tag) or tag
+    except Exception:  # noqa: BLE001
+        pass
+    return tag.removesuffix(":latest")
+
+
+class Welcome(Static):
+    """The start screen: the wordmark and one line on how to begin. It goes
+    away when the first message is sent."""
+
+    def repaint(self, colors: ThemeColors) -> None:
+        art = Text(justify="center")
+        lines = WORDMARK.split("\n")
+        width = max(len(line) for line in lines)
+        start, end = colors.user, colors.grandpa
+        for row, line in enumerate(lines):
+            for col, char in enumerate(line.ljust(width)):
+                art.append(char, style=_mix(start, end, col / max(1, width - 1)))
+            if row < len(lines) - 1:
+                art.append("\n")
+        art.append("\n\n")
+        art.append(
+            "Ask anything  ·  / commands  ·  @ attach a file  ·  F2 talk",
+            style=colors.muted,
+        )
+        self.update(art)
+
+
+def _mix(start: str, end: str, amount: float) -> str:
+    """The colour ``amount`` of the way from ``start`` to ``end`` (hex)."""
+    a = [int(start[i : i + 2], 16) for i in (1, 3, 5)]
+    b = [int(end[i : i + 2], 16) for i in (1, 3, 5)]
+    mixed = [round(x + (y - x) * amount) for x, y in zip(a, b, strict=True)]
+    return "#" + "".join(f"{v:02x}" for v in mixed)
+
+
+_ANSWER_HINT = re.compile(r"\s*[\[(](?:y/n|y/N|Y/n|yes/no)[\])]\s*:?\s*$", re.I)
+
+
+def clean_question(prompt: str) -> str:
+    """The question without the typed-answer hints the choices replace:
+    "Confirm: delete note 'x'? (high risk) [y/N]" -> "Delete note 'x'? (high risk)"."""
+    text = _ANSWER_HINT.sub("", prompt.strip())
+    text = re.sub(r"^(confirm|question)\s*:\s*", "", text, flags=re.I).strip()
+    return text[:1].upper() + text[1:]
+
+
+class Picker(Static, can_focus=True):
+    """A question with fixed answers, in the terminal-prompt style:
+
+        ? Delete notes.txt?
+          › Yes     No
+
+    Yes/No sits on one line (left / right to switch, Y or N to answer); a
+    longer list of options stands one per line (up / down). Enter answers.
+    Layout after termcn's Confirm (Aniket Pawar, MIT), drawn here in Textual.
+    """
+
+    class Picked(events.Message):
+        def __init__(self, index: int) -> None:
+            super().__init__()
+            self.index = index
+
+    BINDINGS = [
+        Binding("left,up", "move(-1)", show=False),
+        Binding("right,down", "move(1)", show=False),
+        Binding("enter", "pick", show=False),
+    ]
+
+    def __init__(self, **kwargs) -> None:
+        super().__init__("", **kwargs)
+        self.prompt = ""
+        self.options: list[str] = []
+        self.index = 0
+        self.inline = True
+        self.danger = False
+        self._colors: ThemeColors | None = None
+
+    def ask(
+        self,
+        prompt: str,
+        options: list[str],
+        *,
+        inline: bool,
+        default: int = 0,
+        danger: bool = False,
+    ) -> None:
+        self.prompt, self.options, self.inline = prompt, list(options), inline
+        self.index, self.danger = default, danger
+        self._paint()
+
+    def repaint(self, colors: ThemeColors) -> None:
+        self._colors = colors
+        self._paint()
+
+    def _paint(self) -> None:
+        colors = self._colors
+        if colors is None:
+            return
+        text = Text()
+        text.append("? ", style=Style(color=colors.brand, bold=True))
+        text.append(
+            clean_question(self.prompt), style=Style(color=colors.text, bold=True)
+        )
+        text.append("\n")
+        for i, option in enumerate(self.options):
+            chosen = i == self.index
+            if not self.inline:
+                text.append("\n" if i else "")
+            elif i:
+                text.append("   ")
+            if chosen:
+                yes = self.inline and i == 0
+                colour = colors.error if yes and self.danger else colors.brand
+                text.append(f"  › {option}", style=Style(color=colour, bold=True))
+            else:
+                text.append(f"    {option}", style=colors.muted)
+        self.update(text)
+
+    def action_move(self, step: int) -> None:
+        if self.options:
+            self.index = (self.index + step) % len(self.options)
+            self._paint()
+
+    def action_pick(self) -> None:
+        if self.options:
+            self.post_message(self.Picked(self.index))
+
+
 class WorkingCard(Static):
     """Shown while Grandpa works on a message: what it has done so far and
     what it is doing now, in plain words, the way the tool loop reports it
@@ -698,7 +852,10 @@ class GrandpaApp(App):
                 border-title-style: bold; background: $surface; }
     #question.visible { display: block; }
     #question-text { width: 1fr; color: $warning; padding: 1 0 0 0; }
-    #question Button { min-width: 10; margin: 0 0 0 1; }
+    #picker { display: none; height: auto; margin: 0 1 1 1; padding: 0 0 0 1;
+              border-left: outer $secondary; }
+    #picker.visible { display: block; }
+    #welcome { width: 1fr; height: auto; margin: 4 0 0 0; text-align: center; }
     #menu { display: none; height: auto; max-height: 16; margin: 0 1; }
     #menu.visible { display: block; }
     #menu OptionList { height: auto; max-height: 16; background: $surface;
@@ -708,15 +865,13 @@ class GrandpaApp(App):
     #slash { width: 3fr; }
     #slash-sub { display: none; width: 2fr; margin: 0 0 0 1; }
     #slash-sub.visible { display: block; }
-    #choices { display: none; height: auto; max-height: 12; margin: 0 1;
-               border: round $primary; background: $surface; }
-    #choices.visible { display: block; }
     #prompt { height: auto; min-height: 1; max-height: 10; margin: 0 1;
               padding: 0 1; border: none; border-left: outer $border;
               background: $surface; color: $foreground; }
     #prompt:focus { border-left: outer $secondary; }
     #prompt .text-area--cursor-line { background: transparent; }
     #status { height: 1; padding: 0 2; }
+    #status.idle { display: none; }
     """
     BINDINGS = [
         Binding("ctrl+c,escape", "cancel", "Cancel reply", show=False, priority=True),
@@ -776,16 +931,15 @@ class GrandpaApp(App):
 
     def compose(self) -> ComposeResult:
         yield Static("", id="header")
-        yield VerticalScroll(id="log")
+        with VerticalScroll(id="log"):
+            yield Welcome(id="welcome")
         yield Static("", id="help")
         with Horizontal(id="question"):
             yield Label("", id="question-text")
-            yield Button("Yes (y)", id="yes", variant="success")
-            yield Button("No (n)", id="no", variant="error")
+        yield Picker(id="picker")
         with Horizontal(id="menu"):
             yield OptionList(id="slash")
             yield OptionList(id="slash-sub")
-        yield OptionList(id="choices")
         yield PromptBox(
             id="prompt", soft_wrap=True, show_line_numbers=False, tab_behavior="focus"
         )
@@ -832,6 +986,12 @@ class GrandpaApp(App):
 
     def _mount_message(self, widget: Message) -> None:
         log = self.query_one("#log", VerticalScroll)
+        if (
+            isinstance(widget, (UserMessage, OutputBlock))
+            and getattr(widget, "role", "grandpa") != "system"
+        ):
+            for welcome in log.query(Welcome):
+                welcome.remove()  # the conversation has started
         widget.repaint(self.palette)
         log.mount(widget)
         if self._card is not None and self._card.parent is log:
@@ -958,29 +1118,35 @@ class GrandpaApp(App):
         self._question = question
         self._busy_since = None
         self._hide_card()
-        if question.kind == "choose":
-            choices = self.query_one("#choices", OptionList)
-            choices.clear_options()
-            choices.add_options(
-                [Option(str(o), id=str(i)) for i, o in enumerate(question.options)]
-            )
-            choices.border_title = question.prompt
-            choices.highlighted = 0
-            choices.add_class("visible")
-            choices.focus()
+        if question.kind == "choose" or question.yes_no:
+            picker = self.query_one("#picker", Picker)
+            if question.yes_no:
+                # No is the default: Enter alone never approves a risky action.
+                picker.ask(
+                    question.prompt or "Go ahead?",
+                    ["Yes", "No"],
+                    inline=True,
+                    default=1,
+                    danger=True,
+                )
+            else:
+                picker.ask(
+                    question.prompt or "Pick one",
+                    [str(o) for o in question.options],
+                    inline=False,
+                )
+            picker.repaint(self.palette)
+            picker.add_class("visible")
+            picker.focus()
+            self.query_one("#log", VerticalScroll).scroll_end(animate=False)
         else:
             bar = self.query_one("#question", Horizontal)
             bar.border_title = "Confirm" if question.yes_no else "Grandpa asks"
             self.query_one("#question-text", Label).update(
                 question.prompt or "Grandpa asks:"
             )
-            for button in bar.query(Button):
-                button.display = question.yes_no
             bar.add_class("visible")
-            if not question.yes_no:
-                self.query_one("#prompt", PromptBox).focus()
-            else:
-                self.query_one("#yes", Button).focus()
+            self.query_one("#prompt", PromptBox).focus()
         self._update_status()
 
     def _on_finished(self, code: int) -> None:
@@ -1097,15 +1263,20 @@ class GrandpaApp(App):
             return
         self._question = None
         self.query_one("#question", Horizontal).remove_class("visible")
-        self.query_one("#choices", OptionList).remove_class("visible")
+        self.query_one("#picker", Picker).remove_class("visible")
         self.query_one("#prompt", PromptBox).focus()
         self._busy_since = time.monotonic()
         question.answer(value)
         self._update_status()
 
-    def on_button_pressed(self, event: Button.Pressed) -> None:
-        if event.button.id in {"yes", "no"}:
-            self._answer("y" if event.button.id == "yes" else "n")
+    def on_picker_picked(self, event: Picker.Picked) -> None:
+        question = self._question
+        if question is None:
+            return
+        if question.yes_no:
+            self._answer("y" if event.index == 0 else "n")
+        else:
+            self._answer(question.options[event.index])
 
     def action_answer_yes(self) -> None:
         if self._question is not None and self._question.yes_no:
@@ -1118,10 +1289,7 @@ class GrandpaApp(App):
     # --- completions -------------------------------------------------------------------
 
     def on_option_list_option_selected(self, event: OptionList.OptionSelected) -> None:
-        if event.option_list.id == "choices" and self._question is not None:
-            index = int(event.option.id or 0)
-            self._answer(self._question.options[index])
-        elif event.option_list.id in {"slash", "slash-sub"}:
+        if event.option_list.id in {"slash", "slash-sub"}:
             self._menu_col = 0 if event.option_list.id == "slash" else 1
             event.option_list.highlighted = event.option_index
             if self.menu_enter():
@@ -1467,7 +1635,7 @@ class GrandpaApp(App):
         model = self._model_name()
         if model:
             right.append("\u25cf ", style=colors.success)
-            right.append(model, style=colors.text)
+            right.append(model_label(model), style=colors.text)
         header = Table.grid(expand=True)
         header.add_column(justify="right")
         header.add_row(right)
@@ -1475,6 +1643,10 @@ class GrandpaApp(App):
             self.query_one("#header", Static).update(header)
         except NoMatches:
             return
+        for welcome in self.query(Welcome):
+            welcome.repaint(colors)
+        for picker in self.query(Picker):
+            picker.repaint(colors)
         if self.query_one("#help").has_class("visible"):
             self._paint_help()
         self._update_status()
@@ -1551,23 +1723,20 @@ class GrandpaApp(App):
             text.append("  ·  F2 to finish · esc to stop", style=colors.muted)
         elif self._question is not None:
             text.append("● waiting for your answer", style=colors.thinking)
-            hint = (
-                "  y / n · esc = no"
-                if self._question.yes_no
-                else "  type the answer · enter"
-            )
+            if self._question.yes_no:
+                hint = "  ·  ← → choose  ·  enter  ·  y / n  ·  esc = no"
+            elif self._question.kind == "choose":
+                hint = "  ·  ↑ ↓ choose  ·  enter"
+            else:
+                hint = "  ·  type the answer  ·  enter"
             text.append(hint, style=colors.muted)
         elif self._notice:
             message, role, _until = self._notice
             text.append(message, style=self._role_colour(role))
         elif self._busy_since is not None:
             text.append("esc to cancel", style=colors.muted)
-        else:
-            text.append(
-                "enter send · / commands · @ files · F2 talk · F6 model · F1 keys · ctrl+t theme",
-                style=colors.muted,
-            )
         status.update(text)
+        status.set_class(not text.plain, "idle")
 
     @staticmethod
     def _history_path() -> Path | None:

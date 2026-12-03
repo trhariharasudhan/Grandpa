@@ -60,7 +60,7 @@ def test_fix_for_known_lines(monkeypatch) -> None:
     assert (
         fix_for(
             CheckResult(
-                "Default model", "warn", "grandpa-brain:latest not found on any engine"
+                "Default model", "warn", "odin-brain:latest not found on any engine"
             )
         )
         == f"{g} models setup --yes"
@@ -214,7 +214,7 @@ def _run(*args, input=None):
 
 def test_wizard_yes_builds_models_and_downloads_voices(wizard) -> None:
     wizard["plan"] = SetupPlan(
-        [SetupStep("brain", "create", "ollama create grandpa-brain")]
+        [SetupStep("brain", "create", "ollama create odin-brain")]
     )
     result = _run("--yes")
     assert result.exit_code == 0, result.output
@@ -241,7 +241,7 @@ def test_wizard_asks_before_each_download(wizard, monkeypatch) -> None:
         lambda console, interactive: setup_cmd.StepResult("Profile", "done", "Saved"),
     )
     wizard["plan"] = SetupPlan(
-        [SetupStep("brain", "create", "ollama create grandpa-brain")]
+        [SetupStep("brain", "create", "ollama create odin-brain")]
     )
     result = _run(input="n\nn\nn\n")
     assert result.exit_code == 0, result.output

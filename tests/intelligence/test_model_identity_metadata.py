@@ -5,7 +5,7 @@ to the model as fact ("Underlying foundation family: ..."), and
 ``intelligence.model_catalog`` publishes it as the catalogue ``family``. So a tag
 aliased onto the wrong role turns GRANDPA_IDENTITY_PROMPT's promise to "answer
 truthfully" into the thing that produces the falsehood: with
-``grandpa-light:latest`` (gemma3, 4.3B) aliased to the Qwen3 ``fast`` role, the
+``odin-light:latest`` (gemma3, 4.3B) aliased to the Qwen3 ``fast`` role, the
 real voice path answered "I'm running on Qwen3, specifically the 'fast' role"
 -- faithfully, from a prompt that was wrong.
 """
@@ -28,7 +28,7 @@ _TIMEOUT_S = 5.0
 
 # What has to show up in Ollama's own metadata for a declared base_family to be
 # believable. Markers rather than an equality check against ``details.family``,
-# because that field is the *architecture*: grandpa-coder and grandpa-eyes both
+# because that field is the *architecture*: odin-coder and odin-eyes both
 # report "llama" while their parent models are deepseek-coder:6.7b and
 # llava:latest. The lineage appears in general.basename or parent_model instead,
 # so the check searches all of them.
@@ -164,10 +164,10 @@ def test_a_tag_that_names_its_family_resolves_to_that_family() -> None:
 
 
 def test_a_gemma_tag_never_resolves_to_a_qwen_role() -> None:
-    """The measured regression. grandpa-light's name gives nothing away, so the
+    """The measured regression. odin-light's name gives nothing away, so the
     offline guard above cannot see it; pin the two tags by hand as well."""
 
-    for tag in ("grandpa-light:latest", "gemma3:4b"):
+    for tag in ("odin-light:latest", "gemma3:4b"):
         entry = get_model_role(tag)
         assert entry is None or "gemma" in entry.base_family.casefold(), (
             f"{tag} is a gemma3 model but resolves to role {entry.role!r} "
@@ -208,7 +208,7 @@ def test_resolvable_tags_report_their_declared_family(
 def test_resolvable_tags_report_their_declared_parameter_count(
     installed_models: dict[str, dict],
 ) -> None:
-    """Secondary signal. Weaker than family -- grandpa-light's 4.3B is within
+    """Secondary signal. Weaker than family -- odin-light's 4.3B is within
     tolerance of fast's declared 4.0 -- but it catches a role pointed at a
     different size of the same family."""
 

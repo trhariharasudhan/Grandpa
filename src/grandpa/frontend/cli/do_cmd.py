@@ -35,7 +35,7 @@ def do(dry_run: bool, voice: bool, command: tuple[str, ...]) -> None:
         if not text:
             click.echo(
                 "Tell me what to do, for example:\n"
-                '  grandpa do open notepad\n'
+                "  grandpa do open notepad\n"
                 '  grandpa do "volume down"\n'
                 "  grandpa do --voice      (say it instead)"
             )

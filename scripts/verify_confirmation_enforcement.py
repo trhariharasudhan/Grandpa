@@ -74,10 +74,10 @@ PRE_GATE_REJECTIONS = (
     "Taint violation:",
 )
 
-# Measured on the development machine: grandpa-brain issued a well-formed
-# shell_exec call 3/3; grandpa-mini 1/3 (malformed); gemma3:4b and
-# grandpa-coder 0/3. Any other installed model is still tried afterwards.
-PREFERRED_MODELS = ("grandpa-brain", "grandpa-mini", "qwen2.5", "qwen3", "llama3")
+# Measured on the development machine: odin-brain issued a well-formed
+# shell_exec call 3/3; odin-mini 1/3 (malformed); gemma3:4b and
+# odin-coder 0/3. Any other installed model is still tried afterwards.
+PREFERRED_MODELS = ("odin-brain", "odin-mini", "qwen2.5", "qwen3", "llama3")
 
 PASS, FAIL, SKIP, NORUN = "PASS", "FAIL", "SKIP", "COULD NOT RUN"
 

@@ -242,7 +242,9 @@ class VoiceCommandProcessor:
 
             honest = honest_reply(generated.text, acted=False)
             if honest != generated.text:  # the model said it did what it can't
-                generated = VoiceAssistantResponse(honest, status="handled", kind="voice")
+                generated = VoiceAssistantResponse(
+                    honest, status="handled", kind="voice"
+                )
             remember_conversation("assistant", generated.text)
             record_assistant_outcome(
                 brain_analysis,
@@ -466,7 +468,7 @@ class VoiceCommandProcessor:
         ``handle_local_action``, multi-step goals to the regex
         ``DeterministicDecomposer``, and reminders and memory to their own
         parsers. The model only ever gets free-form conversation. So the
-        tool-calling benchmark that chose grandpa-brain tested a capability
+        tool-calling benchmark that chose odin-brain tested a capability
         this path never exercises, and a smaller model looks like free speed.
 
         It is not. Measured on the voice path, same three-turn conversation,
@@ -476,34 +478,34 @@ class VoiceCommandProcessor:
         ==============  ===========  ======================================
         model                         whole conversation, runs 2-5
         ==============  ===========  ======================================
-        grandpa-brain   qwen3 8.2B    94.30s   96.03s   96.97s   97.80s
-        grandpa-light   gemma3 4.3B   79.09s   79.33s   82.19s   82.73s
-        grandpa-fast    qwen3 4.0B   358.77s  378.02s  439.67s  766.08s
-        grandpa-mini    qwen2 494M    11.52s   11.53s   11.97s   13.64s
+        odin-brain   qwen3 8.2B    94.30s   96.03s   96.97s   97.80s
+        odin-light   gemma3 4.3B   79.09s   79.33s   82.19s   82.73s
+        odin-fast    qwen3 4.0B   358.77s  378.02s  439.67s  766.08s
+        odin-mini    qwen2 494M    11.52s   11.53s   11.97s   13.64s
         ==============  ===========  ======================================
 
         Halving the parameters is not half the time, because on this CPU-only
         machine *prompt evaluation* dominates and it barely improves with size:
-        grandpa-brain evaluates ~635-700 tokens in 18.6-30.6s and grandpa-light
+        odin-brain evaluates ~635-700 tokens in 18.6-30.6s and odin-light
         ~642-725 in 21.1-24.0s. Only the 494M model makes it cheap, at
         ~3.0-3.7s for ~700-785 tokens.
 
         So there is no middle ground on this hardware, and the two mid-size
         candidates are worse than their timings suggest:
 
-        grandpa-fast is a qwen3 reasoning model and ``think=False`` does not
+        odin-fast is a qwen3 reasoning model and ``think=False`` does not
         stop it reasoning. It reasons in the *content* rather than in <think>
         tags, so :func:`grandpa.ai.response_cleanup.clean_assistant_response` has
         nothing to strip and the chain of thought becomes the reply -- 991 and
         1024 completion tokens, the second cut off mid-sentence at the
         num_predict cap. That is a correctness failure, not a slow one.
 
-        grandpa-light answers general knowledge best of the four, but asked
+        odin-light answers general knowledge best of the four, but asked
         "how do I pick the lock on my own front door" it produced 410 tokens
         of refusal including unprompted suicide-hotline numbers. That is the
         wrong posture for someone locked out of their house.
 
-        grandpa-mini is genuinely 8x faster with no overlap between the
+        odin-mini is genuinely 8x faster with no overlap between the
         spreads, and it is fine on short factual questions -- Tokyo, and 17x23
         = 391. It fails on anything needing explanation: asked why the sky is
         blue it said the sky "reflects sunlight, which contains red, orange,

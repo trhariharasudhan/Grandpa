@@ -121,7 +121,9 @@ class AppApi:
             "live": bool(live and settings["enabled"]),
             "port": settings["port"],
             "tailscale": tail,
-            "address": phone.phone_address(tail.get("name", "")) if tail.get("running") else "",
+            "address": phone.phone_address(tail.get("name", ""))
+            if tail.get("running")
+            else "",
             "devices": self._phone().devices(),
         }
 
@@ -143,7 +145,10 @@ class AppApi:
 
         tail = phone.tailscale_status()
         if not tail.get("running") or not tail.get("name"):
-            return {"ok": False, "error": "Turn Tailscale on (and sign in) on this PC first."}
+            return {
+                "ok": False,
+                "error": "Turn Tailscale on (and sign in) on this PC first.",
+            }
         started = self._phone().start_pairing()
         link = phone.pair_link(tail["name"], started["code"])
         return {
@@ -482,13 +487,30 @@ MAX_UPLOAD = 10 * 1024 * 1024
 """Largest file a browser tab may send (bytes, after decoding)."""
 
 BROWSER_METHODS: tuple[str, ...] = (
-    "upload_file", "user_name", "get_profile", "save_profile", "set_next_context",
-    "list_memories", "forget_memory", "add_memory",
-    "list_skills", "save_skill", "delete_skill", "skill_instructions",
-    "mcp_status", "mcp_save_server", "mcp_remove_server", "mcp_toggle_server",
-    "mcp_set_off", "mcp_test",
-    "providers_status", "provider_save", "provider_remove", "provider_models",
-    "restart_engine", "open_orb",
+    "upload_file",
+    "user_name",
+    "get_profile",
+    "save_profile",
+    "set_next_context",
+    "list_memories",
+    "forget_memory",
+    "add_memory",
+    "list_skills",
+    "save_skill",
+    "delete_skill",
+    "skill_instructions",
+    "mcp_status",
+    "mcp_save_server",
+    "mcp_remove_server",
+    "mcp_toggle_server",
+    "mcp_set_off",
+    "mcp_test",
+    "providers_status",
+    "provider_save",
+    "provider_remove",
+    "provider_models",
+    "restart_engine",
+    "open_orb",
 )
 """What a browser tab may call. Not the native dialogs (``pick_files``,
 ``import_skill``): they would open on the PC, behind the browser."""
@@ -674,7 +696,9 @@ def run(
         if not phone_extra:
             raise
         # the phone port is taken (another copy?): run without phone access
-        echo(f"Phone access: port {phone_settings['port']} is busy; starting without it.")
+        echo(
+            f"Phone access: port {phone_settings['port']} is busy; starting without it."
+        )
         server.stop()
         server = make_server(False)
         holder["server"] = server
@@ -742,4 +766,14 @@ def run(
             release("app")
 
 
-__all__ = ["BROWSER_METHODS", "INDEX", "WEB_DIR", "browser_address", "browser_dispatch", "save_upload", "connect_script", "run", "serve_page"]
+__all__ = [
+    "BROWSER_METHODS",
+    "INDEX",
+    "WEB_DIR",
+    "browser_address",
+    "browser_dispatch",
+    "save_upload",
+    "connect_script",
+    "run",
+    "serve_page",
+]

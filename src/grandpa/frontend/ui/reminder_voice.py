@@ -52,14 +52,18 @@ class OrbReminderNotifier:
         except Exception:  # noqa: BLE001
             logger.debug("reminder toast failed", exc_info=True)
         if spoken or toasted:
-            how = " and ".join(n for n, ok in (("said", spoken), ("notified", toasted)) if ok)
+            how = " and ".join(
+                n for n, ok in (("said", spoken), ("notified", toasted)) if ok
+            )
             return NotificationResult(True, "sent", f"Reminder {how}.", backend="orb")
         return NotificationResult(
             False, "failed", "The orb could not deliver the reminder.", backend="orb"
         )
 
 
-def start_reminders(controller: Any, *, store: ReminderStore | None = None) -> ReminderSchedulerService | None:
+def start_reminders(
+    controller: Any, *, store: ReminderStore | None = None
+) -> ReminderSchedulerService | None:
     """Start delivering due reminders through *controller*; ``None`` if it cannot."""
     try:
         service = ReminderSchedulerService(

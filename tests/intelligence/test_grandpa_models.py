@@ -10,7 +10,7 @@ from grandpa.ai.intelligence.grandpa_models import (
 
 
 def test_canonical_registry_exposes_odin_roles() -> None:
-    assert DEFAULT_MODEL_TAG == "grandpa-brain:latest"
+    assert DEFAULT_MODEL_TAG == "odin-brain:latest"
     assert get_model_role("brain").ollama_tag == DEFAULT_MODEL_TAG
     assert get_model_role("mini").ollama_tag == SMALL_MACHINE_MODEL_TAG
     assert get_model_role("fast").base_family == "Qwen3"
@@ -32,7 +32,7 @@ def test_the_small_machine_model_falls_back_to_something_that_exists() -> None:
 
 
 def test_legacy_tiny_qwen_resolves_to_grandpa_mini() -> None:
-    assert canonical_model_tag("qwen2.5:0.5b-instruct-q4_K_M") == "grandpa-mini:latest"
+    assert canonical_model_tag("qwen2.5:0.5b-instruct-q4_K_M") == "odin-mini:latest"
 
 
 def test_legacy_alias_is_preserved_until_canonical_tag_is_installed() -> None:

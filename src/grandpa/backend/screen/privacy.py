@@ -2,7 +2,7 @@
 
 One list, checked before a single pixel is grabbed or a single accessibility
 element is read -- by every screen path: screenshots, OCR, "what's on my
-screen" (grandpa-eyes sees only what the capture gives it), reading the window
+screen" (odin-eyes sees only what the capture gives it), reading the window
 in front, and pressing a button in it.
 
 The list is the built-in one below plus the user's own file,

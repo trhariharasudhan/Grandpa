@@ -40,8 +40,14 @@ _THANGLISH = [
     (re.compile(r"^(\w+(?:\s\w+)?)\s+(?:close|moodu)$"), r"close \1"),
     (re.compile(rf"^(.+?)\s+(?:search|thedu)\s*{_DO}$"), r"search google for \1"),
     (re.compile(rf"^(?:pc|computer|system|laptop)\s+lock\s*{_DO}?$"), "lock my pc"),
-    (re.compile(r"^(?:time|neram)\s+(?:enna|ennaa|evlo|yenna)\b.*$"), "what time is it"),
-    (re.compile(r"^(?:weather|climate|vaanilai)\s+(?:enna|eppadi|epdi|yenna)\b.*$"), "what is the weather"),
+    (
+        re.compile(r"^(?:time|neram)\s+(?:enna|ennaa|evlo|yenna)\b.*$"),
+        "what time is it",
+    ),
+    (
+        re.compile(r"^(?:weather|climate|vaanilai)\s+(?:enna|eppadi|epdi|yenna)\b.*$"),
+        "what is the weather",
+    ),
 ]
 
 
@@ -52,7 +58,7 @@ def _clean(text: str) -> str:
 
 
 def normalize_thanglish(text: str) -> str:
-    """"Notepad open pannu" -> "open notepad"; anything else unchanged."""
+    """ "Notepad open pannu" -> "open notepad"; anything else unchanged."""
     cleaned = _clean(text)
     low = " ".join(cleaned.casefold().split())
     for pattern, replacement in _THANGLISH:
@@ -64,20 +70,41 @@ def normalize_thanglish(text: str) -> str:
 # --- several commands in one breath ---------------------------------------------
 
 _STARTS = (
-    "open", "close", "go back", "go forward", "refresh", "reload", "new tab",
-    "volume", "mute", "unmute", "brightness", "search", "lock", "minimize",
-    "maximize", "scroll", "play", "pause", "next tab", "close tab",
+    "open",
+    "close",
+    "go back",
+    "go forward",
+    "refresh",
+    "reload",
+    "new tab",
+    "volume",
+    "mute",
+    "unmute",
+    "brightness",
+    "search",
+    "lock",
+    "minimize",
+    "maximize",
+    "scroll",
+    "play",
+    "pause",
+    "next tab",
+    "close tab",
 )
 
 
 def split_commands(text: str) -> list[str] | None:
-    """"Open a new tab, go back, refresh the page" -> three commands.
+    """ "Open a new tab, go back, refresh the page" -> three commands.
 
     Only when every part starts like a command; ordinary sentences with
     commas ("Hello Grandpa, how are you") are left alone.
     """
     cleaned = _clean(text)
-    parts = [p.strip() for p in re.split(r"\s*(?:,|;|\band then\b|\bthen\b)\s*", cleaned) if p.strip()]
+    parts = [
+        p.strip()
+        for p in re.split(r"\s*(?:,|;|\band then\b|\bthen\b)\s*", cleaned)
+        if p.strip()
+    ]
     # Not on a bare "and": "open Chrome and search for X" is one goal, which
     # the planner runs step by step (it waits for Chrome before searching).
     if len(parts) < 2:
@@ -102,7 +129,9 @@ _VOL_DOWN = re.compile(
     r"(?:decrease|lower|reduce|drop)\s+(?:the\s+)?(?:volume|sound)|"
     r"(?:volume|sound)\s+(?:down|lower|softer|decrease)|softer|quieter|make it quieter)$"
 )
-_UNMUTE = re.compile(r"^(?:unmute|un mute)(?:\s+(?:the\s+)?(?:volume|sound|pc|computer))?$")
+_UNMUTE = re.compile(
+    r"^(?:unmute|un mute)(?:\s+(?:the\s+)?(?:volume|sound|pc|computer))?$"
+)
 _BRIGHT_SET = re.compile(
     r"^(?:(?:set|change|make|put)\s+(?:the\s+)?)?(?:screen\s+)?brightness\s*(?:to|at|=)?\s*(\d{1,3})\s*(?:%|percent)?$"
 )
@@ -121,7 +150,9 @@ _WEATHER = re.compile(
     r"(?:\s+(?:like|now|today|outside|right now))*(?:\s+(?:in|at|for)\s+([a-z][a-z .'-]{1,40}?))?"
     r"(?:\s+(?:today|now|right now))?$"
 )
-_WEATHER_IS = re.compile(r"^is it (?:raining|going to rain|hot|cold)(?: today| now)?(?:\s+in\s+([a-z][a-z .'-]{1,40}))?$")
+_WEATHER_IS = re.compile(
+    r"^is it (?:raining|going to rain|hot|cold)(?: today| now)?(?:\s+in\s+([a-z][a-z .'-]{1,40}))?$"
+)
 _LATEST_DOWNLOAD = re.compile(
     r"^(?:show|what(?:'s| is)|tell me|open)?\s*(?:me\s+)?(?:my\s+|the\s+)?(?:latest|last|newest|most recent|recent)\s+download(?:ed file)?s?$"
 )
@@ -158,9 +189,14 @@ _POWER = (
     (re.compile(rf"^lock\s+(?:{_PC}|(?:my\s+|the\s+)?screen)$"), "system_lock"),
     (re.compile(rf"^(?:put\s+{_PC}\s+to\s+sleep|sleep\s+{_PC})$"), "system_sleep"),
     (re.compile(rf"^(?:restart|reboot)\s+{_PC}$"), "system_restart"),
-    (re.compile(rf"^(?:shut\s*down|turn\s+off|power\s+off|switch\s+off)\s+{_PC}$"), "system_shutdown"),
+    (
+        re.compile(rf"^(?:shut\s*down|turn\s+off|power\s+off|switch\s+off)\s+{_PC}$"),
+        "system_shutdown",
+    ),
 )
-_REMINDERS_TODAY = re.compile(r"^(?:what|which|show|list)\s+(?:are\s+)?(?:my\s+)?reminders?(?:\s+(?:do i have\s+)?today)?$|^what reminders do i have(?: today)?$")
+_REMINDERS_TODAY = re.compile(
+    r"^(?:what|which|show|list)\s+(?:are\s+)?(?:my\s+)?reminders?(?:\s+(?:do i have\s+)?today)?$|^what reminders do i have(?: today)?$"
+)
 
 
 def _request(name: str, parameters: dict[str, Any]):
@@ -225,7 +261,9 @@ def quick_request(text: str):
         return _request("volume_unmute", {})
     found = _BRIGHT_SET.match(low)
     if found:
-        return _request("brightness_set", {"level": max(0, min(100, int(found.group(1))))})
+        return _request(
+            "brightness_set", {"level": max(0, min(100, int(found.group(1))))}
+        )
     if _BRIGHT_UP.match(low) or _BRIGHT_DOWN.match(low):
         current = _current_brightness()
         if current is None:
@@ -245,7 +283,9 @@ def quick_request(text: str):
         kind = found.group(1)
         name = _file_name(found.group(2), kind)
         if name:
-            return _request("file_create", {"path": str(_desktop() / name), "kind": kind})
+            return _request(
+                "file_create", {"path": str(_desktop() / name), "kind": kind}
+            )
     if _REMINDERS_TODAY.match(low):
         return _request("reminders_today", {})
     if _HEADLINES.match(low):

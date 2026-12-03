@@ -38,8 +38,8 @@ class GrandpaModelRole:
 GRANDPA_MODEL_ROLES: tuple[GrandpaModelRole, ...] = (
     GrandpaModelRole(
         role="mini",
-        ollama_tag="grandpa-mini:latest",
-        display_name="Grandpa Mini",
+        ollama_tag="odin-mini:latest",
+        display_name="Odin Mini",
         description="Fastest / Small machines",
         capabilities=frozenset({"text", "chat"}),
         base_family="Qwen2.5",
@@ -51,8 +51,8 @@ GRANDPA_MODEL_ROLES: tuple[GrandpaModelRole, ...] = (
     ),
     GrandpaModelRole(
         role="fast",
-        ollama_tag="grandpa-fast:latest",
-        display_name="Grandpa Fast",
+        ollama_tag="odin-fast:latest",
+        display_name="Odin Fast",
         description="Middle ground, also calls tools",
         capabilities=frozenset({"text", "chat", "tools", "thinking"}),
         base_family="Qwen3",
@@ -62,9 +62,9 @@ GRANDPA_MODEL_ROLES: tuple[GrandpaModelRole, ...] = (
         context_length=32768,
         fallback_role="mini",
         # No legacy aliases. A legacy alias is a former name for *these*
-        # weights, like mini's alias above, which is grandpa-mini's parent model
+        # weights, like mini's alias above, which is odin-mini's parent model
         # in Ollama. The three tags that used to sit here were other models:
-        # grandpa-light:latest and gemma3:4b are gemma3 4.3B, and qwen:latest
+        # odin-light:latest and gemma3:4b are gemma3 4.3B, and qwen:latest
         # is a qwen2-architecture 4B. Resolving them to this role made
         # identity_prompt state "Underlying foundation family: Qwen3" about a
         # Gemma session, so the model answered "I'm running on Qwen3" when
@@ -72,8 +72,8 @@ GRANDPA_MODEL_ROLES: tuple[GrandpaModelRole, ...] = (
     ),
     GrandpaModelRole(
         role="brain",
-        ollama_tag="grandpa-brain:latest",
-        display_name="Grandpa Brain",
+        ollama_tag="odin-brain:latest",
+        display_name="Odin Brain",
         description="Default / Reliable tool use",
         # "tools" is what makes it the default: it is the capability the action
         # layer needs, and Ollama reports it on /api/show for this model.
@@ -87,8 +87,8 @@ GRANDPA_MODEL_ROLES: tuple[GrandpaModelRole, ...] = (
     ),
     GrandpaModelRole(
         role="coder",
-        ollama_tag="grandpa-coder:latest",
-        display_name="Grandpa Coder",
+        ollama_tag="odin-coder:latest",
+        display_name="Odin Coder",
         description="Coding specialist",
         capabilities=frozenset({"text", "code"}),
         base_family="DeepSeek Coder",
@@ -101,8 +101,8 @@ GRANDPA_MODEL_ROLES: tuple[GrandpaModelRole, ...] = (
     ),
     GrandpaModelRole(
         role="eyes",
-        ollama_tag="grandpa-eyes:latest",
-        display_name="Grandpa Eyes",
+        ollama_tag="odin-eyes:latest",
+        display_name="Odin Eyes",
         description="Vision specialist",
         capabilities=frozenset({"text", "image"}),
         base_family="LLaVA",
@@ -131,25 +131,32 @@ GRANDPA_MODEL_ROLES: tuple[GrandpaModelRole, ...] = (
 )
 
 DEFAULT_MODEL_ROLE = "brain"
-DEFAULT_MODEL_TAG = "grandpa-brain:latest"
+DEFAULT_MODEL_TAG = "odin-brain:latest"
 
 SMALL_MACHINE_MODEL_ROLE = "mini"
-SMALL_MACHINE_MODEL_TAG = "grandpa-mini:latest"
+SMALL_MACHINE_MODEL_TAG = "odin-mini:latest"
 """What a machine without the memory for the default gets instead.
 
 ``core.config.recommend_model`` picks between them on available memory, so a
 small machine keeps working; it just cannot call tools reliably. Measured over
-five goals, three attempts each: grandpa-brain 15/15, grandpa-mini 0/15.
+five goals, three attempts each: odin-brain 15/15, odin-mini 0/15.
 """
 EMBEDDING_MODEL_TAG = "nomic-embed-text:latest"
-VISION_MODEL_TAG = "grandpa-eyes:latest"
+VISION_MODEL_TAG = "odin-eyes:latest"
 
 _BY_ROLE = {entry.role: entry for entry in GRANDPA_MODEL_ROLES}
 _BY_TAG = {entry.ollama_tag.casefold(): entry for entry in GRANDPA_MODEL_ROLES}
+#: The models were called ``grandpa-<role>`` before the Odin names; a config
+#: or a request that still says ``grandpa-brain`` means ``odin-brain``.
+_OLD_PREFIX = "grandpa-"
 _BY_ALIAS = {
     alias.casefold(): entry
     for entry in GRANDPA_MODEL_ROLES
-    for alias in entry.legacy_aliases
+    for alias in (
+        *entry.legacy_aliases,
+        entry.ollama_tag.replace("odin-", _OLD_PREFIX, 1),
+        entry.ollama_tag.replace("odin-", _OLD_PREFIX, 1).removesuffix(":latest"),
+    )
 }
 
 

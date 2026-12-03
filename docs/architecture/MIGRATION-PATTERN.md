@@ -71,7 +71,7 @@ is one `datetime_now(kind)` rather than five actions, because "what year is it"
 is a parameter and not a capability.
 
 **A domain half in CORE is the worst place to be.** Measured on
-grandpa-brain, not assumed: given a goal needing a deferred action, the model
+odin-brain, not assumed: given a goal needing a deferred action, the model
 called `load_tools` every time the subject was *wholly* absent from the core
 list (downloads, calendar, mail) and never once when part of it was already
 there. Asked to pin a note, with `notes_create`, `notes_list`, `notes_read` and

@@ -27,26 +27,54 @@ C = "grandpa.frontend.cli."
 COMMANDS: tuple[Entry, ...] = (
     # talking to Grandpa
     Entry("chat", C + "chat_cmd:chat", "Chat with Grandpa in the terminal."),
-    Entry("tui", C + "tui_cmd:tui", "Full-screen terminal interface (also bare `grandpa`)."),
+    Entry(
+        "tui",
+        C + "tui_cmd:tui",
+        "Full-screen terminal interface (also bare `grandpa`).",
+    ),
     Entry("app", C + "app_cmd:app", "Desktop app: a chat window."),
     Entry("orb", C + "avatar_cmd:orb", 'The orb: "Hey Grandpa", Ctrl+Win, chat panel.'),
-    Entry("avatar", C + "avatar_cmd:avatar_3d", "3D avatar preview (on hold; use `grandpa orb`)."),
-    Entry("voice", C + "voice_cmd:voice", "Talk by voice, or check the microphone and speakers."),
-    Entry("voice-operator", C + "voice_operator_cmd:voice_operator", "Hands-free voice operator mode."),
+    Entry(
+        "avatar",
+        C + "avatar_cmd:avatar_3d",
+        "3D avatar preview (on hold; use `grandpa orb`).",
+    ),
+    Entry(
+        "voice",
+        C + "voice_cmd:voice",
+        "Talk by voice, or check the microphone and speakers.",
+    ),
+    Entry(
+        "voice-operator",
+        C + "voice_operator_cmd:voice_operator",
+        "Hands-free voice operator mode.",
+    ),
     Entry("wake", C + "wake_cmd:wake", 'The "Hey Grandpa" wake word.'),
     Entry("speak", C + "speak_cmd:speak", "Say some text aloud."),
     Entry("launcher", C + "launcher:launcher", "Numbered menu of everything."),
     # doing things on the PC
     Entry("do", C + "do_cmd:do", "Run one quick command: grandpa do open notepad"),
-    Entry("approve", C + "approve_cmd:approve", "Approve a staged action with its code."),
+    Entry(
+        "approve", C + "approve_cmd:approve", "Approve a staged action with its code."
+    ),
     Entry("apps", C + "apps_cmd:apps", "Find installed apps."),
     Entry("screen", C + "screen_cmd:screen", "Look at the screen (read-only)."),
     Entry("vision", C + "vision_cmd:vision", "List the controls visible on screen."),
-    Entry("automation", C + "automation_cmd:automation", "Press visible Windows controls safely."),
+    Entry(
+        "automation",
+        C + "automation_cmd:automation",
+        "Press visible Windows controls safely.",
+    ),
     Entry("browser", C + "browser_cmd:browser", "Open and read web pages."),
     Entry("search", C + "search_cmd:search", "Search the web."),
-    Entry("downloads", C + "downloads_cmd:downloads", "Look at and tidy the Downloads folder."),
-    Entry("workflow", C + "workflow_cmd:workflow", "List, check and run routines (YAML)."),
+    Entry(
+        "downloads",
+        C + "downloads_cmd:downloads",
+        "Look at and tidy the Downloads folder.",
+    ),
+    Entry(
+        "workflow", C + "workflow_cmd:workflow", "List, check and run routines (YAML)."
+    ),
     Entry("plan", C + "plan_cmd:plan", "Make and run checked multi-step plans."),
     Entry("reminders", C + "reminders_cmd:reminders", "Reminders."),
     Entry("notes", C + "notes_cmd:notes", "Notes."),
@@ -54,8 +82,12 @@ COMMANDS: tuple[Entry, ...] = (
     Entry("calendar", C + "calendar_cmd:calendar", "Google Calendar."),
     # building software with Grandpa
     Entry("projects", C + "projects_cmd:projects", "Your code projects."),
-    Entry("project", C + "project_cmd:project_group", "Develop a project step by step."),
-    Entry("roadmap", C + "roadmap_cmd:roadmap_group", "Project roadmaps and milestones."),
+    Entry(
+        "project", C + "project_cmd:project_group", "Develop a project step by step."
+    ),
+    Entry(
+        "roadmap", C + "roadmap_cmd:roadmap_group", "Project roadmaps and milestones."
+    ),
     Entry("sprint", C + "sprint_cmd:sprint_group", "Run a planned sprint of tasks."),
     Entry("agent", C + "agent_run_cmd:agent_group", "Run a task with Grandpa's agent."),
     # what Grandpa knows and can do
@@ -70,8 +102,14 @@ COMMANDS: tuple[Entry, ...] = (
     Entry("init", C + "init_cmd:init", "Write ~/.grandpa/config.toml for this PC."),
     Entry("config", C + "config_cmd:config", "Show and change settings."),
     Entry("doctor", C + "doctor_cmd:doctor", "Check that everything works."),
-    Entry("oops", C + "oops_cmd:oops", "Note a problem with what was going on at the time."),
-    Entry("vault", C + "vault_cmd:vault", "Keys and passwords Grandpa keeps encrypted."),
+    Entry(
+        "oops",
+        C + "oops_cmd:oops",
+        "Note a problem with what was going on at the time.",
+    ),
+    Entry(
+        "vault", C + "vault_cmd:vault", "Keys and passwords Grandpa keeps encrypted."
+    ),
     Entry("startup", C + "startup_cmd:startup", "Start Grandpa with Windows."),
     Entry("tray", C + "tray_cmd:tray", "System tray icon."),
     Entry("start", C + "daemon_cmd:start", "Start the background services."),
@@ -125,7 +163,9 @@ class LazyCommand(click.Command):
     help="Chat in the terminal's full-screen buffer.",
 )
 @click.pass_context
-def cli(ctx: click.Context, verbose: bool, quiet: bool, fullscreen: bool | None) -> None:
+def cli(
+    ctx: click.Context, verbose: bool, quiet: bool, fullscreen: bool | None
+) -> None:
     """Runs before every subcommand."""
     from grandpa.frontend.cli.log_config import setup_logging
     from grandpa.frontend.voice.accuracy import quiet_model_downloads

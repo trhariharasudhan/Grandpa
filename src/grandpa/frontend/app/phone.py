@@ -41,9 +41,15 @@ MAX_DEVICES = 10
 CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"  # no 0/O, 1/I
 
 PHONE_METHODS: tuple[str, ...] = (
-    "upload_file", "user_name", "get_profile", "set_next_context",
-    "list_memories", "add_memory", "forget_memory",
-    "list_skills", "skill_instructions",
+    "upload_file",
+    "user_name",
+    "get_profile",
+    "set_next_context",
+    "list_memories",
+    "add_memory",
+    "forget_memory",
+    "list_skills",
+    "skill_instructions",
     "providers_status",
 )
 """What a paired phone may call. Chat itself goes over the socket as always."""
@@ -109,7 +115,9 @@ class _Pairing:
 class DeviceRegistry:
     """Paired phones, kept as hashes in ``<grandpa home>/devices.json``."""
 
-    def __init__(self, path: Path | None = None, clock: Callable[[], float] = time.time):
+    def __init__(
+        self, path: Path | None = None, clock: Callable[[], float] = time.time
+    ):
         self.path = path or (_home() / "devices.json")
         self.clock = clock
         self._lock = threading.Lock()
@@ -121,7 +129,11 @@ class DeviceRegistry:
             data = json.loads(self.path.read_text(encoding="utf-8"))
         except (OSError, ValueError):
             return []
-        return [d for d in data if isinstance(d, dict) and "hash" in d] if isinstance(data, list) else []
+        return (
+            [d for d in data if isinstance(d, dict) and "hash" in d]
+            if isinstance(data, list)
+            else []
+        )
 
     def _save(self, devices: list[dict[str, Any]]) -> None:
         self.path.parent.mkdir(parents=True, exist_ok=True)
@@ -187,7 +199,8 @@ class DeviceRegistry:
 
     def devices(self) -> list[dict[str, Any]]:
         return [
-            {k: d.get(k) for k in ("id", "name", "paired", "seen")} for d in self._load()
+            {k: d.get(k) for k in ("id", "name", "paired", "seen")}
+            for d in self._load()
         ]
 
     def forget(self, device_id: Any) -> bool:
@@ -234,10 +247,17 @@ def tailscale_status(cli: str | None = None, run: Callable = _run) -> dict[str, 
         return {"installed": True, "running": False, "name": ""}
     state = str(data.get("BackendState", ""))
     name = str((data.get("Self") or {}).get("DNSName", "")).rstrip(".")
-    return {"installed": True, "running": state == "Running", "state": state, "name": name}
+    return {
+        "installed": True,
+        "running": state == "Running",
+        "state": state,
+        "name": name,
+    }
 
 
-def tailscale_share(port: int, cli: str | None = None, run: Callable = _run) -> dict[str, Any]:
+def tailscale_share(
+    port: int, cli: str | None = None, run: Callable = _run
+) -> dict[str, Any]:
     """``tailscale serve --bg <port>``: https://<name>.ts.net -> 127.0.0.1:<port>.
 
     Only devices on your own tailnet can open it (``serve``, not ``funnel``).
@@ -253,7 +273,10 @@ def tailscale_share(port: int, cli: str | None = None, run: Callable = _run) -> 
         return {"ok": False, "error": str(exc)}
     if result.returncode != 0:
         detail = (result.stderr or result.stdout or "").strip().splitlines()
-        return {"ok": False, "error": detail[-1] if detail else "tailscale serve failed"}
+        return {
+            "ok": False,
+            "error": detail[-1] if detail else "tailscale serve failed",
+        }
     return {"ok": True}
 
 
@@ -274,8 +297,12 @@ def qr_svg(text: str) -> str:
         return ""
     import base64
 
-    svg = segno.make(text, error="m").svg_inline(scale=6, border=2, dark="#0b0c0c", light="#ffffff")
-    return "data:image/svg+xml;base64," + base64.b64encode(svg.encode("utf-8")).decode("ascii")
+    svg = segno.make(text, error="m").svg_inline(
+        scale=6, border=2, dark="#0b0c0c", light="#ffffff"
+    )
+    return "data:image/svg+xml;base64," + base64.b64encode(svg.encode("utf-8")).decode(
+        "ascii"
+    )
 
 
 __all__ = [

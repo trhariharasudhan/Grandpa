@@ -71,13 +71,17 @@ def _hardware_table() -> None:
     table.add_row("CPU", f"{hw.cpu_brand} ({hw.cpu_count} cores)")
     table.add_row("RAM", f"{hw.ram_gb:.1f} GB")
     if hw.gpu:
-        table.add_row("GPU", f"{hw.gpu.name} ({hw.gpu.vram_gb:.1f} GB VRAM, x{hw.gpu.count})")
+        table.add_row(
+            "GPU", f"{hw.gpu.name} ({hw.gpu.vram_gb:.1f} GB VRAM, x{hw.gpu.count})"
+        )
     else:
         table.add_row("GPU", "none found")
     _err.print(table)
     engine = recommend_engine(hw)
     _err.print(f"\n[bold]Engine:[/bold] [cyan]{engine}[/cyan]")
-    _err.print(f"[bold]Model for this PC:[/bold] [cyan]{recommend_model(hw, engine) or 'none'}[/cyan]")
+    _err.print(
+        f"[bold]Model for this PC:[/bold] [cyan]{recommend_model(hw, engine) or 'none'}[/cyan]"
+    )
 
 
 def _show_effective(path: Path, as_json: bool) -> None:
@@ -218,7 +222,9 @@ def _say_if_reachable(url: str) -> None:
     if status < 500:
         _err.print(f"  [green]Reachable[/green] ({url})")
     else:
-        _err.print(f"  [yellow]Warning: {url} answered {status}[/yellow] -- saved anyway.")
+        _err.print(
+            f"  [yellow]Warning: {url} answered {status}[/yellow] -- saved anyway."
+        )
 
 
 @config.command("set")

@@ -1,4 +1,4 @@
-"""C1: "What's on my screen?" = capture + OCR + grandpa-eyes.
+"""C1: "What's on my screen?" = capture + OCR + odin-eyes.
 
 No Ollama here: the vision model is a fake that records what it was sent.
 """
@@ -37,7 +37,7 @@ class FakeEyes:
         )
         return {
             "available": self.available,
-            "model": "grandpa-eyes:latest",
+            "model": "odin-eyes:latest",
             "analysis": self.answer,
             "error": self.error,
         }
@@ -68,7 +68,7 @@ def test_look_returns_the_models_summary(screenshot):
 
     assert result.available
     assert result.text.startswith("VS Code is open")
-    assert result.model == "grandpa-eyes:latest"
+    assert result.model == "odin-eyes:latest"
 
 
 def test_look_sends_a_downscaled_jpeg_with_ocr_hint(screenshot):
@@ -310,7 +310,7 @@ def test_service_describe_adds_the_eyes_summary(monkeypatch):
 
     assert result.message.startswith("Grandpa sees: An editor with a short note.")
     assert "Local description." in result.message
-    assert result.data["eyes_model"] == "grandpa-eyes:latest"
+    assert result.data["eyes_model"] == "odin-eyes:latest"
     assert "hello world" in fake.calls[0]["prompt"]
 
 

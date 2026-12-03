@@ -87,7 +87,10 @@ def wer_interval(errors: int, words: int) -> Interval:
         # Insertions can exceed the reference length, so the rate is not a
         # proportion and no binomial interval describes it.
         return Interval(
-            rate, rate, rate, words,
+            rate,
+            rate,
+            rate,
+            words,
             unavailable=(
                 f"{errors} errors in {words} words is above 1.0, which happens "
                 f"when the decoder inserts words. A rate above 1 is not a "
@@ -133,7 +136,9 @@ def words_needed(difference: float, rate: float = 0.5) -> int:
     """
     if difference <= 0:
         return 0
-    return int(math.ceil(2 * Z_95 * Z_95 * rate * (1 - rate) / (difference * difference)))
+    return int(
+        math.ceil(2 * Z_95 * Z_95 * rate * (1 - rate) / (difference * difference))
+    )
 
 
 def difference_is_meaningful(first: Interval, second: Interval) -> tuple[bool, str]:
@@ -232,9 +237,7 @@ def pooled(runs: list[dict[str, Any]], model: str | None = None) -> Interval:
     scored four words should not weigh as much as one that scored forty.
     """
     chosen = [
-        run
-        for run in runs
-        if model is None or str(run.get("model", "")) == model
+        run for run in runs if model is None or str(run.get("model", "")) == model
     ]
     errors = sum(int(run.get("errors", 0)) for run in chosen)
     words = sum(int(run.get("words", 0)) for run in chosen)

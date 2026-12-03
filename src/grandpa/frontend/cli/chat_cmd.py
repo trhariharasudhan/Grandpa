@@ -813,11 +813,16 @@ def _answer_from_search(engine, model, question: str, result):
         reply = engine.generate(
             [
                 Message(role=Role.SYSTEM, content=SEARCH_ANSWER_PROMPT),
-                Message(role=Role.USER, content=f"Question: {question}\n\nSearch results:\n{parts[0]}"),
+                Message(
+                    role=Role.USER,
+                    content=f"Question: {question}\n\nSearch results:\n{parts[0]}",
+                ),
             ],
             model=model,
         )
-        answer = (reply.get("content", "") if isinstance(reply, dict) else str(reply)).strip()
+        answer = (
+            reply.get("content", "") if isinstance(reply, dict) else str(reply)
+        ).strip()
     except Exception:  # noqa: BLE001 - the raw results are still an answer
         logger.debug("search answer could not be written", exc_info=True)
         return result
@@ -1949,7 +1954,8 @@ def chat(
                 power_request, _ = build_desktop_request(effective_user_input)
                 natural_intent_message = (
                     None
-                    if power_request is not None and power_request.action in _ASK_YES_NO_ACTIONS
+                    if power_request is not None
+                    and power_request.action in _ASK_YES_NO_ACTIONS
                     else _handle_natural_assistant_intent(
                         effective_user_input,
                         automation_service=automation_service,
@@ -2163,7 +2169,9 @@ def chat(
                     effective_user_input
                 )
                 if browser_request is not None:
-                    browser_result = execute_action(browser_request, _confirm_user_action)
+                    browser_result = execute_action(
+                        browser_request, _confirm_user_action
+                    )
                     history.append(Message(role=Role.USER, content=user_input))
                     history.append(
                         Message(role=Role.ASSISTANT, content=browser_result.message)

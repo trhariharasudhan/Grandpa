@@ -5,7 +5,7 @@ first-run wizard (`grandpa setup`) writes it; change values with:
 
 ```powershell
 grandpa config show
-grandpa config set intelligence.default_model grandpa-mini:latest
+grandpa config set intelligence.default_model odin-mini:latest
 grandpa config set speech.model small.en
 ```
 

@@ -25,7 +25,7 @@ class FakeEngine:
         return True
 
     def list_models(self) -> list[str]:
-        return ["grandpa-fast:latest", "grandpa-light:latest"]
+        return ["odin-fast:latest", "odin-light:latest"]
 
 
 def make_session(console: Console | None = None) -> InteractiveSession:
@@ -34,7 +34,7 @@ def make_session(console: Console | None = None) -> InteractiveSession:
         config=GrandpaConfig(),
         engine_name="ollama",
         engine=FakeEngine(),
-        model="grandpa-fast:latest",
+        model="odin-fast:latest",
         history=[],
     )
 
@@ -123,21 +123,21 @@ def test_local_slash_command_does_not_need_generation() -> None:
 
     assert result.handled is True
     assert "Engine: ollama" in (result.message or "")
-    assert "Model: Grandpa Fast" in (result.message or "")
-    assert "Runtime tag: grandpa-fast:latest" in (result.message or "")
+    assert "Model: Odin Fast" in (result.message or "")
+    assert "Runtime tag: odin-fast:latest" in (result.message or "")
 
 
 def test_model_command_updates_current_session() -> None:
     session = make_session()
 
-    result = INTERACTIVE_COMMANDS.dispatch(session, "/model grandpa-light:latest")
+    result = INTERACTIVE_COMMANDS.dispatch(session, "/model odin-light:latest")
 
     assert result.handled is True
     # The model the user named, not a substitute. This assertion briefly read
-    # grandpa-fast:latest, because grandpa-light was listed among that role's
+    # odin-fast:latest, because odin-light was listed among that role's
     # legacy_aliases -- so asking for an installed gemma3 model silently handed
     # back a Qwen3 one, and the identity prompt then told it that it was Qwen3.
-    assert session.model == "grandpa-light:latest"
+    assert session.model == "odin-light:latest"
 
 
 def test_compact_keeps_recent_context() -> None:
@@ -164,7 +164,7 @@ def test_startup_header_is_compact_and_status_remains_detailed() -> None:
     assert "██████╗" not in output
     assert "I'm Grandpa." in output and "Good " in output
     assert "Grandpa v" in output
-    assert "| grandpa-fast" in output
+    assert "| odin-fast" in output
     # No runtime vendor in the banner. Which backend serves the model is an
     # implementation detail and this line is the product speaking; the
     # /status assertions below pin that diagnostics still report it.

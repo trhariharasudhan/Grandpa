@@ -95,12 +95,12 @@ def test_a_timeout_names_the_model_the_limit_and_the_wait() -> None:
     started = time.monotonic() - 12
 
     error = adapter._transport_error(
-        httpx.ReadTimeout("timed out"), model="grandpa-brain:latest", started=started
+        httpx.ReadTimeout("timed out"), model="odin-brain:latest", started=started
     )
 
     assert isinstance(error, RuntimeConnectionError)
     message = str(error)
-    assert "grandpa-brain:latest" in message
+    assert "odin-brain:latest" in message
     assert "30s" in message, message
     assert "after 12s" in message, message
     assert "GRANDPA_OLLAMA_TIMEOUT" in message, "it does not say how to raise it"
@@ -111,7 +111,7 @@ def test_a_refused_connection_still_says_unreachable() -> None:
     adapter = OllamaBackendAdapter(timeout=30)
 
     error = adapter._transport_error(
-        httpx.ConnectError("refused"), model="grandpa-mini:latest"
+        httpx.ConnectError("refused"), model="odin-mini:latest"
     )
 
     assert "not reachable" in str(error)

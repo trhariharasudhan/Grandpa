@@ -360,7 +360,7 @@ def build_brain_context(
     tools*: ``VoiceCommandProcessor._generate_response`` passes no ``tools``
     argument, so the action catalogue's thousands of prompt tokens are the tool
     loop's cost alone and have nothing to do with this. On the development
-    machine, grandpa-brain (qwen3 8.2B Q4_K_M) running on CPU:
+    machine, odin-brain (qwen3 8.2B Q4_K_M) running on CPU:
 
     ======  =======  =======  ======================  ====================
     turn    wall     load     prompt eval             generate

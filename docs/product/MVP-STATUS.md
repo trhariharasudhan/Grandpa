@@ -68,12 +68,12 @@ files found`. That is an optional second engine, not a broken one.
 
 ### Local LLM
 
-Ollama holds 15 models. The configured default `grandpa-brain:latest` is
+Ollama holds 15 models. The configured default `odin-brain:latest` is
 **present** (5.2 GB) and doctor's tick for it is accurate — checked against the
 full `ollama list`, because the first screen of it does not include the model and
 reading only that screen would have produced a false finding here.
 
-Also present: `grandpa-mini`, `-light`, `-fast`, `-classic`, `-general`,
+Also present: `odin-mini`, `-light`, `-fast`, `-classic`, `-general`,
 `-heavy`, `-guard`, `-eyes`, plus `qwen2.5:0.5b`, `qwen`, `gemma3:4b`.
 
 **Unfinished behind it:** `intelligence.fallback_model` is empty, so there is no

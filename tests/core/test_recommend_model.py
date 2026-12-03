@@ -1,6 +1,6 @@
 """Tests for local Ollama model recommendations.
 
-These used to assert ``grandpa-mini:latest`` for every tier while being *named*
+These used to assert ``odin-mini:latest`` for every tier while being *named*
 after tiers -- "uses_4b_tier", "uses_9b_tier" -- that the function never
 actually selected. It returned one constant regardless of hardware.
 

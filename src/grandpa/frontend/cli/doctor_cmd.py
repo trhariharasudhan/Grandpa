@@ -276,7 +276,9 @@ def _active_launcher(active: str) -> str:
     if launcher in {"grandpa.cmd", "grandpa.sh"}:
         return f"{launcher} (repo folder)"
     if launcher == "shim":
-        script = "install_launcher.ps1" if sys.platform == "win32" else "install_launcher.sh"
+        script = (
+            "install_launcher.ps1" if sys.platform == "win32" else "install_launcher.sh"
+        )
         return f"grandpa (shim from scripts/{script})"
     if PureWindowsPath(active).name.casefold() in {"grandpa", "grandpa.exe"}:
         return PureWindowsPath(active).name
@@ -1412,7 +1414,7 @@ def _run_all_checks() -> List[CheckResult]:
     checks.append(
         _check_odin_support_model("Embedding model", "nomic-embed-text:latest")
     )
-    checks.append(_check_odin_support_model("Vision model", "grandpa-eyes:latest"))
+    checks.append(_check_odin_support_model("Vision model", "odin-eyes:latest"))
     checks.extend(_check_optional_deps())
     checks.append(_check_security_profile())
     return checks
@@ -1449,7 +1451,7 @@ def _build_doctor_dashboard() -> List[DoctorSection]:
     ai_engines.append(
         _check_odin_support_model("Embedding model", "nomic-embed-text:latest")
     )
-    ai_engines.append(_check_odin_support_model("Vision model", "grandpa-eyes:latest"))
+    ai_engines.append(_check_odin_support_model("Vision model", "odin-eyes:latest"))
     ai_engines.extend(_check_models())
 
     daily_features: List[CheckResult] = [
@@ -1561,6 +1563,8 @@ def cli_prefix() -> str:
 
 
 _FIX_VERBS = ("fix", "run", "install", "start", "recommended", "use", "set", "add")
+
+
 def _ollama_fix() -> str:
     from grandpa.core.platform_hints import install_ollama_hint
 
@@ -1682,4 +1686,3 @@ def doctor(as_json: bool) -> None:
     )
     console.print(f"  Overall readiness: [{_readiness_style(readiness)}]{readiness}[/]")
     _print_fixes(console, checks)
-
