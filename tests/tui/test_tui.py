@@ -656,7 +656,9 @@ def test_the_working_card_follows_the_actions() -> None:
     card.status("Looking at what I found")
     assert card.past == ["Reading your message", "Searching the web"]
     assert card.step == "Looking at what I found"
-    for found in _ACTION_LINE.finditer(" \u2713 web_search\n \u2717 app_open  blocked\n"):
+    for found in _ACTION_LINE.finditer(
+        " \u2713 web_search\n \u2717 app_open  blocked\n"
+    ):
         card.advance(found.group(2))
     assert card.done == 2
 
@@ -703,3 +705,47 @@ def test_action_lines_become_rows_not_boxes() -> None:
             assert app._card is not None and app._card.done == 2
 
     asyncio.run(run())
+
+
+def test_the_command_menu_is_a_to_z() -> None:
+    from grandpa.frontend.tui.app import all_commands
+
+    names = [name for name, _about, _subs in all_commands()]
+    assert names == sorted(names)
+
+
+def test_the_command_menu_goes_inside_a_command_and_sends_the_choice() -> None:
+    async def scenario() -> None:
+        app = _app()
+        async with app.run_test(size=(100, 30)) as pilot:
+            await _until(pilot, lambda: "ready" in _log_text(app))
+            await pilot.press(*"/gma")
+            await _until(pilot, app.slash_visible)
+            assert app._picked(app.query_one("#slash")) == "/gmail"
+            assert app.query_one("#slash-sub").has_class("visible")  # its choices
+            await pilot.press("enter")  # goes inside, sends nothing
+            await pilot.pause(0.1)
+            assert app._menu_col == 1
+            assert app.query_one("#prompt").text == "/gmail "
+            await pilot.press("down", "enter")  # "status"
+            await _until(pilot, lambda: "you said /gmail status" in _log_text(app))
+            await pilot.press(*"/the")
+            await _until(pilot, app.slash_visible)
+            await pilot.press("right")
+            await pilot.pause(0.05)
+            assert app._menu_col == 1
+            await pilot.press("left")
+            await pilot.pause(0.05)
+            assert app._menu_col == 0
+
+    asyncio.run(scenario())
+
+
+def test_the_input_is_one_line_until_it_grows() -> None:
+    async def scenario() -> None:
+        app = _app()
+        async with app.run_test(size=(100, 30)) as pilot:
+            await pilot.pause(0.1)
+            assert app.query_one("#prompt").size.height == 1
+
+    asyncio.run(scenario())

@@ -200,6 +200,8 @@ class ChatBridge:
             if isinstance(content, str) or isinstance(plain, str):
                 self.hooks.reply("text", content if isinstance(content, str) else plain)
                 return
+        if isinstance(getattr(content, "markup", None), str):
+            content.justify = "full"  # paragraphs end evenly on both sides
         console.print(content)
 
     def _write_log(self, text: str) -> None:
@@ -292,9 +294,8 @@ class ChatBridge:
         from grandpa.frontend.cli import interactive_tui
 
         patches[(interactive_tui, "MODEL_PICKER")] = self._select_from_list
-        patches[(interactive_tui, "render_startup_header")] = (
-            interactive_tui.render_compact_header
-        )
+        # The full-screen app starts on an empty screen: no banner, no greeting.
+        patches[(interactive_tui, "render_startup_header")] = lambda _session: None
         if self.hooks.turn is not None:
             patches[(chat_cmd, "render_user_message")] = self._user_message
             patches[(chat_cmd, "render_assistant_prefix")] = self._assistant_prefix

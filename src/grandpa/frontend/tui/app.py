@@ -41,7 +41,6 @@ from textual.css.query import NoMatches
 from textual.widgets import Button, Label, OptionList, Static, TextArea
 from textual.widgets.option_list import Option
 
-import grandpa
 from grandpa.frontend.tui.bridge import (
     ChatBridge,
     Question,
@@ -97,12 +96,22 @@ def _registry_commands() -> list[tuple[str, str, tuple[str, ...]]]:
     return found
 
 
+#: Choices for Grandpa's own commands, shown in the menu's second column.
+LOCAL_SUBCOMMANDS: dict[str, tuple[str, ...]] = {
+    "/theme": ("/theme dark", "/theme light"),
+    "/speak": ("/speak on", "/speak off"),
+}
+
+
 def all_commands() -> list[tuple[str, str, tuple[str, ...]]]:
-    local = [(name, about, ()) for name, about in LOCAL_COMMANDS]
-    registry = _registry_commands()
-    primary = {"/help", "/clear", "/model", "/voice", "/memory", "/status", "/exit"}
-    registry.sort(key=lambda item: (item[0] not in primary, item[0]))
-    return registry[:1] + local + registry[1:]
+    """Every command, A to Z: ``(name, description, subcommands)``."""
+    local = [
+        (name, about, LOCAL_SUBCOMMANDS.get(name, ())) for name, about in LOCAL_COMMANDS
+    ]
+    commands = {name: (name, about, subs) for name, about, subs in _registry_commands()}
+    for item in local:
+        commands[item[0]] = item
+    return sorted(commands.values(), key=lambda item: item[0])
 
 
 SLASH_COMMANDS = tuple((name, about) for name, about, _ in all_commands())
@@ -134,7 +143,9 @@ def matching_commands(text: str) -> list[tuple[str, str]]:
             return [
                 (sub, "")
                 for sub in subs
-                if sub.lower().startswith(typed) and sub != text
+                if sub.lower().startswith(typed)
+                and sub != text
+                and completion_text(sub) != text
             ]
     return []
 
@@ -144,6 +155,40 @@ def completion_text(choice: str) -> str:
     if "<" in choice:
         return choice[: choice.index("<")]
     return choice
+
+
+def sub_label(command: str, sub: str) -> str:
+    """``/gmail search <query>`` shown under ``/gmail`` as ``search <query>``."""
+    rest = sub[len(command) :].strip() if sub.lower().startswith(command) else sub
+    return rest or sub
+
+
+def menu_for(
+    text: str,
+) -> tuple[list[tuple[str, str, tuple[str, ...]]], str | None, int]:
+    """What the two-column command menu shows for ``text``.
+
+    Returns ``(commands, selected, column)``: the commands in the first
+    column, the one to highlight, and which column is active (0 = commands,
+    1 = that command's choices). An empty list means no menu.
+    """
+    if not text.startswith("/") or "\n" in text:
+        return [], None, 0
+    commands = all_commands()
+    if " " not in text:
+        typed = text.lower()
+        shown = [c for c in commands if c[0].startswith(typed)]
+        return shown, (shown[0][0] if shown else None), 0
+    match = _SUBCOMMAND_TYPING.match(text)
+    if not match:
+        return [], None, 0
+    name = match.group(1).lower()
+    for command in commands:
+        if command[0] == name and command[2]:
+            if not matching_commands(text):
+                return [], None, 0
+            return [command], name, 1
+    return [], None, 0
 
 
 class InputHistory:
@@ -219,27 +264,30 @@ class PromptBox(TextArea):
 
     async def _on_key(self, event: events.Key) -> None:
         app = self.app
-        if event.key == "up" and self.cursor_location[0] == 0:
-            if app.slash_visible():  # type: ignore[attr-defined]
-                app.move_slash(-1)  # type: ignore[attr-defined]
-            else:
-                app.history_step(-1)  # type: ignore[attr-defined]
-            event.prevent_default()
-            event.stop()
-            return
-        if (
+        handled = False
+        if app.slash_visible():  # type: ignore[attr-defined]
+            # The command menu: up / down inside a column, right / tab go into
+            # a command's choices, left comes back.
+            if event.key in {"up", "down"}:
+                app.move_slash(-1 if event.key == "up" else 1)  # type: ignore[attr-defined]
+                handled = True
+            elif event.key in {"right", "tab"}:
+                handled = app.menu_inside()  # type: ignore[attr-defined]
+                if not handled and event.key == "tab":
+                    app.complete_slash()  # type: ignore[attr-defined]
+                    handled = True
+            elif event.key == "left":
+                handled = app.menu_back()  # type: ignore[attr-defined]
+        elif event.key == "up" and self.cursor_location[0] == 0:
+            app.history_step(-1)  # type: ignore[attr-defined]
+            handled = True
+        elif (
             event.key == "down"
             and self.cursor_location[0] == self.document.line_count - 1
         ):
-            if app.slash_visible():  # type: ignore[attr-defined]
-                app.move_slash(1)  # type: ignore[attr-defined]
-            else:
-                app.history_step(1)  # type: ignore[attr-defined]
-            event.prevent_default()
-            event.stop()
-            return
-        if event.key == "tab" and app.slash_visible():  # type: ignore[attr-defined]
-            app.complete_slash()  # type: ignore[attr-defined]
+            app.history_step(1)  # type: ignore[attr-defined]
+            handled = True
+        if handled:
             event.prevent_default()
             event.stop()
             return
@@ -360,10 +408,48 @@ def _hex(colour: str) -> str:
 
 
 class Message(Static):
-    """Base for one entry in the conversation."""
+    """Base for one entry in the conversation.
+
+    A message with a title line (name and time) is laid out here: the body is
+    wrapped to the width and justified, so every full line ends at the same
+    column, and the title keeps its own spacing.
+    """
+
+    _layout: Text | None = None
+    _wrapped: tuple[int, Text] | None = None
 
     def repaint(self, colors: ThemeColors) -> None:  # pragma: no cover - overridden
         raise NotImplementedError
+
+    def show(self, title: Text, body: Text) -> None:
+        text = Text()
+        text.append_text(title)
+        text.append("\n")
+        text.append_text(body)
+        self._layout = text
+        self._wrapped = None
+        self.refresh(layout=True)
+
+    def _lines(self, width: int) -> Text:
+        if self._wrapped is not None and self._wrapped[0] == width:
+            return self._wrapped[1]
+        assert self._layout is not None
+        lines = self._layout.wrap(self.app.console, width, justify="full")
+        joined = Text("\n").join(lines)
+        joined.no_wrap = True
+        self._wrapped = (width, joined)
+        return joined
+
+    def render(self):
+        if self._layout is None:
+            return super().render()
+        width = self.content_size.width
+        return self._lines(width) if width > 0 else self._layout
+
+    def get_content_height(self, container, viewport, width: int) -> int:
+        if self._layout is None or width <= 0:
+            return super().get_content_height(container, viewport, width)
+        return len(self._lines(width).plain.split("\n"))
 
 
 def user_label() -> str:
@@ -399,13 +485,13 @@ class UserMessage(Message):
         self.label = label or "You"
 
     def repaint(self, colors: ThemeColors) -> None:
-        body = Text()
-        body.append(self.label, style=Style(color=colors.user, bold=True))
-        body.append(f"  {self.at:%H:%M}\n", style=colors.muted)
-        body.append(self.text, style=colors.text)
+        title = Text()
+        title.append(self.label, style=Style(color=colors.user, bold=True))
+        title.append(f"  {self.at:%H:%M}", style=colors.muted)
+        body = Text(self.text, style=colors.text)
         for name in self.attached:
             body.append(f"\n+ {name}", style=colors.muted)
-        self.update(body)
+        self.show(title, body)
 
 
 class OutputBlock(Message):
@@ -438,18 +524,18 @@ class OutputBlock(Message):
         if self.role == "grandpa":
             body = highlight_reply(body, colors)
         body.rstrip()
-        out = Text()
-        if self.role == "grandpa":
-            out.append("Grandpa", style=Style(color=colors.grandpa, bold=True))
-            if self.seconds is not None:
-                out.append(
-                    f"  {self.seconds:.1f}s  ·  {self.at:%H:%M}", style=colors.muted
-                )
-            else:
-                out.append(f"  {self.at:%H:%M}", style=colors.muted)
-            out.append("\n")
-        out.append_text(body)
-        self.update(out)
+        if self.role != "grandpa":
+            self.update(body)
+            return
+        title = Text()
+        title.append("Grandpa", style=Style(color=colors.grandpa, bold=True))
+        if self.seconds is not None:
+            title.append(
+                f"  {self.seconds:.1f}s  ·  {self.at:%H:%M}", style=colors.muted
+            )
+        else:
+            title.append(f"  {self.at:%H:%M}", style=colors.muted)
+        self.show(title, body)
 
 
 _STEP_WORDS = (
@@ -595,7 +681,7 @@ class GrandpaApp(App):
     ENABLE_COMMAND_PALETTE = False
     CSS = """
     Screen { background: $background; }
-    #header { height: 1; padding: 0 2; margin: 0 0 1 0; }
+    #header { height: 1; padding: 0 2; }
     #log { padding: 0 1; scrollbar-size-vertical: 1; }
     .msg { margin: 0 0 1 0; padding: 0 0 0 1; }
     .msg.user { border-left: outer $secondary; }
@@ -613,13 +699,19 @@ class GrandpaApp(App):
     #question.visible { display: block; }
     #question-text { width: 1fr; color: $warning; padding: 1 0 0 0; }
     #question Button { min-width: 10; margin: 0 0 0 1; }
-    #slash { display: none; height: auto; max-height: 12; margin: 0 1;
-             border: round $border; background: $surface; }
-    #slash.visible { display: block; }
+    #menu { display: none; height: auto; max-height: 16; margin: 0 1; }
+    #menu.visible { display: block; }
+    #menu OptionList { height: auto; max-height: 16; background: $surface;
+                       border: round $border; border-title-color: $text-muted; }
+    #menu OptionList.active { border: round $secondary;
+                              border-title-color: $secondary; }
+    #slash { width: 3fr; }
+    #slash-sub { display: none; width: 2fr; margin: 0 0 0 1; }
+    #slash-sub.visible { display: block; }
     #choices { display: none; height: auto; max-height: 12; margin: 0 1;
                border: round $primary; background: $surface; }
     #choices.visible { display: block; }
-    #prompt { height: auto; min-height: 2; max-height: 10; margin: 0 1;
+    #prompt { height: auto; min-height: 1; max-height: 10; margin: 0 1;
               padding: 0 1; border: none; border-left: outer $border;
               background: $surface; color: $foreground; }
     #prompt:focus { border-left: outer $secondary; }
@@ -690,7 +782,9 @@ class GrandpaApp(App):
             yield Label("", id="question-text")
             yield Button("Yes (y)", id="yes", variant="success")
             yield Button("No (n)", id="no", variant="error")
-        yield OptionList(id="slash")
+        with Horizontal(id="menu"):
+            yield OptionList(id="slash")
+            yield OptionList(id="slash-sub")
         yield OptionList(id="choices")
         yield PromptBox(
             id="prompt", soft_wrap=True, show_line_numbers=False, tab_behavior="focus"
@@ -769,6 +863,7 @@ class GrandpaApp(App):
         if self._live is None:
             self._live = OutputBlock("grandpa")
             self._mount_message(self._live)
+            self._on_status("Writing the reply")
         self._live.feed(text)
         self.query_one("#log", VerticalScroll).scroll_end(animate=False)
 
@@ -787,6 +882,7 @@ class GrandpaApp(App):
             return  # one reply printed in several parts
         self._block = OutputBlock("grandpa")
         self._mount_message(self._block)
+        self._on_status("Writing the reply")
 
     def _on_output(self, text: str) -> None:
         if self._show_actions(text):
@@ -910,16 +1006,8 @@ class GrandpaApp(App):
 
     def submit_prompt(self) -> None:
         prompt = self.query_one("#prompt", PromptBox)
-        if self.slash_visible():
-            slash = self.query_one("#slash", OptionList)
-            name = (
-                slash.get_option_at_index(slash.highlighted).id
-                if slash.highlighted is not None and slash.option_count
-                else None
-            )
-            self.complete_slash(name)
-            if name is None or name.startswith("@") or "<" in name:
-                return  # filled in; the user adds the file or the argument
+        if self.slash_visible() and not self.menu_enter():
+            return  # went into a command, or filled in a file / an argument
         text = prompt.text.rstrip()
         if self._question is not None and self._question.kind == "input":
             self._answer(text)
@@ -1033,8 +1121,17 @@ class GrandpaApp(App):
         if event.option_list.id == "choices" and self._question is not None:
             index = int(event.option.id or 0)
             self._answer(self._question.options[index])
-        elif event.option_list.id == "slash":
-            self.complete_slash(event.option.id)
+        elif event.option_list.id in {"slash", "slash-sub"}:
+            self._menu_col = 0 if event.option_list.id == "slash" else 1
+            event.option_list.highlighted = event.option_index
+            if self.menu_enter():
+                self.submit_prompt()
+
+    def on_option_list_option_highlighted(
+        self, event: OptionList.OptionHighlighted
+    ) -> None:
+        if event.option_list.id == "slash" and self._menu_col == 0:
+            self._paint_subs(event.option.id)
 
     def _completions(self, text: str) -> list[tuple[str, str]]:
         found = matching_commands(text)
@@ -1050,36 +1147,145 @@ class GrandpaApp(App):
     def on_text_area_changed(self, event: TextArea.Changed) -> None:
         if event.text_area.id != "prompt":
             return
-        found = self._completions(event.text_area.text)
+        self._paint_menu(event.text_area.text)
+
+    # --- the command menu: commands on the left, the picked one's choices on
+    # the right; arrows move, right / enter go inside, left comes back.
+
+    _menu_col = 0
+    _menu_return: str | None = None
+    _menu_subs: dict[str, tuple[str, ...]] = {}
+
+    def _paint_menu(self, text: str) -> None:
+        menu = self.query_one("#menu", Horizontal)
         slash = self.query_one("#slash", OptionList)
-        if found:
-            slash.clear_options()
-            width = max(len(name) for name, _ in found) + 2
+        commands, selected, column = menu_for(text)
+        colors = self.palette
+        slash.clear_options()
+        if commands:
+            self._menu_subs = {name: subs for name, _a, subs in commands}
+            width = max(len(name) for name, _a, _s in commands) + 3
             options = []
-            for name, about in found:
-                label = Text(name.ljust(width), style=Style(color=self.palette.brand))
-                label.append(about, style=self.palette.muted)
+            for name, about, subs in commands:
+                label = Text(name.ljust(width), style=Style(color=colors.brand))
+                label.append(about, style=colors.muted)
+                if subs:
+                    label.append("  ›", style=colors.muted)
                 options.append(Option(label, id=name))
             slash.add_options(options)
-            slash.highlighted = 0
-            slash.add_class("visible")
+            slash.border_title = "Commands"
+            names = [name for name, _a, _s in commands]
+            back, self._menu_return = self._menu_return, None
+            slash.highlighted = names.index(back) if back in names else 0
+            if column == 0:
+                selected = names[slash.highlighted]
+            self._menu_col = column
+            self._paint_subs(selected, typed=text if column == 1 else "")
         else:
-            slash.remove_class("visible")
+            found = self._completions(text) if not text.startswith("/") else []
+            if not found:
+                menu.remove_class("visible")
+                return
+            self._menu_subs = {}
+            slash.add_options(
+                [Option(Text(name, style=colors.brand), id=name) for name, _ in found]
+            )
+            slash.border_title = "Files"
+            slash.highlighted = 0
+            self._menu_col = 0
+            self._paint_subs(None)
+        menu.add_class("visible")
+
+    def _paint_subs(self, name: str | None, typed: str = "") -> None:
+        sub = self.query_one("#slash-sub", OptionList)
+        slash = self.query_one("#slash", OptionList)
+        sub.clear_options()
+        choices = self._menu_subs.get(name or "", ())
+        if typed:
+            choices = tuple(n for n, _ in matching_commands(typed))
+        if not choices:
+            sub.remove_class("visible")
+            self._menu_col = 0
+        else:
+            sub.add_options(
+                [
+                    Option(
+                        Text(sub_label(name or "", c), style=self.palette.text), id=c
+                    )
+                    for c in choices
+                ]
+            )
+            sub.border_title = name or ""
+            sub.highlighted = 0
+            sub.add_class("visible")
+        slash.set_class(self._menu_col == 0, "active")
+        sub.set_class(self._menu_col == 1, "active")
 
     def slash_visible(self) -> bool:
-        return self.query_one("#slash", OptionList).has_class("visible")
+        return self.query_one("#menu", Horizontal).has_class("visible")
+
+    def _menu_list(self) -> OptionList:
+        return self.query_one("#slash-sub" if self._menu_col else "#slash", OptionList)
 
     def move_slash(self, step: int) -> None:
-        slash = self.query_one("#slash", OptionList)
-        if slash.option_count:
-            current = slash.highlighted or 0
-            slash.highlighted = (current + step) % slash.option_count
+        listing = self._menu_list()
+        if listing.option_count:
+            current = listing.highlighted or 0
+            listing.highlighted = (current + step) % listing.option_count
+
+    def _picked(self, listing: OptionList) -> str | None:
+        if listing.highlighted is None or not listing.option_count:
+            return None
+        return listing.get_option_at_index(listing.highlighted).id
+
+    def menu_inside(self) -> bool:
+        """Right arrow: into the highlighted command's choices."""
+        if self._menu_col == 1:
+            return True
+        name = self._picked(self.query_one("#slash", OptionList))
+        if not name or not self._menu_subs.get(name):
+            return False
+        self._menu_col = 1
+        self._paint_subs(name)
+        prompt = self.query_one("#prompt", PromptBox)
+        prompt.text = name + " "  # typing now narrows the choices
+        prompt.move_cursor(prompt.document.end)
+        return True
+
+    def menu_back(self) -> bool:
+        """Left arrow: back to the commands."""
+        if self._menu_col == 0:
+            return False
+        self._menu_col = 0
+        name = self._picked(self.query_one("#slash", OptionList))
+        prompt = self.query_one("#prompt", PromptBox)
+        if " " in prompt.text:
+            command = prompt.text.split()[0]
+            self._menu_return = command
+            prompt.text = "/"  # the menu repaints with every command again
+            prompt.move_cursor(prompt.document.end)
+            return True
+        self._paint_subs(name)
+        return True
+
+    def menu_enter(self) -> bool:
+        """Enter in the menu. True when the command is complete and should be
+        sent; False when it went into a command's choices or filled in a
+        file or an argument for the user to finish."""
+        if self._menu_col == 0:
+            name = self._picked(self.query_one("#slash", OptionList))
+            if name and self._menu_subs.get(name):
+                return not self.menu_inside()
+            self.complete_slash(name)
+            return bool(name) and not name.startswith("@")
+        choice = self._picked(self.query_one("#slash-sub", OptionList))
+        self.complete_slash(choice)
+        return bool(choice) and "<" not in choice
 
     def complete_slash(self, name: str | None = None) -> None:
-        slash = self.query_one("#slash", OptionList)
-        if name is None and slash.highlighted is not None and slash.option_count:
-            name = slash.get_option_at_index(slash.highlighted).id
-        slash.remove_class("visible")
+        if name is None:
+            name = self._picked(self._menu_list())
+        self.query_one("#menu", Horizontal).remove_class("visible")
         if not name:
             return
         prompt = self.query_one("#prompt", PromptBox)
@@ -1115,7 +1321,7 @@ class GrandpaApp(App):
             self.talk.stop()
             return
         if self.slash_visible():
-            self.query_one("#slash", OptionList).remove_class("visible")
+            self.query_one("#menu", Horizontal).remove_class("visible")
             return
         if self.query_one("#help").has_class("visible"):
             self.query_one("#help").remove_class("visible")
@@ -1255,10 +1461,6 @@ class GrandpaApp(App):
 
     def _paint_chrome(self) -> None:
         colors = self.palette
-        left = Text()
-        left.append("\u25c6 ", style=colors.brand)
-        left.append("Grandpa", style=Style(color=colors.brand, bold=True))
-        left.append(f"  v{grandpa.__version__}", style=colors.muted)
         right = Text()
         if self.reply_voice.enabled:
             right.append("speaking replies  ·  ", style=colors.voice)
@@ -1266,13 +1468,9 @@ class GrandpaApp(App):
         if model:
             right.append("\u25cf ", style=colors.success)
             right.append(model, style=colors.text)
-            right.append("  ·  ", style=colors.muted)
-        right.append(_short_cwd(), style=colors.muted)
-        right.append(f"  ·  {colors.name}", style=colors.muted)
         header = Table.grid(expand=True)
-        header.add_column()
         header.add_column(justify="right")
-        header.add_row(left, right)
+        header.add_row(right)
         try:
             self.query_one("#header", Static).update(header)
         except NoMatches:
@@ -1363,12 +1561,7 @@ class GrandpaApp(App):
             message, role, _until = self._notice
             text.append(message, style=self._role_colour(role))
         elif self._busy_since is not None:
-            seconds = int(time.monotonic() - self._busy_since)
-            text.append(
-                f"{self._FRAMES[self._spinner]} Grandpa is thinking… {seconds}s",
-                style=colors.thinking,
-            )
-            text.append("  ·  esc to cancel", style=colors.muted)
+            text.append("esc to cancel", style=colors.muted)
         else:
             text.append(
                 "enter send · / commands · @ files · F2 talk · F6 model · F1 keys · ctrl+t theme",
@@ -1384,21 +1577,6 @@ class GrandpaApp(App):
             return grandpa_home() / "tui_history"
         except Exception:  # noqa: BLE001
             return None
-
-
-def _short_cwd() -> str:
-    cwd = Path.cwd()
-    try:
-        home = Path.home()
-        if cwd == home or home in cwd.parents:
-            return (
-                "~/" + str(cwd.relative_to(home)).replace("\\", "/")
-                if cwd != home
-                else "~"
-            )
-    except (OSError, ValueError):
-        pass
-    return str(cwd)
 
 
 def can_run_fullscreen() -> bool:

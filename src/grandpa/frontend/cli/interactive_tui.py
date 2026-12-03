@@ -612,16 +612,6 @@ def time_greeting(name: str = "", hour: int | None = None) -> str:
     return f"{part}, {name}!" if name and name != DEFAULT_USERNAME else f"{part}!"
 
 
-def render_compact_header(session: InteractiveSession) -> None:
-    """The full-screen terminal's start: its own top bar already shows the
-    version and the model, so only the greeting and how to begin."""
-    greeting = time_greeting(session.username or resolve_display_name(session.config))
-    session.console.print()
-    session.console.print(f"[bold {ACCENT}]{greeting.rstrip('!')}[/bold {ACCENT}]")
-    session.console.print("What can I do for you today?")
-    session.console.print("[dim]/ commands  ·  @ attach a file  ·  F2 talk[/dim]")
-
-
 def chat_helper_text(console: Console) -> str:
     """Return modern helper text with an encoding-safe separator."""
 
