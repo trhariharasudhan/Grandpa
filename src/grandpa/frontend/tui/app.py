@@ -661,7 +661,7 @@ class Welcome(Static):
                 art.append("\n")
         art.append("\n\n")
         name = user_label()
-        if name == "You" and getattr(self.app, "ask_for_name", True):
+        if name == "You" and getattr(self.app, "ask_for_name", False):
             self.asking_name = True
             art.append("Welcome. What should I call you?", style=colors.text)
             art.append("\n")
@@ -843,6 +843,9 @@ HELP_TEXT = (
 
 class GrandpaApp(App):
     """The full-screen Grandpa terminal app."""
+
+    #: The start screen asks for the user's name when none is saved yet.
+    ask_for_name = True
 
     TITLE = "Grandpa"
     ENABLE_COMMAND_PALETTE = False
