@@ -1,4 +1,4 @@
-"""Tests for config key validation."""
+"""``grandpa config set`` accepts only keys the config really has."""
 
 from __future__ import annotations
 
@@ -7,48 +7,35 @@ import pytest
 from grandpa.core.config import validate_config_key
 
 
-class TestValidateConfigKey:
-    def test_valid_engine_default(self):
-        field_type = validate_config_key("engine.default")
-        assert field_type is str
+@pytest.mark.parametrize(
+    ("key", "kind"),
+    [
+        ("engine.default", str),
+        ("engine.ollama.host", str),
+        ("intelligence.default_model", str),
+        ("intelligence.temperature", float),
+        ("intelligence.max_tokens", int),
+    ],
+)
+def test_a_real_key_gives_its_type(key, kind) -> None:
+    assert validate_config_key(key) is kind
 
-    def test_valid_engine_ollama_host(self):
-        field_type = validate_config_key("engine.ollama.host")
-        assert field_type is str
 
-    def test_valid_intelligence_temperature(self):
-        field_type = validate_config_key("intelligence.temperature")
-        assert field_type is float
+@pytest.mark.parametrize(
+    "key",
+    [
+        "nonexistent.foo",  # no such section
+        "engine.olllama.host",  # a typo in the middle
+        "engine.ollama.nonexistent",  # no such setting
+        "hardware.cpu_count",  # read from the machine, never set by hand
+    ],
+)
+def test_an_unknown_key_is_refused_by_name(key) -> None:
+    with pytest.raises(ValueError, match="Unknown config key"):
+        validate_config_key(key)
 
-    def test_valid_intelligence_max_tokens(self):
-        field_type = validate_config_key("intelligence.max_tokens")
-        assert field_type is int
 
-    def test_valid_agent_default_agent(self):
-        field_type = validate_config_key("agent.default_agent")
-        assert field_type is str
-
-    def test_invalid_top_level_key(self):
-        with pytest.raises(ValueError, match="Unknown config key"):
-            validate_config_key("nonexistent.foo")
-
-    def test_invalid_nested_key(self):
-        with pytest.raises(ValueError, match="Unknown config key"):
-            validate_config_key("engine.olllama.host")
-
-    def test_invalid_leaf_key(self):
-        with pytest.raises(ValueError, match="Unknown config key"):
-            validate_config_key("engine.ollama.nonexistent")
-
-    def test_empty_key(self):
-        with pytest.raises(ValueError):
-            validate_config_key("")
-
-    def test_single_segment(self):
-        with pytest.raises(ValueError):
-            validate_config_key("engine")
-
-    def test_hardware_key_rejected(self):
-        """Hardware is auto-detected, not user-settable."""
-        with pytest.raises(ValueError, match="Unknown config key"):
-            validate_config_key("hardware.cpu_count")
+@pytest.mark.parametrize("key", ["", "engine"])
+def test_a_section_alone_is_not_a_key(key) -> None:
+    with pytest.raises(ValueError):
+        validate_config_key(key)

@@ -1,94 +1,55 @@
-"""Tests for the decorator-based registry system."""
+"""Grandpa's catalogues: each one is a separate name -> part table."""
 
 from __future__ import annotations
 
 import pytest
 
-from grandpa.core.registry import (
-    EngineRegistry,
-    ModelRegistry,
-    RouterPolicyRegistry,
-)
+from grandpa.core.registry import EngineRegistry, ModelRegistry, RouterPolicyRegistry
 
 
-class TestRegistryBase:
-    def test_register_and_get(self) -> None:
-        @ModelRegistry.register("test-model")
-        class _Dummy:
-            pass
+def test_a_class_is_added_with_the_decorator_and_built_by_name() -> None:
+    @EngineRegistry.register("pretend-engine")
+    class PretendEngine:
+        def __init__(self, host: str) -> None:
+            self.host = host
 
-        assert ModelRegistry.get("test-model") is _Dummy
-
-    def test_register_value(self) -> None:
-        ModelRegistry.register_value("val", 42)
-        assert ModelRegistry.get("val") == 42
-
-    def test_duplicate_raises(self) -> None:
-        ModelRegistry.register_value("dup", 1)
-        with pytest.raises(ValueError, match="already has an entry"):
-            ModelRegistry.register_value("dup", 2)
-
-    def test_get_missing_raises(self) -> None:
-        with pytest.raises(KeyError, match="does not have an entry"):
-            ModelRegistry.get("nonexistent")
-
-    def test_create_instantiates(self) -> None:
-        @ModelRegistry.register("factory")
-        class _Cls:
-            def __init__(self, x: int) -> None:
-                self.x = x
-
-        obj = ModelRegistry.create("factory", 7)
-        assert obj.x == 7
-
-    def test_create_non_callable_raises(self) -> None:
-        ModelRegistry.register_value("plain", "hello")
-        with pytest.raises(TypeError, match="not callable"):
-            ModelRegistry.create("plain")
-
-    def test_items(self) -> None:
-        ModelRegistry.register_value("a", 1)
-        ModelRegistry.register_value("b", 2)
-        assert dict(ModelRegistry.items()) == {"a": 1, "b": 2}
-
-    def test_keys(self) -> None:
-        ModelRegistry.register_value("x", 10)
-        ModelRegistry.register_value("y", 20)
-        assert set(ModelRegistry.keys()) == {"x", "y"}
-
-    def test_contains(self) -> None:
-        ModelRegistry.register_value("present", True)
-        assert ModelRegistry.contains("present")
-        assert not ModelRegistry.contains("absent")
-
-    def test_clear(self) -> None:
-        ModelRegistry.register_value("temp", 0)
-        ModelRegistry.clear()
-        assert ModelRegistry.keys() == ()
-
-    def test_isolation_between_registries(self) -> None:
-        """Entries in ModelRegistry must not leak into EngineRegistry."""
-        ModelRegistry.register_value("shared-key", "model")
-        with pytest.raises(KeyError):
-            EngineRegistry.get("shared-key")
+    assert EngineRegistry.get("pretend-engine") is PretendEngine
+    built = EngineRegistry.create("pretend-engine", host="http://pc:11434")
+    assert built.host == "http://pc:11434"
 
 
-class TestRouterPolicyRegistry:
-    def test_register_and_get(self) -> None:
-        RouterPolicyRegistry.register_value("test-policy", "dummy")
-        assert RouterPolicyRegistry.get("test-policy") == "dummy"
+def test_a_name_is_taken_once_unless_replaced_on_purpose() -> None:
+    ModelRegistry.register_value("odin-brain", "first")
+    with pytest.raises(ValueError, match="already has an entry for 'odin-brain'"):
+        ModelRegistry.register_value("odin-brain", "second")
+    ModelRegistry.register_or_replace("odin-brain", "second")
+    assert ModelRegistry.get("odin-brain") == "second"
 
-    def test_keys(self) -> None:
-        RouterPolicyRegistry.register_value("a", 1)
-        RouterPolicyRegistry.register_value("b", 2)
-        assert set(RouterPolicyRegistry.keys()) == {"a", "b"}
 
-    def test_contains(self) -> None:
-        RouterPolicyRegistry.register_value("present", True)
-        assert RouterPolicyRegistry.contains("present")
-        assert not RouterPolicyRegistry.contains("absent")
+def test_asking_for_a_missing_name_says_which_catalogue() -> None:
+    with pytest.raises(KeyError, match="ModelRegistry does not have an entry"):
+        ModelRegistry.get("nothing-here")
 
-    def test_duplicate_raises(self) -> None:
-        RouterPolicyRegistry.register_value("dup", 1)
-        with pytest.raises(ValueError, match="already has an entry"):
-            RouterPolicyRegistry.register_value("dup", 2)
+
+def test_a_plain_value_cannot_be_built() -> None:
+    ModelRegistry.register_value("just-text", "hello")
+    with pytest.raises(TypeError, match="not callable"):
+        ModelRegistry.create("just-text")
+
+
+def test_listing_and_clearing() -> None:
+    ModelRegistry.register_value("mini", 1)
+    ModelRegistry.register_value("brain", 2)
+    assert ModelRegistry.keys() == ("mini", "brain")  # in the order added
+    assert dict(ModelRegistry.items()) == {"mini": 1, "brain": 2}
+    assert ModelRegistry.contains("mini") and not ModelRegistry.contains("eyes")
+    ModelRegistry.clear()
+    assert ModelRegistry.keys() == ()
+
+
+def test_catalogues_do_not_share_names() -> None:
+    ModelRegistry.register_value("same-name", "a model")
+    RouterPolicyRegistry.register_value("same-name", "a policy")
+    assert not EngineRegistry.contains("same-name")
+    assert ModelRegistry.get("same-name") == "a model"
+    assert RouterPolicyRegistry.get("same-name") == "a policy"

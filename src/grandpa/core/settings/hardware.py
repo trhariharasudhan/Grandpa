@@ -1,8 +1,8 @@
 """What this machine has, and the model that fits it.
 
 Grandpa runs on a Windows laptop (CPU, sometimes an NVIDIA GPU) and on a
-Linux ARM home server, so detection covers ``nvidia-smi``, Windows'
-``GlobalMemoryStatusEx`` and ``/proc``. Anything that cannot be read is left
+Linux ARM home server, so detection uses ``nvidia-smi``, ``psutil`` and
+``/proc``. Anything that cannot be read is left
 at zero rather than guessed.
 """
 
@@ -48,28 +48,30 @@ def _output(command: list[str]) -> str:
     return done.stdout.strip()
 
 
+_NVIDIA_QUERY = (
+    "nvidia-smi",
+    "--query-gpu=name,memory.total,count,compute_cap",
+    "--format=csv,noheader,nounits",
+)
+
+
 def _nvidia_gpu() -> Optional[GpuInfo]:
+    """The first NVIDIA card, from ``nvidia-smi``; None without one."""
     if not shutil.which("nvidia-smi"):
         return None
-    line = _output(
-        [
-            "nvidia-smi",
-            "--query-gpu=name,memory.total,count,compute_cap",
-            "--format=csv,noheader,nounits",
-        ]
-    ).splitlines()
-    if not line:
-        return None
-    cells = [c.strip() for c in line[0].split(",")]
+    first = next(iter(_output(list(_NVIDIA_QUERY)).splitlines()), "")
+    name, mib, count, capability, *_ = [
+        *(c.strip() for c in first.split(",")),
+        "",
+        "",
+        "",
+        "",
+    ]
     try:
         return GpuInfo(
-            vendor="nvidia",
-            name=cells[0],
-            vram_gb=round(float(cells[1]) / 1024, 1),
-            count=int(cells[2]),
-            compute_capability=cells[3] if len(cells) > 3 else "",
+            "nvidia", name, round(float(mib) / 1024, 1), capability, int(count)
         )
-    except (IndexError, ValueError):
+    except ValueError:
         return None
 
 
@@ -85,44 +87,14 @@ def _cpu_brand() -> str:
     return platform.processor() or "unknown"
 
 
-def _windows_ram_gb() -> float:
-    import ctypes
-
-    class _Status(ctypes.Structure):
-        _fields_ = [
-            ("dwLength", ctypes.c_ulong),
-            ("dwMemoryLoad", ctypes.c_ulong),
-            ("ullTotalPhys", ctypes.c_ulonglong),
-            ("ullAvailPhys", ctypes.c_ulonglong),
-            ("ullTotalPageFile", ctypes.c_ulonglong),
-            ("ullAvailPageFile", ctypes.c_ulonglong),
-            ("ullTotalVirtual", ctypes.c_ulonglong),
-            ("ullAvailVirtual", ctypes.c_ulonglong),
-            ("ullAvailExtendedVirtual", ctypes.c_ulonglong),
-        ]
-
-    status = _Status()
-    status.dwLength = ctypes.sizeof(_Status)
-    if ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(status)):
-        return round(status.ullTotalPhys / _GIB, 1)
-    return 0.0
-
-
 def _total_ram_gb() -> float:
+    """Installed memory in GiB (one decimal), 0.0 when it cannot be read."""
     try:
-        if platform.system() == "Windows":
-            return _windows_ram_gb()
-        meminfo = Path("/proc/meminfo")
-        if meminfo.exists():
-            for line in meminfo.read_text().splitlines():
-                if line.startswith("MemTotal"):
-                    return round(int(line.split()[1]) * 1024 / _GIB, 1)
-        if platform.system() == "Darwin":
-            raw = _output(["sysctl", "-n", "hw.memsize"])
-            return round(int(raw) / _GIB, 1) if raw else 0.0
-    except (OSError, ValueError, AttributeError):
-        pass
-    return 0.0
+        import psutil
+
+        return round(psutil.virtual_memory().total / _GIB, 1)
+    except Exception:  # noqa: BLE001 - unknown is 0, never a guess
+        return 0.0
 
 
 def detect_hardware() -> HardwareInfo:

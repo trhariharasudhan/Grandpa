@@ -80,10 +80,7 @@ class FasterWhisperBackend(SpeechBackend):
     backend_id = "faster-whisper"
 
     def __init__(
-        self,
-        model_size: str = "base",
-        device: str = "auto",
-        compute_type: str = "auto",
+        self, model_size: str = "base", device: str = "auto", compute_type: str = "auto"
     ) -> None:
         self._model_size = model_size
         self._device = device
@@ -92,33 +89,31 @@ class FasterWhisperBackend(SpeechBackend):
         self.last_diagnostics: FasterWhisperDiagnostics | None = None
 
     def _ensure_model(self) -> WhisperModel:
-        """Lazy-load the Whisper model on first use."""
-        if self._model is None:
-            if WhisperModel is None:
-                raise ImportError(
-                    "faster-whisper is not installed. "
-                    "Install with: uv sync --extra speech"
+        """Load Whisper the first time it is needed. A compute type the
+        machine cannot do (float16 on most CPUs) falls back to the next one."""
+        if self._model is not None:
+            return self._model
+        if WhisperModel is None:
+            raise ImportError(
+                "Speech recognition needs faster-whisper: uv sync --extra speech"
+            )
+        refused: Exception | None = None
+        for kind in _compute_type_candidates(self._device, self._compute_type):
+            try:
+                self._model = WhisperModel(
+                    self._model_size,
+                    device=self._device,
+                    compute_type=kind,
+                    download_root=model_cache_dir(),
                 )
-            last_error: Exception | None = None
-            for compute_type in _compute_type_candidates(
-                self._device, self._compute_type
-            ):
-                try:
-                    self._model = WhisperModel(
-                        self._model_size,
-                        device=self._device,
-                        compute_type=compute_type,
-                        download_root=model_cache_dir(),
-                    )
-                    self._compute_type = compute_type
-                    break
-                except ValueError as exc:
-                    last_error = exc
-                    if not _is_float16_unsupported_error(exc):
-                        raise
-            if self._model is None and last_error is not None:
-                raise last_error
-        return self._model
+            except ValueError as exc:
+                if not _is_float16_unsupported_error(exc):
+                    raise
+                refused = exc
+                continue
+            self._compute_type = kind
+            return self._model
+        raise refused or RuntimeError("Whisper could not be loaded")
 
     def transcribe(
         self,
@@ -128,15 +123,14 @@ class FasterWhisperBackend(SpeechBackend):
         language: Optional[str] = None,
         trust_audio: bool = False,
     ) -> TranscriptionResult:
-        """Transcribe audio bytes using Faster-Whisper."""
-        suffix = f".{format}" if not format.startswith(".") else format
-        tmp_path = _write_closed_temp_audio(audio, suffix)
+        """Words in ``audio`` (bytes of a ``format`` file)."""
+        held = _write_closed_temp_audio(audio, "." + format.lstrip("."))
         try:
             return self.transcribe_file(
-                tmp_path, language=language, trust_audio=trust_audio
+                held, language=language, trust_audio=trust_audio
             )
         finally:
-            _delete_temp_audio(tmp_path)
+            _delete_temp_audio(held)
 
     def transcribe_file(
         self,
@@ -145,84 +139,47 @@ class FasterWhisperBackend(SpeechBackend):
         language: str | None = None,
         trust_audio: bool = False,
     ) -> TranscriptionResult:
-        """Transcribe a closed audio file through the canonical production path.
+        """Words in the audio file at ``path``.
 
-        Whisper's own thresholds are the only confidence judgement. There is no
-        post-decode confidence filter any more; see :func:`segments_whisper_kept`
-        for what used to be here and why it is gone.
+        Whisper's own thresholds decide which parts count; see
+        :func:`segments_whisper_kept`. Two kinds of text are thrown away as
+        "nothing heard": the same phrase looping, and stock captions Whisper
+        writes for near-silence ("You can find the link in the description
+        box below" -- Captain never said it).
         """
-
-        model = self._ensure_model()
         options = build_transcription_options(language, trust_audio=trust_audio)
-        segments_iter, info = model.transcribe(str(path), **options)
-        segments_list = list(segments_iter)
-
-        valid_segments, dropped = segments_whisper_kept(segments_list)
-
-        # Build result
-        text = "".join(seg.text for seg in valid_segments).strip()
-        repetition_filtered = False
-        if text and _is_hallucinated_repetition(text):
-            logger.info("Ignoring degenerate repetitive hallucination: %r", text)
-            text = ""
-            valid_segments = []
-            repetition_filtered = True
-        elif text and is_stock_whisper_phrase(text):
-            # Whisper learned these from YouTube captions and writes them for
-            # near-silence ("You can find the link in the description box
-            # below" -- Captain never said it). Treated like a loop: nothing heard.
-            logger.info("Ignoring a stock Whisper phrase: %r", text)
-            text = ""
-            valid_segments = []
-            repetition_filtered = True
-
-        segments = [
-            Segment(
-                text=seg.text.strip(),
-                start=seg.start,
-                end=seg.end,
-                confidence=None,
-            )
-            for seg in valid_segments
-        ]
-
-        result = TranscriptionResult(
-            text=text,
-            language=getattr(info, "language", None),
-            confidence=getattr(info, "language_probability", None),
-            duration_seconds=getattr(info, "duration", 0.0),
-            segments=segments,
+        found, info = self._ensure_model().transcribe(str(path), **options)
+        every = list(found)
+        kept, dropped = segments_whisper_kept(every)
+        text = "".join(part.text for part in kept).strip()
+        noise = bool(text) and (
+            _is_hallucinated_repetition(text) or is_stock_whisper_phrase(text)
         )
+        if noise:
+            logger.info("Not speech, ignored: %r", text)
+            text, kept = "", []
+
+        def info_of(name: str, default: Any = None) -> Any:
+            return getattr(info, name, default)
+
         self.last_diagnostics = FasterWhisperDiagnostics(
             model=self._model_size,
             options=options,
-            decoded_duration_seconds=float(getattr(info, "duration", 0.0) or 0.0),
-            language=getattr(info, "language", None),
-            language_probability=getattr(info, "language_probability", None),
-            segments=tuple(
-                {
-                    "start": float(getattr(segment, "start", 0.0)),
-                    "end": float(getattr(segment, "end", 0.0)),
-                    "text": str(getattr(segment, "text", "")).strip(),
-                    "no_speech_probability": _numeric_or_none(
-                        getattr(segment, "no_speech_prob", None)
-                    ),
-                    "average_log_probability": _numeric_or_none(
-                        getattr(segment, "avg_logprob", None)
-                    ),
-                    "compression_ratio": _numeric_or_none(
-                        getattr(segment, "compression_ratio", None)
-                    ),
-                }
-                for segment in segments_list
-            ),
-            empty_reason=_empty_reason(
-                text, segments_list, dropped, repetition_filtered
-            ),
+            decoded_duration_seconds=float(info_of("duration", 0.0) or 0.0),
+            language=info_of("language"),
+            language_probability=info_of("language_probability"),
+            segments=tuple(_segment_facts(part) for part in every),
+            empty_reason=_empty_reason(text, every, dropped, noise),
             segments_dropped=dropped,
             trusted_audio=trust_audio,
         )
-        return result
+        return TranscriptionResult(
+            text=text,
+            language=info_of("language"),
+            confidence=info_of("language_probability"),
+            duration_seconds=info_of("duration", 0.0),
+            segments=[Segment(p.text.strip(), p.start, p.end, None) for p in kept],
+        )
 
     def health(self) -> bool:
         """Check if model is loaded or loadable."""
@@ -233,6 +190,20 @@ class FasterWhisperBackend(SpeechBackend):
     def supported_formats(self) -> List[str]:
         """Supported audio formats (same as ffmpeg/Whisper)."""
         return ["wav", "mp3", "m4a", "ogg", "flac", "webm"]
+
+
+def _segment_facts(part: Any) -> dict[str, Any]:
+    """What Whisper said about one stretch of audio, for the diagnostics."""
+    return {
+        "start": float(getattr(part, "start", 0.0)),
+        "end": float(getattr(part, "end", 0.0)),
+        "text": str(getattr(part, "text", "")).strip(),
+        "no_speech_probability": _numeric_or_none(
+            getattr(part, "no_speech_prob", None)
+        ),
+        "average_log_probability": _numeric_or_none(getattr(part, "avg_logprob", None)),
+        "compression_ratio": _numeric_or_none(getattr(part, "compression_ratio", None)),
+    }
 
 
 def select_compute_type(device: str = "auto", compute_type: str = "auto") -> str:

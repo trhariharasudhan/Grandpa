@@ -1,113 +1,86 @@
-"""Tests for the pub/sub event bus."""
+"""Grandpa's event bus: parts announce what happened, listeners hear it."""
 
 from __future__ import annotations
 
 import threading
 
-from grandpa.core.events import (
-    Event,
-    EventBus,
-    EventType,
-    get_event_bus,
-    reset_event_bus,
-)
+from grandpa.core.events import EventBus, EventType, get_event_bus, reset_event_bus
 
 
-class TestEventBus:
-    def test_subscribe_and_publish(self) -> None:
-        bus = EventBus()
-        received: list[Event] = []
-        bus.subscribe(EventType.INFERENCE_END, received.append)
-        bus.publish(EventType.INFERENCE_END, {"model": "test"})
-        assert len(received) == 1
-        assert received[0].data["model"] == "test"
+def test_listeners_hear_only_the_kind_they_asked_for() -> None:
+    bus = EventBus()
+    tools: list = []
+    workflows: list = []
+    bus.subscribe(EventType.TOOL_CALL_START, tools.append)
+    bus.subscribe(EventType.TOOL_CALL_START, lambda e: tools.append("second"))
+    bus.subscribe(EventType.WORKFLOW_END, workflows.append)
 
-    def test_multiple_subscribers(self) -> None:
-        bus = EventBus()
-        a: list[Event] = []
-        b: list[Event] = []
-        bus.subscribe(EventType.TOOL_CALL_START, a.append)
-        bus.subscribe(EventType.TOOL_CALL_START, b.append)
-        bus.publish(EventType.TOOL_CALL_START)
-        assert len(a) == 1
-        assert len(b) == 1
+    event = bus.publish(EventType.TOOL_CALL_START, {"tool": "open_app"})
 
-    def test_unsubscribe(self) -> None:
-        bus = EventBus()
-        received: list[Event] = []
-        bus.subscribe(EventType.MEMORY_STORE, received.append)
-        bus.unsubscribe(EventType.MEMORY_STORE, received.append)
-        bus.publish(EventType.MEMORY_STORE)
-        assert len(received) == 0
-
-    def test_unsubscribe_missing_callback_no_error(self) -> None:
-        bus = EventBus()
-        bus.unsubscribe(EventType.INFERENCE_START, lambda e: None)  # no-op
-
-    def test_history_recording(self) -> None:
-        bus = EventBus(record_history=True)
-        bus.publish(EventType.INFERENCE_START)
-        bus.publish(EventType.INFERENCE_END)
-        assert len(bus.history) == 2
-
-    def test_history_off_by_default(self) -> None:
-        bus = EventBus()
-        bus.publish(EventType.INFERENCE_START)
-        assert len(bus.history) == 0
-
-    def test_clear_history(self) -> None:
-        bus = EventBus(record_history=True)
-        bus.publish(EventType.SESSION_START)
-        bus.clear_history()
-        assert len(bus.history) == 0
-
-    def test_publish_returns_event(self) -> None:
-        bus = EventBus()
-        event = bus.publish(EventType.INFERENCE_END, {"k": "v"})
-        assert isinstance(event, Event)
-        assert event.event_type == EventType.INFERENCE_END
-
-    def test_different_event_types_isolated(self) -> None:
-        bus = EventBus()
-        a: list[Event] = []
-        bus.subscribe(EventType.INFERENCE_START, a.append)
-        bus.publish(EventType.INFERENCE_END)
-        assert len(a) == 0
-
-    def test_thread_safety(self) -> None:
-        bus = EventBus(record_history=True)
-        n = 100
-
-        def worker() -> None:
-            for _ in range(n):
-                thread_name = threading.current_thread().name
-                bus.publish(EventType.INFERENCE_END, {"t": thread_name})
-
-        threads = [threading.Thread(target=worker) for _ in range(4)]
-        for t in threads:
-            t.start()
-        for t in threads:
-            t.join()
-
-        assert len(bus.history) == 4 * n
+    assert tools == [event, "second"]  # in the order they subscribed
+    assert workflows == []
+    assert event.event_type is EventType.TOOL_CALL_START
+    assert event.data == {"tool": "open_app"} and event.timestamp > 0
 
 
-class TestNames:
-    def test_plugin_names_are_the_values(self) -> None:
-        assert EventType("workflow_end") is EventType.WORKFLOW_END
-        assert EventType("tool_call_start") is EventType.TOOL_CALL_START
+def test_the_event_keeps_its_own_copy_of_the_data() -> None:
+    sent = {"model": "odin-brain"}
+    event = EventBus().publish(EventType.INFERENCE_START, sent)
+    sent["model"] = "changed later"
+    assert event.data["model"] == "odin-brain"
 
 
-class TestSingleton:
-    def test_get_event_bus_returns_same_instance(self) -> None:
-        reset_event_bus()
-        a = get_event_bus()
-        b = get_event_bus()
-        assert a is b
+def test_unsubscribing_stops_calls_and_twice_is_harmless() -> None:
+    bus = EventBus()
+    heard: list = []
+    bus.subscribe(EventType.SESSION_START, heard.append)
+    bus.unsubscribe(EventType.SESSION_START, heard.append)
+    bus.unsubscribe(EventType.SESSION_START, heard.append)
+    bus.unsubscribe(EventType.SESSION_END, heard.append)  # never subscribed
+    bus.publish(EventType.SESSION_START)
+    assert heard == []
 
-    def test_reset_replaces_instance(self) -> None:
-        reset_event_bus()
-        a = get_event_bus()
-        reset_event_bus()
-        b = get_event_bus()
-        assert a is not b
+
+def test_history_is_kept_only_when_asked() -> None:
+    quiet = EventBus()
+    quiet.publish(EventType.MEMORY_STORE)
+    assert quiet.history == []
+
+    recording = EventBus(record_history=True)
+    recording.publish(EventType.MEMORY_STORE)
+    recording.publish(EventType.MEMORY_RETRIEVE)
+    assert [e.event_type for e in recording.history] == [
+        EventType.MEMORY_STORE,
+        EventType.MEMORY_RETRIEVE,
+    ]
+    recording.clear_history()
+    assert recording.history == []
+
+
+def test_publishing_from_many_threads_loses_nothing() -> None:
+    bus = EventBus(record_history=True)
+    workers = [
+        threading.Thread(
+            target=lambda: [bus.publish(EventType.TRACE_STEP) for _ in range(200)]
+        )
+        for _ in range(5)
+    ]
+    for worker in workers:
+        worker.start()
+    for worker in workers:
+        worker.join()
+    assert len(bus.history) == 1000
+
+
+def test_event_names_are_their_plain_values() -> None:
+    """Plugins name events with plain strings, so the values must not change."""
+    assert EventType("workflow_end") is EventType.WORKFLOW_END
+    assert EventType("security_alert") is EventType.SECURITY_ALERT
+
+
+def test_one_shared_bus_until_it_is_reset() -> None:
+    reset_event_bus()
+    first = get_event_bus()
+    assert get_event_bus() is first
+    reset_event_bus()
+    assert get_event_bus() is not first

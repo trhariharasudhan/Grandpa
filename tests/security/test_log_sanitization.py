@@ -1,74 +1,40 @@
-"""Tests for log sanitization (Section 5)."""
+"""Keys and tokens never reach a log line."""
 
 from __future__ import annotations
 
 import logging
 
+import pytest
 
-class TestSanitizingFormatter:
-    """SanitizingFormatter should redact secrets in log messages."""
+from grandpa.frontend.cli.log_config import SanitizingFormatter
 
-    def test_redacts_openai_key(self) -> None:
-        from grandpa.frontend.cli.log_config import SanitizingFormatter
 
-        fmt = SanitizingFormatter("%(message)s")
-        record = logging.LogRecord(
-            name="test",
-            level=logging.INFO,
-            pathname="",
-            lineno=0,
-            msg="Key is sk-proj-abc123def456ghi789jkl012mno345pqr678stu",
-            args=(),
-            exc_info=None,
-        )
-        result = fmt.format(record)
-        assert "sk-proj-" not in result
-        assert "[hidden" in result
+def _formatted(message: str) -> str:
+    record = logging.LogRecord("grandpa", logging.INFO, "", 0, message, (), None)
+    return SanitizingFormatter("%(message)s").format(record)
 
-    def test_redacts_aws_key(self) -> None:
-        from grandpa.frontend.cli.log_config import SanitizingFormatter
 
-        fmt = SanitizingFormatter("%(message)s")
-        record = logging.LogRecord(
-            name="test",
-            level=logging.INFO,
-            pathname="",
-            lineno=0,
-            msg="AWS: AKIAIOSFODNN7EXAMPLE",
-            args=(),
-            exc_info=None,
-        )
-        result = fmt.format(record)
-        assert "AKIAIOSFODNN7EXAMPLE" not in result
+@pytest.mark.parametrize(
+    "secret",
+    [
+        "sk-proj-abc123def456ghi789jkl012mno345pqr678stu",  # OpenAI
+        "AKIAIOSFODNN7EXAMPLE",  # AWS
+        "xoxb-1234-5678-abcdefghij",  # Slack
+    ],
+)
+def test_a_secret_in_a_message_is_hidden(secret) -> None:
+    line = _formatted(f"connecting with {secret} now")
+    assert secret not in line
+    assert line.startswith("connecting with") and line.endswith("now")
 
-    def test_clean_message_unchanged(self) -> None:
-        from grandpa.frontend.cli.log_config import SanitizingFormatter
 
-        fmt = SanitizingFormatter("%(message)s")
-        record = logging.LogRecord(
-            name="test",
-            level=logging.INFO,
-            pathname="",
-            lineno=0,
-            msg="Server started on port 8000",
-            args=(),
-            exc_info=None,
-        )
-        result = fmt.format(record)
-        assert result == "Server started on port 8000"
+def test_an_ordinary_message_is_left_alone() -> None:
+    assert _formatted("Server started on port 8000") == "Server started on port 8000"
 
-    def test_redacts_slack_token(self) -> None:
-        from grandpa.frontend.cli.log_config import SanitizingFormatter
 
-        fmt = SanitizingFormatter("%(message)s")
-        record = logging.LogRecord(
-            name="test",
-            level=logging.INFO,
-            pathname="",
-            lineno=0,
-            msg="Token: xoxb-1234-5678-abcdefghij",
-            args=(),
-            exc_info=None,
-        )
-        result = fmt.format(record)
-        assert "xoxb-" not in result
+def test_engines_say_whether_they_send_messages_away() -> None:
+    from grandpa.ai.engine.contract import InferenceEngine
+    from grandpa.ai.engine.ollama import OllamaEngine
+
+    assert InferenceEngine.is_cloud is False  # local unless an engine says so
+    assert OllamaEngine.is_cloud is False

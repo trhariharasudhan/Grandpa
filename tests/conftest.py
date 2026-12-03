@@ -11,7 +11,6 @@ from uuid import uuid4
 import pytest
 
 import grandpa.core.config as _config
-from grandpa.core.config import GpuInfo, HardwareInfo
 from grandpa.core.events import EventBus, reset_event_bus
 from grandpa.core.registry import (
     AgentRegistry,
@@ -422,106 +421,6 @@ def _private_secret_store(monkeypatch, _approval_store_root: Path) -> None:
     if not os.environ.get("GRANDPA_SECRETS_DIR"):
         path = _approval_store_root / f"secrets-{uuid4().hex}"
         monkeypatch.setenv("GRANDPA_SECRETS_DIR", str(path))
-
-
-# ---------------------------------------------------------------------------
-# Hardware fixtures
-# ---------------------------------------------------------------------------
-
-
-@pytest.fixture
-def nvidia_gpu() -> GpuInfo:
-    """NVIDIA A100 GPU fixture."""
-    return GpuInfo(vendor="nvidia", name="NVIDIA A100-SXM4-80GB", vram_gb=80.0, count=1)
-
-
-@pytest.fixture
-def nvidia_consumer_gpu() -> GpuInfo:
-    """NVIDIA consumer GPU fixture."""
-    return GpuInfo(
-        vendor="nvidia",
-        name="NVIDIA GeForce RTX 4090",
-        vram_gb=24.0,
-        count=1,
-    )
-
-
-@pytest.fixture
-def nvidia_multi_gpu() -> GpuInfo:
-    """NVIDIA multi-GPU fixture."""
-    return GpuInfo(vendor="nvidia", name="NVIDIA H100", vram_gb=80.0, count=4)
-
-
-@pytest.fixture
-def amd_gpu() -> GpuInfo:
-    """AMD MI300X GPU fixture."""
-    return GpuInfo(vendor="amd", name="AMD Instinct MI300X", vram_gb=192.0, count=1)
-
-
-@pytest.fixture
-def apple_gpu() -> GpuInfo:
-    """Apple Silicon GPU fixture."""
-    return GpuInfo(vendor="apple", name="Apple M4 Max", vram_gb=128.0, count=1)
-
-
-@pytest.fixture
-def hardware_nvidia(nvidia_gpu: GpuInfo) -> HardwareInfo:
-    """Full NVIDIA hardware profile."""
-    return HardwareInfo(
-        platform="linux",
-        cpu_brand="AMD EPYC 7763",
-        cpu_count=64,
-        ram_gb=512.0,
-        gpu=nvidia_gpu,
-    )
-
-
-@pytest.fixture
-def hardware_nvidia_consumer(nvidia_consumer_gpu: GpuInfo) -> HardwareInfo:
-    """Consumer NVIDIA hardware profile."""
-    return HardwareInfo(
-        platform="linux",
-        cpu_brand="Intel Core i9-14900K",
-        cpu_count=24,
-        ram_gb=64.0,
-        gpu=nvidia_consumer_gpu,
-    )
-
-
-@pytest.fixture
-def hardware_amd(amd_gpu: GpuInfo) -> HardwareInfo:
-    """Full AMD hardware profile."""
-    return HardwareInfo(
-        platform="linux",
-        cpu_brand="AMD EPYC 9654",
-        cpu_count=96,
-        ram_gb=768.0,
-        gpu=amd_gpu,
-    )
-
-
-@pytest.fixture
-def hardware_apple(apple_gpu: GpuInfo) -> HardwareInfo:
-    """Apple Silicon hardware profile."""
-    return HardwareInfo(
-        platform="darwin",
-        cpu_brand="Apple M4 Max",
-        cpu_count=16,
-        ram_gb=128.0,
-        gpu=apple_gpu,
-    )
-
-
-@pytest.fixture
-def hardware_cpu_only() -> HardwareInfo:
-    """CPU-only hardware profile (no GPU)."""
-    return HardwareInfo(
-        platform="linux",
-        cpu_brand="Intel Xeon E5-2686 v4",
-        cpu_count=8,
-        ram_gb=32.0,
-        gpu=None,
-    )
 
 
 # ---------------------------------------------------------------------------
