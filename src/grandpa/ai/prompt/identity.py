@@ -131,7 +131,11 @@ def scrub_model_names(reply: str, user_text: str) -> str:
     internal model family called Qwen2.5". Grandpa is Grandpa; which model runs
     him is shown in the app's model menu and answered when asked.
     """
-    if not reply or _ASKED_ABOUT_MODELS.search(user_text or "") or not _MODEL_NAMES.search(reply):
+    if (
+        not reply
+        or _ASKED_ABOUT_MODELS.search(user_text or "")
+        or not _MODEL_NAMES.search(reply)
+    ):
         return reply
     sentences = re.split(r"(?<=[.!?])\s+", reply.strip())
     kept = [s for s in sentences if not _MODEL_NAMES.search(s)]

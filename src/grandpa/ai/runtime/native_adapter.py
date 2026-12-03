@@ -161,6 +161,46 @@ class NativeBackendAdapter(BackendAdapter):
     # ModelRuntime Interface Implementation
     # ------------------------------------------------------------------
 
+    # The three reply methods share one request shape and one way of reading
+    # llama.cpp's answer; only "all at once" versus "piece by piece" differs.
+
+    def _request(
+        self,
+        messages: Sequence[Message],
+        model: str,
+        temperature: float,
+        max_tokens: int,
+        stream: bool,
+        response_format: Any = None,
+    ) -> Dict[str, Any]:
+        request: Dict[str, Any] = {
+            "messages": messages_to_dicts(ensure_grandpa_identity(messages, model)),
+            "temperature": temperature,
+            "max_tokens": max_tokens,
+            "stream": stream,
+        }
+        if isinstance(response_format, dict):
+            request["response_format"] = response_format
+        elif isinstance(response_format, ResponseFormat):
+            wanted: Dict[str, Any] = {"type": "json_object"}
+            if response_format.schema:
+                wanted["schema"] = response_format.schema
+            request["response_format"] = wanted
+        return request
+
+    @staticmethod
+    def _token_counts(
+        messages: Sequence[Message], reported: Optional[Dict[str, Any]]
+    ) -> Dict[str, int]:
+        reported = reported or {}
+        asked = int(reported.get("prompt_tokens") or estimate_prompt_tokens(messages))
+        answered = int(reported.get("completion_tokens") or 0)
+        return {
+            "prompt_tokens": asked,
+            "completion_tokens": answered,
+            "total_tokens": asked + answered,
+        }
+
     def generate(
         self,
         messages: Sequence[Message],
@@ -170,67 +210,33 @@ class NativeBackendAdapter(BackendAdapter):
         max_tokens: int = 1024,
         **kwargs: Any,
     ) -> Dict[str, Any]:
-        """Execute non-streaming in-process chat generation."""
-        messages = ensure_grandpa_identity(messages, model)
-        msg_dicts = messages_to_dicts(messages)
-
+        """The whole reply in one go."""
         llama = self._get_or_load_model(model, **kwargs)
-
-        chat_kwargs: Dict[str, Any] = {
-            "messages": msg_dicts,
-            "temperature": temperature,
-            "max_tokens": max_tokens,
-            "stream": False,
-        }
-
-        # Apply response format / structured schema if requested
-        response_format = kwargs.get("response_format")
-        if response_format is not None:
-            if isinstance(response_format, ResponseFormat):
-                if response_format.schema:
-                    chat_kwargs["response_format"] = {
-                        "type": "json_object",
-                        "schema": response_format.schema,
-                    }
-                else:
-                    chat_kwargs["response_format"] = {"type": "json_object"}
-            elif isinstance(response_format, dict):
-                chat_kwargs["response_format"] = response_format
-
+        request = self._request(
+            messages,
+            model,
+            temperature,
+            max_tokens,
+            False,
+            kwargs.get("response_format"),
+        )
         try:
-            raw = llama.create_chat_completion(**chat_kwargs)
+            answer = llama.create_chat_completion(**request)
         except Exception as exc:
             raise RuntimeError(
-                f"Native generation failed for model {model!r}: {exc}"
+                f"The local model {model!r} could not reply: {exc}"
             ) from exc
-
-        choice = raw.get("choices", [{}])[0]
-        raw_msg = choice.get("message", {})
-        content = clean_assistant_response(raw_msg.get("content", "") or "")
-
-        usage_raw = raw.get("usage", {})
-        prompt_tokens = usage_raw.get("prompt_tokens") or estimate_prompt_tokens(
-            messages
-        )
-        completion_tokens = usage_raw.get("completion_tokens", 0)
-
-        result: Dict[str, Any] = {
-            "content": content,
-            "usage": {
-                "prompt_tokens": prompt_tokens,
-                "completion_tokens": completion_tokens,
-                "total_tokens": prompt_tokens + completion_tokens,
-            },
+        first = (answer.get("choices") or [{}])[0]
+        said = first.get("message") or {}
+        reply: Dict[str, Any] = {
+            "content": clean_assistant_response(said.get("content") or ""),
+            "usage": self._token_counts(messages, answer.get("usage")),
             "model": model,
-            "finish_reason": choice.get("finish_reason", "stop") or "stop",
+            "finish_reason": first.get("finish_reason") or "stop",
         }
-
-        # Handle tool calls if present
-        tool_calls = raw_msg.get("tool_calls")
-        if tool_calls:
-            result["tool_calls"] = tool_calls
-
-        return result
+        if said.get("tool_calls"):
+            reply["tool_calls"] = said["tool_calls"]
+        return reply
 
     async def stream(
         self,
@@ -241,16 +247,17 @@ class NativeBackendAdapter(BackendAdapter):
         max_tokens: int = 1024,
         **kwargs: Any,
     ) -> AsyncIterator[str]:
-        """Stream generated text chunks asynchronously."""
-        async for chunk in self.stream_full(
+        """Only the text of the reply, piece by piece."""
+        pieces = self.stream_full(
             messages,
             model=model,
             temperature=temperature,
             max_tokens=max_tokens,
             **kwargs,
-        ):
-            if chunk.content:
-                yield chunk.content
+        )
+        async for piece in pieces:
+            if piece.content:
+                yield piece.content
 
     async def stream_full(
         self,
@@ -261,60 +268,28 @@ class NativeBackendAdapter(BackendAdapter):
         max_tokens: int = 1024,
         **kwargs: Any,
     ) -> AsyncIterator[StreamChunk]:
-        """Stream rich ``StreamChunk``s asynchronously."""
-        messages = ensure_grandpa_identity(messages, model)
-        msg_dicts = messages_to_dicts(messages)
-
+        """Text and tool calls as they arrive, then one closing piece with the
+        finish reason and the token counts."""
         llama = self._get_or_load_model(model, **kwargs)
-
-        chat_kwargs: Dict[str, Any] = {
-            "messages": msg_dicts,
-            "temperature": temperature,
-            "max_tokens": max_tokens,
-            "stream": True,
-        }
-
+        request = self._request(messages, model, temperature, max_tokens, True)
         try:
-            chunks = llama.create_chat_completion(**chat_kwargs)
+            parts = llama.create_chat_completion(**request)
         except Exception as exc:
             raise RuntimeError(
-                f"Native stream initialization failed for {model!r}: {exc}"
+                f"The local model {model!r} could not start: {exc}"
             ) from exc
-
-        last_finish_reason = "stop"
-        usage_data: Optional[Dict[str, Any]] = None
-
-        for raw_chunk in chunks:
-            choices = raw_chunk.get("choices", [])
-            if not choices:
-                continue
-            choice = choices[0]
-            delta = choice.get("delta", {})
-            content = delta.get("content")
-            if content:
-                yield StreamChunk(content=content)
-
-            tool_calls = delta.get("tool_calls")
-            if tool_calls:
-                yield StreamChunk(tool_calls=tool_calls)
-
-            finish_reason = choice.get("finish_reason")
-            if finish_reason:
-                last_finish_reason = finish_reason
-
-            if "usage" in raw_chunk:
-                usage_data = raw_chunk["usage"]
-
-        if usage_data is None:
-            usage_data = {
-                "prompt_tokens": estimate_prompt_tokens(messages),
-                "completion_tokens": 0,
-                "total_tokens": estimate_prompt_tokens(messages),
-            }
-
+        finish, reported = "stop", None
+        for part in parts:
+            reported = part.get("usage", reported)
+            for choice in part.get("choices", [])[:1]:
+                change = choice.get("delta") or {}
+                if change.get("content"):
+                    yield StreamChunk(content=change["content"])
+                if change.get("tool_calls"):
+                    yield StreamChunk(tool_calls=change["tool_calls"])
+                finish = choice.get("finish_reason") or finish
         yield StreamChunk(
-            finish_reason=last_finish_reason,
-            usage=usage_data,
+            finish_reason=finish, usage=self._token_counts(messages, reported)
         )
 
     def list_models(self) -> List[str]:

@@ -72,7 +72,7 @@ class TestModelList:
         monkeypatch.setattr(_model_mod, "discover_engines", lambda c: [])
         result = CliRunner().invoke(cli, ["model", "list"])
         assert result.exit_code == 0
-        assert "No inference engines" in result.output
+        assert "No inference engines are running" in result.output
 
 
 class TestModelInfo:

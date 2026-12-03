@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+import contextlib
 import json
 import os
 import shutil
 import subprocess
 import sys
+from collections.abc import Iterator
 from dataclasses import asdict, dataclass
 from pathlib import Path, PureWindowsPath
 from typing import Any, Dict, List, Optional
@@ -41,12 +43,13 @@ class DoctorSection:
 
 
 def _check_python_version() -> CheckResult:
-    """Check that Python version is >= 3.10."""
-    ver = sys.version_info
-    version_str = f"{ver.major}.{ver.minor}.{ver.micro}"
-    if (ver.major, ver.minor) >= (3, 10):
-        return CheckResult("Python version", "ok", version_str)
-    return CheckResult("Python version", "fail", f"{version_str} (requires >= 3.10)")
+    """Grandpa needs Python 3.10 or newer."""
+    running = ".".join(str(part) for part in sys.version_info[:3])
+    if sys.version_info >= (3, 10):
+        return CheckResult("Python version", "ok", running)
+    return CheckResult(
+        "Python version", "fail", f"{running}, Grandpa needs 3.10 or newer"
+    )
 
 
 def _project_root() -> Path | None:
@@ -63,40 +66,26 @@ def _path_text(path: str | Path | None) -> str:
 
 
 def _grandpa_executable_candidates() -> list[str]:
-    try:
-        if sys.platform == "win32":
-            proc = subprocess.run(
+    """Every ``grandpa`` launcher on PATH, first one first, without repeats
+    (Windows paths compared without case)."""
+    found: list[str] = []
+    if sys.platform == "win32":
+        with contextlib.suppress(OSError, subprocess.SubprocessError):
+            answer = subprocess.run(
                 ["where", "grandpa"],
                 capture_output=True,
                 text=True,
                 timeout=5,
                 check=False,
             )
-            if proc.returncode == 0:
-                candidates = [line.strip() for line in proc.stdout.splitlines()]
-            else:
-                candidates = []
-        else:
-            found = shutil.which("grandpa")
-            candidates = [found] if found else []
-    except Exception:
-        candidates = []
-
-    seen = set()
-    unique = []
-    for item in candidates:
-        if not item:
-            continue
-        key = item.casefold() if sys.platform == "win32" else item
-        if key in seen:
-            continue
-        seen.add(key)
-        unique.append(item)
-    if not unique:
-        found = shutil.which("grandpa")
-        if found:
-            unique.append(found)
-    return unique
+            if answer.returncode == 0:
+                found = answer.stdout.splitlines()
+    if not found and shutil.which("grandpa"):
+        found = [shutil.which("grandpa") or ""]
+    unique: dict[str, str] = {}
+    for path in filter(None, (line.strip() for line in found)):
+        unique.setdefault(path.casefold() if sys.platform == "win32" else path, path)
+    return list(unique.values())
 
 
 def _active_grandpa_executable(candidates: list[str]) -> str:
@@ -242,32 +231,28 @@ _LAUNCHER_FIX = (
 )
 
 
+_BLOCKED_WORDS = ("group policy", "application control", "smart app control")
+_BLOCKED = "blocked by Windows (Smart App Control / Device Guard)"
+
+
 def _probe_executable(path: str) -> tuple[str, str]:
-    """Run ``path --version``: ("works" | "blocked" | "failed", detail)."""
+    """Try ``path --version``: ("works" | "blocked" | "failed", what happened)."""
     try:
-        proc = subprocess.run(
-            [path, "--version"],
-            capture_output=True,
-            text=True,
-            timeout=30,
-            check=False,
+        answer = subprocess.run(
+            [path, "--version"], capture_output=True, text=True, timeout=30, check=False
         )
     except subprocess.TimeoutExpired:
-        return "failed", "did not answer within 30 s"
+        return "failed", "no answer in 30 seconds"
     except OSError as exc:
-        if getattr(exc, "winerror", None) in _BLOCKED_WINERRORS:
-            return "blocked", "blocked by Windows (Smart App Control / Device Guard)"
-        return "failed", str(exc)
-    if proc.returncode == 0:
-        version = (proc.stdout or "").strip().splitlines()
-        return "works", version[-1] if version else "exit code 0"
-    output = f"{proc.stdout or ''}{proc.stderr or ''}".casefold()
-    if any(
-        marker in output
-        for marker in ("group policy", "application control", "smart app control")
-    ):
-        return "blocked", "blocked by Windows (Smart App Control / Device Guard)"
-    return "failed", f"exit code {proc.returncode}"
+        blocked = getattr(exc, "winerror", None) in _BLOCKED_WINERRORS
+        return ("blocked", _BLOCKED) if blocked else ("failed", str(exc))
+    said = f"{answer.stdout or ''}{answer.stderr or ''}"
+    if answer.returncode == 0:
+        lines = (answer.stdout or "").strip().splitlines()
+        return "works", lines[-1] if lines else "exit code 0"
+    if any(word in said.casefold() for word in _BLOCKED_WORDS):
+        return "blocked", _BLOCKED
+    return "failed", f"exit code {answer.returncode}"
 
 
 def _active_launcher(active: str) -> str:
@@ -425,151 +410,123 @@ def _engine_is_configured(key: str, config: Any | None = None) -> bool:
     return key in _active_engine_keys(config)
 
 
-def _check_engines() -> List[CheckResult]:
-    """Probe active engines and list inactive integrations as informational."""
-    results: List[CheckResult] = []
-
+def _engines_in_use(config: Any) -> Iterator[tuple[str, Any]]:
+    """``(name, engine)`` for each engine this config uses, built and ready to
+    ask; one that cannot even be built comes back as ``(name, error)``."""
     _ensure_engines_imported()
-
     from grandpa.ai.engine import finder
     from grandpa.core.registry import EngineRegistry
 
-    config = _get_config()
-    active_engines = _active_engine_keys(config)
-
-    for key in sorted(EngineRegistry.keys()):
-        if key not in active_engines:
-            results.append(
-                CheckResult(
-                    f"Engine: {key}",
-                    "info",
-                    "Not configured",
-                    details="Optional engine skipped. Set it as engine.default or intelligence.preferred_engine to check readiness.",
-                )
-            )
-            continue
+    in_use = _active_engine_keys(config)
+    for name in sorted(k for k in EngineRegistry.keys() if k in in_use):
         try:
-            engine = finder.build_engine(key, config)
-            if engine.health():
-                results.append(CheckResult(f"Engine: {key}", "ok", "Reachable"))
-            else:
-                results.append(CheckResult(f"Engine: {key}", "warn", "Unreachable"))
-        except Exception as exc:
-            results.append(
-                CheckResult(f"Engine: {key}", "warn", f"Unreachable ({exc})")
-            )
+            yield name, finder.build_engine(name, config)
+        except Exception as exc:  # noqa: BLE001
+            yield name, exc
 
-    if not results:
-        results.append(CheckResult("Engines", "warn", "No engines registered"))
 
-    return results
+def _answers(engine: Any) -> bool:
+    try:
+        return not isinstance(engine, Exception) and bool(engine.health())
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def _check_engines() -> List[CheckResult]:
+    """Is each engine in use answering? Engines that are installed but not in
+    use are listed as optional."""
+    _ensure_engines_imported()
+    from grandpa.core.registry import EngineRegistry
+
+    config = _get_config()
+    in_use = _active_engine_keys(config)
+    results = [
+        CheckResult(
+            f"Engine: {name}",
+            "info",
+            "Not in use",
+            details="Optional. Make it engine.default to have it checked.",
+        )
+        for name in sorted(EngineRegistry.keys())
+        if name not in in_use
+    ]
+    for name, engine in _engines_in_use(config):
+        if _answers(engine):
+            results.append(CheckResult(f"Engine: {name}", "ok", "Reachable"))
+        else:
+            why = f" ({engine})" if isinstance(engine, Exception) else ""
+            results.append(CheckResult(f"Engine: {name}", "warn", f"Unreachable{why}"))
+    return results or [CheckResult("Engines", "warn", "No engines installed")]
 
 
 def _check_models() -> List[CheckResult]:
-    """List models from healthy active engines."""
+    """The models each answering engine has (the first five by name)."""
     results: List[CheckResult] = []
-
-    _ensure_engines_imported()
-
-    from grandpa.ai.engine import finder
-    from grandpa.core.registry import EngineRegistry
-
-    config = _get_config()
-    active_engines = _active_engine_keys(config)
-
-    for key in sorted(EngineRegistry.keys()):
-        if key not in active_engines:
+    for name, engine in _engines_in_use(_get_config()):
+        if not _answers(engine):
             continue
         try:
-            engine = finder.build_engine(key, config)
-            if engine.health():
-                models = engine.list_models()
-                if models:
-                    model_list = ", ".join(models[:5])
-                    suffix = f" (+{len(models) - 5} more)" if len(models) > 5 else ""
-                    results.append(
-                        CheckResult(
-                            f"Models: {key}",
-                            "ok",
-                            f"{model_list}{suffix}",
-                        )
-                    )
-                else:
-                    results.append(
-                        CheckResult(
-                            f"Models: {key}",
-                            "warn",
-                            "No models available",
-                            details="Pull a model (e.g. `ollama pull qwen3.5:2b`).",
-                        )
-                    )
-        except Exception:
+            models = list(engine.list_models())
+        except Exception:  # noqa: BLE001
             continue
-
+        if not models:
+            results.append(
+                CheckResult(
+                    f"Models: {name}",
+                    "warn",
+                    "No models yet",
+                    details="Run `grandpa models setup --yes` to get Grandpa's models.",
+                )
+            )
+            continue
+        more = f" and {len(models) - 5} more" if len(models) > 5 else ""
+        results.append(
+            CheckResult(f"Models: {name}", "ok", ", ".join(models[:5]) + more)
+        )
     return results
 
 
 def _check_default_model() -> CheckResult:
-    """Check whether the configured default model is available."""
+    """Is the model Grandpa talks with installed on an engine that answers?"""
     try:
         config = load_config()
-    except Exception:
+    except Exception:  # noqa: BLE001
         return CheckResult("Default model", "warn", "Skipped (config unavailable)")
-
-    default_model = config.intelligence.default_model
-    from grandpa.ai.intelligence.grandpa_models import get_model_role
-
-    role = get_model_role(default_model)
-    if not default_model:
+    wanted = config.intelligence.default_model
+    if not wanted:
         return CheckResult(
             "Default model",
             "ok",
-            "Not configured (auto-routing enabled)",
+            "Not set (auto: Grandpa picks one for each message)",
             details="Router will select a model dynamically.",
         )
+    from grandpa.ai.intelligence.grandpa_models import get_model_role
 
-    _ensure_engines_imported()
-
-    from grandpa.ai.engine import finder
-    from grandpa.core.registry import EngineRegistry
-
-    preferred = config.intelligence.preferred_engine or config.engine.default
-    check_order = []
-    if preferred:
-        check_order.append(preferred)
-    check_order += [k for k in sorted(EngineRegistry.keys()) if k != preferred]
-
-    for key in check_order:
+    role = get_model_role(wanted)
+    first = config.intelligence.preferred_engine or config.engine.default
+    for name, engine in sorted(
+        _engines_in_use(config), key=lambda item: item[0] != first
+    ):
         try:
-            engine = finder.build_engine(key, config)
-            if engine.health():
-                models = engine.list_models()
-                if default_model in models:
-                    label = role.display_name if role else default_model
-                    details = None
-                    if role:
-                        details = (
-                            f"Runtime tag: {role.ollama_tag}\n"
-                            f"Base family: {role.base_family}"
-                        )
-                        if default_model != role.ollama_tag:
-                            details += (
-                                f"\nLegacy model configuration detected: {default_model}"
-                                f"\nRecommended canonical role: {role.ollama_tag}"
-                            )
-                    return CheckResult(
-                        "Default model",
-                        "ok",
-                        f"{label} (on {key})",
-                        details=details,
-                    )
-        except Exception:
+            found = _answers(engine) and wanted in engine.list_models()
+        except Exception:  # noqa: BLE001
+            found = False
+        if not found:
             continue
-
+        details = None
+        if role:
+            details = f"Runtime tag: {role.ollama_tag}\nBase family: {role.base_family}"
+            if wanted != role.ollama_tag:
+                details += (
+                    f"\nOld model name in the config: {wanted}"
+                    f"\nIts current name: {role.ollama_tag}"
+                )
+        label = role.display_name if role else wanted
+        return CheckResult(
+            "Default model", "ok", f"{label} (on {name})", details=details
+        )
     return CheckResult(
-        "Default model",
-        "warn",
-        f"{default_model} not found on any engine",
+        "Default model", "warn", f"{wanted} is not on any running engine"
     )
 
 
@@ -701,52 +658,39 @@ def _check_native_backend_diagnostics(config: Any | None = None) -> List[CheckRe
     return results
 
 
+#: Extras Grandpa can use when they are installed: (import name, extra, what for).
+_OPTIONAL_PACKAGES = (
+    ("fastapi", "grandpa[server]", "REST API server"),
+    ("colbert", "grandpa[memory-colbert]", "ColBERT memory backend"),
+)
+
+
 def _check_optional_deps() -> List[CheckResult]:
-    """Check availability of optional dependency packages."""
-    results: List[CheckResult] = []
-    optional_packages = [
-        ("fastapi", "Grandpa[server]", "REST API server"),
-        ("colbert", "Grandpa[memory-colbert]", "ColBERT memory backend"),
+    """Which optional extras are installed."""
+    import importlib.util
+
+    return [
+        CheckResult(f"Optional: {what}", "ok", "Installed")
+        if importlib.util.find_spec(module) is not None
+        else CheckResult(f"Optional: {what}", "warn", f"Not installed ({extra})")
+        for module, extra, what in _OPTIONAL_PACKAGES
     ]
-    for pkg, install_hint, description in optional_packages:
-        try:
-            __import__(pkg)
-            results.append(CheckResult(f"Optional: {description}", "ok", "Installed"))
-        except Exception:
-            results.append(
-                CheckResult(
-                    f"Optional: {description}",
-                    "warn",
-                    f"Not installed ({install_hint})",
-                )
-            )
-    return results
 
 
 def _check_security_profile() -> CheckResult:
-    """Check if a security profile is configured."""
+    """Grandpa runs with a named security profile (``personal`` by default)."""
     try:
-        from grandpa.core.config import load_config
-
-        config = load_config()
-        if config.security.profile:
-            return CheckResult(
-                name="Security profile",
-                status="ok",
-                message=f"Profile '{config.security.profile}' active",
-            )
-        return CheckResult(
-            name="Security profile",
-            status="warn",
-            message="No security profile set",
-            details="Recommended: add security.profile = 'personal' to config.toml",
-        )
-    except Exception as exc:
-        return CheckResult(
-            name="Security profile",
-            status="fail",
-            message=f"Could not check: {exc}",
-        )
+        profile = load_config().security.profile
+    except Exception as exc:  # noqa: BLE001
+        return CheckResult("Security profile", "fail", f"Could not read it: {exc}")
+    if profile:
+        return CheckResult("Security profile", "ok", f"'{profile}' is active")
+    return CheckResult(
+        "Security profile",
+        "warn",
+        "None set",
+        details="Recommended: add security.profile = 'personal' to config.toml",
+    )
 
 
 def _check_credentials_at_rest() -> CheckResult:
@@ -1402,22 +1346,21 @@ _STATUS_ICONS = {
 
 
 def _run_all_checks() -> List[CheckResult]:
-    """Run all diagnostic checks and return results."""
-    checks: List[CheckResult] = []
-    checks.append(_check_python_version())
-    checks.append(_check_config_exists())
-    checks.append(_check_legacy_runtime_state())
-    checks.append(_check_config_parses())
-    checks.extend(_check_engines())
-    checks.extend(_check_models())
-    checks.append(_check_default_model())
-    checks.append(
-        _check_odin_support_model("Embedding model", "nomic-embed-text:latest")
+    """The core checks, in the order they are shown."""
+    single = (
+        _check_python_version,
+        _check_config_exists,
+        _check_legacy_runtime_state,
+        _check_config_parses,
     )
-    checks.append(_check_odin_support_model("Vision model", "odin-eyes:latest"))
-    checks.extend(_check_optional_deps())
-    checks.append(_check_security_profile())
-    return checks
+    checks = [check() for check in single]
+    checks += _check_engines() + _check_models()
+    checks += [
+        _check_default_model(),
+        _check_odin_support_model("Embedding model", "nomic-embed-text:latest"),
+        _check_odin_support_model("Vision model", "odin-eyes:latest"),
+    ]
+    return checks + _check_optional_deps() + [_check_security_profile()]
 
 
 def _build_doctor_dashboard() -> List[DoctorSection]:
@@ -1638,51 +1581,44 @@ def _print_fixes(console: Console, checks: List[CheckResult]) -> None:
 @click.command()
 @click.option("--json", "as_json", is_flag=True, help="Output results as JSON.")
 def doctor(as_json: bool) -> None:
-    """Run diagnostic checks on your Grandpa installation."""
+    """Check that Grandpa is set up and ready, and say how to fix what is not."""
     sections = _build_doctor_dashboard()
     checks = _flatten_sections(sections)
-
     if as_json:
         click.echo(json.dumps(_results_to_dicts(checks), indent=2))
         return
-
-    console = Console()
-    console.print()
-    console.print("[bold]Grandpa Doctor Dashboard[/bold]")
-    console.print()
 
     table = Table(show_header=True, header_style="bold", expand=True)
     table.add_column("Section", style="bold", no_wrap=True)
     table.add_column("Status", width=3, justify="center")
     table.add_column("Check")
     table.add_column("Result")
-
-    for section_index, section in enumerate(sections):
-        if section_index:
+    for number, section in enumerate(sections):
+        if number:
             table.add_section()
-        for check_index, check in enumerate(section.checks):
-            icon = _STATUS_ICONS.get(check.status, "?")
-            message = check.message
+        for row, check in enumerate(section.checks):
+            result = check.message
             if check.details:
-                message += f"\n  [dim]{check.details}[/dim]"
+                result += f"\n  [dim]{check.details}[/dim]"
             table.add_row(
-                section.name if check_index == 0 else "",
-                icon,
+                "" if row else section.name,
+                _STATUS_ICONS.get(check.status, "?"),
                 check.name,
-                message,
+                result,
             )
 
+    console = Console()
+    console.print("\n[bold]Grandpa Doctor Dashboard[/bold]\n")
     console.print(table)
-
-    ok_count = sum(1 for c in checks if c.status == "ok")
-    info_count = sum(1 for c in checks if c.status == "info")
-    warn_count = sum(1 for c in checks if c.status == "warn")
-    fail_count = sum(1 for c in checks if c.status == "fail")
+    count = {
+        state: sum(c.status == state for c in checks)
+        for state in ("ok", "info", "warn", "fail")
+    }
     readiness = _readiness_label(checks)
-    console.print()
-    console.print("[bold]Final Summary[/bold]")
+    console.print("\n[bold]Final Summary[/bold]")
     console.print(
-        f"  {ok_count} passed, {info_count} optional/skipped, {warn_count} warnings, {fail_count} failures"
+        f"  {count['ok']} passed, {count['info']} optional/skipped, "
+        f"{count['warn']} warnings, {count['fail']} failures"
     )
     console.print(f"  Overall readiness: [{_readiness_style(readiness)}]{readiness}[/]")
     _print_fixes(console, checks)

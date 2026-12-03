@@ -18,8 +18,16 @@ from grandpa.core.types import ModelSpec
 # Tag fragment -> family name. First match wins, so "deepseek-coder" is
 # "deepseek", not "code".
 _FAMILIES: Tuple[str, ...] = (
-    "qwen", "llama", "deepseek", "gemma", "mistral", "granite", "phi",
-    "nomic", "llava", "gpt",
+    "qwen",
+    "llama",
+    "deepseek",
+    "gemma",
+    "mistral",
+    "granite",
+    "phi",
+    "nomic",
+    "llava",
+    "gpt",
 )
 
 # Tag fragments -> what the model is for. First match wins.

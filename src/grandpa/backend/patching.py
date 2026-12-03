@@ -56,7 +56,10 @@ def _find(lines: list[str], old: list[str], near: int) -> int:
         return max(0, min(near, len(lines)))
     for offset in range(_SEARCH_WINDOW + 1):
         for start in (near + offset, near - offset):
-            if 0 <= start <= len(lines) - len(old) and lines[start : start + len(old)] == old:
+            if (
+                0 <= start <= len(lines) - len(old)
+                and lines[start : start + len(old)] == old
+            ):
                 return start
     raise ValueError(f"hunk at line {near + 1} does not match the file")
 

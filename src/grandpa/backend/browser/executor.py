@@ -277,8 +277,13 @@ def _default_hotkey(keys: tuple[str, ...]) -> bool:
         raise BrowserNotInFrontError("the foreground window is not a browser")
 
     service = AutomationControlService()
-    response = service.execute(_HotkeyRequest(keys), "keyboard_hotkey", platform=sys.platform)
-    if not getattr(response, "ok", False) and getattr(response, "error", "") == "cooldown":
+    response = service.execute(
+        _HotkeyRequest(keys), "keyboard_hotkey", platform=sys.platform
+    )
+    if (
+        not getattr(response, "ok", False)
+        and getattr(response, "error", "") == "cooldown"
+    ):
         # "new tab, go back, refresh" said in one breath: the second shortcut
         # arrived inside the service's 0.35 s cooldown and was dropped. Wait it
         # out once, rather than report a failure the user cannot explain.

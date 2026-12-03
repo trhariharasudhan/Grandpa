@@ -106,7 +106,9 @@ class StdioChannel:
         box: queue.Queue = queue.Queue(maxsize=1)
         self._answers[number] = box
         try:
-            self._send({"jsonrpc": "2.0", "id": number, "method": method, "params": params})
+            self._send(
+                {"jsonrpc": "2.0", "id": number, "method": method, "params": params}
+            )
             try:
                 answer = box.get(timeout=self.timeout)
             except queue.Empty as exc:
@@ -115,7 +117,9 @@ class StdioChannel:
             self._answers.pop(number, None)
         if "error" in answer:
             error = answer["error"] or {}
-            raise McpError(str(error.get("message", "error")), int(error.get("code", 0)))
+            raise McpError(
+                str(error.get("message", "error")), int(error.get("code", 0))
+            )
         return answer.get("result") or {}
 
     def notify(self, method: str, params: dict[str, Any]) -> None:
@@ -171,7 +175,9 @@ class McpClient:
                 return tools
 
     def call_tool(self, name: str, arguments: dict[str, Any]) -> dict[str, Any]:
-        return self.channel.request("tools/call", {"name": name, "arguments": arguments})
+        return self.channel.request(
+            "tools/call", {"name": name, "arguments": arguments}
+        )
 
     def close(self) -> None:
         self.channel.close()

@@ -1833,7 +1833,25 @@ def can_run_fullscreen() -> bool:
     return sys.stdin.isatty() and sys.stdout.isatty()
 
 
+def set_terminal_title(title: str) -> None:
+    """Name the terminal tab (VS Code, Windows Terminal) after Grandpa rather
+    than the process ("python") that runs it."""
+    import sys
+
+    try:
+        if sys.platform == "win32":
+            import ctypes
+
+            ctypes.windll.kernel32.SetConsoleTitleW(title)
+        if sys.stdout.isatty():
+            sys.stdout.write(f"\x1b]0;{title}\x07")
+            sys.stdout.flush()
+    except Exception:  # noqa: BLE001 - a title is never worth failing over
+        pass
+
+
 def run(chat_args: Iterable[str] = ()) -> int:
+    set_terminal_title("Grandpa")
     app = GrandpaApp(chat_args=chat_args)
     try:
         from grandpa.frontend.tui.themes import load_settings

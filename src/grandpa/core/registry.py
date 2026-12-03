@@ -110,8 +110,10 @@ class ModelRegistry(Catalogue):
     def find_by_backend(cls, backend: str) -> list[Any]:
         want = _text(backend)
         return cls._where(
-            lambda s: _text(getattr(s, "backend", "")) == want
-            or want in {_text(e) for e in getattr(s, "supported_engines", ()) or ()}
+            lambda s: (
+                _text(getattr(s, "backend", "")) == want
+                or want in {_text(e) for e in getattr(s, "supported_engines", ()) or ()}
+            )
         )
 
     @classmethod

@@ -66,24 +66,34 @@ __all__ = [
 # functions ``pc_control._execute`` dispatches to (``pc_control.py`` lines
 # 713-900), except ``_OPEN_FOLDER``, which pc_control still performs inline.
 
-_APPLICATIONS = "grandpa.backend.desktop.control.applications.ApplicationControlService.execute"
-_WINDOWS = "grandpa.backend.desktop.control.windows.WindowControlService.execute"
-_WINDOW_ALIAS = "grandpa.backend.desktop.control.windows.WindowControlService.execute_alias"
-_VOLUME = "grandpa.backend.desktop.control.power.PowerControlService.execute_volume"
-_BRIGHTNESS = "grandpa.backend.desktop.control.power.PowerControlService.execute_brightness"
-_SYSTEM = "grandpa.backend.desktop.control.power.PowerControlService.execute_system"
-_RECYCLE_BIN = (
-    "grandpa.backend.desktop.control.power.PowerControlService.execute_empty_recycle_bin"
+_APPLICATIONS = (
+    "grandpa.backend.desktop.control.applications.ApplicationControlService.execute"
 )
-_VOLUME_GET = "grandpa.backend.desktop.control.power.PowerControlService.execute_volume_get"
+_WINDOWS = "grandpa.backend.desktop.control.windows.WindowControlService.execute"
+_WINDOW_ALIAS = (
+    "grandpa.backend.desktop.control.windows.WindowControlService.execute_alias"
+)
+_VOLUME = "grandpa.backend.desktop.control.power.PowerControlService.execute_volume"
+_BRIGHTNESS = (
+    "grandpa.backend.desktop.control.power.PowerControlService.execute_brightness"
+)
+_SYSTEM = "grandpa.backend.desktop.control.power.PowerControlService.execute_system"
+_RECYCLE_BIN = "grandpa.backend.desktop.control.power.PowerControlService.execute_empty_recycle_bin"
+_VOLUME_GET = (
+    "grandpa.backend.desktop.control.power.PowerControlService.execute_volume_get"
+)
 _CLIPBOARD = "grandpa.backend.desktop.control.clipboard.ClipboardControlService.execute"
 _MONITORS = "grandpa.backend.desktop.control.monitors.MonitorControlService.execute"
-_DIAGNOSTICS = "grandpa.backend.desktop.control.diagnostics.DesktopDiagnosticsService.execute"
+_DIAGNOSTICS = (
+    "grandpa.backend.desktop.control.diagnostics.DesktopDiagnosticsService.execute"
+)
 _FILES = "grandpa.backend.files.executor.FileExecutor.execute"
 _FILE_READ = _FILES
 _SCREEN_DESCRIBE = "grandpa.backend.vision.service.VisionEngine.describe"
 _PROCESS_KILL = "grandpa.backend.apps.process_kill.kill_process"
-_AUTOMATION = "grandpa.backend.desktop.control.automation.AutomationControlService.execute"
+_AUTOMATION = (
+    "grandpa.backend.desktop.control.automation.AutomationControlService.execute"
+)
 AUTOMATION_IMPLEMENTATION = _AUTOMATION
 """Public name for the synthetic-input implementation.
 

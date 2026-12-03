@@ -168,7 +168,7 @@ class TestModelsInfoCmd:
 
         result = _runner().invoke(cli, ["models", "info", "test-model"])
         assert result.exit_code == 0
-        assert "Model: Test Display" in result.output
+        assert "Test Display" in result.output
         assert "grandpa-native" in result.output
         assert "32,768" in result.output
 
@@ -203,7 +203,7 @@ class TestModelsInfoCmd:
 
         result = _runner().invoke(cli, ["models", "info", "nonexistent-model-12345"])
         assert result.exit_code != 0
-        assert "Model not found" in result.output
+        assert "No model called" in result.output
 
     def test_models_info_invalid_empty_input(self, monkeypatch) -> None:
         cfg = GrandpaConfig()

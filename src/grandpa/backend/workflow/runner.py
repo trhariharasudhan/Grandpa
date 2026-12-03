@@ -139,7 +139,9 @@ class RoutineRunner:
                     return _note(step, steps, False, f"Cannot read 'when': {exc}", meta)
                 if not go:
                     meta["skipped"] = True
-                    return _note(step, steps, True, f"Skipped: {step.when} is false.", meta)
+                    return _note(
+                        step, steps, True, f"Skipped: {step.when} is false.", meta
+                    )
 
         params = render(step.params, state)
         meta["params"] = params
@@ -147,7 +149,9 @@ class RoutineRunner:
         try:
             spec = catalogue_get(step.action)
         except KeyError:
-            return _note(step, steps, False, f"No catalogued action {step.action!r}.", meta)
+            return _note(
+                step, steps, False, f"No catalogued action {step.action!r}.", meta
+            )
         meta["risk"] = spec.risk.value
         meta["needs_confirmation"] = spec.requires_confirmation
 
@@ -155,7 +159,9 @@ class RoutineRunner:
             meta["dry_run"] = True
             shown = f" {params}" if params else ""
             ask = " (will ask you first)" if spec.requires_confirmation else ""
-            return _note(step, steps, True, f"Would run {step.action}{shown}{ask}", meta)
+            return _note(
+                step, steps, True, f"Would run {step.action}{shown}{ask}", meta
+            )
 
         result: Any = None
         for attempt in range(1, step.retries + 2):
@@ -169,7 +175,11 @@ class RoutineRunner:
         meta["error"] = result.error
         meta["data"] = dict(result.data)
         return _note(
-            step, steps, bool(result.success), result.message or (result.error or ""), meta
+            step,
+            steps,
+            bool(result.success),
+            result.message or (result.error or ""),
+            meta,
         )
 
 
@@ -239,7 +249,9 @@ def _call_with_limit(
         except Exception as exc:  # pragma: no cover - execute does not raise
             box["result"] = ActionResult.failed("execution_failed", message=str(exc))
 
-    worker = threading.Thread(target=work, name=f"grandpa-routine-{step.id}", daemon=True)
+    worker = threading.Thread(
+        target=work, name=f"grandpa-routine-{step.id}", daemon=True
+    )
     began = time.monotonic()
     worker.start()
     while worker.is_alive():

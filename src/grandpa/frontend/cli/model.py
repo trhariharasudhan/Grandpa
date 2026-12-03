@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import contextlib
 import json
 import os
 import sys
@@ -24,29 +25,24 @@ from grandpa.core.types import ModelSpec
 
 
 def _populate_registry(installed: set[str] | None = None) -> Any:
-    """Populate ModelRegistry with built-in models and runtime discovered models.
-
-    When ``installed`` is given, it is filled with the model ids the running
-    engines actually reported, as opposed to catalog entries.
-    """
+    """Fill the model registry: the built-in list, local GGUF files, and what
+    each running engine reports. ``installed`` (when given) collects the
+    reported models only, so a catalogue entry is never taken for a download.
+    Returns the config, or None when the engines could not be asked."""
     register_builtin_models()
-    try:
+    with contextlib.suppress(Exception):
         from grandpa.ai.models.manager import discover_native_models
 
         discover_native_models()
-    except Exception:
-        pass
     try:
         config = load_config()
-        engines = discover_engines(config)
-        all_models = discover_models(engines)
-        for ek, model_ids in all_models.items():
-            merge_discovered_models(ek, model_ids)
-            if installed is not None:
-                installed.update(model_ids)
-        return config
-    except Exception:
+        reported = discover_models(discover_engines(config))
+    except Exception:  # noqa: BLE001 - no engine running: the catalogue still lists
         return None
+    for engine, models in reported.items():
+        merge_discovered_models(engine, models)
+        (installed if installed is not None else set()).update(models)
+    return config
 
 
 def _is_installed(model_id: str, installed: set[str]) -> bool:
@@ -165,88 +161,74 @@ def _render_models_list(
     )
 
 
-def _render_model_info(
-    console: Console,
-    model_name: str,
-    *,
-    as_json: bool = False,
-) -> None:
-    if not model_name or not model_name.strip():
-        console.print("[red]Error: Model name cannot be empty.[/red]")
-        sys.exit(2)
+#: Extra facts a model entry may carry, with how to show each one.
+_MODEL_EXTRAS = (
+    ("architecture", "Architecture", str),
+    ("url", "More info", str),
+    ("teacher", "Teacher model", str),
+    ("license", "License", str),
+    ("pricing_input", "Price in", lambda v: f"${v} per million tokens"),
+    ("pricing_output", "Price out", lambda v: f"${v} per million tokens"),
+)
 
+
+def _model_facts(spec: ModelSpec) -> list[tuple[str, str]]:
+    """Everything known about one model as (label, value) pairs."""
+
+    def amount(value: Any, unit: str, missing: str) -> str:
+        return f"{value}{unit}" if value else missing
+
+    facts = [
+        ("Model", spec.model_id),
+        ("Name", spec.display_name),
+        ("Tag", spec.version),
+        ("Family", spec.family or "-"),
+        ("Can do", ", ".join(spec.capabilities) or "chat"),
+        ("Size", amount(spec.parameter_count_b, "B parameters", "unknown")),
+        ("Active", amount(spec.active_parameter_count_b, "B parameters", "-")),
+        (
+            "Context",
+            f"{spec.context_length:,} tokens" if spec.context_length else "unknown",
+        ),
+        ("Quantization", spec.quantization or "-"),
+        ("Needs VRAM", amount(spec.min_vram_gb, " GB", "-")),
+        ("Runs on", ", ".join(spec.supported_engines) or spec.backend or "local"),
+        ("File", spec.local_path or "kept by the engine"),
+        ("Status", spec.status),
+        ("Provider", spec.provider or "-"),
+        ("API key", "needed" if spec.requires_api_key else "not needed"),
+    ]
+    known = {key for key, _label, _show in _MODEL_EXTRAS}
+    for key, label, show in _MODEL_EXTRAS:
+        if spec.metadata.get(key) is not None:
+            facts.append((label, show(spec.metadata[key])))
+    facts += [
+        (key, str(spec.metadata[key])) for key in sorted(set(spec.metadata) - known)
+    ]
+    return facts
+
+
+def _render_model_info(
+    console: Console, model_name: str, *, as_json: bool = False
+) -> None:
+    """``grandpa model info NAME``: one model's details, as a card or JSON."""
+    if not (model_name or "").strip():
+        console.print("[red]Give a model name.[/red]")
+        sys.exit(2)
     _populate_registry()
     spec = _resolve_spec(model_name)
-
     if spec is None:
-        console.print(f"[red]Model not found:[/red] {model_name}")
+        console.print(f"[red]No model called[/red] {model_name}")
         sys.exit(1)
-
     if as_json:
         console.print(json.dumps(spec.to_dict(), indent=2))
         return
-
-    params = f"{spec.parameter_count_b}B" if spec.parameter_count_b else "unknown"
-    active = (
-        f"{spec.active_parameter_count_b}B" if spec.active_parameter_count_b else "-"
+    width = max(len(label) for label, _value in _model_facts(spec)) + 2
+    body = "\n".join(
+        f"[bold]{label}[/bold]{' ' * (width - len(label))}{value}"
+        for label, value in _model_facts(spec)
     )
-    ctx_len = f"{spec.context_length:,}" if spec.context_length else "unknown"
-    vram = f"{spec.min_vram_gb}GB" if spec.min_vram_gb else "-"
-    caps_str = ", ".join(spec.capabilities) if spec.capabilities else "chat"
-    engines_str = (
-        ", ".join(spec.supported_engines)
-        if spec.supported_engines
-        else spec.backend or "local"
-    )
-    api_key = "required" if spec.requires_api_key else "not required"
-
-    lines = [
-        f"[bold]Model ID:[/bold]       {spec.model_id}",
-        f"[bold]Display Name:[/bold]   {spec.display_name}",
-        f"[bold]Version/Tag:[/bold]    {spec.version}",
-        f"[bold]Model Family:[/bold]   {spec.family or '-'}",
-        f"[bold]Capabilities:[/bold]   {caps_str}",
-        f"[bold]Parameters:[/bold]     {params}",
-        f"[bold]Active Params:[/bold]  {active}",
-        f"[bold]Context Length:[/bold] {ctx_len}",
-        f"[bold]Quantization:[/bold]   {spec.quantization}",
-        f"[bold]Min VRAM:[/bold]       {vram}",
-        f"[bold]Backend:[/bold]        {spec.backend}",
-        f"[bold]Engines:[/bold]        {engines_str}",
-        f"[bold]Local Path:[/bold]     {spec.local_path or 'managed'}",
-        f"[bold]Status:[/bold]         {spec.status}",
-        f"[bold]Provider:[/bold]       {spec.provider or '-'}",
-        f"[bold]API Key:[/bold]        {api_key}",
-    ]
-
-    meta_labels = {
-        "architecture": "Architecture",
-        "url": "More Info",
-        "teacher": "Teacher Model",
-        "license": "License",
-        "pricing_input": "Price (input)",
-        "pricing_output": "Price (output)",
-    }
-    for key, label in meta_labels.items():
-        value = spec.metadata.get(key)
-        if value is not None:
-            if key.startswith("pricing_"):
-                value = f"${value}/M tokens"
-            pad = " " * max(1, 14 - len(label))
-            lines.append(f"[bold]{label}:[/bold]{pad}{value}")
-
-    extra_keys = set(spec.metadata) - set(meta_labels)
-    for key in sorted(extra_keys):
-        pad = " " * max(1, 14 - len(key))
-        lines.append(f"[bold]{key}:[/bold]{pad}{spec.metadata[key]}")
-
-    console.print(
-        Panel(
-            "\n".join(lines),
-            title=f"Model: {spec.display_name}",
-            border_style="blue",
-        )
-    )
+    console.print(Panel(body, title=spec.display_name, border_style="blue"))
 
 
 def _render_models_status(
@@ -574,19 +556,15 @@ def legacy_model_list(
     status: str | None,
     as_json: bool,
 ) -> None:
-    """List available models from running engines and registry."""
+    """List the models the running engines have, plus the built-in list."""
     console = Console()
-    config = load_config()
     register_builtin_models()
-
-    engines = discover_engines(config)
-    if not engines:
+    if not discover_engines(load_config()):
         console.print(
-            "[yellow]No inference engines detected.[/yellow]\n"
-            "Start an engine (e.g. [cyan]ollama serve[/cyan]) and try again."
+            "[yellow]No inference engines are running.[/yellow] "
+            "Start Ollama ([cyan]ollama serve[/cyan]) and try again."
         )
         return
-
     _render_models_list(
         console,
         capability=capability,
@@ -619,39 +597,38 @@ def legacy_model_status(as_json: bool) -> None:
 
 
 def ollama_pull(host: str, model_name: str, console: Console) -> bool:
-    """Pull a model via Ollama API. Returns True on success."""
-    console.print(f"Pulling [cyan]{model_name}[/cyan] via Ollama...")
+    """Download a model through Ollama's ``/api/pull``, showing progress.
+    True when Ollama finished it."""
+    console.print(f"Downloading [cyan]{model_name}[/cyan] with Ollama...")
+    shown = ""
     try:
         with httpx.stream(
             "POST",
             f"{host}/api/pull",
             json={"name": model_name, "stream": True},
             timeout=600.0,
-        ) as resp:
-            resp.raise_for_status()
-            for line in resp.iter_lines():
-                if not line.strip():
-                    continue
-                try:
-                    data = json.loads(line)
-                except Exception:
-                    continue
-                status_val = data.get("status", "")
-                if "total" in data and "completed" in data:
-                    total = data["total"]
-                    done = data["completed"]
-                    pct = int(done / total * 100) if total else 0
-                    console.print(f"  {status_val}: {pct}%", end="\r")
-                elif status_val:
-                    console.print(f"  {status_val}")
-        console.print(f"\n[green]Successfully pulled {model_name}[/green]")
-        return True
+        ) as answer:
+            answer.raise_for_status()
+            for raw in filter(str.strip, answer.iter_lines()):
+                with contextlib.suppress(ValueError):
+                    step = json.loads(raw)
+                    words = step.get("status", "")
+                    size, have = step.get("total"), step.get("completed")
+                    if size and have is not None:
+                        console.print(f"  {words}: {have * 100 // size}%", end="\r")
+                    elif words and words != shown:
+                        console.print(f"  {words}")
+                    shown = words
     except httpx.ConnectError:
-        console.print("[red]Cannot connect to Ollama.[/red] Is it running?")
+        console.print("[red]Ollama is not answering.[/red] Start it and try again.")
         return False
     except httpx.HTTPStatusError as exc:
-        console.print(f"[red]Ollama error:[/red] {exc.response.status_code}")
+        console.print(
+            f"[red]Ollama refused the download[/red] (HTTP {exc.response.status_code})"
+        )
         return False
+    console.print(f"\n[green]{model_name} is ready.[/green]")
+    return True
 
 
 def find_model_spec(model_name: str) -> ModelSpec | None:

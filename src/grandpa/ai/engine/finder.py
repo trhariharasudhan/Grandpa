@@ -102,7 +102,9 @@ def discover_models(engines: List[Found]) -> Dict[str, List[str]]:
     return models
 
 
-def get_engine(config: GrandpaConfig, engine_key: Optional[str] = None) -> Optional[Found]:
+def get_engine(
+    config: GrandpaConfig, engine_key: Optional[str] = None
+) -> Optional[Found]:
     """``(name, engine)`` for the engine to use, or ``None`` if nothing is up.
 
     Tries ``engine_key`` first, then the configured default, then whatever

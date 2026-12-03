@@ -23,7 +23,6 @@ _LOCAL_PRIORITY = (
 )
 
 
-
 _MAX_TOKENS = {
     "trivial": 1024,
     "simple": 2048,
@@ -67,12 +66,15 @@ def _how_hard(query: str) -> _Difficulty:
     """A rough difficulty for picking a model: trivial to very_complex."""
     text = query or ""
     points = 0
-    points += 0 if len(text) < 40 else 1 if len(text) < 200 else 2 if len(text) < 800 else 3
+    points += (
+        0 if len(text) < 40 else 1 if len(text) < 200 else 2 if len(text) < 800 else 3
+    )
     points += min(len(_STEP_WORDS.findall(text)), 2)
     points += 2 if _TECH_WORDS.search(text) else 0
     points += min(text.count("?"), 2) // 2
     tiers = ("trivial", "simple", "moderate", "complex", "very_complex")
     return _Difficulty(tiers[min(points, 4)], points)
+
 
 @dataclass(frozen=True)
 class ModelRoutingDecision:

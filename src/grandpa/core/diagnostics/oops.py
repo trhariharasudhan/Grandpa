@@ -141,7 +141,7 @@ def command_for_breadcrumb(invoked: str | None) -> list[str]:
     if subcommand and subcommand in argv:
         # Start at the subcommand, so global flags before it are dropped and a
         # wrapper's own arguments cannot lead.
-        return argv[argv.index(subcommand):]
+        return argv[argv.index(subcommand) :]
     return [subcommand] if subcommand else []
 
 
@@ -153,7 +153,9 @@ def record_command(argv: list[str] | None = None) -> bool:
     2.1ms on this machine -- which is the difference between this and the
     scheduler thread the same argument rejected.
     """
-    arguments = [str(part) for part in (argv if argv is not None else sys.argv[1:]) if part]
+    arguments = [
+        str(part) for part in (argv if argv is not None else sys.argv[1:]) if part
+    ]
     if not arguments:
         # Nothing to record, and overwriting a real breadcrumb with an empty
         # one is worse than not writing: the next report would say the last
@@ -185,8 +187,14 @@ def record_error(message: str, *, command: str = "") -> bool:
     )
 
 
-def record_capture(audio: Any, *, held_seconds: float = 0.0, reason: str = "",
-                   model: str = "", transcript_len: int = -1) -> bool:
+def record_capture(
+    audio: Any,
+    *,
+    held_seconds: float = 0.0,
+    reason: str = "",
+    model: str = "",
+    transcript_len: int = -1,
+) -> bool:
     """Remember the numbers from one voice capture.
 
     These are the four that settled the voice activity argument plus the two
@@ -285,9 +293,7 @@ def context_summary(context: dict[str, Any] | None) -> str:
     models = context.get("models")
     if isinstance(models, dict) and COLLECTOR_FAILED not in models:
         engines = [
-            str(models[key])
-            for key in ("stt_model", "llm_model")
-            if models.get(key)
+            str(models[key]) for key in ("stt_model", "llm_model") if models.get(key)
         ]
         if engines:
             parts.append(" + ".join(engines))
@@ -387,16 +393,13 @@ def collect_context() -> dict[str, Any]:
         "models": _safe(_models),
         "reminders": _safe(_reminder_counts),
         "last_command": _safe(
-            lambda: _read_json(directory / _LAST_COMMAND)
-            or {NOT_RECORDED: True}
+            lambda: _read_json(directory / _LAST_COMMAND) or {NOT_RECORDED: True}
         ),
         "last_capture": _safe(
-            lambda: _read_json(directory / _LAST_CAPTURE)
-            or {NOT_RECORDED: True}
+            lambda: _read_json(directory / _LAST_CAPTURE) or {NOT_RECORDED: True}
         ),
         "last_error": _safe(
-            lambda: _read_json(directory / _LAST_ERROR)
-            or {NOT_RECORDED: True}
+            lambda: _read_json(directory / _LAST_ERROR) or {NOT_RECORDED: True}
         ),
     }
 

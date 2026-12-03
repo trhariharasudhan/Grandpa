@@ -27,24 +27,87 @@ Consent = Literal["yes", "no"]
 
 YES_WORDS = frozenset(
     {
-        "yes", "y", "yeah", "yea", "yep", "yup", "ya", "yah", "sure", "ok", "okay",
-        "k", "confirm", "confirmed", "confirming", "approve", "approved", "proceed",
-        "continue", "resume", "affirmative", "absolutely", "definitely", "alright",
+        "yes",
+        "y",
+        "yeah",
+        "yea",
+        "yep",
+        "yup",
+        "ya",
+        "yah",
+        "sure",
+        "ok",
+        "okay",
+        "k",
+        "confirm",
+        "confirmed",
+        "confirming",
+        "approve",
+        "approved",
+        "proceed",
+        "continue",
+        "resume",
+        "affirmative",
+        "absolutely",
+        "definitely",
+        "alright",
         # Tamil / Thanglish / Hindi / Kannada
-        "seri", "sari", "sariya", "aama", "ama", "aamaa", "podu", "pannu", "haan",
-        "ha", "haa", "houdu",
+        "seri",
+        "sari",
+        "sariya",
+        "aama",
+        "ama",
+        "aamaa",
+        "podu",
+        "pannu",
+        "haan",
+        "ha",
+        "haa",
+        "houdu",
     }
 )
 YES_PHRASES = (
-    "go ahead", "do it", "go for it", "please do", "of course", "that's right",
-    "thats right", "you can", "carry on", "ok pannu", "seri pannu",
+    "go ahead",
+    "do it",
+    "go for it",
+    "please do",
+    "of course",
+    "that's right",
+    "thats right",
+    "you can",
+    "carry on",
+    "ok pannu",
+    "seri pannu",
 )
 NO_WORDS = frozenset(
     {
-        "no", "n", "nope", "nah", "cancel", "cancelled", "stop", "don't", "dont",
-        "deny", "denied", "never", "negative", "wait", "abort", "halt", "not",
+        "no",
+        "n",
+        "nope",
+        "nah",
+        "cancel",
+        "cancelled",
+        "stop",
+        "don't",
+        "dont",
+        "deny",
+        "denied",
+        "never",
+        "negative",
+        "wait",
+        "abort",
+        "halt",
+        "not",
         # Tamil / Thanglish / Hindi / Kannada
-        "venam", "vendam", "vendaam", "venaam", "illa", "illai", "beda", "nahi", "mat",
+        "venam",
+        "vendam",
+        "vendaam",
+        "venaam",
+        "illa",
+        "illai",
+        "beda",
+        "nahi",
+        "mat",
     }
 )
 NO_PHRASES = ("never mind", "nevermind", "do not", "hold on", "not now")
@@ -62,7 +125,7 @@ def _words(text: str) -> list[str]:
     joined = " ".join(words)
     for lead in _LEAD:
         if joined.startswith(lead + " ") or joined == lead:
-            words = words[len(lead.split()):]
+            words = words[len(lead.split()) :]
             break
     return words
 

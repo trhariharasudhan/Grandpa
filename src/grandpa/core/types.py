@@ -119,7 +119,9 @@ class ModelSpec:
         out["capabilities"] = list(self.capabilities)
         out["supported_engines"] = list(self.supported_engines)
         out["metadata"] = dict(self.metadata)
-        out.update(display_name=self.display_name, tag=self.tag, capability=self.capability)
+        out.update(
+            display_name=self.display_name, tag=self.tag, capability=self.capability
+        )
         return out
 
 

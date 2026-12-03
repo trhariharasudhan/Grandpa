@@ -37,7 +37,7 @@ class TestDaemonCommands:
         with patch("grandpa.frontend.cli.daemon_cmd._read_pid", return_value=None):
             result = CliRunner().invoke(cli, ["stop"])
         assert result.exit_code != 0
-        assert "No running server" in result.output
+        assert "not running" in result.output
 
     def test_status_no_server(self) -> None:
         """``Grandpa status`` when no PID file shows 'not running'."""

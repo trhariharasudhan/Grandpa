@@ -79,9 +79,13 @@ class EventBus:
             if callback in listeners:
                 listeners.remove(callback)
 
-    def publish(self, event_type: EventType, data: Optional[Dict[str, Any]] = None) -> Event:
+    def publish(
+        self, event_type: EventType, data: Optional[Dict[str, Any]] = None
+    ) -> Event:
         """Announce ``event_type`` to every listener and return the event."""
-        event = Event(event_type=event_type, timestamp=time.time(), data=dict(data or {}))
+        event = Event(
+            event_type=event_type, timestamp=time.time(), data=dict(data or {})
+        )
         with self._lock:
             if self._keep:
                 self._seen.append(event)

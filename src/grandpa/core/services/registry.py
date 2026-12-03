@@ -13,7 +13,11 @@ SERVICE_MODULES: tuple[tuple[str, str, str], ...] = (
         "grandpa.core.services.skill_service",
         "Runtime skill registry and execution",
     ),
-    ("desktop", "grandpa.core.services.desktop_service", "Desktop and PC-control services"),
+    (
+        "desktop",
+        "grandpa.core.services.desktop_service",
+        "Desktop and PC-control services",
+    ),
     (
         "browser",
         "grandpa.core.services.browser_service",

@@ -35,6 +35,8 @@ def default_scheduler_db() -> Path:
     from grandpa.core.runtime_paths import grandpa_home
 
     return grandpa_home() / "scheduler.db"
+
+
 SAFE_ROUTINE_ACTIONS = {
     "open chrome",
     "open edge",

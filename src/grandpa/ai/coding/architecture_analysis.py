@@ -8,13 +8,27 @@ from typing import Any
 from grandpa.ai.coding.project_scanner import ROOT
 
 ARCHITECTURE_LAYERS = {
-    "service_layer": ("src/grandpa/core/services", "src/grandpa/core/server", "services"),
-    "agent_layer": ("src/grandpa/ai/agents", "src/grandpa/ai/planner", "src/grandpa/core/mcp"),
+    "service_layer": (
+        "src/grandpa/core/services",
+        "src/grandpa/core/server",
+        "services",
+    ),
+    "agent_layer": (
+        "src/grandpa/ai/agents",
+        "src/grandpa/ai/planner",
+        "src/grandpa/core/mcp",
+    ),
     "api_layer": ("src/grandpa/core/server",),
     "skill_layer": ("src/grandpa/skills/runtime", "src/grandpa/skills/skill_builder"),
     "desktop_layer": ("src/grandpa/backend/desktop",),
-    "browser_layer": ("src/grandpa/backend/browser", "src/grandpa/backend/browser_awareness"),
-    "memory_layer": ("src/grandpa/database/core", "src/grandpa/database/memory_context.py"),
+    "browser_layer": (
+        "src/grandpa/backend/browser",
+        "src/grandpa/backend/browser_awareness",
+    ),
+    "memory_layer": (
+        "src/grandpa/database/core",
+        "src/grandpa/database/memory_context.py",
+    ),
 }
 
 

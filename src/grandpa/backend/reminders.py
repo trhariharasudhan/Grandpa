@@ -34,6 +34,8 @@ def default_reminder_db() -> Path:
     from grandpa.core.runtime_paths import grandpa_home
 
     return grandpa_home() / "reminders.db"
+
+
 ReminderStatus = Literal["pending", "triggered", "cancelled", "failed"]
 #: How late a reminder may be before its delivery says so.
 #:
@@ -670,7 +672,7 @@ def execute_reminder_action(
 
 
 def friendly_time(when: datetime, *, now: datetime | None = None) -> str:
-    """"today at 10:18 PM" in the PC's own time zone, not a UTC timestamp.
+    """ "today at 10:18 PM" in the PC's own time zone, not a UTC timestamp.
 
     Captain's test showed "at 2026-11-25T16:48:41.802230+00:00" for a reminder
     due at 10:18 PM India time: correct, and useless to hear.

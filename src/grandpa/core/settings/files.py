@@ -41,7 +41,9 @@ from grandpa.core.settings.sections import (
     ServerConfig,
 )
 
-DEFAULT_CONFIG_DIR = Path(os.environ.get("GRANDPA_HOME", Path.home() / ".grandpa")).expanduser()
+DEFAULT_CONFIG_DIR = Path(
+    os.environ.get("GRANDPA_HOME", Path.home() / ".grandpa")
+).expanduser()
 DEFAULT_CONFIG_PATH = DEFAULT_CONFIG_DIR / "config.toml"
 
 CONFIG_RECOVERY_MESSAGE = (
@@ -118,7 +120,9 @@ def _backup_name(path: Path, marker: str = "corrupt") -> Path:
 def _atomic_write_text(path: Path, content: str) -> None:
     """Write via a temporary file in the same folder, then swap it in."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    handle, temp_name = tempfile.mkstemp(dir=path.parent, prefix=f".{path.name}.", suffix=".tmp")
+    handle, temp_name = tempfile.mkstemp(
+        dir=path.parent, prefix=f".{path.name}.", suffix=".tmp"
+    )
     temp = Path(temp_name)
     try:
         with os.fdopen(handle, "w", encoding="utf-8", newline="\n") as out:

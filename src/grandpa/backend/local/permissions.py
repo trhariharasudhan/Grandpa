@@ -216,10 +216,7 @@ def _confirmation_message(
     action_id: str,
 ) -> str:
     summary = _confirmation_summary(command, result)
-    return (
-        f"{summary}\n\n"
-        "Say yes to go ahead, or no to cancel."
-    )
+    return f"{summary}\n\nSay yes to go ahead, or no to cancel."
 
 
 def _confirmation_summary(command: str, result: LocalActionResult) -> str:
