@@ -123,5 +123,3 @@ def test_memory_skills(tmp_path: Path, monkeypatch) -> None:
     assert profile.ok
     assert preferences.ok
     assert topics.ok
-
-

@@ -43,10 +43,6 @@ def test_sensitive_browser_tasks_blocked(tmp_path, monkeypatch):
     assert payment["status"] == "blocked"
 
 
-
-
-
-
 def test_store_lists_tasks(tmp_path):
     store = BrowserAgentStore(tmp_path / "agent.db")
     plan_browser_workflow("show links on this page", store=store)

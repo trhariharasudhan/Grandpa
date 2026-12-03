@@ -95,8 +95,6 @@ def test_operator_diagnostics_contract(monkeypatch, tmp_path) -> None:
     assert diagnostics["safety"]["blind_clicking_allowed"] is False
 
 
-
-
 def test_operator_skills_registered(monkeypatch, tmp_path) -> None:
     monkeypatch.setenv("GRANDPA_DESKTOP_OPERATOR_DB", str(tmp_path / "operator.db"))
     ensure_default_skills_registered()

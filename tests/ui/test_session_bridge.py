@@ -74,10 +74,17 @@ def test_a_question_becomes_a_confirm_and_the_next_words_answer_it() -> None:
     b, made = bridge(
         [
             [
-                {"type": "ask", "kind": "confirm", "prompt": "Confirm: close_app (target='notepad') [y/N]"},
+                {
+                    "type": "ask",
+                    "kind": "confirm",
+                    "prompt": "Confirm: close_app (target='notepad') [y/N]",
+                },
                 {"type": "state", "state": "asking"},
             ],
-            [{"type": "reply", "text": "Closed Notepad."}, {"type": "state", "state": "idle"}],
+            [
+                {"type": "reply", "text": "Closed Notepad."},
+                {"type": "state", "state": "idle"},
+            ],
         ]
     )
     asked = b.send("close notepad")

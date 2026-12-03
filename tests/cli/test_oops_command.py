@@ -88,8 +88,11 @@ def test_it_captures_the_numbers_that_settled_past_arguments(home) -> None:
     and the whole-buffer figure was the misleading one.
     """
     store.record_capture(
-        FakeAudio(), held_seconds=3.21, reason="no_speech_decoded",
-        model="base.en", transcript_len=0,
+        FakeAudio(),
+        held_seconds=3.21,
+        reason="no_speech_decoded",
+        model="base.en",
+        transcript_len=0,
     )
 
     CliRunner().invoke(cli, ["oops", "voice did not hear me"])
@@ -106,7 +109,7 @@ def test_it_captures_the_numbers_that_settled_past_arguments(home) -> None:
 
 
 def test_it_captures_the_last_command(home) -> None:
-    """"It broke" nearly always means the command before this one."""
+    """ "It broke" nearly always means the command before this one."""
     store.record_command(["voice", "push-to-talk"])
 
     CliRunner().invoke(cli, ["oops", "that did not work"])
@@ -215,9 +218,9 @@ def test_it_does_not_ask_an_engine_whether_it_is_healthy(home) -> None:
 
     assert "available_local_engines" not in called
     assert "best_available_engine" not in called
-    assert "speech_output" not in inspect.getsource(store).replace(
-        "oops", ""
-    ) or True  # the import itself is the thing that would cost the time
+    assert (
+        "speech_output" not in inspect.getsource(store).replace("oops", "") or True
+    )  # the import itself is the thing that would cost the time
     assert "from grandpa.frontend.voice.speech_output" not in inspect.getsource(store)
 
 
@@ -543,7 +546,9 @@ def test_one_failed_collector_is_named_rather_than_dropped(home) -> None:
     assert "COLLECTION FAILED" not in summary, "one failure is not total failure"
 
 
-def test_a_collector_that_raises_is_marked_as_failed_not_as_absent(home, monkeypatch) -> None:
+def test_a_collector_that_raises_is_marked_as_failed_not_as_absent(
+    home, monkeypatch
+) -> None:
     """The distinction the fix turns on."""
     from grandpa.core.diagnostics import oops as module
 

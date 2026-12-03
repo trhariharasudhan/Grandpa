@@ -106,9 +106,15 @@ def test_a_tab_calls_the_api_and_gets_only_its_own_answer() -> None:
         with connect(server.url, open_timeout=3) as ws:
             hello = json.loads(ws.recv(timeout=3))
             assert hello == {"type": "api_methods", "methods": ["user_name"]}
-            ws.send(json.dumps({"type": "api", "id": 7, "method": "user_name", "args": [1]}))
+            ws.send(
+                json.dumps({"type": "api", "id": 7, "method": "user_name", "args": [1]})
+            )
             reply = json.loads(ws.recv(timeout=3))
-            ws.send(json.dumps({"type": "api", "id": 8, "method": "forget_memory", "args": [1]}))
+            ws.send(
+                json.dumps(
+                    {"type": "api", "id": 8, "method": "forget_memory", "args": [1]}
+                )
+            )
     finally:
         server.stop()
     assert reply == {"type": "api_result", "id": 7, "ok": True, "value": {"echo": [1]}}
@@ -125,7 +131,9 @@ def test_the_orb_server_offers_no_api() -> None:
     server.start()
     try:
         with connect(server.url, open_timeout=3) as ws:
-            ws.send(json.dumps({"type": "api", "id": 1, "method": "user_name", "args": []}))
+            ws.send(
+                json.dumps({"type": "api", "id": 1, "method": "user_name", "args": []})
+            )
             with pytest.raises(TimeoutError):
                 ws.recv(timeout=0.5)
     finally:

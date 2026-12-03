@@ -60,9 +60,7 @@ def test_do_routes_its_one_intent_and_refuses_everything_else(cli) -> None:
     project.mkdir(parents=True, exist_ok=True)
     (project / "README.md").write_text("a project", encoding="utf-8")
 
-    routed = cli(
-        "do", "--dry-run", "open", "my", "Grandpa", "project", "in", "vscode"
-    )
+    routed = cli("do", "--dry-run", "open", "my", "Grandpa", "project", "in", "vscode")
 
     assert routed.returncode == 0, routed.text
     action = json.loads(routed.stdout[routed.stdout.index("{") :])

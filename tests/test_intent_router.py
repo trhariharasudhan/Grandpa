@@ -49,7 +49,8 @@ def test_skill_route_executes_through_registry(monkeypatch):
     # The desktop runtime skills reach the action layer now, not
     # pc_control, so the stand-in replaces the layer runner.
     monkeypatch.setattr(
-        "grandpa.backend.desktop.layer_runner.run_through_the_layer", fake_desktop_action
+        "grandpa.backend.desktop.layer_runner.run_through_the_layer",
+        fake_desktop_action,
     )
 
     result = route_local_intent("desktop summary")
@@ -96,5 +97,3 @@ def test_planner_routing_respects_disabled_memory_context(monkeypatch):
     analyze_intent("an unmatched conversational request")
 
     assert observed["include_memory"] is False
-
-

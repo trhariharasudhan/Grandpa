@@ -46,5 +46,3 @@ def test_kernel_diagnostics_shape(tmp_path, monkeypatch):
     assert "risk" in data
     assert "execution" in data
     assert data["emergency"]["active"] is False
-
-

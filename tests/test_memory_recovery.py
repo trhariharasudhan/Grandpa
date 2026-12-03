@@ -54,8 +54,6 @@ def test_wal_and_shm_are_backed_up_with_corrupt_database(tmp_path: Path) -> None
     assert len(list(tmp_path.glob("personal_memory.db-shm.corrupt-*"))) == 1
 
 
-
-
 def test_store_can_restart_after_recovery(tmp_path: Path) -> None:
     database = tmp_path / "personal_memory.db"
     database.write_bytes(b"broken")

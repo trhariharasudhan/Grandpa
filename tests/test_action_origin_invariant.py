@@ -232,7 +232,6 @@ class TestSkillToolPathIsWiredAsDescribed:
         assert "agents can invoke" in (tool_adapter.__doc__ or "")
 
 
-
 class TestNaturalLanguageFunnelStillTakesOnlyUserText:
     """P1b: the NL funnel is parsed by allowlist, not by the model.
 

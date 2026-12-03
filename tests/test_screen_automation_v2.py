@@ -443,8 +443,6 @@ def test_ambiguous_match_does_not_click() -> None:
     assert calls == []
 
 
-
-
 def test_voice_operator_routes_screen_automation() -> None:
     from grandpa.frontend.voice.operator import parse_voice_operator_command
 
@@ -648,8 +646,6 @@ def test_closed_pinned_window_stops_before_sending_more_input() -> None:
     assert result.status == "target_lost"
     assert "no longer available" in result.message
     assert calls == []
-
-
 
 
 def test_ambiguity_followups_select_by_ordinal_or_exact_title() -> None:

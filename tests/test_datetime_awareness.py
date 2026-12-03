@@ -178,8 +178,6 @@ def test_prompt_injection_brain_context(mock_frozen_time):
     assert "Current local time: 6:30 PM" in brain_prompt
 
 
-
-
 def test_whisper_prompt_echo():
     assert is_prompt_echo("Grandpa assistant.") is True
     assert is_prompt_echo("Ollama. The current year") is True

@@ -133,7 +133,8 @@ def test_the_project_phrase_still_uses_its_own_router(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     monkeypatch.setattr(
-        "grandpa.frontend.commands.context_resolver.default_approved_roots", lambda: [tmp_path]
+        "grandpa.frontend.commands.context_resolver.default_approved_roots",
+        lambda: [tmp_path],
     )
     (tmp_path / "Grandpa").mkdir()
     loop = MagicMock(return_value=0)

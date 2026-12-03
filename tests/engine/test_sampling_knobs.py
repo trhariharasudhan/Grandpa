@@ -40,11 +40,3 @@ def test_generation_options_forwards_top_p_and_repeat_penalty() -> None:
 
 def test_generation_options_leaves_top_p_to_ollama_when_unset() -> None:
     assert "top_p" not in _generation_options(0.7, 64, {})
-
-
-
-
-
-
-
-

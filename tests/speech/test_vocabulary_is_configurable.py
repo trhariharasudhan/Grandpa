@@ -187,9 +187,7 @@ def test_internal_whitespace_is_normalised(monkeypatch) -> None:
     assert user_vocabulary() == ("Hari Hara Sudhan",)
 
 
-def test_an_empty_total_vocabulary_gives_an_empty_prompt(
-    tmp_path, monkeypatch
-) -> None:
+def test_an_empty_total_vocabulary_gives_an_empty_prompt(tmp_path, monkeypatch) -> None:
     """Not the string 'None', which Whisper would try to transcribe toward."""
     _write_config(
         tmp_path,

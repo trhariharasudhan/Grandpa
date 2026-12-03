@@ -72,5 +72,3 @@ class TestSanitizingFormatter:
         )
         result = fmt.format(record)
         assert "xoxb-" not in result
-
-

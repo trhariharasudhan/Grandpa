@@ -246,8 +246,13 @@ class TestChatCommand:
                 "grandpa.frontend.cli.chat_cmd.read_chat_input",
                 side_effect=lambda *_a, **_k: next(lines),
             ),
-            patch("grandpa.frontend.cli._files_route.build_file_request", side_effect=no_route),
-            patch("grandpa.frontend.cli._tool_loop.chat_tool_turn", side_effect=no_route),
+            patch(
+                "grandpa.frontend.cli._files_route.build_file_request",
+                side_effect=no_route,
+            ),
+            patch(
+                "grandpa.frontend.cli._tool_loop.chat_tool_turn", side_effect=no_route
+            ),
         ):
             result = CliRunner().invoke(chat, ["--model", "test-model"])
 
@@ -1402,9 +1407,6 @@ class TestChatSlashCommands:
         assert store.get(reminder.id).status == "cancelled"  # type: ignore[union-attr]
 
 
-
-
-
 class TestChatOllamaUnavailable:
     def test_missing_ollama_model_decline_has_manual_guidance(self) -> None:
         engine = MagicMock()
@@ -1849,7 +1851,9 @@ def test_fullscreen_resolution_cli_vs_config() -> None:
         patch("grandpa.ai.intelligence.register_builtin_models"),
         patch("grandpa.frontend.cli.chat_cmd.render_chat_home"),
         patch("grandpa.frontend.cli.chat_cmd.read_chat_input", return_value=None),
-        patch("grandpa.frontend.cli.chat_cmd.alternate_screen") as mock_alternate_screen,
+        patch(
+            "grandpa.frontend.cli.chat_cmd.alternate_screen"
+        ) as mock_alternate_screen,
     ):
         result = CliRunner().invoke(
             chat,

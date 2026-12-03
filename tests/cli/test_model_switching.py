@@ -29,7 +29,7 @@ def test_names_are_forgiving() -> None:
     assert resolve_model_tag("nonsense", INSTALLED) is None
 
 
-def test_the_menu_lists_every_grandpa_model() -> None:
+def test_the_menu_lists_only_grandpa_models_with_their_use() -> None:
     rows = model_menu(INSTALLED, "odin-brain:latest")
     tags = [tag for tag, _label, _ok in rows]
     for wanted in (
@@ -39,16 +39,18 @@ def test_the_menu_lists_every_grandpa_model() -> None:
         "odin-coder:latest",
         "odin-general:latest",
         "odin-light:latest",
-        "qwen:latest",
     ):
         assert wanted in tags
-    assert "nomic-embed-text:latest" not in tags  # embeddings are not for chat
-    assert "qwen2.5:0.5b-instruct-q4_K_M" not in tags  # old name of Mini
+    for gone in (
+        "qwen:latest",
+        "nomic-embed-text:latest",
+        "qwen2.5:0.5b-instruct-q4_K_M",
+    ):
+        assert gone not in tags  # no foundation names, no embeddings
     current = next(label for tag, label, _ in rows if tag == "odin-brain:latest")
-    assert current.startswith("*") and "needs ~8 GB" in current
-    eyes = next(row for row in rows if row[0] == "odin-eyes:latest")
-    assert eyes[2] is False and "not installed" in eyes[1]
-    assert tags.index("odin-general:latest") < tags.index("qwen:latest")
+    assert current.startswith("Brain") and current.endswith("(in use)")
+    assert "GB" not in " ".join(label for _t, label, _o in rows)
+    assert tags[0] == "odin-brain:latest"
 
 
 def _engine(installed):
@@ -71,9 +73,7 @@ def test_out_of_memory_falls_back_to_the_next_smaller_model() -> None:
         _smaller_model_that_fits(_engine(no_fast), "odin-brain:latest", oom)
         == "odin-mini:latest"
     )
-    assert (
-        _smaller_model_that_fits(_engine(INSTALLED), "odin-mini:latest", oom) is None
-    )
+    assert _smaller_model_that_fits(_engine(INSTALLED), "odin-mini:latest", oom) is None
 
 
 def test_other_load_errors_are_not_retried() -> None:

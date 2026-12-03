@@ -37,8 +37,12 @@ def test_highlighted_click_stub_is_unsupported_not_handled(monkeypatch) -> None:
         def mark(self, *args) -> None:
             pass
 
-    monkeypatch.setattr(grandpa.backend.local.audit, "LocalActionApprovalStore", _GuardStore)
-    monkeypatch.setattr(grandpa.backend.local.audit, "log_attempt", lambda *a, **k: None)
+    monkeypatch.setattr(
+        grandpa.backend.local.audit, "LocalActionApprovalStore", _GuardStore
+    )
+    monkeypatch.setattr(
+        grandpa.backend.local.audit, "log_attempt", lambda *a, **k: None
+    )
 
     result = local_actions.handle_local_action("click the highlighted button")
 

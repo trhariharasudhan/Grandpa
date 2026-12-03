@@ -17,11 +17,3 @@ def test_service_registry_reports_expected_facades():
     assert "release_gate" in service_names()
     assert all("health" in service for service in data["services"])
     assert all("readiness" in service for service in data["services"])
-
-
-
-
-
-
-
-

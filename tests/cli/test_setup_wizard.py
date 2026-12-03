@@ -110,7 +110,9 @@ def test_security_profile_fix_is_a_real_config_key() -> None:
 
 def _doctor_with(checks):
     sections = [DoctorSection("Core Runtime", checks)]
-    with patch("grandpa.frontend.cli.doctor_cmd._build_doctor_dashboard", return_value=sections):
+    with patch(
+        "grandpa.frontend.cli.doctor_cmd._build_doctor_dashboard", return_value=sections
+    ):
         return CliRunner().invoke(cli, ["doctor"], env={"COLUMNS": "200"})
 
 
@@ -192,17 +194,25 @@ def wizard(monkeypatch, tmp_path):
     monkeypatch.setattr(
         "grandpa.ai.intelligence.odin_registry.plan_setup", lambda tags: state["plan"]
     )
-    monkeypatch.setattr("grandpa.ai.intelligence.odin_registry.run_setup", fake_run_setup)
+    monkeypatch.setattr(
+        "grandpa.ai.intelligence.odin_registry.run_setup", fake_run_setup
+    )
     piper, tamil = _Piper(), _Tamil()
     monkeypatch.setattr(
         "grandpa.frontend.speech.piper_tts.piper_installed", piper.piper_installed
     )
-    monkeypatch.setattr("grandpa.frontend.speech.piper_tts.voice_path", piper.voice_path)
-    monkeypatch.setattr("grandpa.frontend.speech.piper_tts.download_voice", piper.download_voice)
+    monkeypatch.setattr(
+        "grandpa.frontend.speech.piper_tts.voice_path", piper.voice_path
+    )
+    monkeypatch.setattr(
+        "grandpa.frontend.speech.piper_tts.download_voice", piper.download_voice
+    )
     monkeypatch.setattr(
         "grandpa.frontend.speech.tamil_tts.sherpa_installed", tamil.sherpa_installed
     )
-    monkeypatch.setattr("grandpa.frontend.speech.tamil_tts.model_ready", tamil.model_ready)
+    monkeypatch.setattr(
+        "grandpa.frontend.speech.tamil_tts.model_ready", tamil.model_ready
+    )
     monkeypatch.setattr("grandpa.frontend.speech.tamil_tts.download", tamil.download)
     state.update(piper=piper, tamil=tamil)
     return state

@@ -101,12 +101,6 @@ def test_zero_cfg_is_passed_explicitly(tmp_path):
     assert runtime.last_raw_audio == b"RIFF-fake-wav"
 
 
-
-
-
-
-
-
 def test_ready_service_returns_wav_from_server_owned_reference(tmp_path):
     reference = tmp_path / "reference.wav"
     reference.write_bytes(b"reference")

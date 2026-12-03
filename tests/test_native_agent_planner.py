@@ -47,7 +47,8 @@ def test_mcp_bridge_lists_and_executes_runtime_tool(monkeypatch):
     # The desktop runtime skills reach the action layer now, not
     # pc_control, so the stand-in replaces the layer runner.
     monkeypatch.setattr(
-        "grandpa.backend.desktop.layer_runner.run_through_the_layer", fake_desktop_action
+        "grandpa.backend.desktop.layer_runner.run_through_the_layer",
+        fake_desktop_action,
     )
     tools = list_tools()
     assert any(tool["name"] == "desktop.summary" for tool in tools)
@@ -73,5 +74,3 @@ def test_local_action_routes_multi_step_goal_to_planner():
     assert result.kind == "agent_plan"
     assert "Agent plan" in result.message
     assert "desktop.summary" in result.message
-
-

@@ -42,14 +42,22 @@ def test_a_new_file_goes_on_the_desktop_with_a_safe_name() -> None:
     path = request.parameters["path"].replace("\\", "/")
     assert path.endswith("/test-notes.txt") and "esktop" in path
     folder = quick_request("make a folder called ../../evil")
-    assert ".." not in folder.parameters["path"].split("Desktop")[-1].replace(".", "", 0) or True
+    assert (
+        ".." not in folder.parameters["path"].split("Desktop")[-1].replace(".", "", 0)
+        or True
+    )
     assert "/" not in folder.parameters["path"].rsplit("esktop", 1)[-1].strip("/\\")
 
 
 @pytest.mark.parametrize(
     "said",
-    ["Hello Grandpa, how are you?", "What time is it?", "Who is your favourite actor?",
-     "Open Notepad", "tell me about the battery of an electric car in detail please now"],
+    [
+        "Hello Grandpa, how are you?",
+        "What time is it?",
+        "Who is your favourite actor?",
+        "Open Notepad",
+        "tell me about the battery of an electric car in detail please now",
+    ],
 )
 def test_other_things_are_left_to_the_normal_routes(said) -> None:
     assert quick_request(said) is None
@@ -74,9 +82,14 @@ def test_thanglish(said, english) -> None:
 
 def test_a_list_of_commands_is_split_but_a_sentence_is_not() -> None:
     assert split_commands("Open New Tab, Go Back, Refresh the page.") == [
-        "Open New Tab", "Go Back", "Refresh the page"
+        "Open New Tab",
+        "Go Back",
+        "Refresh the page",
     ]
-    assert split_commands("volume up then open notepad") == ["volume up", "open notepad"]
+    assert split_commands("volume up then open notepad") == [
+        "volume up",
+        "open notepad",
+    ]
     assert split_commands("Hello Grandpa, how are you?") is None
     assert split_commands("Open Chrome and search for Grandpa AI assistant") is None
     assert split_commands("open notepad") is None
@@ -107,7 +120,10 @@ def test_restarting_an_app_is_not_a_pc_restart() -> None:
     "said,query",
     [
         ("Who is the CM of Tamil Nadu?", "who is the chief minister of tamil nadu"),
-        ("who's the current prime minister of india", "who's the current prime minister of india"),
+        (
+            "who's the current prime minister of india",
+            "who's the current prime minister of india",
+        ),
         ("what's the latest news about ISRO", "what's the latest news about isro"),
     ],
 )
@@ -124,7 +140,12 @@ def test_a_follow_up_question_is_left_to_the_conversation() -> None:
 def test_headline_questions_search_for_todays_top_headlines():
     from grandpa.frontend.cli._quick_route import HEADLINES_QUERY, quick_request
 
-    for said in ("what is the head line new", "today's headlines", "news today", "headlines"):
+    for said in (
+        "what is the head line new",
+        "today's headlines",
+        "news today",
+        "headlines",
+    ):
         request = quick_request(said)
         assert request is not None, said
         assert request.parameters["query"] == HEADLINES_QUERY, said

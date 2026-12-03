@@ -100,9 +100,7 @@ def test_an_empty_conversation_carries_nothing() -> None:
     """The first turn of a session has no prior exchange, and that is fine."""
     assert chat_cmd._recent_exchanges([]) == []
     assert (
-        chat_cmd._recent_exchanges(
-            [Message(role=Role.SYSTEM, content="system prompt")]
-        )
+        chat_cmd._recent_exchanges([Message(role=Role.SYSTEM, content="system prompt")])
         == []
     )
 

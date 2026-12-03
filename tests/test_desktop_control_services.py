@@ -127,5 +127,3 @@ def test_power_actions_still_require_approval(tmp_path, monkeypatch):
     assert result.status == "approval_required"
     assert result.risk_level == "HIGH"
     assert result.approval_required is True
-
-

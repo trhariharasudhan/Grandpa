@@ -70,10 +70,6 @@ def test_known_app_found(monkeypatch) -> None:
     assert result.message == "Ready"
 
 
-
-
-
-
 @pytest.mark.real_actions(
     reason="reaches the real grandpa.core.runtime_context.answer_datetime"
 )
@@ -111,7 +107,9 @@ def test_daily_readiness_contains_expected_checks(monkeypatch) -> None:
 @pytest.mark.real_actions(reason="reaches the real subprocess.Popen")
 def test_dashboard_uses_expected_grouped_sections(monkeypatch) -> None:
     def patch_check(function_name: str, result: CheckResult) -> None:
-        monkeypatch.setattr(f"grandpa.frontend.cli.doctor_cmd.{function_name}", lambda: result)
+        monkeypatch.setattr(
+            f"grandpa.frontend.cli.doctor_cmd.{function_name}", lambda: result
+        )
 
     patch_check("_check_python_version", CheckResult("Python version", "ok", "3.12"))
     patch_check("_check_config_exists", CheckResult("Config file", "ok", "Ready"))

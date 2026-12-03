@@ -39,5 +39,13 @@ def test_real_requests_are_kept(text: str) -> None:
 
 def test_command_words_bias_the_decoder() -> None:
     prompt = build_initial_prompt()
-    for word in ("volume", "brightness", "weather", "lock", "shut down", "YouTube", "Bengaluru"):
+    for word in (
+        "volume",
+        "brightness",
+        "weather",
+        "lock",
+        "shut down",
+        "YouTube",
+        "Bengaluru",
+    ):
         assert word in prompt

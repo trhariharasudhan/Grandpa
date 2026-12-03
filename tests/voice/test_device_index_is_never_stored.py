@@ -89,7 +89,7 @@ def test_the_index_is_only_ever_transient() -> None:
     from grandpa.frontend.voice import config as voice_config
 
     source = inspect.getsource(voice_config.load_voice_assistant_config)
-    assert "_env_int(\"GRANDPA_VOICE_MICROPHONE\")" in source
+    assert '_env_int("GRANDPA_VOICE_MICROPHONE")' in source
     # If this ever reads the stored document, a stale index could be persisted.
     assert "preferred_microphone_index" not in inspect.getsource(voice_config)
 
@@ -193,9 +193,7 @@ def test_push_to_talk_prints_the_warning_once() -> None:
         def capture(self, stop_event=None, on_speech_start=None):
             if stop_event is not None:
                 stop_event.wait(timeout=5.0)
-            return type(
-                "A", (), {"captured_frame_count": 0, "rms_level": 0.0}
-            )()
+            return type("A", (), {"captured_frame_count": 0, "rms_level": 0.0})()
 
         def close(self) -> None:
             pass

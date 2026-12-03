@@ -102,9 +102,7 @@ def _pcm16_frames(value: int = 1000, count: int = 16000) -> bytes:
 def test_voice_input_transcribes_recorded_microphone_audio() -> None:
     engine = FakeSpeechEngine("open my Grandpa project in VS Code")
 
-    result = listen_for_command(
-        recorder=FakeRecorder(b"audio"), speech_engine=engine
-    )
+    result = listen_for_command(recorder=FakeRecorder(b"audio"), speech_engine=engine)
 
     assert result.transcript == "open my Grandpa project in VS Code"
     assert result.engine == "fake_stt"
@@ -114,9 +112,7 @@ def test_voice_input_transcribes_recorded_microphone_audio() -> None:
 
 def test_voice_input_rejects_empty_transcript() -> None:
     with pytest.raises(VoiceRecognitionError):
-        listen_for_command(
-            recorder=FakeRecorder(), speech_engine=FakeSpeechEngine(" ")
-        )
+        listen_for_command(recorder=FakeRecorder(), speech_engine=FakeSpeechEngine(" "))
 
 
 def test_silence_detection_threshold() -> None:

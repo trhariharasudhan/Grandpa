@@ -43,11 +43,3 @@ def test_shared_context_collects_local_observations(tmp_path, monkeypatch):
     assert "ranked_context" in context.memory_context
     assert "status" in context.browser_observations
     assert context.desktop_observations["available"] is True
-
-
-
-
-
-
-
-

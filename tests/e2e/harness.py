@@ -300,7 +300,9 @@ def run_python(
 
 
 def run_cli(sandbox: Sandbox, args: list[str], **kwargs) -> CliRun:
-    return run_python(sandbox, ["-m", "grandpa.frontend.cli", "--quiet", *args], **kwargs)
+    return run_python(
+        sandbox, ["-m", "grandpa.frontend.cli", "--quiet", *args], **kwargs
+    )
 
 
 # --------------------------------------------------------------------------

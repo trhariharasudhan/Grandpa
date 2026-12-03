@@ -222,7 +222,3 @@ def test_recall_test_measures_personal_memory() -> None:
     result = CliRunner().invoke(cli, ["memory", "recall-test", "--help"])
     assert result.exit_code == 0
     assert "--backend" not in result.output
-
-
-
-

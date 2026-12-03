@@ -133,7 +133,9 @@ def test_pipeline_does_not_treat_model_text_as_confirmation() -> None:
 
 
 def test_voice_runtime_routes_transcript_through_same_pipeline(monkeypatch) -> None:
-    monkeypatch.setattr("grandpa.frontend.voice.session._safe_planner", lambda _text: None)
+    monkeypatch.setattr(
+        "grandpa.frontend.voice.session._safe_planner", lambda _text: None
+    )
     monkeypatch.setattr(
         "grandpa.frontend.voice.session._safe_knowledge_context", lambda _text: None
     )
@@ -155,7 +157,9 @@ def test_voice_runtime_routes_transcript_through_same_pipeline(monkeypatch) -> N
 
 
 def test_voice_runtime_speaks_sanitized_pipeline_failure(monkeypatch) -> None:
-    monkeypatch.setattr("grandpa.frontend.voice.session._safe_planner", lambda _text: None)
+    monkeypatch.setattr(
+        "grandpa.frontend.voice.session._safe_planner", lambda _text: None
+    )
     monkeypatch.setattr(
         "grandpa.frontend.voice.session._safe_knowledge_context", lambda _text: None
     )

@@ -17,7 +17,9 @@ pytestmark = [pytest.mark.core]
 @pytest.fixture(autouse=True)
 def _approval_store_fixture(tmp_path, monkeypatch):
     store = LocalActionApprovalStore(tmp_path / "approvals.db")
-    monkeypatch.setattr(grandpa.backend.local.audit, "LocalActionApprovalStore", lambda: store)
+    monkeypatch.setattr(
+        grandpa.backend.local.audit, "LocalActionApprovalStore", lambda: store
+    )
     return store
 
 

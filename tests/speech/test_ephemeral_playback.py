@@ -38,8 +38,6 @@ def _make_dummy_wav_bytes(
     return buffer.getvalue()
 
 
-
-
 def test_preferred_backend_is_grandpa_voice(monkeypatch):
     config = GrandpaConfig()
     config.tts.backend = "grandpa_voice"
@@ -83,7 +81,9 @@ def test_successful_grandpa_voice_uses_normal_playback_route(monkeypatch):
     def mock_play(audio_bytes, eng):
         played_bytes.append(audio_bytes)
 
-    monkeypatch.setattr("grandpa.frontend.voice.speech_output._play_audio_bytes", mock_play)
+    monkeypatch.setattr(
+        "grandpa.frontend.voice.speech_output._play_audio_bytes", mock_play
+    )
 
     engine = SpeechOutputEngine()
     result = engine.speak("Hello Hari. Grandpa is ready.")
@@ -114,7 +114,9 @@ def test_pyttsx3_fallback_when_grandpa_voice_fails(monkeypatch):
     def mock_pyttsx3(text, voice="", rate=185):
         pyttsx3_called.append(text)
 
-    monkeypatch.setattr("grandpa.frontend.voice.speech_output._speak_with_pyttsx3", mock_pyttsx3)
+    monkeypatch.setattr(
+        "grandpa.frontend.voice.speech_output._speak_with_pyttsx3", mock_pyttsx3
+    )
 
     engine = SpeechOutputEngine()
     result = engine.speak("Testing fallback to pyttsx3.")

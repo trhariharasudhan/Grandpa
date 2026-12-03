@@ -36,7 +36,9 @@ def readable_root(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     """
     root = tmp_path / "searchable"
     root.mkdir()
-    monkeypatch.setattr("grandpa.backend.files.paths.safe_roots", lambda *_a, **_k: (root,))
+    monkeypatch.setattr(
+        "grandpa.backend.files.paths.safe_roots", lambda *_a, **_k: (root,)
+    )
     return root
 
 

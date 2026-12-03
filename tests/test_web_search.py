@@ -231,7 +231,9 @@ def test_search_slash_command_routes_through_safe_facade(
         calls.append(text)
         return SimpleNamespace(message="Search completed.")
 
-    monkeypatch.setattr("grandpa.backend.web_search.handle_web_search_command", fake_handle)
+    monkeypatch.setattr(
+        "grandpa.backend.web_search.handle_web_search_command", fake_handle
+    )
 
     assert _handle_search_slash_command("/search web FastAPI") == "Search completed."
     assert calls == ["search the web for FastAPI"]

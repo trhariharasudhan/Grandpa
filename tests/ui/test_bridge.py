@@ -160,7 +160,8 @@ def test_transcribe_prefers_the_trusted_path() -> None:
 def test_an_empty_transcript_is_an_answer_with_a_reason() -> None:
     transcriber = Transcriber(
         outcome=Trusted(
-            text="", reason="repetition_filtered",
+            text="",
+            reason="repetition_filtered",
             explanation="the decode came back as a repetition loop",
         )
     )
@@ -197,9 +198,9 @@ def test_a_raising_transcriber_is_caught() -> None:
 
 def test_warm_reports_failure_rather_than_raising() -> None:
     """The caller puts the detail in a status line."""
-    bridge = InProcessBridge(transcriber_factory=lambda: (_ for _ in ()).throw(
-        RuntimeError("no model")
-    ))
+    bridge = InProcessBridge(
+        transcriber_factory=lambda: (_ for _ in ()).throw(RuntimeError("no model"))
+    )
 
     ready, detail = bridge.warm()
 

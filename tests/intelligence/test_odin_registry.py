@@ -97,15 +97,11 @@ def test_memory_tag_resolution_falls_back():
     assert reg.resolve_memory_embedding_tag(["nomic-embed-text:latest"]) == (
         "nomic-embed-text:latest"
     )
-    assert reg.resolve_memory_embedding_tag(["odin-memory"]) == (
-        "odin-memory:latest"
-    )
+    assert reg.resolve_memory_embedding_tag(["odin-memory"]) == ("odin-memory:latest")
 
 
 def test_plan_covers_only_missing_ollama_roles():
-    plan = reg.plan_setup(
-        {"odin-brain:latest", "nomic-embed-text:latest"}, REPO_MODELS
-    )
+    plan = reg.plan_setup({"odin-brain:latest", "nomic-embed-text:latest"}, REPO_MODELS)
     by_role = {s.role: s for s in plan.steps}
     assert "brain" not in by_role
     assert by_role["fast"].action == "create"

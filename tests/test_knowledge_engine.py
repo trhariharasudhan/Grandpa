@@ -194,8 +194,6 @@ def test_knowledge_skill_registration_and_execution(tmp_path, monkeypatch):
     assert status.data["embedding_count"] >= 1
 
 
-
-
 def test_module_diagnostics_json_ready(tmp_path, monkeypatch):
     monkeypatch.setenv("GRANDPA_KNOWLEDGE_DB", str(tmp_path / "knowledge.db"))
     info = knowledge_diagnostics()

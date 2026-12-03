@@ -45,5 +45,3 @@ def test_unknown_command_still_uses_legacy_fallback():
     assert result.status == "no_match"
     assert result.should_fallback
     assert action_diagnostics()["fallback_count"] >= 1
-
-

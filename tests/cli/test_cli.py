@@ -75,7 +75,9 @@ class TestCLI:
         # Either exits with error (no engine) or succeeds (deps missing)
         # Both are valid states for testing
         out = result.output.lower()
-        assert result.exit_code != 0 or "not installed" in out or "no model runtime" in out
+        assert (
+            result.exit_code != 0 or "not installed" in out or "no model runtime" in out
+        )
 
     def test_model_subcommands_exist(self) -> None:
         result = CliRunner().invoke(cli, ["model", "--help"])
@@ -90,18 +92,18 @@ class TestCLI:
         for name in ("remember", "list", "delete", "recall-test"):
             assert name in result.output
 
-
     def test_core_commands_remain_registered(self) -> None:
         commands = set(cli.commands)
 
         assert {"doctor", "chat", "reminders"}.issubset(commands)
 
-
     def test_lazy_command_preserves_unrelated_programming_errors(self) -> None:
         command = cli.commands["reminders"]
         assert isinstance(command, click.Command)
 
-        with mock.patch.object(command, "real_command", side_effect=RuntimeError("boom")):
+        with mock.patch.object(
+            command, "real_command", side_effect=RuntimeError("boom")
+        ):
             with pytest.raises(RuntimeError, match="boom"):
                 CliRunner().invoke(
                     cli,
@@ -114,7 +116,9 @@ class TestCLI:
         config_path = config_dir / "config.toml"
         with (
             mock.patch("grandpa.frontend.cli.init_cmd.DEFAULT_CONFIG_DIR", config_dir),
-            mock.patch("grandpa.frontend.cli.init_cmd.DEFAULT_CONFIG_PATH", config_path),
+            mock.patch(
+                "grandpa.frontend.cli.init_cmd.DEFAULT_CONFIG_PATH", config_path
+            ),
         ):
             result = CliRunner().invoke(
                 cli, ["init", "--engine", "ollama", "--no-download"]

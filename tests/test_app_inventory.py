@@ -284,10 +284,12 @@ def test_running_apps_group_browser_children_and_filter_system(monkeypatch) -> N
         AppProcessInfo(4, "System Idle Process", ""),
     ]
     monkeypatch.setattr(
-        "grandpa.backend.apps.process_manager._psutil_processes", lambda **_kwargs: processes
+        "grandpa.backend.apps.process_manager._psutil_processes",
+        lambda **_kwargs: processes,
     )
     monkeypatch.setattr(
-        "grandpa.backend.apps.process_manager._visible_window_pids", lambda: {1, 2, 3, 4}
+        "grandpa.backend.apps.process_manager._visible_window_pids",
+        lambda: {1, 2, 3, 4},
     )
 
     apps = list_running_apps()
@@ -300,7 +302,8 @@ def test_running_apps_group_browser_children_and_filter_system(monkeypatch) -> N
 def test_all_processes_keeps_raw_diagnostic_rows(monkeypatch) -> None:
     processes = [AppProcessInfo(4, "System Idle Process", "System Idle Process")]
     monkeypatch.setattr(
-        "grandpa.backend.apps.process_manager._psutil_processes", lambda **_kwargs: processes
+        "grandpa.backend.apps.process_manager._psutil_processes",
+        lambda **_kwargs: processes,
     )
 
     assert list_running_apps(include_all_processes=True) == processes
@@ -320,8 +323,6 @@ def test_running_app_exact_match() -> None:
 
     assert proc is not None
     assert proc.pid == 123
-
-
 
 
 def test_dangerous_launch_target_is_rejected(tmp_path: Path) -> None:

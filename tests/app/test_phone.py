@@ -67,12 +67,25 @@ def test_forget_locks_the_phone_out(tmp_path) -> None:
 def test_a_phone_gets_a_short_safe_list() -> None:
     assert set(PHONE_METHODS) <= set(BROWSER_METHODS)
     for risky in (
-        "mcp_save_server", "mcp_toggle_server", "provider_save", "save_skill",
-        "restart_engine", "open_orb", "phone_pair", "phone_share", "pick_files",
+        "mcp_save_server",
+        "mcp_toggle_server",
+        "provider_save",
+        "save_skill",
+        "restart_engine",
+        "open_orb",
+        "phone_pair",
+        "phone_share",
+        "pick_files",
     ):
         assert risky not in PHONE_METHODS
     # the phone controls are the PC window's alone
-    for name in ("phone_status", "phone_pair", "phone_share", "phone_forget", "phone_set_enabled"):
+    for name in (
+        "phone_status",
+        "phone_pair",
+        "phone_share",
+        "phone_forget",
+        "phone_set_enabled",
+    ):
         assert callable(getattr(AppApi, name)) and name not in BROWSER_METHODS
 
 
@@ -88,23 +101,46 @@ def test_tailscale_status_and_share_use_fixed_arguments() -> None:
     def run(args, timeout=10.0):
         calls.append(args)
         if args[1] == "status":
-            out = json.dumps({"BackendState": "Running", "Self": {"DNSName": "pc.tail1.ts.net."}})
+            out = json.dumps(
+                {"BackendState": "Running", "Self": {"DNSName": "pc.tail1.ts.net."}}
+            )
             return subprocess.CompletedProcess(args, 0, out, "")
         return subprocess.CompletedProcess(args, 0, "", "")
 
     st = phone.tailscale_status("ts", run=run)
-    assert st == {"installed": True, "running": True, "state": "Running", "name": "pc.tail1.ts.net"}
+    assert st == {
+        "installed": True,
+        "running": True,
+        "state": "Running",
+        "name": "pc.tail1.ts.net",
+    }
     assert phone.tailscale_share(47710, "ts", run=run) == {"ok": True}
-    assert calls[-1] == ["ts", "serve", "--bg", "47710"]  # serve (tailnet only), never funnel
+    assert calls[-1] == [
+        "ts",
+        "serve",
+        "--bg",
+        "47710",
+    ]  # serve (tailnet only), never funnel
     assert phone.tailscale_share(80, "ts", run=run)["ok"] is False
     assert phone.tailscale_status(None, run=run) if phone.tailscale_cli() else True
-    assert phone.pair_link("pc.tail1.ts.net", "ABCD2345") == "https://pc.tail1.ts.net/index.html#pair=ABCD2345"
+    assert (
+        phone.pair_link("pc.tail1.ts.net", "ABCD2345")
+        == "https://pc.tail1.ts.net/index.html#pair=ABCD2345"
+    )
 
 
 def test_pairing_needs_tailscale_running(monkeypatch) -> None:
-    monkeypatch.setattr(phone, "tailscale_status", lambda: {"installed": False, "running": False, "name": ""})
+    monkeypatch.setattr(
+        phone,
+        "tailscale_status",
+        lambda: {"installed": False, "running": False, "name": ""},
+    )
     assert AppApi().phone_pair()["ok"] is False
-    monkeypatch.setattr(phone, "tailscale_status", lambda: {"installed": True, "running": True, "name": "pc.t.ts.net"})
+    monkeypatch.setattr(
+        phone,
+        "tailscale_status",
+        lambda: {"installed": True, "running": True, "name": "pc.t.ts.net"},
+    )
     r = AppApi().phone_pair()
     assert r["ok"] and r["link"].endswith("#pair=" + r["code"])
     if r["qr"]:
@@ -158,9 +194,19 @@ def test_one_port_serves_the_page_and_nothing_else(tmp_path) -> None:
     try:
         status, body, headers = _get(server.port, "/")
         assert status == 200 and b"<!doctype html>" in body.lower()
-        assert headers["x-frame-options"] == "DENY" and headers["x-content-type-options"] == "nosniff"
+        assert (
+            headers["x-frame-options"] == "DENY"
+            and headers["x-content-type-options"] == "nosniff"
+        )
         assert _get(server.port, "/app.js")[0] == 200
-        for bad in ("/../pyproject.toml", "/%2e%2e/x.js", "/web/app.js", "/.hidden.js", "/x.py", "/app.js/../../a.js"):
+        for bad in (
+            "/../pyproject.toml",
+            "/%2e%2e/x.js",
+            "/web/app.js",
+            "/.hidden.js",
+            "/x.py",
+            "/app.js/../../a.js",
+        ):
             assert _get(server.port, bad)[0] == 404, bad
     finally:
         server.stop()
@@ -174,21 +220,37 @@ def test_pairing_over_http_then_a_device_socket(tmp_path) -> None:
         code = reg.start_pairing()["code"]
         status, body, _ = _get(server.port, "/pair/claim?code=WRONG000&name=x")
         assert status == 403
-        status, body, _ = _get(server.port, f"/pair/claim?code={code}&name=Android%20phone")
+        status, body, _ = _get(
+            server.port, f"/pair/claim?code={code}&name=Android%20phone"
+        )
         token = json.loads(body)["token"]
         assert status == 200 and reg.check(token)
 
         base = f"ws://127.0.0.1:{server.port}/avatar"
         with connect(f"{base}?device={token}", open_timeout=3) as ws:
-            assert json.loads(ws.recv(timeout=3)) == {"type": "api_methods", "methods": ["user_name"]}
-            ws.send(json.dumps({"type": "api", "id": 1, "method": "provider_save", "args": []}))
+            assert json.loads(ws.recv(timeout=3)) == {
+                "type": "api_methods",
+                "methods": ["user_name"],
+            }
+            ws.send(
+                json.dumps(
+                    {"type": "api", "id": 1, "method": "provider_save", "args": []}
+                )
+            )
             ws.send(json.dumps({"type": "send", "text": "hello from the phone"}))
-            ws.send(json.dumps({"type": "api", "id": 2, "method": "user_name", "args": []}))
+            ws.send(
+                json.dumps({"type": "api", "id": 2, "method": "user_name", "args": []})
+            )
             reply = json.loads(ws.recv(timeout=3))
-        assert reply["id"] == 2 and reply["ok"]  # provider_save never answered: not allowed
+        assert (
+            reply["id"] == 2 and reply["ok"]
+        )  # provider_save never answered: not allowed
         # the PC's own page keeps its fuller list
         with connect(server.url, open_timeout=3) as ws:
-            assert json.loads(ws.recv(timeout=3))["methods"] == ["user_name", "provider_save"]
+            assert json.loads(ws.recv(timeout=3))["methods"] == [
+                "user_name",
+                "provider_save",
+            ]
         for bad in ("", "?device=nope", "?token=nope"):
             with pytest.raises(Exception):
                 with connect(base + bad, open_timeout=3):
@@ -206,13 +268,17 @@ def test_a_phone_cannot_open_the_pc_microphone(tmp_path) -> None:
     reg, _ = registry(tmp_path)
     talks: list = []
     server = AvatarServer(
-        on_send=lambda _t: None, on_talk=lambda: talks.append(1), device_ok=reg.check,
+        on_send=lambda _t: None,
+        on_talk=lambda: talks.append(1),
+        device_ok=reg.check,
         static_dir=WEB_DIR,
     )
     server.start()
     try:
         token = reg.claim(reg.start_pairing()["code"], "Phone")
-        with connect(f"ws://127.0.0.1:{server.port}/avatar?device={token}", open_timeout=3) as ws:
+        with connect(
+            f"ws://127.0.0.1:{server.port}/avatar?device={token}", open_timeout=3
+        ) as ws:
             ws.send(json.dumps({"type": "talk"}))
         with connect(server.url, open_timeout=3) as ws:
             ws.send(json.dumps({"type": "talk"}))

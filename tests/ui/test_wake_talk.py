@@ -1,4 +1,4 @@
-""""Hey Grandpa" on the orb: when it listens, what it routes, the toggle."""
+""" "Hey Grandpa" on the orb: when it listens, what it routes, the toggle."""
 
 from __future__ import annotations
 
@@ -10,7 +10,14 @@ from grandpa.frontend.ui import wake_talk
 from grandpa.frontend.ui.avatar_window import WindowApi
 from grandpa.frontend.ui.wake_talk import WakeToTalk, strip_wake
 
-WEB = Path(__file__).resolve().parents[2] / "src" / "grandpa" / "frontend" / "ui" / "avatar_web"
+WEB = (
+    Path(__file__).resolve().parents[2]
+    / "src"
+    / "grandpa"
+    / "frontend"
+    / "ui"
+    / "avatar_web"
+)
 
 
 class Controller:
@@ -143,7 +150,9 @@ def test_no_microphone_is_reported_not_raised() -> None:
     def broken(*_a):
         raise OSError("No input device\nmore")
 
-    wake = WakeToTalk(Controller(), Bridge(), lambda: "", engine_factory=broken, chime=lambda: None)
+    wake = WakeToTalk(
+        Controller(), Bridge(), lambda: "", engine_factory=broken, chime=lambda: None
+    )
     assert wake.start() is False and wake.error == "No input device"
 
 
@@ -151,7 +160,12 @@ def test_the_window_api_shows_and_switches_it() -> None:
     wake, *_ = make()
     wake.start()
     api = WindowApi(wake)
-    assert api.wake_status() == {"available": True, "on": True, "label": "test engine", "error": ""}
+    assert api.wake_status() == {
+        "available": True,
+        "on": True,
+        "label": "test engine",
+        "error": "",
+    }
     assert api.set_wake(False)["on"] is False
     assert api.set_wake("yes")["on"] is False  # only a real boolean
     assert WindowApi().wake_status()["available"] is False

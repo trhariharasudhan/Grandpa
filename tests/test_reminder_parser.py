@@ -104,7 +104,9 @@ def test_missing_message_rejected() -> None:
 
 def test_cli_add_creates_reminder_from_phrase(monkeypatch, tmp_path) -> None:
     store = ReminderStore(tmp_path / "reminders.db")
-    monkeypatch.setattr("grandpa.frontend.cli.reminders_cmd.ReminderStore", lambda: store)
+    monkeypatch.setattr(
+        "grandpa.frontend.cli.reminders_cmd.ReminderStore", lambda: store
+    )
 
     result = CliRunner().invoke(
         reminders,
@@ -143,7 +145,9 @@ def test_chat_creates_one_shot_reminder_from_natural_text(
 
 def test_cli_add_reports_parse_errors(monkeypatch, tmp_path) -> None:
     store = ReminderStore(tmp_path / "reminders.db")
-    monkeypatch.setattr("grandpa.frontend.cli.reminders_cmd.ReminderStore", lambda: store)
+    monkeypatch.setattr(
+        "grandpa.frontend.cli.reminders_cmd.ReminderStore", lambda: store
+    )
 
     result = CliRunner().invoke(reminders, ["add", "remind me sometime soon to rest"])
 
@@ -159,7 +163,9 @@ def test_cli_list_defaults_to_pending_reminders(monkeypatch, tmp_path) -> None:
     failed = store.create("failed reminder", NOW + timedelta(hours=3))
     store.cancel(cancelled.id, now=NOW)
     store.mark_failed(failed.id, "test failure", now=NOW)
-    monkeypatch.setattr("grandpa.frontend.cli.reminders_cmd.ReminderStore", lambda: store)
+    monkeypatch.setattr(
+        "grandpa.frontend.cli.reminders_cmd.ReminderStore", lambda: store
+    )
 
     result = CliRunner().invoke(reminders, ["list"])
 
@@ -177,7 +183,9 @@ def test_cli_list_all_includes_cancelled_and_failed(monkeypatch, tmp_path) -> No
     failed = store.create("failed reminder", NOW + timedelta(hours=3))
     store.cancel(cancelled.id, now=NOW)
     store.mark_failed(failed.id, "test failure", now=NOW)
-    monkeypatch.setattr("grandpa.frontend.cli.reminders_cmd.ReminderStore", lambda: store)
+    monkeypatch.setattr(
+        "grandpa.frontend.cli.reminders_cmd.ReminderStore", lambda: store
+    )
 
     result = CliRunner().invoke(reminders, ["list", "--all"])
 
@@ -196,7 +204,9 @@ def test_cli_list_status_cancelled_only(monkeypatch, tmp_path) -> None:
     failed = store.create("failed reminder", NOW + timedelta(hours=3))
     store.cancel(cancelled.id, now=NOW)
     store.mark_failed(failed.id, "test failure", now=NOW)
-    monkeypatch.setattr("grandpa.frontend.cli.reminders_cmd.ReminderStore", lambda: store)
+    monkeypatch.setattr(
+        "grandpa.frontend.cli.reminders_cmd.ReminderStore", lambda: store
+    )
 
     result = CliRunner().invoke(reminders, ["list", "--status", "cancelled"])
 
@@ -211,7 +221,9 @@ def test_cli_list_no_pending_message(monkeypatch, tmp_path) -> None:
     store = ReminderStore(tmp_path / "reminders.db")
     cancelled = store.create("cancelled reminder", NOW + timedelta(hours=1))
     store.cancel(cancelled.id, now=NOW)
-    monkeypatch.setattr("grandpa.frontend.cli.reminders_cmd.ReminderStore", lambda: store)
+    monkeypatch.setattr(
+        "grandpa.frontend.cli.reminders_cmd.ReminderStore", lambda: store
+    )
 
     result = CliRunner().invoke(reminders, ["list"])
 
@@ -223,7 +235,9 @@ def test_cli_list_no_pending_message(monkeypatch, tmp_path) -> None:
 def test_cli_cancel_pending_reminder_marks_cancelled(monkeypatch, tmp_path) -> None:
     store = ReminderStore(tmp_path / "reminders.db")
     reminder = store.create("cancel from cli", NOW + timedelta(hours=1))
-    monkeypatch.setattr("grandpa.frontend.cli.reminders_cmd.ReminderStore", lambda: store)
+    monkeypatch.setattr(
+        "grandpa.frontend.cli.reminders_cmd.ReminderStore", lambda: store
+    )
 
     result = CliRunner().invoke(reminders, ["cancel", reminder.id])
 
@@ -239,7 +253,9 @@ def test_cli_clear_cancelled_reminders(monkeypatch, tmp_path) -> None:
     second = store.create("cancelled two", NOW + timedelta(hours=3))
     store.cancel(first.id, now=NOW)
     store.cancel(second.id, now=NOW)
-    monkeypatch.setattr("grandpa.frontend.cli.reminders_cmd.ReminderStore", lambda: store)
+    monkeypatch.setattr(
+        "grandpa.frontend.cli.reminders_cmd.ReminderStore", lambda: store
+    )
 
     result = CliRunner().invoke(reminders, ["clear", "--status", "cancelled"])
 
@@ -254,7 +270,9 @@ def test_cli_clear_failed_reminders(monkeypatch, tmp_path) -> None:
     store = ReminderStore(tmp_path / "reminders.db")
     failed = store.create("failed reminder", NOW + timedelta(hours=1))
     store.mark_failed(failed.id, "test failure", now=NOW)
-    monkeypatch.setattr("grandpa.frontend.cli.reminders_cmd.ReminderStore", lambda: store)
+    monkeypatch.setattr(
+        "grandpa.frontend.cli.reminders_cmd.ReminderStore", lambda: store
+    )
 
     result = CliRunner().invoke(reminders, ["clear", "--status", "failed"])
 
@@ -270,7 +288,9 @@ def test_cli_clear_all_yes_clears_all_reminders(monkeypatch, tmp_path) -> None:
     failed = store.create("failed reminder", NOW + timedelta(hours=3))
     store.cancel(cancelled.id, now=NOW)
     store.mark_failed(failed.id, "test failure", now=NOW)
-    monkeypatch.setattr("grandpa.frontend.cli.reminders_cmd.ReminderStore", lambda: store)
+    monkeypatch.setattr(
+        "grandpa.frontend.cli.reminders_cmd.ReminderStore", lambda: store
+    )
 
     result = CliRunner().invoke(reminders, ["clear", "--all", "--yes"])
 
@@ -286,7 +306,9 @@ def test_cli_clear_status_does_not_delete_pending(monkeypatch, tmp_path) -> None
     pending = store.create("pending reminder", NOW + timedelta(hours=1))
     cancelled = store.create("cancelled reminder", NOW + timedelta(hours=2))
     store.cancel(cancelled.id, now=NOW)
-    monkeypatch.setattr("grandpa.frontend.cli.reminders_cmd.ReminderStore", lambda: store)
+    monkeypatch.setattr(
+        "grandpa.frontend.cli.reminders_cmd.ReminderStore", lambda: store
+    )
 
     result = CliRunner().invoke(reminders, ["clear", "--status", "cancelled"])
 
@@ -298,7 +320,9 @@ def test_cli_clear_status_does_not_delete_pending(monkeypatch, tmp_path) -> None
 def test_cli_clear_reports_no_matches(monkeypatch, tmp_path) -> None:
     store = ReminderStore(tmp_path / "reminders.db")
     store.create("pending reminder", NOW + timedelta(hours=1))
-    monkeypatch.setattr("grandpa.frontend.cli.reminders_cmd.ReminderStore", lambda: store)
+    monkeypatch.setattr(
+        "grandpa.frontend.cli.reminders_cmd.ReminderStore", lambda: store
+    )
 
     result = CliRunner().invoke(reminders, ["clear", "--status", "failed"])
 
@@ -313,7 +337,9 @@ def test_cli_clear_keeps_default_list_pending_only(monkeypatch, tmp_path) -> Non
     failed = store.create("failed reminder", NOW + timedelta(hours=3))
     store.cancel(cancelled.id, now=NOW)
     store.mark_failed(failed.id, "test failure", now=NOW)
-    monkeypatch.setattr("grandpa.frontend.cli.reminders_cmd.ReminderStore", lambda: store)
+    monkeypatch.setattr(
+        "grandpa.frontend.cli.reminders_cmd.ReminderStore", lambda: store
+    )
 
     clear_result = CliRunner().invoke(reminders, ["clear"])
     list_result = CliRunner().invoke(reminders, ["list"])

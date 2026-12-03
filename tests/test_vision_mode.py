@@ -36,8 +36,6 @@ def _mock_local_model_unavailable(monkeypatch: pytest.MonkeyPatch) -> None:
     )
 
 
-
-
 def _image_bytes(image_format: str = "PNG") -> bytes:
     buffer = BytesIO()
     Image.new("RGB", (2, 3), color=(10, 20, 30)).save(buffer, format=image_format)
@@ -55,18 +53,6 @@ def test_vision_session_default_disabled(monkeypatch: pytest.MonkeyPatch) -> Non
     assert status["live_capture"] is False
     assert status["screen_capture_enabled"] is False
     assert status["webcam_enabled"] is False
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 def test_no_real_vision_model_or_live_capture_is_used(
@@ -87,18 +73,6 @@ def test_no_real_vision_model_or_live_capture_is_used(
     assert status["live_capture"] is False
     assert status["screen_capture_enabled"] is False
     assert status["webcam_enabled"] is False
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 def test_local_model_ollama_unavailable(monkeypatch: pytest.MonkeyPatch) -> None:

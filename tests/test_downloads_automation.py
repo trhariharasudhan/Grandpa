@@ -186,7 +186,9 @@ def test_downloads_slash_command_routes_through_safe_facade(
         calls.append(text)
         return SimpleNamespace(message="Downloads listed.")
 
-    monkeypatch.setattr("grandpa.backend.downloads.handle_downloads_command", fake_handle)
+    monkeypatch.setattr(
+        "grandpa.backend.downloads.handle_downloads_command", fake_handle
+    )
 
     assert _handle_downloads_slash_command("/downloads recent") == "Downloads listed."
     assert calls == ["show recent downloads"]

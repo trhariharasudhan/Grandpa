@@ -182,7 +182,9 @@ def test_chat_logo_borderless_rendering():
 
 def test_voice_session_interaction_flows(monkeypatch):
     # Mock is_interactive_terminal to return True
-    monkeypatch.setattr("grandpa.frontend.voice.presenter.is_interactive_terminal", lambda: True)
+    monkeypatch.setattr(
+        "grandpa.frontend.voice.presenter.is_interactive_terminal", lambda: True
+    )
 
     buffer = StringIO()
     console = Console(file=buffer, color_system="truecolor", force_terminal=True)

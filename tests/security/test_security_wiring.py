@@ -17,6 +17,3 @@ def _make_mock_engine() -> MagicMock:
     engine.list_models.return_value = ["m"]
     engine.health.return_value = True
     return engine
-
-
-

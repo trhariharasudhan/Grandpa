@@ -155,7 +155,9 @@ def test_window_titles_are_deduplicated_case_insensitively() -> None:
 
 def test_full_desktop_and_single_monitor_capture_are_in_memory(monkeypatch) -> None:
     monitors = [MonitorInfo(1, -100, 0, 100, 80), MonitorInfo(2, 0, 0, 120, 90, True)]
-    monkeypatch.setattr("grandpa.backend.screen.capture.list_monitors", lambda: monitors)
+    monkeypatch.setattr(
+        "grandpa.backend.screen.capture.list_monitors", lambda: monitors
+    )
     capture = ScreenCapture(ScreenConfig())
     regions: list[tuple[int, int, int, int]] = []
 
@@ -197,7 +199,9 @@ def test_capture_does_not_create_temp_directory_or_file_by_default(
 def test_active_window_capture_uses_window_bounds(monkeypatch) -> None:
     window = WindowInfo("Editor", bounds=(-20, 10, 80, 70), monitor_index=2)
     monkeypatch.setattr("grandpa.backend.screen.capture.list_monitors", lambda: [])
-    monkeypatch.setattr("grandpa.backend.screen.capture.get_active_window", lambda: window)
+    monkeypatch.setattr(
+        "grandpa.backend.screen.capture.get_active_window", lambda: window
+    )
     capture = ScreenCapture(ScreenConfig())
     monkeypatch.setattr(
         capture,
@@ -212,12 +216,11 @@ def test_active_window_capture_uses_window_bounds(monkeypatch) -> None:
 
 def test_invalid_monitor_has_actionable_error(monkeypatch) -> None:
     monkeypatch.setattr(
-        "grandpa.backend.screen.capture.list_monitors", lambda: [MonitorInfo(1, 0, 0, 10, 10)]
+        "grandpa.backend.screen.capture.list_monitors",
+        lambda: [MonitorInfo(1, 0, 0, 10, 10)],
     )
     with pytest.raises(MonitorNotFoundError, match="grandpa screen monitors"):
         ScreenCapture(ScreenConfig()).capture(monitor=3)
-
-
 
 
 def test_explicit_save_and_overwrite_protection(tmp_path: Path) -> None:
@@ -290,7 +293,9 @@ def test_tesseract_success_empty_and_configured_path(
 
 
 def test_tesseract_status_is_friendly_when_executable_is_missing(monkeypatch) -> None:
-    monkeypatch.setattr("grandpa.backend.screen.ocr.find_tesseract", lambda _configured="": "")
+    monkeypatch.setattr(
+        "grandpa.backend.screen.ocr.find_tesseract", lambda _configured="": ""
+    )
     status = TesseractOcrEngine(ScreenConfig()).status()
     assert status["available"] is False
     assert "Screenshot capture and window inspection still work" in str(
@@ -426,7 +431,9 @@ def test_custom_analyzer_can_be_injected_without_cloud_dependency(monkeypatch) -
         content_type="test",
         error=SimpleNamespace(error_detected=False),
     )
-    monkeypatch.setattr("grandpa.backend.screen.service._optional_active_window", lambda: None)
+    monkeypatch.setattr(
+        "grandpa.backend.screen.service._optional_active_window", lambda: None
+    )
     monkeypatch.setattr("grandpa.backend.screen.service.list_windows", lambda: [])
     service = ScreenVisionService(
         capture=_FakeCapture(),

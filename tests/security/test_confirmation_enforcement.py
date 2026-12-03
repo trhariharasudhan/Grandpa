@@ -36,8 +36,6 @@ _SHELL_COMMAND: dict[str, str] = {"command": "echo noop"}
 # ---------------------------------------------------------------------------
 
 
-
-
 def _mock_engine() -> MagicMock:
     engine = MagicMock()
     engine.engine_id = "mock"
@@ -52,17 +50,9 @@ def _mock_engine() -> MagicMock:
     return engine
 
 
-
-
-
-
 # ---------------------------------------------------------------------------
 # T3 helpers — `Grandpa agents ask`
 # ---------------------------------------------------------------------------
-
-
-
-
 
 
 class _FakeManager:
@@ -75,7 +65,6 @@ class _FakeManager:
 
 class TestAgentsAskConfirmation:
     """T3 — finding 7."""
-
 
 
 # ---------------------------------------------------------------------------
@@ -98,7 +87,9 @@ def recorded_automation(monkeypatch):
         )
 
     monkeypatch.setattr(
-        grandpa.backend.local.execute, "execute_automation_spec", _fake_execute_automation
+        grandpa.backend.local.execute,
+        "execute_automation_spec",
+        _fake_execute_automation,
     )
     return calls
 

@@ -26,8 +26,6 @@ def test_Grandpa_config_has_speech():
     assert cfg.speech.backend == "auto"
 
 
-
-
 def test_tts_config_defaults():
     cfg = GrandpaConfig()
     assert hasattr(cfg, "tts")

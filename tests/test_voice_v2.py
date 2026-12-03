@@ -29,8 +29,6 @@ from grandpa.frontend.voice.wake_word import DEFAULT_WAKE_PHRASE, WakeWordSessio
 pytestmark = [pytest.mark.core]
 
 
-
-
 def test_wake_word_detection_extracts_command():
     detector = WakeWordDetector(
         WakeWordConfig(enabled=True, phrases=("hey grandpa", "grandpa"))
@@ -64,8 +62,6 @@ def test_speech_input_accepts_existing_transcript():
     assert result.confidence == 0.99
 
 
-
-
 def test_voice_runtime_capture_browser_transcript():
     runtime = VoiceRuntime()
 
@@ -87,21 +83,11 @@ def test_voice_listen_api_accepts_browser_transcript(voice_client):
     assert body["speech_input"]["engine"] == "provided_transcript"
 
 
-
-
-
-
-
-
-
-
 def test_speech_input_empty_audio_is_friendly():
     with pytest.raises(VoiceRecognitionError) as excinfo:
         SpeechInputEngine().listen(audio_bytes=b"", audio_format="wav")
 
     assert "Empty audio was received." in str(excinfo.value.detail)
-
-
 
 
 def test_voice_runtime_reports_missing_microphone():
@@ -137,8 +123,6 @@ def test_voice_runtime_does_not_mislabel_programming_errors():
 
     with pytest.raises(RuntimeError, match="unexpected bug"):
         runtime.listen(text="ignored")
-
-
 
 
 def test_speech_output_dry_run_and_stop():
@@ -227,8 +211,6 @@ def test_voice_runtime_command_text_path_does_not_bypass_action_permissions():
     assert result["risk_level"] == "HIGH"
 
 
-
-
 def test_voice_runtime_wake_gate():
     runtime = VoiceRuntime()
 
@@ -236,8 +218,6 @@ def test_voice_runtime_wake_gate():
 
     assert result["status"] == "wake_word_not_detected"
     assert result["ok"] is False
-
-
 
 
 def test_voice_command_routes_desktop_action_to_confirmation(voice_client, tmp_path):
@@ -816,8 +796,6 @@ def test_voice_loop_simulate_wake_invalid_returns_to_waiting(tmp_path):
     assert result["mode"] == "waiting_for_wake_word"
 
 
-
-
 def test_voice_loop_api_cannot_start_if_wake_word_disabled(voice_client):
     voice_client.post("/v1/voice/loop/enable")
 
@@ -985,7 +963,3 @@ def test_conversation_mode_has_no_ollama_microphone_or_thread_dependency(
     assert status["active"] is True
     assert status["microphone_required"] is False
     assert status["background_thread"] is False
-
-
-
-

@@ -148,5 +148,3 @@ def test_security_sensitive_memory_policy_and_redaction(tmp_path):
     assert security_safety.set_admin_pin("1234", store=store).status == "handled"
     assert security_safety.verify_admin_pin("1234", store=store)
     assert security_safety.diagnostics(store)["health"]["score"] >= 70
-
-

@@ -121,8 +121,11 @@ def test_the_thresholds_are_faster_whispers_own_defaults() -> None:
 
     parameters = inspect.signature(WhisperModel.transcribe).parameters
     options = build_transcription_options("en")
-    for name in ("no_speech_threshold", "log_prob_threshold",
-                 "compression_ratio_threshold"):
+    for name in (
+        "no_speech_threshold",
+        "log_prob_threshold",
+        "compression_ratio_threshold",
+    ):
         assert options[name] == parameters[name].default, name
 
 
@@ -147,7 +150,9 @@ def test_faster_whisper_closes_and_deletes_temp_audio_before_transcribe():
     mock_model = MagicMock()
     mock_model.transcribe.side_effect = fake_transcribe
 
-    with patch("grandpa.frontend.speech.faster_whisper.WhisperModel", return_value=mock_model):
+    with patch(
+        "grandpa.frontend.speech.faster_whisper.WhisperModel", return_value=mock_model
+    ):
         backend = FasterWhisperBackend(model_size="base", device="cpu")
         result = backend.transcribe(b"fake audio bytes")
 

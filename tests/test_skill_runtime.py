@@ -59,7 +59,8 @@ def test_default_skills_register_and_execute_pc_summary(monkeypatch):
     # The desktop runtime skills reach the action layer now, not
     # pc_control, so the stand-in replaces the layer runner.
     monkeypatch.setattr(
-        "grandpa.backend.desktop.layer_runner.run_through_the_layer", fake_desktop_action
+        "grandpa.backend.desktop.layer_runner.run_through_the_layer",
+        fake_desktop_action,
     )
     ensure_default_skills_registered()
 
@@ -100,5 +101,3 @@ def test_approval_required_skill_does_not_execute_without_approval():
     assert result.status == "approval_required"
     assert result.approval_required is True
     assert called is False
-
-

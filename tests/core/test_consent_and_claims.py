@@ -14,9 +14,24 @@ from grandpa.core.consent import read_consent
 @pytest.mark.parametrize(
     "said",
     [
-        "yes", "Yes.", "yeah", "ok", "okay", "sure", "go ahead", "do it", "confirm",
-        "Yes, confirming open Chrome.", "Confirming such a goal for Bengal weather.",
-        "seri", "sari", "aama", "ok pannu", "podu", "Grandpa yes", "Hey Grandpa, yes",
+        "yes",
+        "Yes.",
+        "yeah",
+        "ok",
+        "okay",
+        "sure",
+        "go ahead",
+        "do it",
+        "confirm",
+        "Yes, confirming open Chrome.",
+        "Confirming such a goal for Bengal weather.",
+        "seri",
+        "sari",
+        "aama",
+        "ok pannu",
+        "podu",
+        "Grandpa yes",
+        "Hey Grandpa, yes",
     ],
 )
 def test_yes(said: str) -> None:
@@ -25,8 +40,21 @@ def test_yes(said: str) -> None:
 
 @pytest.mark.parametrize(
     "said",
-    ["no", "No.", "nope", "cancel", "stop", "never mind", "don't", "wait",
-     "venam", "vendam", "illa", "yes no", "yes, no wait"],
+    [
+        "no",
+        "No.",
+        "nope",
+        "cancel",
+        "stop",
+        "never mind",
+        "don't",
+        "wait",
+        "venam",
+        "vendam",
+        "illa",
+        "yes no",
+        "yes, no wait",
+    ],
 )
 def test_no(said: str) -> None:
     assert read_consent(said) == "no"
@@ -35,8 +63,12 @@ def test_no(said: str) -> None:
 @pytest.mark.parametrize(
     "said",
     [
-        "", "Who is the CM of Tamil Nadu?", "How old is he?", "Notepad Open Funny.",
-        "Play a YouTube video for 5 minutes.", "ok what is the weather in Salem today",
+        "",
+        "Who is the CM of Tamil Nadu?",
+        "How old is he?",
+        "Notepad Open Funny.",
+        "Play a YouTube video for 5 minutes.",
+        "ok what is the weather in Salem today",
         "Open Calculator",
     ],
 )
@@ -117,7 +149,9 @@ def test_the_model_underneath_is_not_named_unless_asked() -> None:
     from grandpa.ai.prompt.identity import scrub_model_names
 
     leaked = "I'm Grandpa. My friend is not named. It's an internal model family called Qwen2.5."
-    assert "Qwen" not in scrub_model_names(leaked, "Tell me about your friend, Grandpa.")
+    assert "Qwen" not in scrub_model_names(
+        leaked, "Tell me about your friend, Grandpa."
+    )
     assert scrub_model_names(leaked, "which model are you running on?") == leaked
     assert scrub_model_names("Hello!", "hi") == "Hello!"
 
@@ -164,7 +198,13 @@ def test_long_answers_are_spoken_to_a_full_stop_without_sources() -> None:
         clean_text_for_speech,
     )
 
-    text = ("This is one sentence about the topic. " * 30) + "\n\nSources:\n1. https://example.com"
+    text = (
+        "This is one sentence about the topic. " * 30
+    ) + "\n\nSources:\n1. https://example.com"
     spoken = clean_text_for_speech(text, max_chars=200)
-    assert spoken.endswith(MORE_ON_SCREEN) and "http" not in spoken and "Sources" not in spoken
+    assert (
+        spoken.endswith(MORE_ON_SCREEN)
+        and "http" not in spoken
+        and "Sources" not in spoken
+    )
     assert spoken.replace(" " + MORE_ON_SCREEN, "").endswith(".")

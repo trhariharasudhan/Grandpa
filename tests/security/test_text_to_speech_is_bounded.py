@@ -13,13 +13,3 @@ path the manifest chose.
 """
 
 from __future__ import annotations
-
-
-
-
-
-
-
-
-
-

@@ -107,7 +107,9 @@ def test_voice_list_microphones(monkeypatch) -> None:
         (),
         {"index": 2, "name": "Microphone Array", "input_channels": 1, "default": True},
     )()
-    monkeypatch.setattr("grandpa.frontend.cli.voice_cmd.list_input_devices", lambda: (device,))
+    monkeypatch.setattr(
+        "grandpa.frontend.cli.voice_cmd.list_input_devices", lambda: (device,)
+    )
 
     result = CliRunner().invoke(cli, ["voice", "--list-microphones"])
 
@@ -135,7 +137,8 @@ def test_voice_missing_dependency_message(monkeypatch) -> None:
             raise VoiceDependencyError()
 
     monkeypatch.setattr(
-        "grandpa.frontend.cli.voice_cmd.build_voice_session", lambda **_kwargs: FakeSession()
+        "grandpa.frontend.cli.voice_cmd.build_voice_session",
+        lambda **_kwargs: FakeSession(),
     )
 
     result = CliRunner().invoke(cli, ["voice"])
@@ -143,10 +146,6 @@ def test_voice_missing_dependency_message(monkeypatch) -> None:
     assert result.exit_code != 0
     assert "Voice mode is not fully installed." in result.output
     assert "Traceback" not in result.output
-
-
-
-
 
 
 def test_voice_runtime_diagnostics_reports_active_interpreter() -> None:
@@ -162,8 +161,6 @@ def test_voice_runtime_diagnostics_reports_active_interpreter() -> None:
     assert project_root.is_dir()
     assert (project_root / "pyproject.toml").is_file()
     assert (project_root / "src" / "grandpa").is_dir()
-
-
 
 
 def test_voice_diagnose_option(monkeypatch) -> None:
@@ -210,8 +207,6 @@ def _diagnostic_wav() -> bytes:
         wav_file.setframerate(16_000)
         wav_file.writeframes(array("h", [0, 800, -800] * 2_000).tobytes())
     return buffer.getvalue()
-
-
 
 
 # Both microphone-test cases need at least one real input device to exist.

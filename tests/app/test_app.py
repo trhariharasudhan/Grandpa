@@ -586,7 +586,9 @@ def test_a_new_request_while_asked_cancels_and_is_then_sent() -> None:
 
     session, bridge, published = _session()
     session.send("shut down the pc")
-    question = Question(kind="confirm", prompt="Shut down? [y/N]", options=[], yes_no=True)
+    question = Question(
+        kind="confirm", prompt="Shut down? [y/N]", options=[], yes_no=True
+    )
     bridge.hooks.ask(question)
     assert session.send("Who is the CM of Tamil Nadu?") is True
     assert question.wait() == "n"  # nothing risky on a guess
@@ -598,14 +600,19 @@ def test_a_new_request_while_asked_cancels_and_is_then_sent() -> None:
         time.sleep(0.02)
     assert bridge.sent[-1] == "Who is the CM of Tamil Nadu?"
     # "idle" was not announced in between: the turn was not over yet
-    assert sum(1 for m in published if m == {"type": "state", "state": "idle"}) == idle_before
+    assert (
+        sum(1 for m in published if m == {"type": "state", "state": "idle"})
+        == idle_before
+    )
 
 
 def test_spoken_and_tamil_yes_answer_a_question() -> None:
     session, bridge, _ = _session()
     for said, expected in (("Yes, confirming.", "y"), ("seri", "y"), ("venam", "n")):
         session.send("close notepad")
-        question = Question(kind="confirm", prompt="Close? [y/N]", options=[], yes_no=True)
+        question = Question(
+            kind="confirm", prompt="Close? [y/N]", options=[], yes_no=True
+        )
         bridge.hooks.ask(question)
         session.send(said)
         assert question.wait() == expected

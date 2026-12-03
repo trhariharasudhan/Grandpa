@@ -1,4 +1,4 @@
-""""Hey Grandpa" without a trained model: segments, matching, the worker."""
+""" "Hey Grandpa" without a trained model: segments, matching, the worker."""
 
 from __future__ import annotations
 
@@ -161,4 +161,8 @@ def test_no_second_wake_during_the_cooldown() -> None:
 def test_the_segment_becomes_a_16k_wav() -> None:
     data = pcm_to_wav(np.zeros(1600, dtype=np.int16))
     with wave.open(io.BytesIO(data)) as wav:
-        assert (wav.getframerate(), wav.getnchannels(), wav.getnframes()) == (16000, 1, 1600)
+        assert (wav.getframerate(), wav.getnchannels(), wav.getnframes()) == (
+            16000,
+            1,
+            1600,
+        )

@@ -10,5 +10,3 @@ def test_release_gate_status_not_run(monkeypatch, tmp_path):
 
     assert status["overall_status"] == "NOT RUN"
     assert status["pass"] is False
-
-

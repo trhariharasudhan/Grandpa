@@ -74,7 +74,9 @@ def test_a_dangling_implementation_path_fails_this_check() -> None:
     # A renamed method, and a module that no longer exists under a package
     # that still does -- both land on the getattr walk.
     with pytest.raises(AttributeError):
-        _resolve("grandpa.backend.desktop.control.power.PowerControlService.execute_renamed")
+        _resolve(
+            "grandpa.backend.desktop.control.power.PowerControlService.execute_renamed"
+        )
 
     with pytest.raises(AttributeError):
         _resolve("grandpa.backend.desktop.control.no_such_module.Service.execute")

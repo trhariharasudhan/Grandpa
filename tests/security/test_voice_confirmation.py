@@ -61,7 +61,9 @@ import pytest
 
 from tests.security.input_recorder import install
 
-VOICE_PACKAGE = Path(__file__).resolve().parents[2] / "src" / "grandpa" / "frontend" / "voice"
+VOICE_PACKAGE = (
+    Path(__file__).resolve().parents[2] / "src" / "grandpa" / "frontend" / "voice"
+)
 
 # Not keyboard or mouse input. Window focus and state: focusing asks nowhere in
 # Grandpa, and closing asks on every route. Launches: the recorder refuses them
@@ -144,12 +146,6 @@ def _session(monkeypatch):
     return lambda text: str(
         session._route_voice_request(text, automation_service=service).get("message")
     )
-
-
-
-
-
-
 
 
 ENTRY_POINTS = ("processor", "session")

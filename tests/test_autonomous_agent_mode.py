@@ -91,5 +91,3 @@ def test_diagnostics(tmp_path: Path, monkeypatch) -> None:
     assert diagnostics["status"] == "ready"
     assert diagnostics["goal_count"] >= 1
     assert diagnostics["local_only"] is True
-
-

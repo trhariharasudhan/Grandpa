@@ -72,8 +72,6 @@ def test_run_user_skill_records_usage(monkeypatch, tmp_path) -> None:
     assert listed["success_count"] == 1
 
 
-
-
 @pytest.mark.real_actions(
     reason="reaches the real grandpa.backend.desktop.control.diagnostics.DesktopDiagnosticsService.execute"
 )

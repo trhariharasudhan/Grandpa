@@ -113,8 +113,6 @@ class TestModelRuntimeInterface:
         assert chunks[-1].finish_reason == "stop"
 
 
-
-
 class TestOllamaBackendAdapterContract:
     def test_ollama_adapter_is_backend_adapter_and_model_runtime(self) -> None:
         adapter = OllamaBackendAdapter(host="http://localhost:11434")

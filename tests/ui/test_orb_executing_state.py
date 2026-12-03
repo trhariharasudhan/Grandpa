@@ -133,7 +133,9 @@ def test_the_chase_is_indeterminate_because_the_signal_is() -> None:
     reason."""
     import ast
 
-    source = Path("src/grandpa/backend/action_layer/executor.py").read_text(encoding="utf-8")
+    source = Path("src/grandpa/backend/action_layer/executor.py").read_text(
+        encoding="utf-8"
+    )
     tree = ast.parse(source)
     announcements = [
         node.args[0].value

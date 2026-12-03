@@ -154,7 +154,9 @@ def test_the_server_profile_opens_the_api_to_the_network() -> None:
 
 
 def test_an_explicit_host_beats_the_profile(tmp_path: Path) -> None:
-    path = _write(tmp_path, '[security]\nprofile = "server"\n[server]\nhost = "127.0.0.1"\n')
+    path = _write(
+        tmp_path, '[security]\nprofile = "server"\n[server]\nhost = "127.0.0.1"\n'
+    )
     assert load_config(path).server.host == "127.0.0.1"
 
 
@@ -189,7 +191,10 @@ def test_the_recommended_model_fits_the_memory(ram: float, model: str) -> None:
 
 def test_templates_parse_and_load(tmp_path: Path) -> None:
     hw = HardwareInfo(cpu_brand="Ryzen", cpu_count=8, ram_gb=16)
-    for text in (generate_default_toml(hw), generate_minimal_toml(hw, host="http://127.0.0.1:11434")):
+    for text in (
+        generate_default_toml(hw),
+        generate_minimal_toml(hw, host="http://127.0.0.1:11434"),
+    ):
         path = _write(tmp_path, text)
         load_config.cache_clear()
         cfg = load_config(path)
@@ -198,7 +203,9 @@ def test_templates_parse_and_load(tmp_path: Path) -> None:
 
 
 def test_minimal_template_uses_the_given_host() -> None:
-    text = generate_minimal_toml(HardwareInfo(ram_gb=16), engine="ollama", host="http://127.0.0.1:11434")
+    text = generate_minimal_toml(
+        HardwareInfo(ram_gb=16), engine="ollama", host="http://127.0.0.1:11434"
+    )
     assert 'host = "http://127.0.0.1:11434"' in text
 
 

@@ -13,7 +13,9 @@ from grandpa.backend.windows_window_control import WindowInfo, control_window
 @pytest.fixture(autouse=True)
 def _approval_store_fixture(tmp_path, monkeypatch):
     store = LocalActionApprovalStore(tmp_path / "approvals.db")
-    monkeypatch.setattr(grandpa.backend.local.audit, "LocalActionApprovalStore", lambda: store)
+    monkeypatch.setattr(
+        grandpa.backend.local.audit, "LocalActionApprovalStore", lambda: store
+    )
     return store
 
 

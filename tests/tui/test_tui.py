@@ -30,6 +30,9 @@ def fake_chat(fullscreen):
         if text is None or text == "/exit":
             console.print("Goodbye!")
             return
+        if text.startswith("/model"):
+            console.print("Model changed to Fast (odin-fast:latest).")
+            continue
         if text.startswith("delete"):
             from rich.markup import escape
 
@@ -49,6 +52,7 @@ def fake_chat(fullscreen):
 
 def _app() -> GrandpaApp:
     app = GrandpaApp()
+    app.ask_for_name = False
     hooks = UiHooks(
         output=lambda t: app.call_from_thread(app._on_output, t),
         ready_for_input=lambda p: app.call_from_thread(app._on_ready, p),
@@ -791,3 +795,50 @@ def test_a_list_written_on_one_line_becomes_points() -> None:
         == "1. **a**: one.\n2. **b**: has 2 cats.\n3. **c**: three."
     )
     assert split_inline_list("I have 3 cats. 4. dogs") == "I have 3 cats. 4. dogs"
+
+
+def test_switching_the_model_stays_out_of_the_chat() -> None:
+    async def scenario() -> None:
+        app = _app()
+        async with app.run_test(size=(100, 30)) as pilot:
+            await _until(pilot, lambda: "ready" in _log_text(app))
+            await pilot.press(*"hi", "enter")
+            await _until(pilot, lambda: "you said hi" in _log_text(app))
+            app.query_one("#prompt").text = "/model fast"
+            await pilot.press("escape")  # close the menu
+            await pilot.press("enter")
+            await _until(pilot, lambda: app._model_cache == "odin-fast:latest")
+            await pilot.pause(0.2)
+            assert "/model" not in _log_text(app)
+            assert "Model changed" not in _log_text(app)
+
+    asyncio.run(scenario())
+
+
+def test_the_first_start_asks_for_the_name(monkeypatch, tmp_path) -> None:
+    saved = {}
+    import grandpa.database.profile as profile
+    import grandpa.frontend.tui.app as tui_app
+
+    monkeypatch.setattr(tui_app, "user_label", lambda: "You")
+
+    monkeypatch.setattr(profile, "config_path", lambda path=None: tmp_path / "c.toml")
+    monkeypatch.setattr(
+        profile, "atomic_update_profile", lambda path, **values: saved.update(values)
+    )
+
+    async def scenario() -> None:
+        app = _app()
+        app.ask_for_name = True
+        async with app.run_test(size=(100, 30)) as pilot:
+            await _until(pilot, lambda: "ready" in _log_text(app))
+            assert app.query_one("#welcome").asking_name
+            assert "odin" not in str(app.query_one("#header").render())
+            await pilot.press(*"Hari", "enter")
+            await _until(pilot, lambda: app._question is not None)
+            await pilot.press("enter")  # "Mr." is first
+            await _until(pilot, lambda: saved)
+            assert saved == {"username": "Hari", "title": "Mr."}
+            assert app._busy_since is None
+
+    asyncio.run(scenario())

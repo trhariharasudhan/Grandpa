@@ -101,9 +101,3 @@ def test_voice_operator_invalid_device_is_clear() -> None:
 
     assert result.exit_code != 0
     assert "Invalid microphone device index" in result.output
-
-
-
-
-
-

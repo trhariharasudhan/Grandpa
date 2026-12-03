@@ -159,7 +159,9 @@ def test_cli_status_calls_startup_manager(monkeypatch, tmp_path: Path) -> None:
     result = enable_startup(
         startup_dir=tmp_path / "Startup", python_executable=exe, platform="win32"
     )
-    monkeypatch.setattr("grandpa.frontend.cli.startup_cmd.startup_status", lambda: result)
+    monkeypatch.setattr(
+        "grandpa.frontend.cli.startup_cmd.startup_status", lambda: result
+    )
 
     cli_result = CliRunner().invoke(startup, ["status"])
 

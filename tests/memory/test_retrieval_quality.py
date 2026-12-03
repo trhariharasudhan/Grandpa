@@ -28,12 +28,6 @@ def _build_corpus(backend):
 # ---------------------------------------------------------------------------
 
 
-
-
-
-
-
-
 # ---------------------------------------------------------------------------
 # Parametrized quality tests
 # ---------------------------------------------------------------------------
@@ -44,14 +38,6 @@ class TestRetrievalQuality:
     """Retrieval quality assertions that should hold across backends."""
 
 
-
-
-
-
-
-
-
-
 # ---------------------------------------------------------------------------
 # SQLite-specific retrieval tests
 # ---------------------------------------------------------------------------
@@ -59,10 +45,3 @@ class TestRetrievalQuality:
 
 class TestSQLiteRetrievalSpecifics:
     """Tests specific to the SQLite FTS5 backend behavior."""
-
-
-
-
-
-
-

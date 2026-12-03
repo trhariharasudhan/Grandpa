@@ -144,7 +144,9 @@ def test_nothing_in_the_module_can_write_a_file() -> None:
     rather than about one code path. ``open``, ``write_bytes``, ``write_text``,
     a ``Path`` being built, ``tempfile`` -- any of them would be a way for 300
     milliseconds of someone's kitchen to end up on a disk."""
-    source = Path("src/grandpa/frontend/voice/live_capture.py").read_text(encoding="utf-8")
+    source = Path("src/grandpa/frontend/voice/live_capture.py").read_text(
+        encoding="utf-8"
+    )
     tree = ast.parse(source)
 
     forbidden_calls = {
@@ -183,7 +185,9 @@ def test_nothing_in_the_module_can_write_a_file() -> None:
 
 def test_no_log_line_carries_audio() -> None:
     """A logger given the buffer would put it in a file just as surely."""
-    source = Path("src/grandpa/frontend/voice/live_capture.py").read_text(encoding="utf-8")
+    source = Path("src/grandpa/frontend/voice/live_capture.py").read_text(
+        encoding="utf-8"
+    )
     tree = ast.parse(source)
     logging_calls = [
         node.lineno

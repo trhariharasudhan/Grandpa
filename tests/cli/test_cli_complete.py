@@ -101,9 +101,7 @@ def test_combining_marks_are_allowed() -> None:
     Rejecting category M would refuse a large share of this product's users.
     """
     name = "\u0ba4\u0bae\u0bbf\u0bb4\u0bcd"
-    assert any(
-        unicodedata.category(character).startswith("M") for character in name
-    )
+    assert any(unicodedata.category(character).startswith("M") for character in name)
     assert validate_username(name) == name
 
 
@@ -207,7 +205,9 @@ def _acts(name: str) -> bool:
         dispatched.add(command.name)
         dispatched.update(command.aliases)
 
-    chat_source = Path("src/grandpa/frontend/cli/chat_cmd.py").read_text(encoding="utf-8")
+    chat_source = Path("src/grandpa/frontend/cli/chat_cmd.py").read_text(
+        encoding="utf-8"
+    )
     expanded = (expand_namespaced_command(name) or name).split()[0]
     return (
         expanded in dispatched

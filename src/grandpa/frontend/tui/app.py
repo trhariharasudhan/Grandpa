@@ -643,8 +643,11 @@ def model_label(tag: str) -> str:
 
 
 class Welcome(Static):
-    """The start screen: the wordmark and one line on how to begin. It goes
-    away when the first message is sent."""
+    """The start screen, in the middle of the window: the wordmark, the user's
+    name (or the question for it, the first time) and one line on how to
+    begin. It goes away when the first message is sent."""
+
+    asking_name = False
 
     def repaint(self, colors: ThemeColors) -> None:
         art = Text(justify="center")
@@ -657,10 +660,20 @@ class Welcome(Static):
             if row < len(lines) - 1:
                 art.append("\n")
         art.append("\n\n")
-        art.append(
-            "Ask anything  ·  / commands  ·  @ attach a file  ·  F2 talk",
-            style=colors.muted,
-        )
+        name = user_label()
+        if name == "You" and getattr(self.app, "ask_for_name", True):
+            self.asking_name = True
+            art.append("Welcome. What should I call you?", style=colors.text)
+            art.append("\n")
+            art.append("Type your name below and press Enter", style=colors.muted)
+        else:
+            self.asking_name = False
+            art.append(f"Welcome, {name}", style=Style(color=colors.user, bold=True))
+            art.append("\n")
+            art.append(
+                "Ask anything  ·  / commands  ·  @ attach a file  ·  F2 talk",
+                style=colors.muted,
+            )
         self.update(art)
 
 
@@ -837,6 +850,7 @@ class GrandpaApp(App):
     Screen { background: $background; }
     #header { height: 1; padding: 0 2; }
     #log { padding: 0 1; scrollbar-size-vertical: 1; }
+    #log.empty { align: center middle; }
     .msg { margin: 0 0 1 0; padding: 0 0 0 1; }
     .msg.user { border-left: outer $secondary; }
     .msg.grandpa { border-left: outer $accent; }
@@ -855,7 +869,7 @@ class GrandpaApp(App):
     #picker { display: none; height: auto; margin: 0 1 1 1; padding: 0 0 0 1;
               border-left: outer $secondary; }
     #picker.visible { display: block; }
-    #welcome { width: 1fr; height: auto; margin: 4 0 0 0; text-align: center; }
+    #welcome { width: 1fr; height: auto; text-align: center; }
     #menu { display: none; height: auto; max-height: 16; margin: 0 1; }
     #menu.visible { display: block; }
     #menu OptionList { height: auto; max-height: 16; background: $surface;
@@ -865,7 +879,7 @@ class GrandpaApp(App):
     #slash { width: 3fr; }
     #slash-sub { display: none; width: 2fr; margin: 0 0 0 1; }
     #slash-sub.visible { display: block; }
-    #prompt { height: auto; min-height: 1; max-height: 10; margin: 0 1;
+    #prompt { height: auto; min-height: 1; max-height: 10; margin: 0 1 1 1;
               padding: 0 1; border: none; border-left: outer $border;
               background: $surface; color: $foreground; }
     #prompt:focus { border-left: outer $secondary; }
@@ -931,7 +945,7 @@ class GrandpaApp(App):
 
     def compose(self) -> ComposeResult:
         yield Static("", id="header")
-        with VerticalScroll(id="log"):
+        with VerticalScroll(id="log", classes="empty"):
             yield Welcome(id="welcome")
         yield Static("", id="help")
         with Horizontal(id="question"):
@@ -992,6 +1006,8 @@ class GrandpaApp(App):
         ):
             for welcome in log.query(Welcome):
                 welcome.remove()  # the conversation has started
+                log.remove_class("empty")
+                self.call_after_refresh(self._paint_chrome)
         widget.repaint(self.palette)
         log.mount(widget)
         if self._card is not None and self._card.parent is log:
@@ -1032,7 +1048,11 @@ class GrandpaApp(App):
             self._live.remove()
             self._live = None
 
+    _quiet = False
+
     def _on_turn(self, role: str) -> None:
+        if self._quiet:
+            return
         if role == "grandpa":
             self._drop_live()
         if role == "user":
@@ -1045,6 +1065,15 @@ class GrandpaApp(App):
         self._on_status("Writing the reply")
 
     def _on_output(self, text: str) -> None:
+        if self._quiet:
+            switched = _MODEL_SWITCH.search(clean_terminal_text(text))
+            if switched:
+                self._model_cache = switched.group(1)
+                self._paint_chrome()
+                self.notify_status(
+                    f"Now using {model_label(switched.group(1))}", "success"
+                )
+            return
         if self._show_actions(text):
             return
         if self._block is None:
@@ -1089,6 +1118,7 @@ class GrandpaApp(App):
         return True
 
     def _on_ready(self, _prompt: str) -> None:
+        self._quiet = False
         took = (
             time.monotonic() - self._busy_since
             if self._busy_since is not None
@@ -1181,6 +1211,11 @@ class GrandpaApp(App):
             return
         if not text:
             return
+        welcome = next(iter(self.query(Welcome)), None)
+        if welcome is not None and welcome.asking_name and not text.startswith("/"):
+            prompt.clear()
+            self._save_name(text)
+            return
         if self._run_local_command(text):
             prompt.clear()
             self.history.add(text)
@@ -1205,13 +1240,53 @@ class GrandpaApp(App):
         self.history.add(text)
         self.send_message(text)
 
+    def _save_name(self, text: str) -> None:
+        """First start: the name typed on the welcome screen, then the title
+        ("Mr." and so on) picked from a list. Saved to the profile."""
+        from grandpa.database.profile import (
+            PREFERRED_TITLES,
+            atomic_update_profile,
+            config_path,
+            validate_username,
+        )
+
+        try:
+            name = validate_username(text)
+        except ValueError as exc:
+            self.notify_status(str(exc), "error", 6.0)
+            return
+        titles = [t or "No title" for t in PREFERRED_TITLES]
+
+        def done(picked: str | None) -> None:
+            title = "" if picked in (None, "No title") else picked
+            try:
+                atomic_update_profile(config_path(), username=name, title=title)
+                from grandpa.core.config import load_config
+
+                load_config.cache_clear()
+            except Exception as exc:  # noqa: BLE001
+                self.notify_status(f"Could not save the name: {exc}", "error", 8.0)
+            self._busy_since = None  # answering this never started a reply
+            self._paint_chrome()
+
+        self._question = Question(
+            kind="choose", prompt=f"How should I address you, {name}?", options=titles
+        )
+        self._question.answer = lambda value: done(value)  # type: ignore[method-assign]
+        self._on_question(self._question)
+        self._busy_since = None
+
     def send_message(self, text: str) -> None:
         """Show the message, attach any @files, and hand it to the engine."""
         message, attached, notes = expand_file_mentions(text)
         self._block = None
-        self._mount_message(
-            UserMessage(text, datetime.now(), attached, label=user_label())
-        )
+        # Switching the model is not part of the conversation: the picker
+        # opens, the top corner changes, nothing is written in the chat.
+        self._quiet = text.strip().lower().split()[:1] == ["/model"]
+        if not self._quiet:
+            self._mount_message(
+                UserMessage(text, datetime.now(), attached, label=user_label())
+            )
         for note in notes:
             self.notify_status(note, "error")
         self.turns.append(Turn("user", text, datetime.now()))
@@ -1632,7 +1707,7 @@ class GrandpaApp(App):
         right = Text()
         if self.reply_voice.enabled:
             right.append("speaking replies  ·  ", style=colors.voice)
-        model = self._model_name()
+        model = self._model_name() if not self.query(Welcome) else ""
         if model:
             right.append("\u25cf ", style=colors.success)
             right.append(model_label(model), style=colors.text)

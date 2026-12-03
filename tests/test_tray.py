@@ -37,10 +37,6 @@ class _Daemon:
         self._read_pid = MagicMock(side_effect=lambda: self._pid)
 
 
-
-
-
-
 def test_single_instance_protection(tmp_path: Path) -> None:
     lock = tmp_path / "tray.lock"
     first = TraySingleInstance(lock, pid_alive=lambda _pid: True)
@@ -91,8 +87,6 @@ def test_single_instance_invalid_pid_lock_recovers(
     assert not lock.exists()
 
 
-
-
 def test_release_removes_only_owned_lock(tmp_path: Path) -> None:
     lock = tmp_path / "tray.lock"
     guard = TraySingleInstance(lock)
@@ -114,7 +108,9 @@ def test_startup_failure_after_lock_acquisition_releases_lock(
 ) -> None:
     lock = tmp_path / "tray.lock"
     monkeypatch.setattr("grandpa.frontend.tray.validate_tray_environment", lambda: None)
-    monkeypatch.setattr("grandpa.frontend.tray.create_placeholder_icon", lambda: object())
+    monkeypatch.setattr(
+        "grandpa.frontend.tray.create_placeholder_icon", lambda: object()
+    )
     monkeypatch.setattr(
         "grandpa.frontend.tray.build_menu", lambda _pystray, _controller: object()
     )
@@ -136,7 +132,9 @@ def test_keyboard_interrupt_after_lock_acquisition_releases_lock(
 ) -> None:
     lock = tmp_path / "tray.lock"
     monkeypatch.setattr("grandpa.frontend.tray.validate_tray_environment", lambda: None)
-    monkeypatch.setattr("grandpa.frontend.tray.create_placeholder_icon", lambda: object())
+    monkeypatch.setattr(
+        "grandpa.frontend.tray.create_placeholder_icon", lambda: object()
+    )
     monkeypatch.setattr(
         "grandpa.frontend.tray.build_menu", lambda _pystray, _controller: object()
     )
@@ -183,7 +181,9 @@ def test_run_tray_app_calls_fake_icon_run_once(monkeypatch, tmp_path: Path) -> N
     lock = tmp_path / "tray.lock"
     run = MagicMock()
     monkeypatch.setattr("grandpa.frontend.tray.validate_tray_environment", lambda: None)
-    monkeypatch.setattr("grandpa.frontend.tray.create_placeholder_icon", lambda: object())
+    monkeypatch.setattr(
+        "grandpa.frontend.tray.create_placeholder_icon", lambda: object()
+    )
 
     class FakeMenu:
         SEPARATOR = object()
@@ -325,7 +325,8 @@ def test_unrelated_errors_are_not_mislabeled_as_missing_dependency(
 ) -> None:
     monkeypatch.setattr("grandpa.frontend.tray.validate_tray_environment", lambda: None)
     monkeypatch.setattr(
-        "grandpa.frontend.tray.TraySingleInstance", MagicMock(side_effect=RuntimeError("boom"))
+        "grandpa.frontend.tray.TraySingleInstance",
+        MagicMock(side_effect=RuntimeError("boom")),
     )
 
     with pytest.raises(RuntimeError, match="boom"):

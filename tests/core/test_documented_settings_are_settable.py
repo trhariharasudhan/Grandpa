@@ -78,9 +78,7 @@ def _documented_settings() -> dict[str, set[str]]:
             assignment = _ASSIGN.match(line)
             if assignment:
                 key = f"{section}.{assignment.group(1)}"
-                found.setdefault(key, set()).add(
-                    path.relative_to(_ROOT).as_posix()
-                )
+                found.setdefault(key, set()).add(path.relative_to(_ROOT).as_posix())
             elif line.strip() and not line.startswith((" ", "\t", "#")):
                 section = None
     return found
@@ -106,8 +104,9 @@ def test_every_documented_setting_is_settable() -> None:
         except ValueError:
             unsettable.append(f"{key} (in {', '.join(sorted(where))})")
 
-    assert not unsettable, "documented for config.toml but `config set` refuses:\n  " + (
-        "\n  ".join(unsettable)
+    assert not unsettable, (
+        "documented for config.toml but `config set` refuses:\n  "
+        + ("\n  ".join(unsettable))
     )
 
 
@@ -123,7 +122,9 @@ def test_no_removed_key_is_still_advertised() -> None:
 
     assert not resurrected, (
         "removed config keys are still shown as settings: "
-        + ", ".join(f"{key} (in {', '.join(sorted(documented[key]))})" for key in resurrected)
+        + ", ".join(
+            f"{key} (in {', '.join(sorted(documented[key]))})" for key in resurrected
+        )
     )
 
 
@@ -182,7 +183,8 @@ def test_setting_the_vocabulary_reaches_the_decoder(tmp_path, monkeypatch) -> No
     monkeypatch.delenv("GRANDPA_VOICE_VOCABULARY", raising=False)
 
     _set_and_point_reader(
-        monkeypatch, tmp_path,
+        monkeypatch,
+        tmp_path,
         [("voice.vocabulary", "Grandpa, Notepad, Arjun")],
     )
 
@@ -198,7 +200,8 @@ def test_the_replaces_flag_drops_the_shipped_names(tmp_path, monkeypatch) -> Non
     monkeypatch.delenv("GRANDPA_VOICE_VOCABULARY", raising=False)
 
     _set_and_point_reader(
-        monkeypatch, tmp_path,
+        monkeypatch,
+        tmp_path,
         [
             ("voice.vocabulary", "Grandpa, Arjun"),
             ("voice.vocabulary_replaces_defaults", "true"),

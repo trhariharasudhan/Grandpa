@@ -157,7 +157,10 @@ def test_it_is_still_looser_than_the_automatic_path() -> None:
             "8-word unit x10",
             ", ".join(["Hari Hara Sudhan Hari Hara Sudhan Hari Hara"] * 10),
         ),
-        ("stray word every 7th", " ".join((["hari", "hara", "sudhan"] * 2 + ["the"]) * 13)),
+        (
+            "stray word every 7th",
+            " ".join((["hari", "hara", "sudhan"] * 2 + ["the"]) * 13),
+        ),
         (
             "irregular insertions",
             " ".join((["hari", "hara", "sudhan"] * 3 + ["and", "the"]) * 8),
@@ -175,7 +178,7 @@ def test_loops_that_do_not_tile_are_now_caught(label: str, text: str) -> None:
 
 
 def test_the_variety_rule_needs_enough_words_to_mean_anything() -> None:
-    """"no no no" is three words and is real speech."""
+    """ "no no no" is three words and is real speech."""
     assert _MIN_VARIETY_WORDS == 20
     assert _is_hallucinated_repetition("no no no") is False
     assert _is_hallucinated_repetition("open notepad open notepad open notepad") is (

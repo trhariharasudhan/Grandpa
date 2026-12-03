@@ -110,9 +110,7 @@ def test_no_hardcoded_absolute_path_ships() -> None:
     """The fifth one cannot be added quietly."""
     offenders = hardcoded_paths(SRC)
 
-    rendered = "\n".join(
-        f"  {where}:{line}  {text}" for where, line, text in offenders
-    )
+    rendered = "\n".join(f"  {where}:{line}  {text}" for where, line, text in offenders)
     assert not offenders, (
         "Absolute drive-letter paths in shipped code:\n"
         f"{rendered}\n\n"

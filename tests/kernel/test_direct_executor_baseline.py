@@ -44,7 +44,8 @@ def _current_direct_imports() -> dict[str, set[str]]:
                 if node.module == "grandpa.backend.pc_control":
                     categories.add("pc_control")
                 if (
-                    node.module in {"grandpa.backend.local", "grandpa.backend.local.router"}
+                    node.module
+                    in {"grandpa.backend.local", "grandpa.backend.local.router"}
                     and not inside_the_local_package
                 ):
                     categories.add("local_actions")

@@ -365,8 +365,6 @@ def test_application_startup_starts_and_shutdown_stops_scheduler(monkeypatch):
     assert isinstance(notifier, PhoneReminderNotifier)
 
 
-
-
 def test_naive_datetime_is_rejected(tmp_path):
     store = _store(tmp_path)
 

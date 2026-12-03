@@ -157,9 +157,7 @@ def test_the_question_is_asked_about_head_and_not_every_branch(
 def test_the_message_names_the_branch_and_the_push_command(monkeypatch) -> None:
     """So the fix is in the message rather than something to look up."""
     stub_git(monkeypatch, {**IN_A_REPO, ("log",): "871da8a1 work"})
-    monkeypatch.setattr(
-        "sys.stdin", _Stdin(json.dumps({"stop_hook_active": False}))
-    )
+    monkeypatch.setattr("sys.stdin", _Stdin(json.dumps({"stop_hook_active": False})))
 
     captured = _capture_stderr(monkeypatch)
     code = hook.main()

@@ -45,8 +45,6 @@ class _MockSecretScanner:
         return text
 
 
-
-
 # ---------------------------------------------------------------------------
 # Tests
 # ---------------------------------------------------------------------------
@@ -56,21 +54,12 @@ class TestBoundaryGuardScanOutbound:
     """scan_outbound should detect and redact secrets/PII."""
 
 
-
-
-
-
-
 class TestBoundaryGuardCheckOutbound:
     """check_outbound should redact secrets in tool call arguments."""
 
 
-
-
-
 class TestBoundaryGuardDisabled:
     """When disabled, BoundaryGuard should pass everything through."""
-
 
 
 class TestEngineTagging:
@@ -85,7 +74,3 @@ class TestEngineTagging:
         from grandpa.ai.engine.ollama import OllamaEngine
 
         assert OllamaEngine.is_cloud is False
-
-
-
-

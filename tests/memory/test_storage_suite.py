@@ -9,12 +9,6 @@ import pytest
 # ---------------------------------------------------------------------------
 
 
-
-
-
-
-
-
 # ---------------------------------------------------------------------------
 # Core backends (always available)
 # ---------------------------------------------------------------------------
@@ -25,16 +19,6 @@ class TestStorageSuiteCore:
     """Storage operations that must pass for guaranteed-available backends."""
 
 
-
-
-
-
-
-
-
-
-
-
 # ---------------------------------------------------------------------------
 # Optional backends (may need extra dependencies)
 # ---------------------------------------------------------------------------
@@ -43,6 +27,3 @@ class TestStorageSuiteCore:
 @pytest.mark.parametrize("backend_key", ["faiss", "colbert", "hybrid"])
 class TestStorageSuiteOptional:
     """Same core operations for backends that require optional dependencies."""
-
-
-

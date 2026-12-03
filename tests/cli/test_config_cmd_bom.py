@@ -9,7 +9,7 @@ def test_set_works_on_a_config_that_starts_with_a_bom(tmp_path, monkeypatch) -> 
     from grandpa.frontend.cli import cli
 
     path = tmp_path / "config.toml"
-    path.write_bytes(b"\xef\xbb\xbf[speech]\nmodel = \"base.en\"\n")
+    path.write_bytes(b'\xef\xbb\xbf[speech]\nmodel = "base.en"\n')
     monkeypatch.setenv("GRANDPA_CONFIG", str(path))
     result = CliRunner().invoke(cli, ["config", "set", "speech.model", "small.en"])
     assert result.exit_code == 0, result.output

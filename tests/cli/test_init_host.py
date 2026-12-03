@@ -20,7 +20,9 @@ class TestInitHost:
         config_path = config_dir / "config.toml"
         with (
             mock.patch("grandpa.frontend.cli.init_cmd.DEFAULT_CONFIG_DIR", config_dir),
-            mock.patch("grandpa.frontend.cli.init_cmd.DEFAULT_CONFIG_PATH", config_path),
+            mock.patch(
+                "grandpa.frontend.cli.init_cmd.DEFAULT_CONFIG_PATH", config_path
+            ),
         ):
             result = CliRunner().invoke(
                 cli,
@@ -43,7 +45,9 @@ class TestInitHost:
         config_path = config_dir / "config.toml"
         with (
             mock.patch("grandpa.frontend.cli.init_cmd.DEFAULT_CONFIG_DIR", config_dir),
-            mock.patch("grandpa.frontend.cli.init_cmd.DEFAULT_CONFIG_PATH", config_path),
+            mock.patch(
+                "grandpa.frontend.cli.init_cmd.DEFAULT_CONFIG_PATH", config_path
+            ),
             mock.patch("grandpa.frontend.cli.init_cmd.httpx") as mock_httpx,
         ):
             mock_httpx.get.side_effect = Exception("Connection refused")
@@ -61,7 +65,9 @@ class TestInitHost:
         config_path = config_dir / "config.toml"
         with (
             mock.patch("grandpa.frontend.cli.init_cmd.DEFAULT_CONFIG_DIR", config_dir),
-            mock.patch("grandpa.frontend.cli.init_cmd.DEFAULT_CONFIG_PATH", config_path),
+            mock.patch(
+                "grandpa.frontend.cli.init_cmd.DEFAULT_CONFIG_PATH", config_path
+            ),
         ):
             result = CliRunner().invoke(cli, ["init", "--engine", "ollama", _NO_DL])
         assert result.exit_code == 0

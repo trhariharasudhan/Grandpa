@@ -91,8 +91,8 @@ def test_body_textures_are_embedded(glb_bytes: bytes) -> None:
 
 def test_viewer_frames_the_head_node() -> None:
     # character.js frames head-and-chest on this node name; keep them in step.
-    js = (REPO / "src" / "grandpa" / "frontend" / "ui" / "avatar_web" / "character.js").read_text(
-        encoding="utf-8"
-    )
+    js = (
+        REPO / "src" / "grandpa" / "frontend" / "ui" / "avatar_web" / "character.js"
+    ).read_text(encoding="utf-8")
     assert 'const FRAME_NODE = "Grandpa_Head";' in js
     assert '"Grandpa_Head"' in BUILD_SCRIPT.read_text(encoding="utf-8")

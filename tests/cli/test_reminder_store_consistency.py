@@ -154,9 +154,7 @@ def test_clear_without_all_leaves_recurring_alone(home) -> None:
 def test_a_reminder_created_with_the_scheduler_off_is_warned_about(home) -> None:
     due = (datetime.now().astimezone() + timedelta(hours=1)).isoformat()
 
-    result = CliRunner().invoke(
-        cli, ["reminders", "create", "test", "--due-at", due]
-    )
+    result = CliRunner().invoke(cli, ["reminders", "create", "test", "--due-at", due])
 
     assert "Nothing is running" in result.output
 
@@ -169,23 +167,17 @@ def test_the_warning_names_a_command_that_actually_delivers(home) -> None:
     """
     due = (datetime.now().astimezone() + timedelta(hours=1)).isoformat()
 
-    result = CliRunner().invoke(
-        cli, ["reminders", "create", "test", "--due-at", due]
-    )
+    result = CliRunner().invoke(cli, ["reminders", "create", "test", "--due-at", due])
 
     assert "reminders watch" in result.output
     assert "scheduler start" not in result.output
-
-
 
 
 def test_the_warning_says_nothing_is_lost_by_waiting(home) -> None:
     """Because that is now true, and it was the user's actual question."""
     due = (datetime.now().astimezone() + timedelta(hours=1)).isoformat()
 
-    result = CliRunner().invoke(
-        cli, ["reminders", "create", "test", "--due-at", due]
-    )
+    result = CliRunner().invoke(cli, ["reminders", "create", "test", "--due-at", due])
 
     assert "lost by waiting" in result.output
 
@@ -304,9 +296,7 @@ def test_the_two_stores_are_still_separate_files(tmp_path, monkeypatch) -> None:
 
 
 def test_the_command_the_user_actually_typed_works(home) -> None:
-    result = CliRunner().invoke(
-        cli, ["reminders", "add", "call amma", "--in", "2m"]
-    )
+    result = CliRunner().invoke(cli, ["reminders", "add", "call amma", "--in", "2m"])
 
     assert result.exit_code == 0, result.output
     assert "Reminder created" in result.output
@@ -364,7 +354,7 @@ def test_an_unusable_duration_is_refused_with_a_reason(text: str) -> None:
 
 
 def test_seconds_are_supported_although_the_phrase_parser_has_no_seconds(home) -> None:
-    """"remind me in 90 seconds" is rejected by the phrase parser.
+    """ "remind me in 90 seconds" is rejected by the phrase parser.
 
     Seconds matter here because verifying delivery needs a reminder due in about
     a minute, and that was impossible before.

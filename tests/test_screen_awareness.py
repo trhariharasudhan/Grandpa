@@ -133,8 +133,6 @@ def test_describe_screen_builds_structured_context(monkeypatch, tmp_path):
     assert "Visible UI" in context.message
 
 
-
-
 # --- the screen is redacted at the OCR boundary --------------------------------
 
 

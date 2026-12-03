@@ -35,7 +35,8 @@ class TestModelsListCmd:
             "grandpa.frontend.cli.model.discover_engines", lambda c: [("mock", fake)]
         )
         monkeypatch.setattr(
-            "grandpa.frontend.cli.model.discover_models", lambda e: {"mock": ["test-model-1"]}
+            "grandpa.frontend.cli.model.discover_models",
+            lambda e: {"mock": ["test-model-1"]},
         )
 
         result = _runner().invoke(cli, ["models", "list"])
@@ -220,7 +221,9 @@ class TestModelsStatusCmd:
         monkeypatch.setattr("grandpa.frontend.cli.model.load_config", lambda: cfg)
 
         fake = _mock_engine()
-        monkeypatch.setattr("grandpa.frontend.cli.model.get_engine", lambda c, k: ("mock", fake))
+        monkeypatch.setattr(
+            "grandpa.frontend.cli.model.get_engine", lambda c, k: ("mock", fake)
+        )
         monkeypatch.setattr(
             "grandpa.frontend.cli.model.discover_engines", lambda c: [("mock", fake)]
         )
@@ -238,7 +241,9 @@ class TestModelsStatusCmd:
         cfg = GrandpaConfig()
         monkeypatch.setattr("grandpa.frontend.cli.model.load_config", lambda: cfg)
         fake = _mock_engine()
-        monkeypatch.setattr("grandpa.frontend.cli.model.get_engine", lambda c, k: ("mock", fake))
+        monkeypatch.setattr(
+            "grandpa.frontend.cli.model.get_engine", lambda c, k: ("mock", fake)
+        )
         monkeypatch.setattr(
             "grandpa.frontend.cli.model.discover_engines", lambda c: [("mock", fake)]
         )

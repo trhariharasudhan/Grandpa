@@ -46,7 +46,7 @@ def _cost(domains: tuple[str, ...]) -> int:
 
 
 def test_notepad_does_not_load_the_notes_domain() -> None:
-    """"Notepad" contains "note", and that is a 904-token mistake.
+    """ "Notepad" contains "note", and that is a 904-token mistake.
 
     A substring matcher sends "open Notepad and type hello" to notes, pays for
     twelve notes tools the goal will never call, and the goal still passes --

@@ -192,9 +192,7 @@ def test_snr_is_computed_from_the_capture_metrics() -> None:
 
 def test_snr_reproduces_the_reported_range() -> None:
     """15.5 to 24.3 dB, from speech_rms 371-561 against noise_floor 34-62."""
-    worst = PhraseScore(
-        reference="x", actual="x", speech_rms=371.0, noise_floor=62.0
-    )
+    worst = PhraseScore(reference="x", actual="x", speech_rms=371.0, noise_floor=62.0)
     best = PhraseScore(reference="x", actual="x", speech_rms=561.0, noise_floor=34.0)
 
     assert worst.signal_to_noise_db == pytest.approx(15.5, abs=0.1)

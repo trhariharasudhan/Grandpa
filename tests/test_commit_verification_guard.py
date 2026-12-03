@@ -614,7 +614,10 @@ def test_a_pass_that_imported_this_checkout_is_accepted() -> None:
 def test_a_pass_that_imported_another_checkout_is_refused() -> None:
     """The real case. The digest matches; the run proved nothing about it."""
     decision = verdict(
-        [passing(source=ELSEWHERE)], TREE, "feat: a change\n", now=NOW,
+        [passing(source=ELSEWHERE)],
+        TREE,
+        "feat: a change\n",
+        now=NOW,
         source=HERE,
     )
 
@@ -638,9 +641,7 @@ def test_a_pass_with_no_source_recorded_does_not_count() -> None:
 def test_the_source_check_is_off_when_no_source_is_given() -> None:
     """verdict() stays pure and replayable: the past cases in this file call
     it without a source and must keep meaning what they meant."""
-    decision = verdict(
-        [passing(source=ELSEWHERE)], TREE, "feat: a change\n", now=NOW
-    )
+    decision = verdict([passing(source=ELSEWHERE)], TREE, "feat: a change\n", now=NOW)
 
     assert decision.allowed
 
@@ -650,7 +651,10 @@ def test_a_failure_still_refuses_whatever_imported_it() -> None:
     have run here."""
     decision = verdict(
         [passing(exitstatus=1, failed=["t.py::x"], source=HERE)],
-        TREE, "feat: a change\n", now=NOW, source=HERE,
+        TREE,
+        "feat: a change\n",
+        now=NOW,
+        source=HERE,
     )
 
     assert not decision.allowed
@@ -662,7 +666,10 @@ def test_the_source_is_normalised_before_comparing() -> None:
     import os
 
     decision = verdict(
-        [passing(source=HERE + os.sep)], TREE, "feat: a change\n", now=NOW,
+        [passing(source=HERE + os.sep)],
+        TREE,
+        "feat: a change\n",
+        now=NOW,
         source=HERE,
     )
 
@@ -738,7 +745,10 @@ def test_a_finished_run_after_an_interrupted_one_is_enough() -> None:
     """The ordinary recovery: it was killed, you ran it again."""
     decision = verdict(
         [started(), passing(source=HERE, started_digest=TREE, when=NOW - 30)],
-        TREE, "feat: a change\n", now=NOW, source=HERE,
+        TREE,
+        "feat: a change\n",
+        now=NOW,
+        source=HERE,
     )
 
     assert decision.allowed
@@ -752,7 +762,10 @@ def test_a_stale_in_flight_record_is_ignored() -> None:
     """
     decision = verdict(
         [started(when=NOW - MAX_AGE_SECONDS - 1)],
-        TREE, "feat: a change\n", now=NOW, source=HERE,
+        TREE,
+        "feat: a change\n",
+        now=NOW,
+        source=HERE,
     )
 
     assert "STARTED and never finished" not in decision.reason
@@ -761,7 +774,10 @@ def test_a_stale_in_flight_record_is_ignored() -> None:
 def test_an_in_flight_record_for_another_tree_is_not_this_tree_s_problem() -> None:
     decision = verdict(
         [started(digest=OTHER_TREE), passing(source=HERE, started_digest=TREE)],
-        TREE, "feat: a change\n", now=NOW, source=HERE,
+        TREE,
+        "feat: a change\n",
+        now=NOW,
+        source=HERE,
     )
 
     assert decision.allowed
@@ -796,7 +812,10 @@ def test_the_torn_refusal_names_both_digests() -> None:
 def test_a_run_with_matching_start_and_finish_digests_is_fine() -> None:
     decision = verdict(
         [passing(started_digest=TREE, digest=TREE, source=HERE)],
-        TREE, "feat: a change\n", now=NOW, source=HERE,
+        TREE,
+        "feat: a change\n",
+        now=NOW,
+        source=HERE,
     )
 
     assert decision.allowed
@@ -807,7 +826,10 @@ def test_a_record_without_a_start_digest_is_not_called_torn() -> None:
     either, but the refusal must say the right thing about them."""
     decision = verdict(
         [passing(started_digest="", source=HERE)],
-        TREE, "feat: a change\n", now=NOW, source=HERE,
+        TREE,
+        "feat: a change\n",
+        now=NOW,
+        source=HERE,
     )
 
     assert "changed WHILE" not in decision.reason

@@ -26,7 +26,6 @@ class TestApplicationDecoupling:
         assert mini_role is not None
         assert mini_role.model_id == "odin-mini:latest"
 
-
     def test_chat_cmd_model_discovery_does_not_spawn_ollama_subprocess(self) -> None:
         with patch("subprocess.run") as mock_subproc:
             models = _get_available_models()

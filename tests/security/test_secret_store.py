@@ -286,9 +286,7 @@ def test_env_api_key_wins(
 
     fake_store.data["server.api_key"] = "stored"
     monkeypatch.setenv("GRANDPA_API_KEY", "from-env")
-    assert (
-        keys.saved_api_key(_config_with_key("")) == "from-env"
-    )
+    assert keys.saved_api_key(_config_with_key("")) == "from-env"
 
 
 def test_api_key_stays_in_config_without_encryption(

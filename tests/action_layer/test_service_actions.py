@@ -73,7 +73,10 @@ def test_each_points_at_its_own_domain() -> None:
             Binding.CALENDAR_ACTION,
             "grandpa.backend.calendar.automation.CalendarAutomation.execute",
         ),
-        (Binding.GMAIL_ACTION, "grandpa.backend.gmail.automation.GmailAutomation.execute"),
+        (
+            Binding.GMAIL_ACTION,
+            "grandpa.backend.gmail.automation.GmailAutomation.execute",
+        ),
     ):
         found = {spec.implementation for spec in CATALOGUE if spec.binding is binding}
         assert found == {implementation}, binding
@@ -146,7 +149,8 @@ def test_a_search_builds_a_real_query_object(monkeypatch: pytest.MonkeyPatch) ->
         return WebSearchResponse("handled", "ok", action)
 
     monkeypatch.setattr(
-        "grandpa.backend.web_search.automation.WebSearchAutomation.execute", fake_execute
+        "grandpa.backend.web_search.automation.WebSearchAutomation.execute",
+        fake_execute,
     )
 
     result = act("web_search", query="python packaging", max_results=3)
@@ -165,7 +169,8 @@ def test_web_status_needs_no_query(monkeypatch: pytest.MonkeyPatch) -> None:
         return WebSearchResponse("handled", "ready", action)
 
     monkeypatch.setattr(
-        "grandpa.backend.web_search.automation.WebSearchAutomation.execute", fake_execute
+        "grandpa.backend.web_search.automation.WebSearchAutomation.execute",
+        fake_execute,
     )
 
     assert act("web_search_status").success is True

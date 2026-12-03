@@ -133,9 +133,7 @@ def test_a_subscriber_that_blocks_forever_does_not_delay_the_action() -> None:
 
 
 def test_a_slow_subscriber_costs_the_action_nothing() -> None:
-    get_event_bus().subscribe(
-        EventType.TOOL_CALL_START, lambda event: time.sleep(0.75)
-    )
+    get_event_bus().subscribe(EventType.TOOL_CALL_START, lambda event: time.sleep(0.75))
 
     elapsed = announce_twice()
 
@@ -146,7 +144,9 @@ def test_a_jammed_queue_drops_announcements_rather_than_blocking() -> None:
     """The bounded queue's whole purpose. A dropped indicator is cosmetic; a
     stalled action is not, so the queue refuses to grow and refuses to wait."""
     release = threading.Event()
-    get_event_bus().subscribe(EventType.TOOL_CALL_START, lambda event: release.wait(30.0))
+    get_event_bus().subscribe(
+        EventType.TOOL_CALL_START, lambda event: release.wait(30.0)
+    )
     try:
         start = time.perf_counter()
         for _ in range(executor.ANNOUNCE_QUEUE_SIZE * 3):
@@ -284,9 +284,7 @@ def test_the_end_is_announced_even_when_the_action_raises(monkeypatch) -> None:
     monkeypatch.setattr(executor, "_call", explode)
 
     seen: list[str] = []
-    get_event_bus().subscribe(
-        EventType.TOOL_CALL_END, lambda event: seen.append("end")
-    )
+    get_event_bus().subscribe(EventType.TOOL_CALL_END, lambda event: seen.append("end"))
 
     result = executor.execute(
         ActionRequest(action=runnable, parameters={}),

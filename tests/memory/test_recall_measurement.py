@@ -31,10 +31,6 @@ from grandpa.frontend.cli import cli
 pytestmark = pytest.mark.core
 
 
-
-
-
-
 # --- the corpus is a fair test ----------------------------------------------------
 
 
@@ -55,8 +51,23 @@ def test_a_paraphrase_avoids_the_words_of_its_fact() -> None:
     """
     facts = dict(FACTS)
     stopwords = {
-        "my", "the", "is", "i", "a", "in", "on", "of", "and", "to", "at",
-        "we", "our", "am", "do", "it", "every",
+        "my",
+        "the",
+        "is",
+        "i",
+        "a",
+        "in",
+        "on",
+        "of",
+        "and",
+        "to",
+        "at",
+        "we",
+        "our",
+        "am",
+        "do",
+        "it",
+        "every",
     }
     for key, kind, query in QUERIES:
         if kind != "paraphrase":
@@ -149,10 +160,6 @@ def test_a_query_returning_nothing_is_counted_apart_from_a_wrong_answer() -> Non
 # --- against the real default backend ---------------------------------------------
 
 
-
-
-
-
 def test_a_backend_that_raises_scores_zero_rather_than_crashing(tmp_path) -> None:
     class Hostile:
         def store(self, content, **kwargs):
@@ -173,9 +180,7 @@ def test_a_backend_that_raises_scores_zero_rather_than_crashing(tmp_path) -> Non
 def test_the_command_runs_and_reports_both_numbers(tmp_path, monkeypatch) -> None:
     monkeypatch.setenv("GRANDPA_HOME", str(tmp_path))
 
-    result = CliRunner().invoke(
-        cli, ["memory", "recall-test"]
-    )
+    result = CliRunner().invoke(cli, ["memory", "recall-test"])
 
     assert result.exit_code == 0, result.output
     assert "direct wording" in result.output
@@ -186,9 +191,7 @@ def test_the_command_runs_and_reports_both_numbers(tmp_path, monkeypatch) -> Non
 def test_the_command_emits_json_for_comparing_runs(tmp_path, monkeypatch) -> None:
     monkeypatch.setenv("GRANDPA_HOME", str(tmp_path))
 
-    result = CliRunner().invoke(
-        cli, ["memory", "recall-test", "--json"]
-    )
+    result = CliRunner().invoke(cli, ["memory", "recall-test", "--json"])
 
     assert result.exit_code == 0, result.output
     data = json.loads(result.output)
@@ -196,5 +199,3 @@ def test_the_command_emits_json_for_comparing_runs(tmp_path, monkeypatch) -> Non
     assert data["queries"] == len(QUERIES)
     assert 0.0 <= data["direct"]["recall_at_1"] <= 1.0
     assert "paraphrase" in data
-
-

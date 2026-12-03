@@ -32,7 +32,6 @@ class TestServerConfigDefaults:
 class TestSecurityConfigDefaults:
     """SecurityConfig should default to redact mode with rate limiting."""
 
-
     def test_removed_keys_are_not_silently_accepted(self) -> None:
         """rate_limit_* and local_*_bypass were never read by any code path.
 
@@ -75,6 +74,3 @@ class TestNonLoopbackAuthEnforcement:
 
     def test_wildcard_is_not_loopback(self) -> None:
         assert not _is_loopback("0.0.0.0")
-
-
-

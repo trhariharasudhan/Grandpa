@@ -48,5 +48,3 @@ def test_production_audit_report_preserves_hardware_pending(tmp_path, monkeypatc
     assert "Grandpa Production Audit" in (tmp_path / "production-audit.md").read_text(
         encoding="utf-8"
     )
-
-

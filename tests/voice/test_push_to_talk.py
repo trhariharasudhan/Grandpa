@@ -394,7 +394,16 @@ def test_the_offered_keys_do_not_type_anything_or_are_function_keys() -> None:
     checked present with ``MapVirtualKeyW`` -- win 91, rwin 92, menu 93.
     """
     assert set(KEY_CODES) == {
-        "space", "ctrl", "shift", "alt", "f8", "f9", "f10", "win", "rwin", "menu",
+        "space",
+        "ctrl",
+        "shift",
+        "alt",
+        "f8",
+        "f9",
+        "f10",
+        "win",
+        "rwin",
+        "menu",
     }
     # Exactly one offered key types a character, and it is not the default.
     printable = {name for name in KEY_CODES if name == "space"}

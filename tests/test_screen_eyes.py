@@ -341,7 +341,9 @@ def test_cli_describe_wires_eyes_and_no_eyes_turns_it_off():
 
     service = Mock()
     service.describe.return_value = ScreenCommandResult("handled", "Grandpa sees: x")
-    with patch("grandpa.frontend.cli.screen_cmd._service", return_value=service) as factory:
+    with patch(
+        "grandpa.frontend.cli.screen_cmd._service", return_value=service
+    ) as factory:
         result = CliRunner().invoke(screen, ["describe"])
         assert result.exit_code == 0
         assert factory.call_args.kwargs["eyes"] is eyes.look

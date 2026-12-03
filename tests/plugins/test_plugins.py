@@ -317,7 +317,10 @@ def test_bad_manifests_are_refused(data, problem):
 @pytest.mark.parametrize(
     "source, problem",
     [
-        ("from grandpa.backend.action_layer import executor\n", "only grandpa.core.plugins"),
+        (
+            "from grandpa.backend.action_layer import executor\n",
+            "only grandpa.core.plugins",
+        ),
         ("import subprocess\n", "'system' permission"),
         ("import os as o\no.system('x')\n", "'system' permission"),
         ("import os\ngetattr(os, 'popen')\n", "'system' permission"),

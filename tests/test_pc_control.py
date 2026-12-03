@@ -62,7 +62,8 @@ def test_app_open_command_dry_run():
 )
 def test_installed_app_detection(monkeypatch):
     monkeypatch.setattr(
-        "grandpa.backend.windows_app_resolver.resolve_app", lambda _app: _found_app("chrome")
+        "grandpa.backend.windows_app_resolver.resolve_app",
+        lambda _app: _found_app("chrome"),
     )
 
     result = run_local_action({"action_type": "detect_app", "target": "chrome"})
@@ -79,14 +80,17 @@ def test_vscode_opens_with_project_path_argument(monkeypatch, tmp_path: Path):
     project.mkdir()
     launch_calls = []
     monkeypatch.setattr(
-        "grandpa.backend.windows_app_resolver.resolve_app", lambda _app: _found_app("vscode")
+        "grandpa.backend.windows_app_resolver.resolve_app",
+        lambda _app: _found_app("vscode"),
     )
 
     def fake_launch_app(name, *, args=None):
         launch_calls.append((name, args))
         return _found_app("vscode")
 
-    monkeypatch.setattr("grandpa.backend.windows_app_resolver.launch_app", fake_launch_app)
+    monkeypatch.setattr(
+        "grandpa.backend.windows_app_resolver.launch_app", fake_launch_app
+    )
 
     result = run_local_action(
         {
@@ -106,7 +110,8 @@ def test_vscode_opens_with_project_path_argument(monkeypatch, tmp_path: Path):
 def test_vscode_invalid_project_path_is_rejected(monkeypatch, tmp_path: Path):
     missing = tmp_path / "missing"
     monkeypatch.setattr(
-        "grandpa.backend.windows_app_resolver.resolve_app", lambda _app: _found_app("vscode")
+        "grandpa.backend.windows_app_resolver.resolve_app",
+        lambda _app: _found_app("vscode"),
     )
     monkeypatch.setattr(
         "grandpa.backend.windows_app_resolver.launch_app",
@@ -135,9 +140,12 @@ def test_vscode_protected_project_path_is_blocked(monkeypatch, tmp_path: Path):
     project = tmp_path / "Grandpa"
     project.mkdir()
     monkeypatch.setattr(
-        "grandpa.backend.windows_app_resolver.resolve_app", lambda _app: _found_app("vscode")
+        "grandpa.backend.windows_app_resolver.resolve_app",
+        lambda _app: _found_app("vscode"),
     )
-    monkeypatch.setattr("grandpa.backend.pc_control._is_protected_path", lambda _path: True)
+    monkeypatch.setattr(
+        "grandpa.backend.pc_control._is_protected_path", lambda _path: True
+    )
 
     result = run_local_action(
         {
@@ -206,14 +214,17 @@ def test_portable_protected_paths_are_blocked(path: Path):
 def test_normal_vscode_open_still_uses_no_project_argument(monkeypatch):
     launch_calls = []
     monkeypatch.setattr(
-        "grandpa.backend.windows_app_resolver.resolve_app", lambda _app: _found_app("vscode")
+        "grandpa.backend.windows_app_resolver.resolve_app",
+        lambda _app: _found_app("vscode"),
     )
 
     def fake_launch_app(name, *, args=None):
         launch_calls.append((name, args))
         return _found_app("vscode")
 
-    monkeypatch.setattr("grandpa.backend.windows_app_resolver.launch_app", fake_launch_app)
+    monkeypatch.setattr(
+        "grandpa.backend.windows_app_resolver.launch_app", fake_launch_app
+    )
 
     result = run_local_action({"action_type": "open_app", "target": "vscode"})
 

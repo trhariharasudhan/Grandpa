@@ -155,9 +155,7 @@ def test_small_en_pooled_beats_base_en() -> None:
 
 
 def test_a_gap_inside_both_intervals_is_reported_as_noise() -> None:
-    meaningful, why = difference_is_meaningful(
-        wer_interval(8, 32), wer_interval(9, 32)
-    )
+    meaningful, why = difference_is_meaningful(wer_interval(8, 32), wer_interval(9, 32))
 
     assert meaningful is False
     assert "overlap" in why

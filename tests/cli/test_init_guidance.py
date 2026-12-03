@@ -64,7 +64,9 @@ def test_init_download_calls_ollama(tmp_path: Path) -> None:
     with (
         mock.patch("grandpa.frontend.cli.init_cmd.DEFAULT_CONFIG_DIR", config_dir),
         mock.patch("grandpa.frontend.cli.init_cmd.DEFAULT_CONFIG_PATH", config_path),
-        mock.patch("grandpa.frontend.cli.init_cmd.ollama_pull", return_value=True) as pull,
+        mock.patch(
+            "grandpa.frontend.cli.init_cmd.ollama_pull", return_value=True
+        ) as pull,
     ):
         result = CliRunner().invoke(
             cli,

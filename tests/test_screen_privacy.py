@@ -144,7 +144,8 @@ def test_the_focus_check_is_off_under_pytest():
 def test_screen_capture_checks_before_grabbing_any_pixel(monkeypatch):
     monkeypatch.setattr("grandpa.backend.screen.capture.list_monitors", lambda: [])
     monkeypatch.setattr(
-        "grandpa.backend.screen.capture.virtual_desktop_bounds", lambda _m: (0, 0, 1920, 1080)
+        "grandpa.backend.screen.capture.virtual_desktop_bounds",
+        lambda _m: (0, 0, 1920, 1080),
     )
     capture = ScreenCapture(
         privacy_check=Mock(side_effect=PrivateWindowError("private"))
@@ -162,7 +163,8 @@ def test_screen_capture_checks_before_grabbing_any_pixel(monkeypatch):
 def test_an_allowed_capture_still_works(monkeypatch):
     monkeypatch.setattr("grandpa.backend.screen.capture.list_monitors", lambda: [])
     monkeypatch.setattr(
-        "grandpa.backend.screen.capture.virtual_desktop_bounds", lambda _m: (0, 0, 64, 64)
+        "grandpa.backend.screen.capture.virtual_desktop_bounds",
+        lambda _m: (0, 0, 64, 64),
     )
     capture = ScreenCapture(privacy_check=Mock())
     monkeypatch.setattr(

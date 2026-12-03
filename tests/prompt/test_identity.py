@@ -87,4 +87,6 @@ def test_grandpa_is_told_to_talk_like_a_friend() -> None:
     prompt = identity_prompt(None)
     assert CONVERSATION_STYLE_PROMPT in prompt
     assert "Thanglish" in CONVERSATION_STYLE_PROMPT
-    assert "How can I assist you today" in CONVERSATION_STYLE_PROMPT  # named as what not to say
+    assert (
+        "How can I assist you today" in CONVERSATION_STYLE_PROMPT
+    )  # named as what not to say

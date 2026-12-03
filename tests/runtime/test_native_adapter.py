@@ -240,4 +240,3 @@ class TestNativeBackendAdapter:
         assert isinstance(runtime, ModelRuntime)
         assert runtime.models_dir == tmp_path
         assert runtime.n_ctx == 4096
-

@@ -42,16 +42,6 @@ def _private_store(monkeypatch, tmp_path) -> None:
     monkeypatch.setenv("GRANDPA_USER_SKILLS_DB", str(tmp_path / "user_skills.db"))
 
 
-
-
-
-
-
-
-
-
-
-
 def test_a_request_may_still_make_itself_stricter() -> None:
     """BLOCKED is the one direction a request is believed in."""
     from grandpa.skills.skill_builder.validator import validate_workflow_steps
@@ -73,5 +63,3 @@ def test_an_unregistered_skill_counts_as_acting() -> None:
 
     assert steps[0]["risk_level"] == "HIGH"
     assert steps[0]["approval_required"] is True
-
-

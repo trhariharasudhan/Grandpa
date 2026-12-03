@@ -131,7 +131,9 @@ def test_background_listening_after_app_launch(monkeypatch):
     ]
     mock_sd.default.device = [0, 1]
 
-    monkeypatch.setattr("grandpa.frontend.voice.microphone.import_sounddevice", lambda: mock_sd)
+    monkeypatch.setattr(
+        "grandpa.frontend.voice.microphone.import_sounddevice", lambda: mock_sd
+    )
     monkeypatch.setattr(
         "grandpa.frontend.voice.device_manager.import_sounddevice", lambda: mock_sd
     )

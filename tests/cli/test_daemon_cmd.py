@@ -106,9 +106,6 @@ class TestDaemonCommands:
             assert _read_pid() is None
         assert not pid_file.exists()
 
-
-
-
     def test_status_shows_running(self) -> None:
         """``Grandpa status`` shows running info when PID exists."""
         with (
@@ -129,7 +126,9 @@ class TestDaemonCommands:
         with (
             patch("grandpa.frontend.cli.daemon_cmd._PID_FILE", pid_file),
             patch("grandpa.frontend.cli.daemon_cmd._read_pid", return_value=9999),
-            patch("grandpa.frontend.cli.daemon_cmd.load_config", return_value=_config()),
+            patch(
+                "grandpa.frontend.cli.daemon_cmd.load_config", return_value=_config()
+            ),
         ):
             _write_daemon_state(
                 pid=9999,
@@ -144,7 +143,9 @@ class TestDaemonCommands:
         assert "http://127.0.0.1:18766" in result.output
 
     def test_daemon_state_round_trip(self, tmp_path: Path) -> None:
-        with patch("grandpa.frontend.cli.daemon_cmd._PID_FILE", tmp_path / "server.pid"):
+        with patch(
+            "grandpa.frontend.cli.daemon_cmd._PID_FILE", tmp_path / "server.pid"
+        ):
             _write_daemon_state(
                 pid=123,
                 host="localhost",
@@ -190,10 +191,11 @@ class TestDaemonCommands:
         """``Grandpa start`` exits with error when a server is already running."""
         with (
             patch("grandpa.frontend.cli.daemon_cmd._read_pid", return_value=42),
-            patch("grandpa.frontend.cli.daemon_cmd.load_config", return_value=_config()),
+            patch(
+                "grandpa.frontend.cli.daemon_cmd.load_config", return_value=_config()
+            ),
         ):
             result = CliRunner().invoke(cli, ["start"])
         assert result.exit_code != 0
         assert "already running" in result.output
         assert "http://127.0.0.1:8000" in result.output
-

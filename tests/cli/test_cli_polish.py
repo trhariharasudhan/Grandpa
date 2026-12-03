@@ -146,9 +146,7 @@ def test_grandpa_does_not_emit_emoji_in_its_own_strings() -> None:
             if line.lstrip().startswith("#"):
                 continue  # a comment is not output
             found = [
-                char
-                for char in line
-                if ord(char) not in keep and _EMOJI_RE.match(char)
+                char for char in line if ord(char) not in keep and _EMOJI_RE.match(char)
             ]
             if found:
                 offenders.append(f"{path}:{number} {found!r}")
@@ -310,9 +308,7 @@ def test_the_cli_carries_no_hex_literals_outside_the_theme() -> None:
     for path in sorted(Path("src/grandpa/frontend/cli").rglob("*.py")):
         if path.name == "theme.py":
             continue
-        for number, line in enumerate(
-            path.read_text(encoding="utf-8").split("\n"), 1
-        ):
+        for number, line in enumerate(path.read_text(encoding="utf-8").split("\n"), 1):
             if line.lstrip().startswith("#"):
                 continue
             if pattern.search(line):

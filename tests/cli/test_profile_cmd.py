@@ -371,7 +371,9 @@ def test_runtime_repair_migrates_legacy_tiny_qwen_when_mini_is_installed(
     assert repaired.intelligence.default_model == "odin-mini:latest"
 
 
-def test_a_wrong_email_three_times_keeps_the_old_one_instead_of_asking_forever() -> None:
+def test_a_wrong_email_three_times_keeps_the_old_one_instead_of_asking_forever() -> (
+    None
+):
     from grandpa.database.profile import EMAIL_TRIES, _prompt_email
 
     asked: list[str] = []

@@ -34,18 +34,6 @@ def test_dom_extraction_redacts_password_inputs():
     assert context.inputs == ({"label": "Search", "type": "text"},)
 
 
-
-
-
-
-
-
-
-
-
-
-
-
 def test_the_deleted_stubs_are_unsupported_rather_than_asked_about():
     """click, focus_search, reload, form_fill and download are gone.
 
@@ -76,15 +64,3 @@ def test_browser_context_store_records_recent_activity(tmp_path):
     recent = store.recent()
     assert recent[0]["action"] == "search"
     assert recent[0]["query"] == "python"
-
-
-
-
-
-
-
-
-
-
-
-

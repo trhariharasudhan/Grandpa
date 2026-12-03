@@ -67,8 +67,12 @@ def test_bare_cli_renders_modern_logo_once(monkeypatch) -> None:
 
     with (
         patch("grandpa.frontend.cli.launcher.load_config", return_value=config),
-        patch("grandpa.frontend.cli.launcher.ensure_profile", return_value=config) as onboarding,
-        patch("grandpa.frontend.cli.launcher.run_interactive_menu", return_value="exit") as menu,
+        patch(
+            "grandpa.frontend.cli.launcher.ensure_profile", return_value=config
+        ) as onboarding,
+        patch(
+            "grandpa.frontend.cli.launcher.run_interactive_menu", return_value="exit"
+        ) as menu,
     ):
         result = CliRunner().invoke(cli, input="\n")
 
@@ -85,7 +89,9 @@ def test_launcher_bounds_invalid_menu_results(monkeypatch) -> None:
     with (
         patch("grandpa.frontend.cli.launcher.load_config", return_value=config),
         patch("grandpa.frontend.cli.launcher.ensure_profile", return_value=config),
-        patch("grandpa.frontend.cli.launcher.run_interactive_menu", return_value="6") as menu,
+        patch(
+            "grandpa.frontend.cli.launcher.run_interactive_menu", return_value="6"
+        ) as menu,
     ):
         result = CliRunner().invoke(cli)
 

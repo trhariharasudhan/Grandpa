@@ -36,7 +36,9 @@ class TestDoctorRuns:
         mock_config.intelligence.default_model = ""
 
         with (
-            patch("grandpa.frontend.cli.doctor_cmd.load_config", return_value=mock_config),
+            patch(
+                "grandpa.frontend.cli.doctor_cmd.load_config", return_value=mock_config
+            ),
             patch(
                 "grandpa.frontend.cli.doctor_cmd.DEFAULT_CONFIG_PATH",
                 Path("/tmp/nonexistent/config.toml"),
@@ -64,7 +66,9 @@ class TestDoctorJsonOutput:
         mock_config.intelligence.default_model = ""
 
         with (
-            patch("grandpa.frontend.cli.doctor_cmd.load_config", return_value=mock_config),
+            patch(
+                "grandpa.frontend.cli.doctor_cmd.load_config", return_value=mock_config
+            ),
             patch(
                 "grandpa.frontend.cli.doctor_cmd.DEFAULT_CONFIG_PATH",
                 Path("/tmp/nonexistent/config.toml"),
@@ -111,10 +115,6 @@ class TestRuntimeEnvironmentChecks:
         assert "Active virtual environment" in names
         assert "Project root" in names
 
-
-
-
-
     def test_runtime_checks_warn_when_duplicate_executables_exist(
         self, tmp_path: Path
     ) -> None:
@@ -145,7 +145,10 @@ class TestRuntimeEnvironmentChecks:
                 "grandpa.frontend.cli.doctor_cmd._grandpa_executable_candidates",
                 return_value=candidates,
             ),
-            patch("grandpa.frontend.cli.doctor_cmd._project_root", return_value=project_root),
+            patch(
+                "grandpa.frontend.cli.doctor_cmd._project_root",
+                return_value=project_root,
+            ),
             patch(
                 "grandpa.frontend.cli.doctor_cmd._probe_executable",
                 return_value=("works", "Grandpa 1.0"),
@@ -225,7 +228,9 @@ class TestCheckDefaultModel:
         """Leaving default model empty should be treated as valid auto-routing."""
         mock_config = MagicMock()
         mock_config.intelligence.default_model = ""
-        with patch("grandpa.frontend.cli.doctor_cmd.load_config", return_value=mock_config):
+        with patch(
+            "grandpa.frontend.cli.doctor_cmd.load_config", return_value=mock_config
+        ):
             result = _check_default_model()
         assert result.status == "ok"
         assert "auto" in result.message.lower()

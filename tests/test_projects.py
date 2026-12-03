@@ -123,12 +123,6 @@ def test_resolver_exact_alias_and_ambiguous(tmp_path: Path) -> None:
         resolve_project("moto", [alpha, beta])
 
 
-
-
-
-
-
-
 def test_general_status_and_stop_use_registered_workflows(tmp_path: Path) -> None:
     root = tmp_path / "project"
     root.mkdir()
@@ -168,7 +162,9 @@ def test_process_store_removes_stale_or_wrong_owner(tmp_path: Path) -> None:
         "python.exe",
     )
     store.put(state)
-    with patch("grandpa.backend.projects.process_manager.process_matches", return_value=False):
+    with patch(
+        "grandpa.backend.projects.process_manager.process_matches", return_value=False
+    ):
         assert store.get_owned("sample") is None
     assert "sample" not in store.load()
 
@@ -180,7 +176,9 @@ def test_open_project_routes_through_pc_control(tmp_path: Path) -> None:
     registry.save([_project(root)])
     service = ProjectService(registry=registry)
     response = SimpleNamespace(ok=True, message="Opening VS Code.")
-    with patch("grandpa.backend.pc_control.run_local_action", return_value=response) as run:
+    with patch(
+        "grandpa.backend.pc_control.run_local_action", return_value=response
+    ) as run:
         message = service.open("sample")
     request = run.call_args.args[0]
     assert request.action_type == "open_app"

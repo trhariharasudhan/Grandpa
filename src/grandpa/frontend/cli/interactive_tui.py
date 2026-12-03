@@ -151,61 +151,60 @@ def resolve_model_tag(argument: str, installed: list[str]) -> str | None:
     return None
 
 
+#: What each of Grandpa's models is good for, in one plain line. The picker
+#: shows only these: the name and the use, no sizes or foundation models.
+MODEL_USES: dict[str, str] = {
+    "brain": "Best for doing things on your PC (default)",
+    "fast": "Quick answers and simple PC tasks",
+    "mini": "Small chats on a low-memory PC",
+    "general": "Everyday questions and longer answers",
+    "light": "Light chats that use less memory",
+    "coder": "Writing and fixing code",
+    "eyes": "Looking at your screen and pictures",
+}
+
+#: Grandpa's models that are not for chatting (safety checks, embeddings).
+NOT_FOR_CHAT = {"guard", "memory"}
+
+
 def model_menu(installed: list[str], current: str) -> list[tuple[str, str, bool]]:
-    """``(tag, label, installed)`` for every model worth offering.
+    """``(tag, label, installed)`` for the models the picker offers.
 
-    Grandpa's own roles first (with what they are for and the memory they
-    need), then other Grandpa models found in Ollama, then everything else
-    installed. Embedding models and old names for a role are left out.
+    Only Grandpa's own models (``odin-*``), each with what it is good for.
+    Foundation models pulled into Ollama (qwen, llama-guard ...) stay out:
+    they have no Grandpa name and no Grandpa job. A cloud model the user
+    added (``@provider/model``) is offered with where it sends messages.
     """
-    from grandpa.ai.intelligence.grandpa_models import GRANDPA_MODEL_ROLES
-
-    have = {_base(name): name for name in installed}
+    order = list(MODEL_USES)
     rows: list[tuple[str, str, bool]] = []
-    covered: set[str] = set()
-    for entry in GRANDPA_MODEL_ROLES:
-        covered.add(_base(entry.ollama_tag))
-        covered.update(_base(alias) for alias in entry.legacy_aliases)
-        if not entry.user_visible:
-            continue
-        tag = have.get(_base(entry.ollama_tag), entry.ollama_tag)
-        is_installed = _base(entry.ollama_tag) in have
-        mark = "*" if _base(tag) == _base(current) else " "
-        name = entry.display_name.removeprefix("Odin ")
-        status = "" if is_installed else "  (not installed)"
-        rows.append(
-            (
-                tag,
-                f"{mark} {name:<8} {entry.description} · needs ~"
-                f"{entry.recommended_memory_gb:g} GB{status}",
-                is_installed,
-            )
+    own = [n for n in installed if _base(n).startswith("odin-")]
+    own.sort(
+        key=lambda n: (
+            order.index(_role(n)) if _role(n) in order else len(order),
+            _role(n),
         )
-    others = [n for n in installed if _base(n) not in covered and "embed" not in n]
-    for name in sorted(
-        others,
-        key=lambda n: (n.startswith("@"), not _base(n).startswith("odin-"), n),
-    ):
-        mark = "*" if _base(name) == _base(current) else " "
-        short = _base(name).removeprefix("odin-")
-        if name.startswith("@"):  # a cloud provider's model (grandpa.ai.engine.cloud)
-            provider, _, model_id = name[1:].partition("/")
-            rows.append(
-                (
-                    name,
-                    f"{mark} {model_id} cloud: sends your messages to {provider}",
-                    True,
-                )
-            )
+    )
+    for name in own:
+        role = _role(name)
+        if role in NOT_FOR_CHAT:
             continue
-        kind = "your model" if _base(name).startswith("odin-") else "other model"
-        rows.append((name, f"{mark} {short.title():<8} {kind} ({_base(name)})", True))
+        now = "  (in use)" if _base(name) == _base(current) else ""
+        use = MODEL_USES.get(role, "Grandpa model")
+        rows.append((name, f"{role.title():<8} {use}{now}", True))
+    for name in sorted(n for n in installed if n.startswith("@")):
+        mark = "*" if _base(name) == _base(current) else " "
+        provider, _, model_id = name[1:].partition("/")
+        rows.append(
+            (name, f"{mark} {model_id}  cloud: sends your messages to {provider}", True)
+        )
     return rows
 
 
-def _model(session: InteractiveSession, argument: str) -> LocalCommandResult:
-    from grandpa.ai.intelligence.grandpa_models import get_model_role
+def _role(tag: str) -> str:
+    return _base(tag).removeprefix("odin-")
 
+
+def _model(session: InteractiveSession, argument: str) -> LocalCommandResult:
     available = _list_models(session.engine)
     if not argument:
         rows = model_menu(available, session.model)
@@ -229,9 +228,10 @@ def _model(session: InteractiveSession, argument: str) -> LocalCommandResult:
             "Type /model to see the installed ones.",
         )
     session.model = requested
-    entry = get_model_role(requested)
-    label = f"{entry.display_name} ({requested})" if entry else f"({requested})"
-    return LocalCommandResult(True, f"Model changed to {label}.")
+    label = _role(requested).title() if _base(requested).startswith("odin-") else ""
+    return LocalCommandResult(
+        True, f"Model changed to {label} ({requested}).".replace("to  (", "to (")
+    )
 
 
 def _engine(session: InteractiveSession, argument: str) -> LocalCommandResult:

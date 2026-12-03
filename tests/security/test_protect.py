@@ -44,8 +44,18 @@ def test_modes_are_user_only(tmp_path: Path) -> None:
 
 @pytest.mark.parametrize(
     "name",
-    [".env", ".env.local", "prod.env", "server.pem", "SERVER.PEM", "id_rsa",
-     "credentials.json", "app.key", ".netrc", "store.p12"],
+    [
+        ".env",
+        ".env.local",
+        "prod.env",
+        "server.pem",
+        "SERVER.PEM",
+        "id_rsa",
+        "credentials.json",
+        "app.key",
+        ".netrc",
+        "store.p12",
+    ],
 )
 def test_secret_files_are_spotted(name: str) -> None:
     assert is_secret_file(Path("some") / "dir" / name)

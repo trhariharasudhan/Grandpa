@@ -101,8 +101,14 @@ class StubBackend:
         self.model = StubModel(segments)
         self.inner._ensure_model = lambda: self.model  # type: ignore[method-assign]
 
-    def transcribe(self, audio: bytes, *, format: str = "wav", language=None,
-                   trust_audio: bool = False) -> TranscriptionResult:
+    def transcribe(
+        self,
+        audio: bytes,
+        *,
+        format: str = "wav",
+        language=None,
+        trust_audio: bool = False,
+    ) -> TranscriptionResult:
         # No file is created: the stubbed model ignores the path, and creating a
         # real temp file here means the write guard sees an unclosed handle.
         return self.inner.transcribe_file(
@@ -183,8 +189,7 @@ def test_the_normal_voice_path_now_keeps_what_whisper_kept() -> None:
 
 def test_the_live_segment_that_was_discarded_now_survives() -> None:
     """The exact numbers from the report: ' Hello.' at no_speech_prob 0.598."""
-    stt, _ = _stt([StubSegment(text=" Hello.", no_speech_prob=0.598,
-                               avg_logprob=-0.5)])
+    stt, _ = _stt([StubSegment(text=" Hello.", no_speech_prob=0.598, avg_logprob=-0.5)])
 
     assert stt.transcribe(_audio()) == "Hello."
 
@@ -284,9 +289,10 @@ def test_trusted_audio_relaxes_suppression_without_switching_it_off() -> None:
     assert options["log_prob_threshold"] == -1.0
     assert options["compression_ratio_threshold"] is None
     # Still looser than the automatic path.
-    assert options["no_speech_threshold"] > build_transcription_options("en")[
-        "no_speech_threshold"
-    ]
+    assert (
+        options["no_speech_threshold"]
+        > build_transcription_options("en")["no_speech_threshold"]
+    )
     # The decode itself is otherwise identical.
     assert options["beam_size"] == 1
     assert options["vad_filter"] is False
@@ -317,8 +323,13 @@ def test_an_empty_result_names_which_gate_emptied_it() -> None:
 
 def test_the_repetition_filter_is_the_only_gate_trusted_audio_keeps() -> None:
     """It judges a decoder failure, not whether the audio contained speech."""
-    stt, _ = _stt([StubSegment(text=" open notepad please", no_speech_prob=0.99,
-                               avg_logprob=-3.0)])
+    stt, _ = _stt(
+        [
+            StubSegment(
+                text=" open notepad please", no_speech_prob=0.99, avg_logprob=-3.0
+            )
+        ]
+    )
 
     outcome = stt.transcribe_trusted(_audio())
 

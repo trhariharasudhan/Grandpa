@@ -37,7 +37,9 @@ def test_a_due_reminder_is_said_once(tmp_path) -> None:
     store.create("later thing", now + timedelta(hours=1))
     controller = Controller()
     service = ReminderSchedulerService(
-        store, notifier=OrbReminderNotifier(controller, toast=Toast(False)), now_fn=lambda: now
+        store,
+        notifier=OrbReminderNotifier(controller, toast=Toast(False)),
+        now_fn=lambda: now,
     )
     service.tick()
     service.tick()
@@ -49,7 +51,9 @@ def test_a_toast_alone_still_counts_and_nothing_at_all_fails() -> None:
         message = "call amma"
 
     assert OrbReminderNotifier(Controller(ok=False), toast=Toast(True)).notify(R()).ok
-    assert not OrbReminderNotifier(Controller(ok=False), toast=Toast(False)).notify(R()).ok
+    assert (
+        not OrbReminderNotifier(Controller(ok=False), toast=Toast(False)).notify(R()).ok
+    )
 
 
 def test_the_orb_starts_the_reminders() -> None:

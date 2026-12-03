@@ -24,8 +24,6 @@ class FakeEngine:
         }
 
 
-
-
 def test_task_classifier_recognizes_major_capabilities():
     assert classify_task("open chrome") == "pc_control"
     assert classify_task("summarize this webpage") == "browser"
@@ -82,9 +80,3 @@ def test_plan_decomposes_browser_workflow():
     assert "browser_control" in plan.tool_order
     assert any(step.risk == "MEDIUM" for step in plan.steps)
     assert plan.self_analysis
-
-
-
-
-
-

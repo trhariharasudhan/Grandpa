@@ -104,5 +104,3 @@ def test_coding_skills_registered() -> None:
     assert result.ok is True
     assert result.risk_level == "LOW"
     assert result.data["read_only"] is True
-
-
