@@ -112,11 +112,20 @@ def _active_grandpa_executable(candidates: list[str]) -> str:
     return f"{executable} (Python module invocation)"
 
 
+def _safe_launcher() -> str:
+    """The way to start Grandpa that always runs this install. On Windows that
+    is grandpa.cmd, which runs Python itself: Smart App Control can block the
+    generated grandpa.exe, and `uv run grandpa` runs that same exe."""
+    if sys.platform == "win32":
+        return ".\\grandpa.cmd"
+    return "uv run grandpa"
+
+
 def _duplicate_launcher_guidance(candidates: list[str], preferred: str) -> str:
     lines = [
         *(f"Detected: {candidate}" for candidate in candidates),
         f"Prefer: {preferred}",
-        "Use `uv run grandpa ...` to force the project environment.",
+        f"Run Grandpa as `{_safe_launcher()} ...` to be sure it is this install.",
     ]
     for candidate in candidates:
         candidate_path = Path(candidate)

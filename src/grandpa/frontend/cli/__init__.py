@@ -123,6 +123,43 @@ COMMANDS: tuple[Entry, ...] = (
 )
 
 
+#: What ``grandpa --help`` shows: the commands a user needs day to day. The
+#: rest still work and are listed by ``grandpa commands``.
+EVERYDAY = (
+    "chat",
+    "app",
+    "orb",
+    "voice",
+    "do",
+    "reminders",
+    "notes",
+    "gmail",
+    "calendar",
+    "search",
+    "memory",
+    "model",
+    "setup",
+    "doctor",
+    "config",
+    "status",
+    "startup",
+)
+
+#: The headings of ``grandpa commands``, each with the first command under it.
+SECTIONS = (
+    ("chat", "Talking to Grandpa"),
+    ("do", "Doing things on the PC"),
+    ("projects", "Building software"),
+    ("memory", "What Grandpa knows and can do"),
+    ("setup", "Setup and upkeep"),
+    ("serve", "The local API and other devices"),
+)
+
+#: Kept so old habits still work, but never listed: ``tui`` is ``chat``
+#: full-screen (bare ``grandpa`` too), ``avatar`` is on hold for ``orb``.
+UNLISTED = frozenset({"tui", "avatar"})
+
+
 class LazyCommand(click.Command):
     """Looks like a command in ``--help``; imports the real one when run."""
 
@@ -130,6 +167,7 @@ class LazyCommand(click.Command):
         super().__init__(
             name=entry.name,
             short_help=entry.help,
+            hidden=entry.name not in EVERYDAY,
             add_help_option=False,
             context_settings={"ignore_unknown_options": True, "allow_extra_args": True},
         )
@@ -142,7 +180,7 @@ class LazyCommand(click.Command):
     def invoke(self, ctx: click.Context) -> object:
         return self.real_command().main(
             args=list(ctx.args),
-            prog_name=ctx.info_name,
+            prog_name=ctx.command_path,  # "grandpa orb", not "orb"
             standalone_mode=False,
             obj=ctx.obj,
         )
@@ -150,7 +188,9 @@ class LazyCommand(click.Command):
 
 @click.group(
     name="grandpa",
-    help="Grandpa -- your local AI assistant for Windows.",
+    help="Grandpa -- your local AI assistant for Windows.\n\n"
+    "Just `grandpa` opens the chat.",
+    epilog="Every other command: grandpa commands",
     invoke_without_command=True,
 )
 @click.version_option(version=grandpa.__version__, prog_name="Grandpa")
@@ -193,7 +233,26 @@ def cli(
 for _entry in COMMANDS:
     cli.add_command(LazyCommand(_entry))
 # `grandpa models` is the same command as `grandpa model`.
-cli.add_command(cli.commands["model"], name="models")
+# Hidden, so it is not listed twice.
+cli.add_command(
+    LazyCommand(Entry("models", C + "model:model", "Same as `grandpa model`."))
+)
+
+
+@cli.command("commands", hidden=True)
+def list_commands() -> None:
+    """Every Grandpa command, by what it is for."""
+    starts = dict(SECTIONS)
+    width = max(len(e.name) for e in COMMANDS) + 2
+    lines: list[str] = []
+    for entry in COMMANDS:
+        if entry.name in UNLISTED:
+            continue
+        if entry.name in starts:
+            lines += ["", starts[entry.name]]
+        lines.append(f"  {entry.name.ljust(width)}{entry.help}")
+    click.echo("\n".join(lines[1:]))
+    click.echo("\nHelp on one command: grandpa <command> --help")
 
 
 def main() -> None:

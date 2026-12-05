@@ -80,3 +80,22 @@ def test_a_bug_inside_a_command_is_not_hidden() -> None:
     with mock.patch.object(reminders, "real_command", side_effect=RuntimeError("boom")):
         with pytest.raises(RuntimeError, match="boom"):
             CliRunner().invoke(cli, ["reminders", "--help"], catch_exceptions=False)
+
+
+def test_help_lists_only_everyday_commands_and_points_to_the_rest() -> None:
+    from grandpa.frontend.cli import EVERYDAY
+
+    shown = _run("--help").output
+    listed = shown.split("Commands:")[1]
+    for name in EVERYDAY:
+        assert f"  {name} " in listed
+    for hidden in ("sprint", "oops", "models", "tui", "launcher"):
+        assert f"  {hidden} " not in listed
+    assert "grandpa commands" in shown
+    everything = _run("commands").output
+    assert "sprint" in everything and "Setup and upkeep" in everything
+    assert "  tui " not in everything  # an old alias, never listed
+
+
+def test_a_subcommand_names_itself_in_full() -> None:
+    assert _run("orb", "--help").output.startswith("Usage: grandpa orb")

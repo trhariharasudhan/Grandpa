@@ -427,6 +427,22 @@ def _ask_model(
     return _Turn(content=str(response.get("content") or ""), calls=calls)
 
 
+def model_is_loaded(engine: Any, model: str) -> bool | None:
+    """Is ``model`` in Ollama's memory right now? None when that cannot be
+    told (another engine, a cloud model, Ollama not answering)."""
+    get = getattr(getattr(engine, "_client", None), "get", None)
+    if str(model).startswith("@") or not callable(get):
+        return None
+    try:
+        answer = get("/api/ps", timeout=2.0)
+        answer.raise_for_status()
+        running = answer.json().get("models", [])
+    except Exception:  # noqa: BLE001 - only a hint for the status line
+        return None
+    names = {str(m.get("model") or m.get("name") or "") for m in running}
+    return model in names or f"{model}:latest" in names
+
+
 WARM_UP_GOAL = "hi"
 
 
@@ -527,7 +543,14 @@ def run(
     limit = max(1, int(step_limit))
 
     for step in range(1, limit + 1):
-        report("Reading your message" if step == 1 else "Looking at what I found")
+        if step == 1 and model_is_loaded(engine, model) is False:
+            # The first message after start-up waits for the model to be read
+            # into memory (over a minute for odin-brain on a CPU): say so.
+            report(
+                f"Loading {model.removesuffix(':latest')} into memory (first message only)"
+            )
+        else:
+            report("Reading your message" if step == 1 else "Looking at what I found")
         turn = _ask_model(engine, model, messages, tools, temperature)
 
         if not turn.calls:

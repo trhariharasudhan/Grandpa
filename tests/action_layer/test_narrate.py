@@ -28,3 +28,27 @@ def test_report_goes_to_the_sink_of_this_thread_only() -> None:
         narrate.set_status_sink(None)
     narrate.report("after")
     assert seen == ["Reading your message"]
+
+
+def test_a_model_not_in_memory_is_reported_as_loading() -> None:
+    from types import SimpleNamespace
+
+    from grandpa.backend.action_layer.loop import model_is_loaded
+
+    def ollama_running(*names):
+        answer = SimpleNamespace(
+            raise_for_status=lambda: None,
+            json=lambda: {"models": [{"model": n} for n in names]},
+        )
+        return SimpleNamespace(
+            _client=SimpleNamespace(get=lambda path, timeout: answer)
+        )
+
+    assert (
+        model_is_loaded(ollama_running("odin-brain:latest"), "odin-brain:latest")
+        is True
+    )
+    assert model_is_loaded(ollama_running("odin-brain:latest"), "odin-brain") is True
+    assert model_is_loaded(ollama_running(), "odin-brain:latest") is False
+    assert model_is_loaded(object(), "odin-brain:latest") is None  # not Ollama
+    assert model_is_loaded(ollama_running(), "@groq/x") is None  # cloud

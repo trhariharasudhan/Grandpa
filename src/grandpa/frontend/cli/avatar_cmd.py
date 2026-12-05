@@ -1,7 +1,7 @@
 """``grandpa avatar`` -- the Phase A presence window.
 
 Blocks this terminal, because the window owns the UI loop. (The tkinter
-bubble, ``grandpa bubble``, was retired on 2026-11-26: this orb replaces it.)
+bubble, the old chat bubble was retired on 2026-11-26: this orb replaces it.)
 """
 
 from __future__ import annotations
@@ -13,47 +13,23 @@ import click
 
 from grandpa.frontend.cli.safe_output import safe_cli_error
 
-_HELP = """Show Grandpa's orb ring. Blocks this terminal until you close it.
+_HELP = """Grandpa's orb: a small ring that stays on top of other windows.
 
-It opens as a small glowing ring that stays on top. Click the ring to open
-the chat (the ring hides while it is open); the chat's ✕ closes it and the
-ring comes back. Drag the ring, or the chat's top bar, to move it. "Open app"
-starts the full desktop app as its own program: closing either one leaves the
-other running. The
-ring's colour shows what is happening: thinking, working (with the action's
-name), done, error, or waiting for your yes/no. Risky actions still ask
-first, exactly as in `grandpa bubble` and `grandpa voice`.
+\b
+  Click the ring       open the chat panel (its x brings the ring back)
+  Drag                 move the ring or the panel
+  "Hey Grandpa"        talk without touching anything (--no-wake turns it off)
+  Hold Ctrl+Win        speak while held, let go to send (--hold-key to change)
+  Right-click          listen for one sentence
 
-With --character, while Grandpa thinks, speaks, works or asks, the ring
-turns into his 3D head (on hold for now; the ring alone is the default):
-a built-in placeholder, or your own model from assets/avatar/grandpa.glb
-(glTF 2.0, at most 30,000 triangles). The first line printed says which.
-His face follows the state: he smiles while speaking, looks thoughtful while
-thinking, and raises his brows when he asks you something.
+The ring's colour shows what Grandpa is doing: thinking, working, done, an
+error, or waiting for your yes / no. Risky actions always ask first.
+Replies are read aloud (--quiet keeps him silent). The tray icon next to the
+clock shows, hides or quits the orb.
 
-Say "Hey Grandpa" and then what you want ("Hey Grandpa, open Notepad"
-works in one breath too). The ring turns blue while he listens. --no-wake
-starts without it. Without a trained wake model it reads only the moments someone
-speaks, with a small local Whisper; nothing is saved or sent anywhere.
-
-Hold Ctrl+Win anywhere, speak, and let go: Grandpa answers as if you had
-typed it (--hold-key picks other keys). Right-clicking the ring listens for
-one sentence. --no-mic turns talking off.
-
-A tray icon (next to the clock) shows or hides the window and quits it.
---no-tray leaves it out.
-
-To keep the PC fast while Ollama works, the window stays within 20% of the
-GPU and 300 MB of RAM. If it stays over for 30 seconds, Grandpa shows only
-his ring for the rest of the run, and so does the page by itself if its
-frames get slow. --orb-only starts that way; --no-budget turns the check
-off; --perf-log prints the window's use every 10 seconds.
-
-Grandpa says each reply aloud (pyttsx3) and his mouth moves with the words.
---quiet keeps him silent; so does tts.enabled = false in your config.
-
---no-window starts only the local connection and prints an address to open in
-a browser, which is useful when the window will not open.
+The orb keeps itself light (20% of the GPU, 300 MB of RAM) so the model has
+room. If the window will not open, --no-window prints an address to open in
+a browser instead. This terminal stays busy until the orb is closed.
 """
 
 TALK_SECONDS = 10.0
@@ -112,7 +88,7 @@ class HoldToTalk:
     """Hold Ctrl+Win (anywhere on Windows), speak, release: Grandpa hears it.
 
     The key is read with ``GetAsyncKeyState`` (read-only; nothing is typed or
-    sent), exactly like ``grandpa bubble``. While it is held the microphone
+    sent), as the retired chat bubble did. While it is held the microphone
     records with no voice detection at all -- the keys say when speech starts
     and ends -- and on release the words go through the controller like a
     typed line, so a spoken request meets the same confirmations.

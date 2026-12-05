@@ -416,6 +416,10 @@ default = "{engine}"
 
 [intelligence]
 default_model = "{recommend_model(hw, engine)}"
+
+[security]
+# personal: only this PC can reach Grandpa's server
+profile = "personal"
 """
 
 
@@ -461,7 +465,7 @@ port = 8000
 device_llm = false
 
 [security]
-profile = ""
+profile = "personal"
 
 [scheduler]
 enabled = false
