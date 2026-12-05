@@ -90,6 +90,7 @@ class WindowApi:
             if self._window is not None:
                 self._window.resize(width, height)
                 key_out_background(self._window, expanded=expanded)
+                keep_on_screen(self._window)
         return self.expanded
 
     def open_app(self) -> str:
@@ -326,6 +327,53 @@ def round_corners(form: Any, radius: float) -> None:
         pass
 
 
+def keep_on_screen(window: Any) -> bool:
+    """Pull the window back inside the screen it is on.
+
+    The panel opens from the ring's corner; a ring near the right or bottom
+    edge opened it half off the screen (seen on Captain's laptop). Works in
+    the form's own pixels, so the display scaling cannot put it wrong.
+    Windows only; False when it could not be done.
+    """
+    import sys
+
+    if sys.platform != "win32":
+        return False
+    try:
+        from System import Action
+        from System.Drawing import Point
+        from System.Windows.Forms import Screen
+
+        form = window.native
+
+        def apply() -> None:
+            area = Screen.FromControl(form).WorkingArea
+            x, y = clamp_to_area(
+                (form.Left, form.Top, form.Width, form.Height),
+                (area.Left, area.Top, area.Width, area.Height),
+            )
+            if (x, y) != (form.Left, form.Top):
+                form.Location = Point(x, y)
+
+        form.Invoke(Action(apply))
+        return True
+    except Exception:  # noqa: BLE001 - placement only; never break the window
+        return False
+
+
+def clamp_to_area(
+    box: tuple[int, int, int, int], area: tuple[int, int, int, int]
+) -> tuple[int, int]:
+    """Top-left of ``box`` (x, y, width, height) moved the least distance that
+    puts it inside ``area`` (x, y, width, height); a box larger than the area
+    keeps its top-left corner on screen."""
+    x, y, width, height = box
+    left, top, area_width, area_height = area
+    x = max(left, min(x, left + area_width - width))
+    y = max(top, min(y, top + area_height - height))
+    return x, y
+
+
 def key_out_background(window: Any, *, expanded: bool = False) -> bool:
     """Only the ring on screen, and the ring still clickable.
 
@@ -345,7 +393,7 @@ def key_out_background(window: Any, *, expanded: bool = False) -> bool:
         return False
     try:
         from System import Action  # pythonnet, which pywebview uses on Windows
-        from System.Drawing import Bitmap, Color, ColorTranslator, Graphics, Pen
+        from System.Drawing import Bitmap, Color, ColorTranslator, Graphics, SolidBrush
         from System.Drawing.Drawing2D import SmoothingMode
 
         form = window.native
@@ -370,10 +418,14 @@ def key_out_background(window: Any, *, expanded: bool = False) -> bool:
             # exact colours only (None is a Python keyword, hence getattr)
             graphics.SmoothingMode = getattr(SmoothingMode, "None")
             graphics.Clear(key)
-            radius = RING_RADIUS * scale
-            pen = Pen(Color.FromArgb(3, 3, 3), RING_HIT_WIDTH * scale)
-            graphics.DrawEllipse(
-                pen,
+            # The whole disc catches clicks, not only the ring's thin line
+            # (clicking the middle of the ring used to click the desktop). The
+            # disc is the panel's dark colour, so the ring also stands out on
+            # a light wallpaper.
+            radius = (RING_RADIUS + RING_HIT_WIDTH / 2) * scale
+            disc = SolidBrush(ColorTranslator.FromHtml(BACKGROUND))
+            graphics.FillEllipse(
+                disc,
                 float(size.Width / 2 - radius),
                 float(size.Height / 2 - radius),
                 float(radius * 2),
