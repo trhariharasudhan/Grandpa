@@ -11,23 +11,30 @@ Grandpa's fast parts in Rust, used from Python through `grandpa.core.native`.
 Grandpa works without this module: every function has a Python twin, and
 `GRANDPA_NO_NATIVE=1` switches the Rust side off.
 
-## Build and install (Windows laptop)
+## Install (Windows)
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\install_native.ps1
+.venv\Scripts\python.exe scripts\bench_native.py
+```
+
+This installs the wheel GitHub builds (`.github/workflows/native.yml`).
+On a PC with Smart App Control on, building here fails even with Visual
+Studio Build Tools: cargo compiles a small build program for each crate and
+Windows blocks running it. The finished module loads fine.
+
+Measured on Captain's laptop (Ryzen 5 7520U), 2026-12-05: finding a file in
+45,000 files 73 ms vs 321 ms in Python (4.4x); scoring 3,000 memories 29 ms
+vs 168 ms (5.9x).
+
+## Build it yourself (no Smart App Control, or Linux)
 
 ```powershell
 uv pip install maturin --python .venv\Scripts\python.exe
 cd native
-..\.venv\Scripts\maturin.exe build --release --target x86_64-pc-windows-gnu
-cd ..
-uv pip install (Get-Item native\target\wheels\*.whl) --python .venv\Scripts\python.exe --reinstall
-.venv\Scripts\python.exe scripts\bench_native.py
+..\.venv\Scripts\maturin.exe build --release
+uv pip install (Get-Item target\wheels\*.whl) --python ..\.venv\Scripts\python.exe --reinstall
 ```
-
-The `x86_64-pc-windows-gnu` target needs the GNU toolchain
-(`rustup toolchain install stable-x86_64-pc-windows-gnu`), which brings its
-own linker. With Visual Studio Build Tools (C++) installed, the default
-target works instead and `--target` can be dropped.
-
-CI (`.github/workflows/native.yml`) builds the wheel on Windows and Linux.
 
 ## Where Rust does not help
 
