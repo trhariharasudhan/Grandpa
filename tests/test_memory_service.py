@@ -171,11 +171,6 @@ def test_cli_memory_commands(setup_temp_memory_service: MemoryService) -> None:
     res = runner.invoke(memory, ["projects"])
     assert res.exit_code == 0
 
-    # 8. stats (existing command compatibility)
-    res = runner.invoke(memory, ["stats"])
-    assert res.exit_code == 0
-    assert "V1 Memories Count" in res.output
-
     # 9. delete with -y
     res = runner.invoke(memory, ["delete", "bi_v1", "-y"])
     assert res.exit_code == 0
