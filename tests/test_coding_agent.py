@@ -78,8 +78,8 @@ def test_repository_analysis_counts_modules_and_tests(tmp_path) -> None:
 
 
 def test_architecture_analysis_detects_layers(tmp_path) -> None:
-    (tmp_path / "src" / "grandpa" / "services").mkdir(parents=True)
-    (tmp_path / "src" / "grandpa" / "skills").mkdir(parents=True)
+    (tmp_path / "src" / "grandpa" / "core" / "server").mkdir(parents=True)
+    (tmp_path / "src" / "grandpa" / "skills" / "runtime").mkdir(parents=True)
 
     result = analyze_architecture(tmp_path)
 

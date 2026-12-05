@@ -292,10 +292,10 @@ def _tests_for_module(repo: Path, stem: str) -> list[str]:
     )
 
 
-_GROUPS = frozenset({"interface", "brain", "actions", "memory", "platform", "skills"})
+_GROUPS = frozenset({"frontend", "ai", "backend", "database", "core", "skills"})
 _GROUP_OWN = {
-    ("actions", "handlers"): "actions",
-    ("memory", "core"): "memory",
+    ("backend", "handlers"): "actions",
+    ("database", "core"): "memory",
     ("skills", "runtime"): "skills",
 }
 
@@ -338,7 +338,7 @@ def required_tests(touched: list[str], repo: Path) -> frozenset[str] | None:
             continue
         if parts[:2] == ["src", "grandpa"] and len(parts) >= 4 and parts[2] in _GROUPS:
             # src/grandpa/<group>/<pkg>/... is tested like src/grandpa/<pkg>/...;
-            # a group's own package (actions/handlers, memory/core,
+            # a group's own package (backend/handlers, database/core,
             # skills/runtime) keeps the group's test folder.
             own = _GROUP_OWN.get((parts[2], parts[3]))
             parts = parts[:2] + ([own] if own else parts[3:4]) + parts[4:]

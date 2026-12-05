@@ -41,7 +41,11 @@ REPO = Path(__file__).resolve().parents[2]
 if str(REPO / "src") not in sys.path:
     sys.path.insert(0, str(REPO / "src"))
 
-from grandpa.backend.action_layer.catalogue import CATALOGUE, EXCLUSIONS, get  # noqa: E402
+from grandpa.backend.action_layer.catalogue import (  # noqa: E402
+    CATALOGUE,
+    EXCLUSIONS,
+    get,
+)
 from grandpa.backend.action_layer.tool_schema import as_tool_definitions  # noqa: E402
 
 SYSTEM_PROMPT = (

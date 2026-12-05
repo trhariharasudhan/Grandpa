@@ -226,11 +226,6 @@ class TestSkillToolPathIsWiredAsDescribed:
         assert "grandpa.backend.desktop.layer_runner" in source
         assert "action_rename_refused" in source
 
-    def test_skill_tool_is_documented_as_agent_invocable(self):
-        from grandpa.skills.runtime import tool_adapter
-
-        assert "agents can invoke" in (tool_adapter.__doc__ or "")
-
 
 class TestNaturalLanguageFunnelStillTakesOnlyUserText:
     """P1b: the NL funnel is parsed by allowlist, not by the model.

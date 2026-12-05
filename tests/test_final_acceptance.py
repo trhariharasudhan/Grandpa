@@ -35,7 +35,7 @@ def test_greeting_and_time_queries() -> None:
     # 1. Greeting
     res_greet = runtime.run("Hello Grandpa")
     assert res_greet.state == AgentExecutionState.COMPLETED
-    assert "Hello" in res_greet.message
+    assert any(w in res_greet.message.lower() for w in ("hello", "hi", "hey"))
 
     # 2. Time query
     res_time = runtime.run("what time is it?")

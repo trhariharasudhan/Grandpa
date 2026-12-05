@@ -15,7 +15,7 @@ import re
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
-NOTEBOOK = REPO / "notebooks" / "odin_brain_lora.ipynb"
+NOTEBOOK = REPO / "models" / "notebooks" / "odin_brain_lora.ipynb"
 MODELFILE = REPO / "models" / "Modelfile.brain-odin1"
 BASE_MODELFILE = REPO / "models" / "Modelfile.brain"
 SCRIPT = REPO / "scripts" / "odin" / "create_odin1.ps1"
