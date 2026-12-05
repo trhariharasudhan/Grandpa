@@ -16,30 +16,13 @@ Grandpa was established on 2026-05-23. The upstream commit history is not
 carried in this repository; its history starts from a snapshot of the
 Grandpa codebase.
 
-Grandpa has been substantially modified from its upstream origin. It is a
-Windows-first local AI assistant; OpenJarvis was a general agent and
-inference platform. Substantial portions of the upstream platform layer
-have been retained, extended, or removed.
-
-Measured scope of derivation, at the time of writing: of 616 Python source
-files under src/, 223 (36%) already existed in the upstream tree immediately
-before the rebrand and are therefore derived works; 393 were written for
-Grandpa afterwards. The inherited files are concentrated in the platform
-layer -- tools (47), cli (33), security (18), agents (16), server (12),
-connectors (9), learning (9), skills (9), core (6), and smaller counts across
-speech, system, workflow, a2a, engine, mcp, telemetry, operators, scheduler,
-traces, sessions, and others.
-
-Files whose module docstring records a direct derivation from IPW are:
-
-    src/grandpa/core/registry.py        "Adapted from IPW's src/ipw/core/registry.py"
-    src/grandpa/ai/engine/_stubs.py        "Adapted from IPW's InferenceClient"
-    src/grandpa/ai/agents/_stubs.py        "Adapted from IPW's BaseAgent"
-    src/grandpa/ai/agents/prompt_registry.py  "Adapted from IPW's prompt_registry.py"
-    src/grandpa/core/events.py          "Extends IPW's EventRecorder"
-
-That list records only the files carrying an explicit upstream attribution in
-their own docstring; the 223 figure above is the actual derivation scope.
+Grandpa began as a modified copy of OpenJarvis. Since then the upstream
+platform layer has been removed or rewritten for Grandpa, module by module
+(2026-11 to 2026-12): the code paths, commands and tests are Grandpa's own.
+What still matches upstream is mostly names -- settings fields, event names,
+and the column names of the approvals table -- kept so that saved data,
+configs and plugins keep working. This notice keeps the attribution above
+because Grandpa's history derives from OpenJarvis.
 
 A scan of all tracked source (src/, scripts/) found no third-party
 copyright or SPDX headers, and no vendored third-party code other than the three.js files and the

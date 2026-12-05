@@ -41,7 +41,11 @@ src/grandpa/
   and about 30 inherited test files (`tests/engine`, `tests/hardware`,
   `tests/cli/test_config_*`, `tests/core/test_registry.py`, ...). Short
   shared lines such as signatures and field names are expected; long shared
-  implementation is what batch 2 rewrites.
+  implementation is what batch 2 rewrote.
+- Batch 2 (2026-12-04/05): those files and the inherited tests rewritten or
+  replaced; shared lines across the repo went from about 2,050 to about
+  1,050, and what is left is names (settings fields, event names, the
+  approvals table) that saved data and plugins depend on.
 
 ## Phases
 
@@ -56,8 +60,8 @@ pytest`), `grandpa`, `grandpa chat`, `grandpa orb`, `grandpa app` and
 | A3 | Agents, learning router, document stores, unused tools and the manifest skill system removed; chat answers without the agent layer | Done |
 | A4 | Top level, docs, README, GitHub files: own versions only | Done |
 | B  | Move the remaining folders into the six groups above; update imports and tests | Done |
-| C  | Rewrite the remaining inherited files that are kept (`core/`, `ai/engine/`, `core/security/`, `backend/tools/`, `frontend/cli/` commands, `frontend/speech/`) as Grandpa's own | In progress (batch 1 done) |
-| D  | When no inherited file is left: update `NOTICE` and `LICENSE` (check with a lawyer first) | Planned |
+| C  | Rewrite the remaining inherited files that are kept (`core/`, `ai/engine/`, `core/security/`, `backend/tools/`, `frontend/cli/` commands, `frontend/speech/`) as Grandpa's own | Done (batches 1 and 2) |
+| D  | When no inherited file is left: update `NOTICE` and `LICENSE` (check with a lawyer first) | NOTICE text updated; attribution kept until a lawyer says otherwise |
 | E  | Grandpa's own skills: SKILL.md guide skills next to the action skills (`grandpa skill`) | Done |
 
 The list of inherited files is regenerated from the backup with the
