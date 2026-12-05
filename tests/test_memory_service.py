@@ -140,8 +140,8 @@ def test_cli_memory_commands(setup_temp_memory_service: MemoryService) -> None:
     assert res.exit_code == 0
     assert "bi_v1" in res.output
 
-    # 3. search
-    res = runner.invoke(memory, ["search", "Browser"])
+    # 3. relevant (there is no `memory search`; `relevant` is the lookup)
+    res = runner.invoke(memory, ["relevant", "Browser"])
     assert res.exit_code == 0
     assert "bi_v1" in res.output
 

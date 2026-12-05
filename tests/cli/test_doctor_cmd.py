@@ -130,7 +130,7 @@ class TestRuntimeEnvironmentChecks:
         details = str(duplicate.details)
         assert duplicate.status == "warn"
         assert "2 executables" in duplicate.message
-        assert "uv run grandpa" in details
+        assert _safe_launcher() in details
         assert "pip uninstall grandpa" in details
         # The remediation must name the duplicate's interpreter, not the
         # preferred one -- that is the whole point of the guidance.
