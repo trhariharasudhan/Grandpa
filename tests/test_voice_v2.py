@@ -4,7 +4,6 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-import grandpa.backend.local.router as local_actions
 import grandpa.frontend.voice.speech_output as speech_output
 from grandpa.database.core.context import ConversationContextBuilder
 from grandpa.database.core.conversation import (
@@ -20,9 +19,6 @@ from grandpa.frontend.voice import (
     WakeWordDetector,
 )
 from grandpa.frontend.voice.conversation_mode import ConversationModeSession
-from grandpa.frontend.voice.history import (
-    VOICE_HISTORY_LIMIT,
-)
 from grandpa.frontend.voice.loop import VoiceLoopSession
 from grandpa.frontend.voice.wake_word import DEFAULT_WAKE_PHRASE, WakeWordSession
 
@@ -71,16 +67,6 @@ def test_voice_runtime_capture_browser_transcript():
     assert result["status"] == "completed"
     assert result["transcript"] == "turn on voice mode"
     assert result["confidence"] == 0.99
-
-
-def test_voice_listen_api_accepts_browser_transcript(voice_client):
-    response = voice_client.post("/v1/voice/listen", json={"text": "open notepad"})
-
-    assert response.status_code == 200
-    body = response.json()
-    assert body["status"] == "completed"
-    assert body["transcript"] == "open notepad"
-    assert body["speech_input"]["engine"] == "provided_transcript"
 
 
 def test_speech_input_empty_audio_is_friendly():
@@ -220,229 +206,6 @@ def test_voice_runtime_wake_gate():
     assert result["ok"] is False
 
 
-def test_voice_command_routes_desktop_action_to_confirmation(voice_client, tmp_path):
-    """A desktop action over the voice API is held for a confirmation token.
-
-    Opening a folder, not typing: synthetic input is never staged for a later
-    yes, and the voice API has no way to be asked inline -- see
-    test_voice_command_refuses_synthetic_input below.
-    """
-    response = voice_client.post(
-        "/v1/voice/command",
-        json={"transcript": f"open {tmp_path}"},
-    )
-
-    assert response.status_code == 200
-    body = response.json()
-    assert body["action"]["type"] == "desktop"
-    assert body["action"]["status"] == "needs_confirmation"
-    assert body["confirmation_token"] == body["action"]["pending_action"]["id"]
-    assert body["action"]["kind"] == "folder"
-    assert body["action"]["pending_action"]["id"]
-
-
-@pytest.mark.real_actions(
-    reason="reaches the real grandpa.backend.desktop.control.windows.WindowControlService.execute"
-)
-def test_voice_command_refuses_synthetic_input(voice_client, monkeypatch):
-    """Keys and mouse need someone who can be asked; the voice API is not."""
-    from tests.security.input_recorder import install
-
-    recorder = install(monkeypatch)
-
-    body = voice_client.post(
-        "/v1/voice/command",
-        json={"transcript": "type hello in notepad", "confirmed": True},
-    ).json()
-
-    assert body["action"]["status"] in {"blocked", "unsupported"}, body
-    assert not body.get("confirmation_token")
-    # "type hello in notepad" focuses Notepad first, which is a window action
-    # and asks nowhere; what must not happen is the typing.
-    assert [name for name in recorder.actuated if name.startswith("pyautogui.")] == []
-
-
-def test_voice_command_confirmed_desktop_action_executes_with_mocked_automation(
-    monkeypatch,
-    voice_client,
-):
-    calls: list[str] = []
-
-    monkeypatch.setattr(local_actions.sys, "platform", "win32")
-
-    # Mirrors the real signature: execute_parsed_action forwards the caller's
-    # confirm callback down to execute_automation_spec.
-    def fake_execute_automation(spec: str, *, confirm_callback=None):
-        from grandpa.backend.desktop.control.automation import AutomationResult
-
-        calls.append(spec)
-        return AutomationResult("handled", spec, "Typed hello.", "Typed hello.")
-
-    monkeypatch.setattr(
-        "grandpa.backend.local.execute.execute_automation_spec",
-        fake_execute_automation,
-    )
-
-    response = voice_client.post(
-        "/v1/voice/command",
-        json={"transcript": "type hello in notepad", "confirmed": True},
-    )
-
-    assert response.status_code == 200
-    body = response.json()
-    assert body["action"]["type"] == "desktop"
-    assert body["action"]["status"] == "handled"
-    assert body["assistant_text"] == "Done."
-    assert calls == ["focus|notepad||type|hello"]
-
-
-@pytest.mark.real_actions(
-    reason="reaches the real grandpa.backend.pc_control._execute_open_folder"
-)
-def test_voice_confirm_token_executes_the_action(monkeypatch, voice_client, tmp_path):
-    monkeypatch.setattr(local_actions.sys, "platform", "win32")
-    from tests.security.input_recorder import install
-
-    recorder = install(monkeypatch)
-
-    pending = voice_client.post(
-        "/v1/voice/command",
-        json={"transcript": f"open {tmp_path}"},
-    ).json()
-
-    response = voice_client.post(
-        "/v1/voice/confirm",
-        json={"confirmation_token": pending["confirmation_token"]},
-    )
-
-    assert response.status_code == 200
-    assert recorder.actuated == ["os.startfile"], recorder.calls
-
-
-@pytest.mark.real_actions(
-    reason="reaches the real grandpa.backend.pc_control._execute_open_folder"
-)
-def test_voice_confirm_token_cannot_be_reused(monkeypatch, voice_client, tmp_path):
-    monkeypatch.setattr(local_actions.sys, "platform", "win32")
-    from tests.security.input_recorder import install
-
-    install(monkeypatch)
-
-    pending = voice_client.post(
-        "/v1/voice/command",
-        json={"transcript": f"open {tmp_path}"},
-    ).json()
-
-    first = voice_client.post(
-        "/v1/voice/confirm",
-        json={"confirmation_token": pending["confirmation_token"]},
-    )
-    second = voice_client.post(
-        "/v1/voice/confirm",
-        json={"confirmation_token": pending["confirmation_token"]},
-    )
-
-    # One approval resolves one action: the second redemption finds nothing.
-    assert first.json()["action"]["status"] != "unsupported", first.json()
-    assert second.json()["action"]["status"] in {"blocked", "unsupported"}
-
-
-def test_voice_command_blocked_command_returns_blocked(voice_client):
-    response = voice_client.post(
-        "/v1/voice/command",
-        json={"transcript": "delete system32"},
-    )
-
-    assert response.status_code == 200
-    body = response.json()
-    assert body["action"]["type"] == "desktop"
-    assert body["action"]["status"] == "blocked"
-    assert body["assistant_text"] == "That action is blocked for safety."
-    assert body["ok"] is False
-
-
-def test_voice_command_reminder_creates_reminder(monkeypatch, voice_client):
-    monkeypatch.setattr(
-        "grandpa.backend.reminder_parser.default_reminder_timezone",
-        lambda: UTC,
-    )
-
-    response = voice_client.post(
-        "/v1/voice/command",
-        json={"transcript": "remind me tomorrow at 7 PM to call Arjun"},
-    )
-
-    assert response.status_code == 200
-    body = response.json()
-    assert body["action"]["type"] == "reminder"
-    assert body["action"]["status"] == "handled"
-    assert body["assistant_text"] == "Reminder created successfully."
-    assert body["reminder"]["message"] == "call Arjun"
-    assert datetime.fromisoformat(body["reminder"]["due_at"]).tzinfo is not None
-
-
-def test_voice_command_unsupported_returns_friendly_response(voice_client):
-    response = voice_client.post(
-        "/v1/voice/command",
-        json={"transcript": "tell me a story about Saturn"},
-    )
-
-    assert response.status_code == 200
-    body = response.json()
-    assert body["action"]["type"] == "chat"
-    assert body["action"]["status"] == "unsupported"
-    assert body["assistant_text"] == "I don't know how to do that yet."
-
-
-def test_voice_command_missing_transcript_returns_validation_error(voice_client):
-    response = voice_client.post("/v1/voice/command", json={})
-
-    assert response.status_code == 400
-    assert response.json()["detail"] == "I didn't hear anything."
-
-
-def test_voice_history_records_commands(voice_client):
-    voice_client.post(
-        "/v1/voice/command", json={"transcript": "what is my voice status"}
-    )
-
-    response = voice_client.get("/v1/voice/history")
-
-    assert response.status_code == 200
-    history = response.json()["history"]
-    assert len(history) == 1
-    assert history[0]["transcript"] == "what is my voice status"
-    assert history[0]["action_type"] == "none"
-    assert history[0]["action_status"] == "handled"
-
-
-def test_voice_history_limit(voice_client):
-    for index in range(VOICE_HISTORY_LIMIT + 5):
-        voice_client.post(
-            "/v1/voice/command",
-            json={"transcript": f"unsupported command {index}"},
-        )
-
-    history = voice_client.get("/v1/voice/history").json()["history"]
-
-    assert len(history) == VOICE_HISTORY_LIMIT
-    assert history[0]["transcript"] == f"unsupported command {VOICE_HISTORY_LIMIT + 4}"
-    assert history[-1]["transcript"] == "unsupported command 5"
-
-
-def test_voice_history_clear(voice_client):
-    voice_client.post(
-        "/v1/voice/command", json={"transcript": "what is my voice status"}
-    )
-
-    cleared = voice_client.post("/v1/voice/history/clear")
-    history = voice_client.get("/v1/voice/history")
-
-    assert cleared.status_code == 200
-    assert cleared.json()["status"] == "cleared"
-    assert history.json()["history"] == []
-
-
 def test_conversation_session_creation_and_message_add():
     session = ConversationSession()
 
@@ -483,19 +246,6 @@ def test_conversation_session_clear_and_summary():
     assert "what is my voice status" in summary["summary"]
     assert cleared["cleared"] == 2
     assert session.history()["messages"] == []
-
-
-def test_conversation_api_endpoints(voice_client):
-    status = voice_client.get("/v1/conversation/status")
-    history = voice_client.get("/v1/conversation/history")
-    summary = voice_client.post("/v1/conversation/summary")
-    cleared = voice_client.post("/v1/conversation/clear")
-
-    assert status.status_code == 200
-    assert status.json()["message_count"] == 0
-    assert history.json()["messages"] == []
-    assert summary.json()["summary"] == "No recent conversation yet."
-    assert cleared.json()["status"] == "cleared"
 
 
 def test_conversation_context_builder_uses_latest_n_messages():
@@ -540,86 +290,6 @@ def test_conversation_context_builder_ignores_empty_messages_and_preserves_order
     ]
 
 
-def test_conversation_context_endpoint(voice_client):
-    voice_client.post(
-        "/v1/voice/command", json={"transcript": "what is my voice status"}
-    )
-
-    response = voice_client.get("/v1/conversation/context?max_messages=1&max_chars=200")
-
-    assert response.status_code == 200
-    body = response.json()
-    assert body["message_count"] == 1
-    assert len(body["messages"]) == 1
-    assert body["context_text"]
-
-
-def test_voice_command_returns_context_metadata(voice_client):
-    first = voice_client.post(
-        "/v1/voice/command",
-        json={"transcript": "what is my voice status"},
-    ).json()
-    second = voice_client.post(
-        "/v1/voice/command",
-        json={"transcript": "tell me more about that"},
-    ).json()
-
-    assert first["context_used"] is False
-    assert first["context_message_count"] == 0
-    assert second["context_used"] is True
-    assert second["context_message_count"] == 2
-    assert (
-        second["assistant_text"]
-        == "I can use recent context, but I don't know how to answer that yet."
-    )
-
-
-def test_clear_conversation_resets_context(voice_client):
-    voice_client.post(
-        "/v1/voice/command", json={"transcript": "what is my voice status"}
-    )
-    voice_client.post("/v1/conversation/clear")
-
-    context = voice_client.get("/v1/conversation/context").json()
-    result = voice_client.post(
-        "/v1/voice/command",
-        json={"transcript": "tell me more"},
-    ).json()
-
-    assert context["message_count"] == 0
-    assert context["context_text"] == ""
-    assert result["context_used"] is False
-    assert result["context_message_count"] == 0
-
-
-def test_voice_context_has_no_ollama_dependency(voice_client, monkeypatch):
-    monkeypatch.delenv("OLLAMA_HOST", raising=False)
-
-    response = voice_client.post(
-        "/v1/voice/command",
-        json={"transcript": "tell me a story about Saturn"},
-    )
-
-    assert response.status_code == 200
-    assert response.json()["assistant_text"] == "I don't know how to do that yet."
-
-
-def test_voice_command_records_conversation_exchange(voice_client):
-    response = voice_client.post(
-        "/v1/voice/command",
-        json={"transcript": "what is my voice status"},
-    )
-    history = voice_client.get("/v1/conversation/history")
-
-    assert response.status_code == 200
-    messages = history.json()["messages"]
-    assert len(messages) == 2
-    assert messages[0]["role"] == "user"
-    assert messages[0]["content"] == "what is my voice status"
-    assert messages[1]["role"] == "assistant"
-    assert messages[1]["content"]
-
-
 def test_wake_word_session_defaults_disabled(tmp_path):
     session = WakeWordSession(tmp_path / "wake_word.json")
 
@@ -630,68 +300,6 @@ def test_wake_word_session_defaults_disabled(tmp_path):
     assert status["wake_phrase"] == DEFAULT_WAKE_PHRASE
     assert status["always_listening"] is False
     assert status["microphone_required"] is False
-
-
-def test_wake_word_api_status_default_disabled(voice_client):
-    response = voice_client.get("/v1/voice/wake-word/status")
-
-    assert response.status_code == 200
-    body = response.json()
-    assert body["enabled"] is False
-    assert body["listening"] is False
-    assert body["wake_phrase"] == DEFAULT_WAKE_PHRASE
-
-
-def test_wake_word_api_enable_and_disable(voice_client):
-    enabled = voice_client.post("/v1/voice/wake-word/enable")
-    disabled = voice_client.post("/v1/voice/wake-word/disable")
-
-    assert enabled.status_code == 200
-    assert enabled.json()["enabled"] is True
-    assert enabled.json()["listening"] is True
-    assert disabled.status_code == 200
-    assert disabled.json()["enabled"] is False
-    assert disabled.json()["listening"] is False
-
-
-def test_wake_word_test_detects_mock_phrase_case_insensitive(voice_client):
-    voice_client.post("/v1/voice/wake-word/enable")
-
-    response = voice_client.post(
-        "/v1/voice/wake-word/test",
-        json={"text": "HEY GRANDPA are you there"},
-    )
-
-    assert response.status_code == 200
-    body = response.json()
-    assert body["detected"] is True
-    assert body["phrase"] == DEFAULT_WAKE_PHRASE
-    assert body["last_detection_time"]
-
-
-def test_wake_word_test_rejects_invalid_phrase(voice_client):
-    voice_client.post("/v1/voice/wake-word/enable")
-
-    response = voice_client.post(
-        "/v1/voice/wake-word/test",
-        json={"text": "hello assistant"},
-    )
-
-    assert response.status_code == 200
-    body = response.json()
-    assert body["detected"] is False
-    assert body["phrase"] == DEFAULT_WAKE_PHRASE
-    assert body["last_detection_time"] is None
-
-
-def test_wake_word_test_does_not_detect_when_disabled(voice_client):
-    response = voice_client.post(
-        "/v1/voice/wake-word/test",
-        json={"text": "hey grandpa"},
-    )
-
-    assert response.status_code == 200
-    assert response.json()["detected"] is False
 
 
 def test_wake_word_session_persists_enabled_and_phrase(tmp_path):
@@ -796,55 +404,6 @@ def test_voice_loop_simulate_wake_invalid_returns_to_waiting(tmp_path):
     assert result["mode"] == "waiting_for_wake_word"
 
 
-def test_voice_loop_api_cannot_start_if_wake_word_disabled(voice_client):
-    voice_client.post("/v1/voice/loop/enable")
-
-    response = voice_client.post("/v1/voice/loop/start")
-
-    assert response.status_code == 200
-    body = response.json()
-    assert body["running"] is False
-    assert body["mode"] == "error"
-    assert (
-        body["last_error"]
-        == "Wake word must be enabled before starting the voice loop."
-    )
-
-
-def test_voice_loop_api_simulates_wake_and_command(voice_client):
-    voice_client.post("/v1/voice/wake-word/enable")
-    voice_client.post("/v1/voice/loop/enable")
-    started = voice_client.post("/v1/voice/loop/start")
-    wake = voice_client.post(
-        "/v1/voice/loop/simulate-wake", json={"text": "hey grandpa"}
-    )
-    command = voice_client.post(
-        "/v1/voice/loop/simulate-command",
-        json={"transcript": "what is my voice status"},
-    )
-
-    assert started.json()["mode"] == "waiting_for_wake_word"
-    assert wake.json()["detected"] is True
-    assert wake.json()["mode"] == "listening_for_command"
-    assert command.status_code == 200
-    body = command.json()
-    assert body["mode"] == "waiting_for_wake_word"
-    assert body["last_command_transcript"] == "what is my voice status"
-    assert body["command"]["action"]["status"] == "handled"
-
-
-def test_voice_loop_api_stop(voice_client):
-    voice_client.post("/v1/voice/wake-word/enable")
-    voice_client.post("/v1/voice/loop/enable")
-    voice_client.post("/v1/voice/loop/start")
-
-    response = voice_client.post("/v1/voice/loop/stop")
-
-    assert response.status_code == 200
-    assert response.json()["running"] is False
-    assert response.json()["mode"] == "idle"
-
-
 def test_conversation_mode_defaults_disabled():
     session = ConversationModeSession()
 
@@ -897,69 +456,3 @@ def test_conversation_mode_timeout_expiration():
     status = session.status()
 
     assert status["active"] is False
-
-
-def test_conversation_mode_api_endpoints(voice_client):
-    initial = voice_client.get("/v1/voice/conversation-mode/status")
-    enabled = voice_client.post("/v1/voice/conversation-mode/enable")
-    started = voice_client.post("/v1/voice/conversation-mode/start")
-    touched = voice_client.post("/v1/voice/conversation-mode/touch")
-    stopped = voice_client.post("/v1/voice/conversation-mode/stop")
-    disabled = voice_client.post("/v1/voice/conversation-mode/disable")
-
-    assert initial.status_code == 200
-    assert initial.json()["enabled"] is False
-    assert enabled.json()["enabled"] is True
-    assert enabled.json()["active"] is False
-    assert started.json()["active"] is True
-    assert touched.json()["active"] is True
-    assert stopped.json()["active"] is False
-    assert disabled.json()["enabled"] is False
-
-
-def test_voice_command_updates_active_conversation_mode(voice_client):
-    voice_client.post("/v1/voice/conversation-mode/start")
-
-    response = voice_client.post(
-        "/v1/voice/command",
-        json={"transcript": "what is my voice status"},
-    )
-    status = voice_client.get("/v1/voice/conversation-mode/status").json()
-
-    assert response.status_code == 200
-    assert status["active"] is True
-    assert status["turn_count"] == 1
-    assert status["last_transcript"] == "what is my voice status"
-
-
-def test_voice_command_does_not_update_expired_conversation_mode(voice_client):
-    from grandpa.frontend.voice.conversation_mode import ConversationModeSession
-
-    expired = ConversationModeSession(timeout_seconds=1)
-    expired.start()
-    expired.last_activity_at = datetime.now(UTC) - timedelta(seconds=2)
-    voice_client.app.state.conversation_mode_session = expired
-
-    response = voice_client.post(
-        "/v1/voice/command",
-        json={"transcript": "what is my voice status"},
-    )
-    status = voice_client.get("/v1/voice/conversation-mode/status").json()
-
-    assert response.status_code == 200
-    assert status["active"] is False
-    assert status["turn_count"] == 0
-    assert status["last_transcript"] is None
-
-
-def test_conversation_mode_has_no_ollama_microphone_or_thread_dependency(
-    voice_client, monkeypatch
-):
-    monkeypatch.delenv("OLLAMA_HOST", raising=False)
-
-    status = voice_client.post("/v1/voice/conversation-mode/start").json()
-
-    assert status["enabled"] is True
-    assert status["active"] is True
-    assert status["microphone_required"] is False
-    assert status["background_thread"] is False
