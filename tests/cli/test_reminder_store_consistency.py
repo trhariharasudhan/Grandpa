@@ -32,7 +32,23 @@ pytestmark = pytest.mark.core
 
 @pytest.fixture
 def home(tmp_path, monkeypatch):
+    """A private GRANDPA_HOME, and no real Windows toast.
+
+    On Windows with winotify installed, delivery would pop a real toast (a
+    subprocess), which the actuation guard rightly refuses. These tests are
+    about the store and the log, so the toast says "not here" and the console
+    notifier delivers instead -- the same path a PC without winotify takes.
+    """
+    from grandpa.backend import reminders
+
     monkeypatch.setenv("GRANDPA_HOME", str(tmp_path))
+    monkeypatch.setattr(
+        reminders.WindowsToastNotifier,
+        "notify",
+        lambda self, reminder: reminders.NotificationResult(
+            False, "unsupported", "No toast in tests.", backend="windows_toast"
+        ),
+    )
     return tmp_path
 
 
