@@ -21,6 +21,7 @@ so the caller keeps the old in-page ring.
 
 from __future__ import annotations
 
+import functools
 import json
 import logging
 import math
@@ -173,6 +174,107 @@ def save_position(x: int, y: int) -> None:
 
 # --- the window (Windows) ------------------------------------------------------
 
+
+@functools.lru_cache(maxsize=1)
+def _win32() -> tuple[Any, Any, Any]:  # pragma: no cover - Windows only
+    """user32, gdi32, kernel32 with 64-bit-safe signatures for what we call."""
+    import ctypes
+    import ctypes.wintypes as wt
+
+    user32 = ctypes.WinDLL("user32", use_last_error=True)
+    gdi32 = ctypes.WinDLL("gdi32", use_last_error=True)
+    kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    sigs = [
+        (kernel32.GetModuleHandleW, [wt.LPCWSTR], wt.HMODULE),
+        (user32.LoadCursorW, [wt.HINSTANCE, ctypes.c_void_p], wt.HANDLE),
+        (
+            user32.CreateWindowExW,
+            [
+                wt.DWORD,
+                wt.LPCWSTR,
+                wt.LPCWSTR,
+                wt.DWORD,
+                ctypes.c_int,
+                ctypes.c_int,
+                ctypes.c_int,
+                ctypes.c_int,
+                wt.HWND,
+                wt.HMENU,
+                wt.HINSTANCE,
+                wt.LPVOID,
+            ],
+            wt.HWND,
+        ),
+        (user32.RegisterClassExW, [ctypes.c_void_p], wt.WORD),
+        (
+            user32.DefWindowProcW,
+            [wt.HWND, wt.UINT, wt.WPARAM, wt.LPARAM],
+            ctypes.c_ssize_t,
+        ),
+        (user32.ShowWindow, [wt.HWND, ctypes.c_int], wt.BOOL),
+        (
+            user32.SetTimer,
+            [wt.HWND, ctypes.c_size_t, wt.UINT, ctypes.c_void_p],
+            ctypes.c_size_t,
+        ),
+        (user32.KillTimer, [wt.HWND, ctypes.c_size_t], wt.BOOL),
+        (user32.PostMessageW, [wt.HWND, wt.UINT, wt.WPARAM, wt.LPARAM], wt.BOOL),
+        (user32.GetWindowRect, [wt.HWND, ctypes.POINTER(wt.RECT)], wt.BOOL),
+        (
+            user32.SetWindowPos,
+            [
+                wt.HWND,
+                wt.HWND,
+                ctypes.c_int,
+                ctypes.c_int,
+                ctypes.c_int,
+                ctypes.c_int,
+                wt.UINT,
+            ],
+            wt.BOOL,
+        ),
+        (user32.SetCapture, [wt.HWND], wt.HWND),
+        (user32.DestroyWindow, [wt.HWND], wt.BOOL),
+        (user32.GetDC, [wt.HWND], wt.HDC),
+        (user32.ReleaseDC, [wt.HWND, wt.HDC], ctypes.c_int),
+        (
+            user32.UpdateLayeredWindow,
+            [
+                wt.HWND,
+                wt.HDC,
+                ctypes.c_void_p,
+                ctypes.c_void_p,
+                wt.HDC,
+                ctypes.c_void_p,
+                wt.DWORD,
+                ctypes.c_void_p,
+                wt.DWORD,
+            ],
+            wt.BOOL,
+        ),
+        (gdi32.CreateCompatibleDC, [wt.HDC], wt.HDC),
+        (
+            gdi32.CreateDIBSection,
+            [
+                wt.HDC,
+                ctypes.c_void_p,
+                wt.UINT,
+                ctypes.POINTER(ctypes.c_void_p),
+                wt.HANDLE,
+                wt.DWORD,
+            ],
+            wt.HBITMAP,
+        ),
+        (gdi32.SelectObject, [wt.HDC, wt.HGDIOBJ], wt.HGDIOBJ),
+        (gdi32.DeleteObject, [wt.HGDIOBJ], wt.BOOL),
+        (gdi32.DeleteDC, [wt.HDC], wt.BOOL),
+    ]
+    for function, args, result in sigs:
+        function.argtypes = args
+        function.restype = result
+    return user32, gdi32, kernel32
+
+
 WM_APP_UPDATE = 0x8001
 WM_APP_SHOW = 0x8002
 WM_APP_HIDE = 0x8003
@@ -239,7 +341,7 @@ class RingWindow:
         import ctypes.wintypes as wt
 
         rect = wt.RECT()
-        ctypes.windll.user32.GetWindowRect(self.hwnd, ctypes.byref(rect))
+        _win32()[0].GetWindowRect(self.hwnd, ctypes.byref(rect))
         return rect.left, rect.top, self._size
 
     def close(self) -> None:
@@ -249,9 +351,7 @@ class RingWindow:
 
     def _post(self, message: int) -> None:
         if self.hwnd:
-            import ctypes
-
-            ctypes.windll.user32.PostMessageW(self.hwnd, message, 0, 0)
+            _win32()[0].PostMessageW(self.hwnd, message, 0, 0)
 
     # -- the window's own thread -----------------------------------------------
 
@@ -270,10 +370,14 @@ class RingWindow:
         import ctypes
         import ctypes.wintypes as wt
 
-        user32 = ctypes.windll.user32
-        kernel32 = ctypes.windll.kernel32
-        user32.DefWindowProcW.argtypes = [wt.HWND, wt.UINT, wt.WPARAM, wt.LPARAM]
-        user32.DefWindowProcW.restype = ctypes.c_ssize_t
+        user32, _gdi32, kernel32 = _win32()
+        self._user32 = user32
+        try:
+            # Sharp at any display scale: this thread's windows get real pixels
+            # (DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2), not a blurred bitmap.
+            ctypes.windll.user32.SetThreadDpiAwarenessContext(ctypes.c_void_p(-4))
+        except (AttributeError, OSError):
+            pass
         proc_type = ctypes.WINFUNCTYPE(
             ctypes.c_ssize_t, wt.HWND, wt.UINT, wt.WPARAM, wt.LPARAM
         )
@@ -304,17 +408,18 @@ class RingWindow:
         wc.hInstance = instance
         wc.hCursor = user32.LoadCursorW(None, ctypes.c_void_p(32649))  # IDC_HAND
         wc.lpszClassName = name
-        user32.RegisterClassExW(ctypes.byref(wc))
+        if not user32.RegisterClassExW(ctypes.byref(wc)):
+            if ctypes.get_last_error() not in (0, 1410):  # 1410: already registered
+                raise OSError("RegisterClassExW failed")
 
         try:
-            dpi = user32.GetDpiForSystem() or 96
+            dpi = ctypes.windll.user32.GetDpiForSystem() or 96
         except AttributeError:
             dpi = 96
         self._size = max(24, round(WINDOW * dpi / 96))
         x, y = self._start_position()
         ex_style = 0x00080000 | 0x00000080 | 0x00000008 | 0x08000000
         # WS_EX_LAYERED | WS_EX_TOOLWINDOW | WS_EX_TOPMOST | WS_EX_NOACTIVATE
-        user32.CreateWindowExW.restype = wt.HWND
         hwnd = user32.CreateWindowExW(
             ex_style,
             name,
@@ -367,8 +472,7 @@ class RingWindow:
         import ctypes
         import ctypes.wintypes as wt
 
-        user32 = ctypes.windll.user32
-        gdi32 = ctypes.windll.gdi32
+        user32, gdi32, _kernel32 = _win32()
         size = self._size
         frame = render_frame(
             size, self.state, time.monotonic() - self._started, unread=self.unread
@@ -404,7 +508,6 @@ class RingWindow:
         screen = user32.GetDC(None)
         memory = gdi32.CreateCompatibleDC(screen)
         bits = ctypes.c_void_p()
-        gdi32.CreateDIBSection.restype = wt.HBITMAP
         bitmap = gdi32.CreateDIBSection(
             memory, ctypes.byref(header), 0, ctypes.byref(bits), None, 0
         )
@@ -433,7 +536,7 @@ class RingWindow:
         import ctypes
         import ctypes.wintypes as wt
 
-        user32 = ctypes.windll.user32
+        user32 = self._user32 if hasattr(self, "_user32") else _win32()[0]
         try:
             if message == 0x0113:  # WM_TIMER
                 if self.visible:
