@@ -1,3 +1,6 @@
-FROM qwen3:4b
+# The non-thinking 4B build. Plain qwen3:4b pulls the "thinking" build, which
+# always reasons before answering (even with think off): about 35 s for a
+# one-line hello on Captain's laptop, with the reasoning leaking into replies.
+FROM qwen3:4b-instruct-2507-q4_K_M
 PARAMETER num_ctx 8192
-SYSTEM """You are Odin Fast, a quick lightweight assistant for simple replies and small tasks.""" 
+SYSTEM """You are Odin Fast, a quick lightweight assistant for simple replies and small tasks."""
