@@ -617,3 +617,29 @@ def test_spoken_and_tamil_yes_answer_a_question() -> None:
         session.send(said)
         assert question.wait() == expected
         bridge.hooks.ready_for_input("You > ")
+
+
+# --- window size on small screens ------------------------------------------------
+
+
+def test_window_fits_a_small_laptop_screen_and_is_centred():
+    from grandpa.frontend.app.window import SIZE, fit_window
+
+    # 1920 x 1080 at 125 %, minus the taskbar: about 1536 x 816 free.
+    width, height, x, y = fit_window(SIZE, (0, 0, 1536, 816))
+    assert width <= 1536 and height <= 816 * 0.9 + 1
+    assert y + height <= 816 and x + width <= 1536
+    assert x == (1536 - width) // 2 and y == (816 - height) // 2
+
+
+def test_window_keeps_its_size_on_a_big_screen():
+    from grandpa.frontend.app.window import SIZE, fit_window
+
+    width, height, _x, _y = fit_window(SIZE, (0, 0, 2560, 1400))
+    assert (width, height) == SIZE
+
+
+def test_window_without_screen_facts_keeps_size_and_lets_windows_place_it():
+    from grandpa.frontend.app.window import SIZE, fit_window
+
+    assert fit_window(SIZE, None) == (SIZE[0], SIZE[1], None, None)

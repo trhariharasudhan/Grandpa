@@ -26,6 +26,63 @@ INDEX = WEB_DIR / "index.html"
 SIZE = (1120, 760)
 MIN_SIZE = (720, 480)
 BACKGROUND = "#0b0c0c"
+#: Share of the free screen the window may take when the screen is small.
+SCREEN_SHARE = 0.9
+
+
+def fit_window(
+    size: tuple[int, int],
+    area: tuple[int, int, int, int] | None,
+    minimum: tuple[int, int] = MIN_SIZE,
+    share: float = SCREEN_SHARE,
+) -> tuple[int, int, int | None, int | None]:
+    """Width, height, x, y for the window: inside *area* and centred on it.
+
+    *area* is the free part of the screen (x, y, width, height) in the same
+    units as *size*, without the taskbar. A 1120 x 760 window on a laptop at
+    125 % (about 1456 x 771 free) hung off the bottom with its input box out
+    of sight. ``None`` (no screen facts) keeps the size and lets the system
+    place it.
+    """
+    if not area:
+        return size[0], size[1], None, None
+    ax, ay, aw, ah = area
+    width = max(min(size[0], int(aw * share)), min(minimum[0], aw))
+    height = max(min(size[1], int(ah * share)), min(minimum[1], ah))
+    return width, height, ax + (aw - width) // 2, ay + (ah - height) // 2
+
+
+def work_area() -> tuple[int, int, int, int] | None:
+    """The primary screen's free area in 96-dpi pixels (Windows), else None."""
+    import sys
+
+    if sys.platform != "win32":
+        return None
+    try:
+        import ctypes
+        import ctypes.wintypes as wt
+
+        rect = wt.RECT()
+        if not ctypes.windll.user32.SystemParametersInfoW(
+            0x30, 0, ctypes.byref(rect), 0
+        ):
+            return None
+        # This process is DPI-aware once WebView2 starts, so the rectangle may
+        # be in real pixels; pywebview sizes in 96-dpi pixels.
+        try:
+            dpi = ctypes.windll.user32.GetDpiForSystem() or 96
+        except AttributeError:
+            dpi = 96
+        aware = ctypes.windll.user32.IsProcessDPIAware()
+        scale = dpi / 96 if aware else 1.0
+        return (
+            int(rect.left / scale),
+            int(rect.top / scale),
+            int((rect.right - rect.left) / scale),
+            int((rect.bottom - rect.top) / scale),
+        )
+    except Exception:  # noqa: BLE001 - sizing is cosmetic
+        return None
 
 
 #: What the 📎 dialog offers: text, code and documents Grandpa can read.
@@ -728,13 +785,16 @@ def run(
             except ImportError as exc:
                 raise missing_pywebview() from exc
         ensure_js_mime()
+        width, height, x, y = fit_window(SIZE, work_area())
         window = webview_module.create_window(
             "Grandpa",
             str(INDEX),
             js_api=api,
-            width=SIZE[0],
-            height=SIZE[1],
-            min_size=MIN_SIZE,
+            width=width,
+            height=height,
+            x=x,
+            y=y,
+            min_size=(min(MIN_SIZE[0], width), min(MIN_SIZE[1], height)),
             background_color=BACKGROUND,
         )
         # Without this the 📎 dialog had no window to open on and quietly did
@@ -772,6 +832,7 @@ __all__ = [
     "WEB_DIR",
     "browser_address",
     "browser_dispatch",
+    "fit_window",
     "save_upload",
     "connect_script",
     "run",
