@@ -1,0 +1,508 @@
+"""The orb's ring as its own small native window: smooth, breathing, no taskbar.
+
+Why not the web page: the page's window can only cut its background out with
+a colour key, which is all-or-nothing per pixel. That gave the ring jagged
+edges, a centre that let clicks through (or a black disc when filled), and a
+"Python" button on the taskbar.
+
+This window is a Windows *layered* window drawn with per-pixel alpha:
+
+* edges are anti-aliased (drawn 4x larger, then scaled down);
+* the centre is filled at alpha 1/255 -- invisible, but it takes the click;
+* it is a tool window, so it never shows on the taskbar or in Alt+Tab;
+* it breathes in every state, faster when Grandpa is busy, in the state's
+  colour (the same palette as the panel).
+
+The chat panel is still the web page; clicking the ring opens it.
+:func:`render_frame` is plain Pillow so it is tested on any OS; the window
+itself is Windows only, and :class:`RingWindow.start` returns False elsewhere
+so the caller keeps the old in-page ring.
+"""
+
+from __future__ import annotations
+
+import json
+import logging
+import math
+import threading
+import time
+from dataclasses import dataclass
+from typing import Any, Callable
+
+from grandpa.frontend.ui import palette
+
+logger = logging.getLogger(__name__)
+
+#: Window and ring size in 96-dpi pixels (the panel's old collapsed ring).
+WINDOW = 48
+RING = 24
+LINE = 2.0
+SUPERSAMPLE = 4
+FPS_BUSY = 30
+FPS_RESTING = 20
+
+
+@dataclass(frozen=True)
+class Motion:
+    period: float  # seconds per breath
+    low: float  # smallest scale
+    high: float  # largest scale
+    dim: float  # opacity at the smallest point (1.0 = never dims)
+    dashed: bool = False
+
+
+#: How each state breathes. Resting slow and gentle; busy states quicker.
+MOTION: dict[str, Motion] = {
+    "idle": Motion(4.2, 0.90, 1.04, 0.70),
+    "done": Motion(3.0, 0.92, 1.06, 0.80),
+    "error": Motion(1.4, 0.92, 1.06, 0.75),
+    "thinking": Motion(1.1, 0.92, 1.06, 0.85),
+    "listening": Motion(0.8, 0.90, 1.08, 0.85),
+    "speaking": Motion(0.45, 0.94, 1.06, 0.90),
+    "confirm": Motion(1.6, 0.92, 1.06, 0.80),
+    "working": Motion(1.2, 0.94, 1.04, 0.90, dashed=True),
+}
+RESTING = {"idle", "done", "error"}
+
+
+def breath(state: str, t: float) -> tuple[float, float]:
+    """(scale, opacity) of the ring at time *t* seconds."""
+    motion = MOTION.get(state, MOTION["idle"])
+    wave = 0.5 - 0.5 * math.cos(2 * math.pi * (t % motion.period) / motion.period)
+    scale = motion.low + (motion.high - motion.low) * wave
+    opacity = motion.dim + (1.0 - motion.dim) * wave
+    return scale, opacity
+
+
+def render_frame(
+    size: int,
+    state: str = "idle",
+    t: float = 0.0,
+    *,
+    unread: bool = False,
+    colour: str | None = None,
+) -> Any:
+    """One frame of the ring as a ``size`` x ``size`` RGBA Pillow image."""
+    from PIL import Image, ImageDraw, ImageFilter
+
+    ss = SUPERSAMPLE
+    big = size * ss
+    unit = big / WINDOW  # one 96-dpi pixel in the big image
+    red, green, blue = palette.rgb(colour or palette.ring_colour(state))
+    scale, opacity = breath(state, t)
+    centre = big / 2
+    radius = (RING / 2 - LINE / 2) * scale * unit
+    width = max(1, round(LINE * unit))
+
+    layer = Image.new("RGBA", (big, big), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(layer)
+    box = (centre - radius, centre - radius, centre + radius, centre + radius)
+    alpha = round(255 * opacity)
+    motion = MOTION.get(state, MOTION["idle"])
+    if motion.dashed:
+        turn = (t % 2.0) / 2.0 * 360
+        for k in range(8):
+            start = turn + k * 45
+            draw.arc(
+                box, start, start + 28, fill=(red, green, blue, alpha), width=width
+            )
+    else:
+        draw.ellipse(box, outline=(red, green, blue, alpha), width=width)
+
+    # Soft glow: the ring blurred, under the ring.
+    glow = layer.filter(ImageFilter.GaussianBlur(radius=2.5 * unit))
+    glow_alpha = glow.getchannel("A").point(lambda v: int(v * 0.8))
+    glow.putalpha(glow_alpha)
+    frame = Image.new("RGBA", (big, big), (0, 0, 0, 0))
+    # Alpha 1 inside the ring: invisible, but Windows sends it the click.
+    inner = radius + width / 2
+    ImageDraw.Draw(frame).ellipse(
+        (centre - inner, centre - inner, centre + inner, centre + inner),
+        fill=(red, green, blue, 1),
+    )
+    frame = Image.alpha_composite(frame, glow)
+    frame = Image.alpha_composite(frame, layer)
+    if unread:
+        dot = 3 * unit
+        cx, cy = centre + radius * 0.75, centre - radius * 0.75
+        amber = palette.rgb(palette.AMBER_UNREAD)
+        ImageDraw.Draw(frame).ellipse(
+            (cx - dot, cy - dot, cx + dot, cy + dot), fill=(*amber, 255)
+        )
+    return frame.resize((size, size), Image.LANCZOS)
+
+
+def premultiplied_bgra(image: Any) -> bytes:
+    """Pixels as Windows wants them for UpdateLayeredWindow."""
+    red, green, blue, alpha = image.split()
+    from PIL import ImageChops
+
+    red = ImageChops.multiply(red, alpha)
+    green = ImageChops.multiply(green, alpha)
+    blue = ImageChops.multiply(blue, alpha)
+    from PIL import Image
+
+    return Image.merge("RGBA", (blue, green, red, alpha)).tobytes()
+
+
+# --- where the ring sits -------------------------------------------------------
+
+
+def _position_file():
+    from grandpa.core.runtime_paths import grandpa_home
+
+    return grandpa_home() / "orb-position.json"
+
+
+def load_position() -> tuple[int, int] | None:
+    try:
+        data = json.loads(_position_file().read_text(encoding="utf-8"))
+        return int(data["x"]), int(data["y"])
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+
+
+def save_position(x: int, y: int) -> None:
+    try:
+        path = _position_file()
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps({"x": int(x), "y": int(y)}), encoding="utf-8")
+    except OSError:
+        logger.debug("orb position not saved", exc_info=True)
+
+
+# --- the window (Windows) ------------------------------------------------------
+
+WM_APP_UPDATE = 0x8001
+WM_APP_SHOW = 0x8002
+WM_APP_HIDE = 0x8003
+
+
+class RingWindow:
+    """A breathing ring in its own layered window. Windows only.
+
+    ``on_click`` runs for a click that did not drag; ``on_right_click`` for a
+    right-click. Both are called on the ring's own thread and must return
+    quickly (hand work to another thread).
+    """
+
+    def __init__(
+        self,
+        on_click: Callable[[], None] | None = None,
+        on_right_click: Callable[[], None] | None = None,
+    ) -> None:
+        self.on_click = on_click
+        self.on_right_click = on_right_click
+        self.state = "idle"
+        self.unread = False
+        self.visible = True
+        self.hwnd: int = 0
+        self._ready = threading.Event()
+        self._thread: threading.Thread | None = None
+        self._started = time.monotonic()
+        self._size = WINDOW
+        self._keep: list[Any] = []  # ctypes callbacks must outlive the window
+
+    # -- public, any thread --------------------------------------------------
+
+    def start(self, timeout: float = 5.0) -> bool:
+        import sys
+
+        if sys.platform != "win32":
+            return False
+        self._thread = threading.Thread(
+            target=self._run, name="grandpa-ring", daemon=True
+        )
+        self._thread.start()
+        self._ready.wait(timeout)
+        return bool(self.hwnd)
+
+    def set_state(self, state: str) -> None:
+        self.state = state if state in MOTION else "idle"
+
+    def set_unread(self, unread: bool) -> None:
+        self.unread = bool(unread)
+
+    def show(self) -> None:
+        self.visible = True
+        self._post(WM_APP_SHOW)
+
+    def hide(self) -> None:
+        self.visible = False
+        self._post(WM_APP_HIDE)
+
+    def position(self) -> tuple[int, int, int]:
+        """(x, y, size) of the window in screen pixels."""
+        if not self.hwnd:
+            return 0, 0, self._size
+        import ctypes
+        import ctypes.wintypes as wt
+
+        rect = wt.RECT()
+        ctypes.windll.user32.GetWindowRect(self.hwnd, ctypes.byref(rect))
+        return rect.left, rect.top, self._size
+
+    def close(self) -> None:
+        self._post(0x0010)  # WM_CLOSE
+        if self._thread is not None:
+            self._thread.join(timeout=2)
+
+    def _post(self, message: int) -> None:
+        if self.hwnd:
+            import ctypes
+
+            ctypes.windll.user32.PostMessageW(self.hwnd, message, 0, 0)
+
+    # -- the window's own thread -----------------------------------------------
+
+    def _run(self) -> None:  # pragma: no cover - needs a Windows desktop
+        try:
+            self._create()
+        except Exception:  # noqa: BLE001 - no ring window: the caller falls back
+            logger.warning("native orb ring failed to start", exc_info=True)
+            self.hwnd = 0
+            self._ready.set()
+            return
+        self._ready.set()
+        self._loop()
+
+    def _create(self) -> None:  # pragma: no cover - needs a Windows desktop
+        import ctypes
+        import ctypes.wintypes as wt
+
+        user32 = ctypes.windll.user32
+        kernel32 = ctypes.windll.kernel32
+        user32.DefWindowProcW.argtypes = [wt.HWND, wt.UINT, wt.WPARAM, wt.LPARAM]
+        user32.DefWindowProcW.restype = ctypes.c_ssize_t
+        proc_type = ctypes.WINFUNCTYPE(
+            ctypes.c_ssize_t, wt.HWND, wt.UINT, wt.WPARAM, wt.LPARAM
+        )
+        proc = proc_type(self._wndproc)
+        self._keep.append(proc)
+
+        class WNDCLASSEXW(ctypes.Structure):
+            _fields_ = [
+                ("cbSize", wt.UINT),
+                ("style", wt.UINT),
+                ("lpfnWndProc", proc_type),
+                ("cbClsExtra", ctypes.c_int),
+                ("cbWndExtra", ctypes.c_int),
+                ("hInstance", wt.HINSTANCE),
+                ("hIcon", wt.HICON),
+                ("hCursor", wt.HANDLE),
+                ("hbrBackground", wt.HBRUSH),
+                ("lpszMenuName", wt.LPCWSTR),
+                ("lpszClassName", wt.LPCWSTR),
+                ("hIconSm", wt.HICON),
+            ]
+
+        instance = kernel32.GetModuleHandleW(None)
+        name = "GrandpaOrbRing"
+        wc = WNDCLASSEXW()
+        wc.cbSize = ctypes.sizeof(WNDCLASSEXW)
+        wc.lpfnWndProc = proc
+        wc.hInstance = instance
+        wc.hCursor = user32.LoadCursorW(None, ctypes.c_void_p(32649))  # IDC_HAND
+        wc.lpszClassName = name
+        user32.RegisterClassExW(ctypes.byref(wc))
+
+        try:
+            dpi = user32.GetDpiForSystem() or 96
+        except AttributeError:
+            dpi = 96
+        self._size = max(24, round(WINDOW * dpi / 96))
+        x, y = self._start_position()
+        ex_style = 0x00080000 | 0x00000080 | 0x00000008 | 0x08000000
+        # WS_EX_LAYERED | WS_EX_TOOLWINDOW | WS_EX_TOPMOST | WS_EX_NOACTIVATE
+        user32.CreateWindowExW.restype = wt.HWND
+        hwnd = user32.CreateWindowExW(
+            ex_style,
+            name,
+            "Grandpa",
+            0x80000000,
+            x,
+            y,
+            self._size,
+            self._size,
+            None,
+            None,
+            instance,
+            None,
+        )  # WS_POPUP
+        if not hwnd:
+            raise OSError("CreateWindowExW failed")
+        self.hwnd = hwnd
+        self._paint()
+        user32.ShowWindow(hwnd, 4)  # SW_SHOWNOACTIVATE
+        user32.SetTimer(hwnd, 1, int(1000 / FPS_BUSY), None)
+
+    def _start_position(self) -> tuple[int, int]:  # pragma: no cover - Windows
+        import ctypes
+        import ctypes.wintypes as wt
+
+        area = wt.RECT()
+        ctypes.windll.user32.SystemParametersInfoW(0x30, 0, ctypes.byref(area), 0)
+        saved = load_position()
+        if saved is not None:
+            x, y = saved
+            if (
+                area.left <= x <= area.right - self._size
+                and area.top <= y <= area.bottom - self._size
+            ):
+                return x, y
+        margin = self._size // 2
+        return area.right - self._size - margin, area.bottom - self._size * 3
+
+    def _loop(self) -> None:  # pragma: no cover - needs a Windows desktop
+        import ctypes
+        import ctypes.wintypes as wt
+
+        msg = wt.MSG()
+        user32 = ctypes.windll.user32
+        while user32.GetMessageW(ctypes.byref(msg), None, 0, 0) > 0:
+            user32.TranslateMessage(ctypes.byref(msg))
+            user32.DispatchMessageW(ctypes.byref(msg))
+
+    def _paint(self) -> None:  # pragma: no cover - needs a Windows desktop
+        import ctypes
+        import ctypes.wintypes as wt
+
+        user32 = ctypes.windll.user32
+        gdi32 = ctypes.windll.gdi32
+        size = self._size
+        frame = render_frame(
+            size, self.state, time.monotonic() - self._started, unread=self.unread
+        )
+        pixels = premultiplied_bgra(frame)
+
+        class BITMAPINFOHEADER(ctypes.Structure):
+            _fields_ = [
+                ("biSize", wt.DWORD),
+                ("biWidth", wt.LONG),
+                ("biHeight", wt.LONG),
+                ("biPlanes", wt.WORD),
+                ("biBitCount", wt.WORD),
+                ("biCompression", wt.DWORD),
+                ("biSizeImage", wt.DWORD),
+                ("biXPelsPerMeter", wt.LONG),
+                ("biYPelsPerMeter", wt.LONG),
+                ("biClrUsed", wt.DWORD),
+                ("biClrImportant", wt.DWORD),
+            ]
+
+        class BLENDFUNCTION(ctypes.Structure):
+            _fields_ = [
+                ("BlendOp", ctypes.c_ubyte),
+                ("BlendFlags", ctypes.c_ubyte),
+                ("SourceConstantAlpha", ctypes.c_ubyte),
+                ("AlphaFormat", ctypes.c_ubyte),
+            ]
+
+        header = BITMAPINFOHEADER(
+            ctypes.sizeof(BITMAPINFOHEADER), size, -size, 1, 32, 0, 0, 0, 0, 0, 0
+        )
+        screen = user32.GetDC(None)
+        memory = gdi32.CreateCompatibleDC(screen)
+        bits = ctypes.c_void_p()
+        gdi32.CreateDIBSection.restype = wt.HBITMAP
+        bitmap = gdi32.CreateDIBSection(
+            memory, ctypes.byref(header), 0, ctypes.byref(bits), None, 0
+        )
+        old = gdi32.SelectObject(memory, bitmap)
+        ctypes.memmove(bits, pixels, len(pixels))
+        point_src = wt.POINT(0, 0)
+        dims = wt.SIZE(size, size)
+        blend = BLENDFUNCTION(0, 0, 255, 1)  # AC_SRC_OVER, AC_SRC_ALPHA
+        user32.UpdateLayeredWindow(
+            self.hwnd,
+            screen,
+            None,
+            ctypes.byref(dims),
+            memory,
+            ctypes.byref(point_src),
+            0,
+            ctypes.byref(blend),
+            2,  # ULW_ALPHA
+        )
+        gdi32.SelectObject(memory, old)
+        gdi32.DeleteObject(bitmap)
+        gdi32.DeleteDC(memory)
+        user32.ReleaseDC(None, screen)
+
+    def _wndproc(self, hwnd, message, wparam, lparam):  # pragma: no cover - Windows
+        import ctypes
+        import ctypes.wintypes as wt
+
+        user32 = ctypes.windll.user32
+        try:
+            if message == 0x0113:  # WM_TIMER
+                if self.visible:
+                    resting = self.state in RESTING and not self.unread
+                    now = time.monotonic()
+                    gap = 1 / (FPS_RESTING if resting else FPS_BUSY)
+                    if now - getattr(self, "_last", 0.0) >= gap * 0.9:
+                        self._last = now
+                        self._paint()
+                return 0
+            if message == WM_APP_SHOW:
+                self._paint()
+                user32.ShowWindow(hwnd, 4)
+                return 0
+            if message == WM_APP_HIDE:
+                user32.ShowWindow(hwnd, 0)
+                return 0
+            if message == 0x0201:  # WM_LBUTTONDOWN
+                point = wt.POINT()
+                user32.GetCursorPos(ctypes.byref(point))
+                x, y, _ = self.position()
+                self._press = (point.x, point.y, x, y, False)
+                user32.SetCapture(hwnd)
+                return 0
+            if message == 0x0200 and getattr(self, "_press", None):  # WM_MOUSEMOVE
+                px, py, wx, wy, dragging = self._press
+                point = wt.POINT()
+                user32.GetCursorPos(ctypes.byref(point))
+                dx, dy = point.x - px, point.y - py
+                if dragging or abs(dx) + abs(dy) > 4:
+                    self._press = (px, py, wx, wy, True)
+                    user32.SetWindowPos(
+                        hwnd, None, wx + dx, wy + dy, 0, 0, 0x0001 | 0x0004 | 0x0010
+                    )
+                return 0
+            if message == 0x0202:  # WM_LBUTTONUP
+                press, self._press = getattr(self, "_press", None), None
+                user32.ReleaseCapture()
+                if press and press[4]:
+                    x, y, _ = self.position()
+                    save_position(x, y)
+                elif press and self.on_click:
+                    self.unread = False
+                    self.on_click()
+                return 0
+            if message == 0x0205:  # WM_RBUTTONUP
+                if self.on_right_click:
+                    self.on_right_click()
+                return 0
+            if message == 0x0010:  # WM_CLOSE
+                user32.KillTimer(hwnd, 1)
+                user32.DestroyWindow(hwnd)
+                return 0
+            if message == 0x0002:  # WM_DESTROY
+                self.hwnd = 0
+                user32.PostQuitMessage(0)
+                return 0
+        except Exception:  # noqa: BLE001 - never let a paint error kill the loop
+            logger.debug("orb ring message failed", exc_info=True)
+            return 0
+        return user32.DefWindowProcW(hwnd, message, wparam, lparam)
+
+
+__all__ = [
+    "MOTION",
+    "RingWindow",
+    "breath",
+    "load_position",
+    "premultiplied_bgra",
+    "render_frame",
+    "save_position",
+]

@@ -90,6 +90,9 @@ class AvatarServer:
     """The API names a paired phone may call (fewer than the PC's own page)."""
     pair_claim: Callable[[str, str], str | None] | None = None
     """Phone access: ``GET /pair/claim?code=..&name=..`` swaps a code for a key."""
+    on_broadcast: Callable[[Any], Any] | None = None
+    """Also told every outgoing message (the orb's native ring follows the
+    state this way). Called on the broadcasting thread; must not block."""
     host: str = HOST
     """Largest inbound frame. The app's browser mode raises it for uploads."""
     port: int = 0
@@ -347,6 +350,11 @@ class AvatarServer:
 
     def broadcast(self, message: StateMessage | ChatMessage) -> None:
         """Send to every connected page. Callable from any thread; never blocks."""
+        if self.on_broadcast is not None:
+            try:
+                self.on_broadcast(message)
+            except Exception:  # noqa: BLE001 - a listener never stops the page
+                logger.debug("broadcast listener failed", exc_info=True)
         loop = self._loop
         if loop is None or not loop.is_running():
             return

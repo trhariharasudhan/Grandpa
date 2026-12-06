@@ -20,10 +20,12 @@ background that matches the panel is the reliable look.
 from __future__ import annotations
 
 import json
+import logging
 import threading
 from pathlib import Path
 from typing import Any
 
+logger = logging.getLogger(__name__)
 WEB_DIR = Path(__file__).with_name("avatar_web")
 INDEX = WEB_DIR / "index.html"
 
@@ -76,6 +78,7 @@ class WindowApi:
         self._window: Any = None
         self._lock = threading.Lock()
         self._wake = wake  # private: the page only gets wake_status / set_wake
+        self._ring: Any = None  # private: the native ring window, when there is one
         self.expanded = False
 
     def attach(self, window: Any) -> None:
@@ -86,6 +89,23 @@ class WindowApi:
             return self.expanded
         with self._lock:
             self.expanded = expanded
+            ring = self._ring
+            if ring is not None and self._window is not None:
+                # Native ring: the panel window only exists while it is open.
+                if expanded:
+                    x, y, _size = ring.position()
+                    place_window(self._window, x, y)
+                    self._window.resize(*EXPANDED)
+                    key_out_background(self._window, expanded=True)
+                    hide_from_taskbar(self._window)
+                    self._window.show()
+                    keep_on_screen(self._window)
+                    ring.set_unread(False)
+                    ring.hide()
+                else:
+                    self._window.hide()
+                    ring.show()
+                return self.expanded
             width, height = EXPANDED if expanded else COLLAPSED
             if self._window is not None:
                 self._window.resize(width, height)
@@ -330,6 +350,68 @@ def round_corners(form: Any, radius: float) -> None:
         pass
 
 
+def place_window(window: Any, x: int, y: int) -> bool:
+    """Move the window's top-left to screen pixel (x, y). Windows only."""
+    import sys
+
+    if sys.platform != "win32":
+        return False
+    try:
+        from System import Action
+        from System.Drawing import Point
+
+        form = window.native
+        form.Invoke(Action(lambda: setattr(form, "Location", Point(int(x), int(y)))))
+        return True
+    except Exception:  # noqa: BLE001 - placement only
+        return False
+
+
+def hide_from_taskbar(window: Any) -> bool:
+    """Keep the orb's window off the taskbar and out of Alt+Tab.
+
+    pywebview makes an ordinary app window, which showed on the taskbar as a
+    second "Python" button next to the real app (Captain's screenshot). A
+    tool window never gets a taskbar button. Windows only.
+    """
+    import sys
+
+    if sys.platform != "win32":
+        return False
+    try:
+        import ctypes
+
+        hwnd = int(window.native.Handle.ToInt64())
+        user32 = ctypes.windll.user32
+        style = user32.GetWindowLongW(hwnd, -20)  # GWL_EXSTYLE
+        wanted = (style | 0x00000080) & ~0x00040000  # +TOOLWINDOW, -APPWINDOW
+        if wanted != style:
+            user32.SetWindowLongW(hwnd, -20, wanted)
+        return True
+    except Exception:  # noqa: BLE001 - cosmetic
+        return False
+
+
+class _OrbVisibility:
+    """What the tray shows and hides when the ring is its own window."""
+
+    def __init__(self, window: Any, ring: Any, api: WindowApi) -> None:
+        self._window = window
+        self._ring = ring
+        self._api = api
+
+    def hide(self) -> None:
+        if self._api.expanded:
+            self._api.set_expanded(False)
+        self._ring.hide()
+
+    def show(self) -> None:
+        self._ring.show()
+
+    def destroy(self) -> None:
+        self._window.destroy()
+
+
 def keep_on_screen(window: Any) -> bool:
     """Pull the window back inside the screen it is on.
 
@@ -464,6 +546,7 @@ def run_window(
     webview_module: Any = None,
     pystray_module: Any = None,
     wake: Any = None,
+    server: Any = None,
 ) -> None:
     """Open the window and block until it is closed (pywebview owns the loop)."""
     if webview_module is None:
@@ -474,7 +557,12 @@ def run_window(
 
     ensure_js_mime()
     api = WindowApi(wake)
-    width, height = COLLAPSED
+    ring = (
+        start_native_ring(api, server)
+        if webview_module_is_real(webview_module)
+        else None
+    )
+    width, height = COLLAPSED if ring is None else EXPANDED
     window = webview_module.create_window(
         "Grandpa",
         str(INDEX),
@@ -490,8 +578,17 @@ def run_window(
         # WebView2 on Windows; GRANDPA_AVATAR_OPAQUE=1 brings the box back if
         # a machine paints it white.
         transparent=transparent_window(),
+        # With the native ring the panel window waits, hidden, until opened.
+        hidden=ring is not None,
     )
     api.attach(window)
+    if ring is not None:
+        api._ring = ring
+
+        def _open() -> None:
+            window.evaluate_js("window.grandpaOpen && window.grandpaOpen()")
+
+        ring.on_click = lambda: threading.Thread(target=_open, daemon=True).start()
 
     def _hand_over(*_args: Any) -> None:
         window.evaluate_js(connect_script(ws_url))
@@ -499,9 +596,11 @@ def run_window(
     window.events.loaded += _hand_over
     if hasattr(window.events, "shown"):
         window.events.shown += lambda *_a: key_out_background(window)
+        window.events.shown += lambda *_a: hide_from_taskbar(window)
     icon = None
     if tray:
-        icon = start_tray(window, pystray_module=pystray_module)
+        target = window if ring is None else _OrbVisibility(window, ring, api)
+        icon = start_tray(target, pystray_module=pystray_module)
         if echo is not None:
             echo(
                 "Tray: click the Grandpa icon to show or hide him."
@@ -513,6 +612,52 @@ def run_window(
     finally:
         if icon is not None:
             icon.stop()
+        if ring is not None:
+            ring.close()
+
+
+def webview_module_is_real(webview_module: Any) -> bool:
+    """Tests pass a fake pywebview; the native ring is only for the real one."""
+    return getattr(webview_module, "__name__", "") == "webview"
+
+
+def start_native_ring(api: WindowApi, server: Any = None) -> Any:
+    """The smooth native ring (Windows), following the server's state.
+
+    ``None`` when it cannot run (not Windows, ``GRANDPA_ORB_WEB_RING=1``, or
+    the window failed): the page's own ring is used instead.
+    """
+    import os
+    import sys
+
+    if sys.platform != "win32" or os.environ.get("GRANDPA_ORB_WEB_RING", "") == "1":
+        return None
+    try:
+        from grandpa.frontend.ui.avatar_states import ChatMessage, StateMessage
+        from grandpa.frontend.ui.ring_native import RingWindow
+
+        ring = RingWindow()
+        if server is not None and getattr(server, "on_talk", None) is not None:
+            talk = server.on_talk
+            ring.on_right_click = lambda: threading.Thread(
+                target=talk, daemon=True
+            ).start()
+        if not ring.start():
+            return None
+        if server is not None:
+
+            def follow(message: Any) -> None:
+                if isinstance(message, StateMessage):
+                    ring.set_state(str(message.state))
+                elif isinstance(message, ChatMessage):
+                    if message.role == "grandpa" and not api.expanded:
+                        ring.set_unread(True)
+
+            server.on_broadcast = follow
+        return ring
+    except Exception:  # noqa: BLE001 - the page's ring still works
+        logger.warning("native ring unavailable", exc_info=True)
+        return None
 
 
 __all__ = [

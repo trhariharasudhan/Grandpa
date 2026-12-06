@@ -398,6 +398,7 @@ def avatar(
                     tray=not no_tray,
                     echo=click.echo,
                     wake=wake,
+                    server=server,
                 )
             except RuntimeError as exc:
                 safe_cli_error(str(exc))
