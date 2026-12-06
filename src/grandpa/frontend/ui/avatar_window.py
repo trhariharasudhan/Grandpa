@@ -276,7 +276,10 @@ KEY_COLOUR = (1, 1, 1)
 #: old size (opaque from radius 35 to 40 px of a 132 px window, 84 px ring)
 #: and scaled with everything else for the 24 px ring (x 24/84) in a 48 px window.
 RING_RADIUS = 10.7
-RING_HIT_WIDTH = 4.0
+RING_HIT_WIDTH = 3.0
+
+#: The ring's resting colour (``--glow`` in avatar_web/avatar.css).
+RING_COLOUR = "#E5E7EB"
 
 
 #: Corner radius of the open chat panel, in 96-dpi pixels.
@@ -381,8 +384,8 @@ def key_out_background(window: Any, *, expanded: bool = False) -> bool:
     own background, which showed as a pale box (seen on Captain's PC). Making
     the form's colour its TransparencyKey removes the box -- but a keyed window
     also lets every click through, the ring included. So under the ring's
-    solid line the form paints a thin circle just off the key colour: hidden
-    under the line, it makes exactly the ring clickable.
+    line the form paints a thin band in the ring's own colour: it makes the
+    ring clickable and leaves the middle see-through.
 
     With the panel open the key is switched off: the whole panel must click.
     Windows only; False when it could not be applied.
@@ -418,18 +421,27 @@ def key_out_background(window: Any, *, expanded: bool = False) -> bool:
             # exact colours only (None is a Python keyword, hence getattr)
             graphics.SmoothingMode = getattr(SmoothingMode, "None")
             graphics.Clear(key)
-            # The whole disc catches clicks, not only the ring's thin line
-            # (clicking the middle of the ring used to click the desktop). The
-            # disc is the panel's dark colour, so the ring also stands out on
-            # a light wallpaper.
-            radius = (RING_RADIUS + RING_HIT_WIDTH / 2) * scale
-            disc = SolidBrush(ColorTranslator.FromHtml(BACKGROUND))
+            # A band of the ring's own colour under the ring's line: the line
+            # stays clickable and looks a touch bolder, while the middle stays
+            # see-through. (A filled disc made the middle clickable too, but
+            # showed as a black dot -- Captain did not want that.)
+            outer = (RING_RADIUS + RING_HIT_WIDTH / 2) * scale
+            inner = max((RING_RADIUS - RING_HIT_WIDTH / 2) * scale, 0.0)
+            band = SolidBrush(ColorTranslator.FromHtml(RING_COLOUR))
             graphics.FillEllipse(
-                disc,
-                float(size.Width / 2 - radius),
-                float(size.Height / 2 - radius),
-                float(radius * 2),
-                float(radius * 2),
+                band,
+                float(size.Width / 2 - outer),
+                float(size.Height / 2 - outer),
+                float(outer * 2),
+                float(outer * 2),
+            )
+            hole = SolidBrush(key)
+            graphics.FillEllipse(
+                hole,
+                float(size.Width / 2 - inner),
+                float(size.Height / 2 - inner),
+                float(inner * 2),
+                float(inner * 2),
             )
             graphics.Dispose()
             form.BackColor = key
