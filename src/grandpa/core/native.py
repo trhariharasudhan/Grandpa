@@ -18,13 +18,28 @@ import os
 from collections.abc import Iterable, Sequence
 from typing import Any
 
+#: Why the Rust module is not in use, in plain words ("" when it is).
+WHY_NOT = ""
+
 
 def _load() -> Any | None:
+    global WHY_NOT
     if os.environ.get("GRANDPA_NO_NATIVE", "").strip().lower() in {"1", "true", "yes"}:
+        WHY_NOT = "turned off by GRANDPA_NO_NATIVE"
         return None
     try:
         import grandpa_native  # type: ignore[import-not-found]
-    except Exception:  # noqa: BLE001 - not built for this machine: use Python
+    except ModuleNotFoundError:
+        WHY_NOT = "not installed"
+        return None
+    except Exception as exc:  # noqa: BLE001 - installed but cannot load: use Python
+        text = str(exc)
+        if "Application Control" in text:
+            # Windows Smart App Control refuses unsigned native code it has
+            # no reputation for. Signing the module is the real fix.
+            WHY_NOT = "installed, but Smart App Control blocks it (needs signing)"
+        else:
+            WHY_NOT = f"installed, but it failed to load: {text}"
         return None
     return grandpa_native
 
@@ -38,7 +53,7 @@ AVAILABLE = _NATIVE is not None
 def status() -> str:
     """One line for ``grandpa doctor``."""
     if _NATIVE is None:
-        return "Python only (Rust module not installed)"
+        return f"Python only (Rust module {WHY_NOT})"
     return f"Rust module {getattr(_NATIVE, 'VERSION', '?')} in use"
 
 
