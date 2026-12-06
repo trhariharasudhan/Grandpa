@@ -256,8 +256,20 @@
     delete stored.v; delete stored.run; delete stored.seq;
     chat.messages.push(stored);
     chat.messages = chat.messages.slice(-300);
-    if (msg.type === "user" && chat.title === "New chat") {
-      chat.title = (userText(msg) || "Files").slice(0, 48);
+    if (msg.type === "user" && (chat.title === "New chat" || chat.commandTitle)) {
+      // A slash command ("/status") is not what the chat is about: name the
+      // chat after the command for now, and after the first real message.
+      const said = (userText(msg) || "Files").trim();
+      if (said.startsWith("/")) {
+        if (chat.title === "New chat") {
+          const word = said.slice(1).split(/\s+/)[0] || "Command";
+          chat.title = word.charAt(0).toUpperCase() + word.slice(1);
+          chat.commandTitle = true;
+        }
+      } else {
+        chat.title = said.slice(0, 48);
+        chat.commandTitle = false;
+      }
       const p = chat.project ? project(chat.project) : null;
       $("title").textContent = incognito ? "Incognito chat" : chat.title + (p ? "  ·  " + p.name : "");
     }
@@ -362,7 +374,7 @@
 
   function chatMenu(chat, anchor) {
     const items = [
-      { text: "Rename", icon: "edit", run: () => ask({ title: "Rename chat", value: chat.title }).then((v) => { if (v) { chat.title = v.slice(0, 60); save(); redraw(); } }) },
+      { text: "Rename", icon: "edit", run: () => ask({ title: "Rename chat", value: chat.title }).then((v) => { if (v) { chat.title = v.slice(0, 60); chat.commandTitle = false; save(); redraw(); } }) },
       { text: chat.pinned ? "Unpin" : "Pin", icon: "pin", run: () => { chat.pinned = !chat.pinned; save(); drawSidebar(); } },
       "-", { head: "Move to project" },
     ];

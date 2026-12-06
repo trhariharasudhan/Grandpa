@@ -425,6 +425,7 @@ def test_the_window_is_handed_to_the_api_so_the_file_dialog_can_open(
     class Events:
         def __init__(self):
             self.loaded = self
+            self.shown = self
 
         def __iadd__(self, _handler):
             return self
@@ -643,3 +644,9 @@ def test_window_without_screen_facts_keeps_size_and_lets_windows_place_it():
     from grandpa.frontend.app.window import SIZE, fit_window
 
     assert fit_window(SIZE, None) == (SIZE[0], SIZE[1], None, None)
+
+
+def test_app_ships_its_own_icon():
+    from grandpa.frontend.app.window import ICON
+
+    assert ICON.exists() and ICON.suffix == ".ico"

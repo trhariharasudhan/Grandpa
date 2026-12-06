@@ -26,6 +26,9 @@ INDEX = WEB_DIR / "index.html"
 SIZE = (1120, 760)
 MIN_SIZE = (720, 480)
 BACKGROUND = "#0b0c0c"
+ICON = Path(__file__).with_name("grandpa.ico")
+#: Windows groups taskbar buttons by this; without it the app is "Python".
+APP_ID = "Grandpa.App"
 #: Share of the free screen the window may take when the screen is small.
 SCREEN_SHARE = 0.9
 
@@ -50,6 +53,43 @@ def fit_window(
     width = max(min(size[0], int(aw * share)), min(minimum[0], aw))
     height = max(min(size[1], int(ah * share)), min(minimum[1], ah))
     return width, height, ax + (aw - width) // 2, ay + (ah - height) // 2
+
+
+def claim_taskbar_identity() -> bool:
+    """Show as Grandpa on the taskbar, not as pythonw (Windows only)."""
+    import sys
+
+    if sys.platform != "win32":
+        return False
+    try:
+        import ctypes
+
+        ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(APP_ID)
+        return True
+    except Exception:  # noqa: BLE001 - cosmetic
+        return False
+
+
+def set_window_icon(window: Any, icon: Path = ICON) -> bool:
+    """Grandpa's icon in the title bar and on the taskbar (Windows only).
+
+    pywebview has no icon option for its Windows backend, so the WinForms
+    form underneath gets it directly.
+    """
+    import sys
+
+    if sys.platform != "win32" or not icon.exists():
+        return False
+    try:
+        from System import Action  # pythonnet, which pywebview uses on Windows
+        from System.Drawing import Icon
+
+        form = window.native
+        form.Invoke(Action(lambda: setattr(form, "Icon", Icon(str(icon)))))
+        return True
+    except Exception:  # noqa: BLE001 - cosmetic; never break the window
+        logger.debug("window icon not set", exc_info=True)
+        return False
 
 
 def work_area() -> tuple[int, int, int, int] | None:
@@ -785,6 +825,7 @@ def run(
             except ImportError as exc:
                 raise missing_pywebview() from exc
         ensure_js_mime()
+        claim_taskbar_identity()
         width, height, x, y = fit_window(SIZE, work_area())
         window = webview_module.create_window(
             "Grandpa",
@@ -811,6 +852,7 @@ def run(
                     logger.debug("drop binding failed", exc_info=True)
 
         window.events.loaded += _loaded
+        window.events.shown += lambda *_a: set_window_icon(window)
         storage = _storage_dir()
         kwargs: dict[str, Any] = {"http_server": True, "debug": debug}
         if storage:
