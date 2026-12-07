@@ -44,11 +44,14 @@ def test_centre_is_invisible_but_still_takes_clicks():
     assert corner_alpha == 0  # outside the ring, clicks pass through
 
 
-def test_state_colour_shows_on_the_ring():
+@pytest.mark.parametrize("state", ["thinking", "listening", "working", "done", "error"])
+def test_state_colour_shows_on_the_ring(state):
     from grandpa.frontend.ui import palette
+    from grandpa.frontend.ui.avatar_states import STATE_COLOURS, AvatarState
 
-    frame = ring_native.render_frame(60, "thinking", 0.55)
-    want = palette.rgb(palette.ring_colour("thinking"))
+    motion = ring_native.MOTION[state]
+    frame = ring_native.render_frame(60, state, motion.period / 2)
+    want = palette.rgb(STATE_COLOURS[AvatarState(state)])
     raw = frame.tobytes()
     pixels = [tuple(raw[i : i + 4]) for i in range(0, len(raw), 4)]
     strongest = max(pixels, key=lambda p: p[3])

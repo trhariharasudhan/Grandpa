@@ -36,8 +36,8 @@ logger = logging.getLogger(__name__)
 
 #: Window and ring size in 96-dpi pixels (the panel's old collapsed ring).
 WINDOW = 48
-RING = 24
-LINE = 2.0
+RING = 26
+LINE = 2.5
 SUPERSAMPLE = 4
 FPS_BUSY = 30
 FPS_RESTING = 20
@@ -54,16 +54,26 @@ class Motion:
 
 #: How each state breathes. Resting slow and gentle; busy states quicker.
 MOTION: dict[str, Motion] = {
-    "idle": Motion(4.2, 0.90, 1.04, 0.70),
-    "done": Motion(3.0, 0.92, 1.06, 0.80),
-    "error": Motion(1.4, 0.92, 1.06, 0.75),
-    "thinking": Motion(1.1, 0.92, 1.06, 0.85),
-    "listening": Motion(0.8, 0.90, 1.08, 0.85),
-    "speaking": Motion(0.45, 0.94, 1.06, 0.90),
-    "confirm": Motion(1.6, 0.92, 1.06, 0.80),
-    "working": Motion(1.2, 0.94, 1.04, 0.90, dashed=True),
+    "idle": Motion(3.6, 0.84, 1.06, 0.55),
+    "done": Motion(2.6, 0.86, 1.08, 0.65),
+    "error": Motion(1.2, 0.86, 1.08, 0.60),
+    "thinking": Motion(1.0, 0.86, 1.08, 0.70),
+    "listening": Motion(0.75, 0.84, 1.10, 0.70),
+    "speaking": Motion(0.45, 0.88, 1.08, 0.80),
+    "confirm": Motion(1.4, 0.86, 1.08, 0.65),
+    "working": Motion(1.1, 0.90, 1.06, 0.85, dashed=True),
 }
 RESTING = {"idle", "done", "error"}
+
+
+def state_colour(state: str) -> str:
+    """The orb's colour for an avatar state (the panel uses the same)."""
+    from grandpa.frontend.ui.avatar_states import STATE_COLOURS, AvatarState
+
+    try:
+        return STATE_COLOURS[AvatarState(state)]
+    except ValueError:
+        return palette.NEUTRAL_WHITE
 
 
 def breath(state: str, t: float) -> tuple[float, float]:
@@ -89,7 +99,7 @@ def render_frame(
     ss = SUPERSAMPLE
     big = size * ss
     unit = big / WINDOW  # one 96-dpi pixel in the big image
-    red, green, blue = palette.rgb(colour or palette.ring_colour(state))
+    red, green, blue = palette.rgb(colour or state_colour(state))
     scale, opacity = breath(state, t)
     centre = big / 2
     radius = (RING / 2 - LINE / 2) * scale * unit
@@ -100,19 +110,28 @@ def render_frame(
     box = (centre - radius, centre - radius, centre + radius, centre + radius)
     alpha = round(255 * opacity)
     motion = MOTION.get(state, MOTION["idle"])
+    # A thin dark edge under the line: a white ring on a white window or
+    # wallpaper was invisible. The edge makes it show on light and dark alike.
+    edge = Image.new("RGBA", (big, big), (0, 0, 0, 0))
+    edge_draw = ImageDraw.Draw(edge)
+    edge_width = width + max(2, round(1.2 * unit))
+    pad = (edge_width - width) / 2
+    edge_box = (box[0] - pad, box[1] - pad, box[2] + pad, box[3] + pad)
+    shade = (0, 0, 0, round(150 * opacity))
+    paint = (red, green, blue, alpha)
     if motion.dashed:
         turn = (t % 2.0) / 2.0 * 360
         for k in range(8):
             start = turn + k * 45
-            draw.arc(
-                box, start, start + 28, fill=(red, green, blue, alpha), width=width
-            )
+            edge_draw.arc(edge_box, start, start + 28, fill=shade, width=edge_width)
+            draw.arc(box, start, start + 28, fill=paint, width=width)
     else:
-        draw.ellipse(box, outline=(red, green, blue, alpha), width=width)
+        edge_draw.ellipse(edge_box, outline=shade, width=edge_width)
+        draw.ellipse(box, outline=paint, width=width)
 
     # Soft glow: the ring blurred, under the ring.
     glow = layer.filter(ImageFilter.GaussianBlur(radius=2.5 * unit))
-    glow_alpha = glow.getchannel("A").point(lambda v: int(v * 0.8))
+    glow_alpha = glow.getchannel("A").point(lambda v: int(v * 0.6))
     glow.putalpha(glow_alpha)
     frame = Image.new("RGBA", (big, big), (0, 0, 0, 0))
     # Alpha 1 inside the ring: invisible, but Windows sends it the click.
@@ -122,6 +141,7 @@ def render_frame(
         fill=(red, green, blue, 1),
     )
     frame = Image.alpha_composite(frame, glow)
+    frame = Image.alpha_composite(frame, edge)
     frame = Image.alpha_composite(frame, layer)
     if unread:
         dot = 3 * unit

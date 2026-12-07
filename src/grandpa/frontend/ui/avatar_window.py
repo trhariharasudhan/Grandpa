@@ -562,7 +562,7 @@ def run_window(
         if webview_module_is_real(webview_module)
         else None
     )
-    width, height = COLLAPSED if ring is None else EXPANDED
+    width, height = COLLAPSED
     window = webview_module.create_window(
         "Grandpa",
         str(INDEX),
@@ -597,6 +597,17 @@ def run_window(
     if hasattr(window.events, "shown"):
         window.events.shown += lambda *_a: key_out_background(window)
         window.events.shown += lambda *_a: hide_from_taskbar(window)
+    if ring is not None:
+        # pywebview shows the window once while starting even when hidden;
+        # with the native ring the closed panel must stay out of sight (it
+        # drew a second, big ring on Captain's screen).
+        def _stay_hidden(*_a: Any) -> None:
+            if not api.expanded:
+                window.hide()
+
+        if hasattr(window.events, "shown"):
+            window.events.shown += _stay_hidden
+        window.events.loaded += _stay_hidden
     icon = None
     if tray:
         target = window if ring is None else _OrbVisibility(window, ring, api)
