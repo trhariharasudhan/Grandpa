@@ -224,6 +224,37 @@ def build(bridge=None, speaker=None, listener=None):
     return controller, server
 
 
+def stop_running_orb(wait: float = 6.0) -> bool:
+    """Close a running orb. True if one was running (and has been asked to go).
+
+    The ring window is asked politely first, so the orb shuts down the normal
+    way; a process that does not answer within *wait* seconds is ended.
+    """
+    import time
+
+    from grandpa.frontend.app.launch import running_pid
+    from grandpa.frontend.ui.ring_native import ask_running_orb_to_quit
+
+    pid = running_pid("avatar")
+    asked = ask_running_orb_to_quit()
+    if pid is None and not asked:
+        return False
+    deadline = time.monotonic() + wait
+    while time.monotonic() < deadline:
+        if running_pid("avatar") is None:
+            return True
+        time.sleep(0.2)
+    pid = running_pid("avatar")
+    if pid is not None:
+        try:
+            import psutil
+
+            psutil.Process(pid).terminate()
+        except Exception:  # noqa: BLE001 - already gone, or not ours to end
+            pass
+    return True
+
+
 @click.command("avatar", help=_HELP)
 @click.option(
     "--no-window",
@@ -263,6 +294,11 @@ def build(bridge=None, speaker=None, listener=None):
     help="Do not fall back to the ring when over the GPU/RAM budget.",
 )
 @click.option(
+    "--toggle",
+    is_flag=True,
+    help="Turn the orb off if it is on, on if it is off (the Ctrl+Alt+G key).",
+)
+@click.option(
     "--perf-log",
     is_flag=True,
     help="Print the window's RAM and GPU use every 10 seconds.",
@@ -280,8 +316,13 @@ def avatar(
     character: bool,
     no_budget: bool,
     perf_log: bool,
+    toggle: bool = False,
 ) -> None:
     from grandpa.frontend.app.launch import claim, release
+
+    if toggle and stop_running_orb():
+        click.echo("Grandpa's orb is off.")
+        return
     from grandpa.frontend.ui.avatar_character import load_character
     from grandpa.frontend.ui.bridge import InProcessBridge
     from grandpa.frontend.ui.lipsync import default_speaker

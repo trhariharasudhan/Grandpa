@@ -325,7 +325,8 @@ def test_installer_covers_every_step_without_grandpa_exe() -> None:
         '"-m", "grandpa", "setup", "--yes"',
         "--skip-models",
         "--skip-voice",
-        "CreateShortcut",
+        "install_app_shortcut.ps1",
+        '"startup", "enable"',
         '"-m", "grandpa", "doctor"',
         "$DryRun",
     ):
@@ -335,3 +336,10 @@ def test_installer_covers_every_step_without_grandpa_exe() -> None:
     assert "| Out-Host" in text
     # install_launcher.ps1 ends with `exit`: it must run in a child process.
     assert "& .\\scripts\\install_launcher.ps1" not in text
+
+
+def test_shortcuts_open_the_app_and_give_the_orb_its_on_off_key() -> None:
+    text = (INSTALLER.parent / "install_app_shortcut.ps1").read_text(encoding="utf-8")
+    assert "CreateShortcut" in text and "pythonw.exe" in text
+    assert '"-m grandpa app"' in text
+    assert '"-m grandpa orb --toggle"' in text and '"CTRL+ALT+G"' in text

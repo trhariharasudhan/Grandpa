@@ -309,8 +309,35 @@ WM_APP_PLACE = 0x8004
 WM_APP_NUDGE = 0x8005
 HOTKEY_ID = 0x6701
 HOTKEY_MODIFIERS = 0x0001 | 0x0002 | 0x4000  # MOD_ALT | MOD_CONTROL | MOD_NOREPEAT
-HOTKEY_KEY = 0x47  # G
-HOTKEY_LABEL = "Ctrl+Alt+G"
+HOTKEY_KEY = 0x20  # Space
+HOTKEY_LABEL = "Ctrl+Alt+Space"
+#: Ctrl+Alt+G turns the whole orb on and off. It belongs to the Start-menu
+#: shortcut (which works even when the orb is not running), not to the orb.
+TOGGLE_KEY_LABEL = "Ctrl+Alt+G"
+CLASS_NAME = "GrandpaOrbRing"
+QUIT_MESSAGE = "Grandpa.Orb.Quit"
+
+
+def ask_running_orb_to_quit() -> bool:
+    """Tell a running orb (its ring window) to close itself. Windows only.
+
+    Returns False when no ring window is open. The orb closes cleanly: the
+    message only asks; the orb's own quit path does the rest.
+    """
+    import sys
+
+    if sys.platform != "win32":
+        return False
+    import ctypes
+
+    user32 = ctypes.windll.user32
+    user32.FindWindowW.restype = ctypes.c_void_p
+    hwnd = user32.FindWindowW(CLASS_NAME, None)
+    if not hwnd:
+        return False
+    message = user32.RegisterWindowMessageW(QUIT_MESSAGE)
+    user32.PostMessageW(ctypes.c_void_p(hwnd), message, 0, 0)
+    return True
 
 
 def panel_origin(
@@ -349,7 +376,10 @@ class RingWindow:
         on_click: Callable[[], None] | None = None,
         on_right_click: Callable[[], None] | None = None,
         on_hotkey: Callable[[], None] | None = None,
+        on_quit: Callable[[], None] | None = None,
     ) -> None:
+        self.on_quit = on_quit
+        self._quit_message = 0
         self.on_click = on_click
         self.on_right_click = on_right_click
         self.on_hotkey = on_hotkey
@@ -477,7 +507,8 @@ class RingWindow:
             ]
 
         instance = kernel32.GetModuleHandleW(None)
-        name = "GrandpaOrbRing"
+        name = CLASS_NAME
+        self._quit_message = ctypes.windll.user32.RegisterWindowMessageW(QUIT_MESSAGE)
         wc = WNDCLASSEXW()
         wc.cbSize = ctypes.sizeof(WNDCLASSEXW)
         wc.lpfnWndProc = proc
@@ -662,6 +693,10 @@ class RingWindow:
                 self._paint()
                 user32.ShowWindow(hwnd, 4)
                 return 0
+            if self._quit_message and message == self._quit_message:
+                if self.on_quit:
+                    self.on_quit()
+                return 0
             if message == 0x0312:  # WM_HOTKEY
                 if wparam == HOTKEY_ID and self.on_hotkey:
                     self.on_hotkey()
@@ -741,6 +776,7 @@ class RingWindow:
 
 
 __all__ = [
+    "ask_running_orb_to_quit",
     "MOTION",
     "RingWindow",
     "breath",

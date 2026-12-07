@@ -17,7 +17,9 @@
                      App Control / Device Guard do not block it)
     6. Wizard      - grandpa setup --yes: config, Ollama models
                      (grandpa models setup), offline voice downloads
-    7. Shortcut    - "Grandpa" on the desktop, using the launcher shim
+    7. Shortcuts   - "Grandpa" in the Start menu and on the desktop (the
+                     app), "Grandpa Orb" with the key Ctrl+Alt+G, and start
+                     with Windows (grandpa startup enable)
     8. Doctor      - grandpa doctor, ending with the exact fix per item
 
   Nothing here needs admin rights.
@@ -36,7 +38,7 @@ param(
   [switch]$SkipModels,
   # Do not download the offline voices.
   [switch]$SkipVoice,
-  # Do not create the desktop shortcut.
+  # Do not create shortcuts or turn on start with Windows.
   [switch]$NoShortcut,
   # Optional extras for uv sync.
   [string[]]$Extras = @("voice", "screen", "server", "piper", "tamil-voice", "scheduler")
@@ -152,26 +154,26 @@ if ((Run "uv" $wizard) -ne 0) {
   Ok "Config, models and voices ready"
 }
 
-# 7. Desktop shortcut --------------------------------------------------------
-Step "7/8 Desktop shortcut"
+# 7. Shortcuts and start with Windows -----------------------------------------
+Step "7/8 Shortcuts, orb key, start with Windows"
 if ($NoShortcut) {
   Ok "Skipped (-NoShortcut)"
 } else {
-  $desktop = [Environment]::GetFolderPath("Desktop")
-  $lnk = Join-Path $desktop "Grandpa.lnk"
-  $target = if (Test-Path $Shim) { $Shim } else { Join-Path $RepoRoot "grandpa.cmd" }
-  Write-Host "   > $lnk -> $target"
+  $maker = Join-Path $RepoRoot "scripts\install_app_shortcut.ps1"
+  Write-Host "   > $maker"
   if (-not $DryRun) {
-    $shell = New-Object -ComObject WScript.Shell
-    $shortcut = $shell.CreateShortcut($lnk)
-    # cmd /k keeps the window open after Grandpa exits, so errors stay readable.
-    $shortcut.TargetPath = "$env:ComSpec"
-    $shortcut.Arguments = "/k `"`"$target`"`""
-    $shortcut.WorkingDirectory = $RepoRoot
-    $shortcut.Description = "Grandpa, your local assistant"
-    $shortcut.Save()
+    try {
+      & $maker | ForEach-Object { Write-Host "     $_" }
+      Ok "Start menu and desktop: Grandpa. Orb on/off: Ctrl+Alt+G"
+    } catch {
+      Problem "Could not make the shortcuts: $($_.Exception.Message)" "powershell -ExecutionPolicy Bypass -File scripts\install_app_shortcut.ps1"
+    }
   }
-  Ok "Shortcut on the desktop: Grandpa"
+  if ((Run "uv" @("run", "python", "-m", "grandpa", "startup", "enable")) -ne 0) {
+    Problem "Could not set Grandpa to start with Windows" "grandpa startup enable"
+  } else {
+    Ok "Grandpa and the orb start when you sign in to Windows"
+  }
 }
 
 # 8. Doctor ------------------------------------------------------------------
