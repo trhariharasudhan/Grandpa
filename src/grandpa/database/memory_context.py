@@ -458,7 +458,7 @@ class MemoryStore:
                 """
                 SELECT id, created_at, updated_at, category, key, value, source
                 FROM memories
-                ORDER BY updated_at DESC
+                ORDER BY updated_at DESC, id DESC
                 LIMIT ?
                 """,
                 (limit,),
