@@ -93,13 +93,12 @@ class WindowApi:
             if ring is not None and self._window is not None:
                 # Native ring: the panel window only exists while it is open.
                 if expanded:
-                    x, y, _size = ring.position()
-                    place_window(self._window, x, y)
                     self._window.resize(*EXPANDED)
                     key_out_background(self._window, expanded=True)
                     hide_from_taskbar(self._window)
+                    ring.place_panel(window_handle(self._window))
                     self._window.show()
-                    keep_on_screen(self._window)
+                    ring.place_panel(window_handle(self._window))
                     ring.set_unread(False)
                     ring.hide()
                 else:
@@ -350,21 +349,12 @@ def round_corners(form: Any, radius: float) -> None:
         pass
 
 
-def place_window(window: Any, x: int, y: int) -> bool:
-    """Move the window's top-left to screen pixel (x, y). Windows only."""
-    import sys
-
-    if sys.platform != "win32":
-        return False
+def window_handle(window: Any) -> int:
+    """The window's HWND (Windows), or 0."""
     try:
-        from System import Action
-        from System.Drawing import Point
-
-        form = window.native
-        form.Invoke(Action(lambda: setattr(form, "Location", Point(int(x), int(y)))))
-        return True
-    except Exception:  # noqa: BLE001 - placement only
-        return False
+        return int(window.native.Handle.ToInt64())
+    except Exception:  # noqa: BLE001
+        return 0
 
 
 def hide_from_taskbar(window: Any) -> bool:

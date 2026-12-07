@@ -83,3 +83,21 @@ def test_position_round_trips_under_grandpa_home(tmp_path, monkeypatch):
 def test_window_does_not_start_off_windows(monkeypatch):
     monkeypatch.setattr("sys.platform", "linux")
     assert ring_native.RingWindow().start() is False
+
+
+AREA = (0, 0, 1920, 1032)
+PANEL = (425, 525)
+
+
+def test_panel_opens_up_and_left_from_a_ring_bottom_right():
+    x, y = ring_native.panel_origin((1800, 900, 1860, 960), PANEL, AREA)
+    assert (x + PANEL[0], y + PANEL[1]) == (1860, 960)
+
+
+def test_panel_opens_down_and_right_from_a_ring_top_left():
+    assert ring_native.panel_origin((100, 80, 160, 140), PANEL, AREA) == (100, 80)
+
+
+def test_panel_always_stays_inside_the_work_area():
+    x, y = ring_native.panel_origin((1890, 1000, 1950, 1060), PANEL, AREA)
+    assert 0 <= x <= AREA[2] - PANEL[0] and 0 <= y <= AREA[3] - PANEL[1]

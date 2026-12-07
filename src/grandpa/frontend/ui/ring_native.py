@@ -239,6 +239,13 @@ def _win32() -> tuple[Any, Any, Any]:  # pragma: no cover - Windows only
         ),
         (user32.KillTimer, [wt.HWND, ctypes.c_size_t], wt.BOOL),
         (user32.PostMessageW, [wt.HWND, wt.UINT, wt.WPARAM, wt.LPARAM], wt.BOOL),
+        (
+            user32.SendMessageW,
+            [wt.HWND, wt.UINT, wt.WPARAM, wt.LPARAM],
+            ctypes.c_ssize_t,
+        ),
+        (user32.MonitorFromWindow, [wt.HWND, wt.DWORD], wt.HANDLE),
+        (user32.GetMonitorInfoW, [wt.HANDLE, ctypes.c_void_p], wt.BOOL),
         (user32.GetWindowRect, [wt.HWND, ctypes.POINTER(wt.RECT)], wt.BOOL),
         (
             user32.SetWindowPos,
@@ -298,6 +305,30 @@ def _win32() -> tuple[Any, Any, Any]:  # pragma: no cover - Windows only
 WM_APP_UPDATE = 0x8001
 WM_APP_SHOW = 0x8002
 WM_APP_HIDE = 0x8003
+WM_APP_PLACE = 0x8004
+
+
+def panel_origin(
+    ring: tuple[int, int, int, int],
+    panel: tuple[int, int],
+    area: tuple[int, int, int, int],
+) -> tuple[int, int]:
+    """Top-left for the panel so it opens from the ring toward the screen.
+
+    ``ring`` is (left, top, right, bottom), ``panel`` (width, height) and
+    ``area`` the work area (left, top, right, bottom), all in real pixels. A
+    ring on the right half opens the panel to its left; on the bottom half,
+    upward. The result is kept inside the work area.
+    """
+    left, top, right, bottom = ring
+    width, height = panel
+    a_left, a_top, a_right, a_bottom = area
+    centre_x, centre_y = (a_left + a_right) / 2, (a_top + a_bottom) / 2
+    x = right - width if (left + right) / 2 > centre_x else left
+    y = bottom - height if (top + bottom) / 2 > centre_y else top
+    x = max(a_left, min(x, a_right - width))
+    y = max(a_top, min(y, a_bottom - height))
+    return int(x), int(y)
 
 
 class RingWindow:
@@ -352,6 +383,12 @@ class RingWindow:
     def hide(self) -> None:
         self.visible = False
         self._post(WM_APP_HIDE)
+
+    def place_panel(self, panel_hwnd: int) -> None:
+        """Move the panel window next to the ring (on the ring's thread, which
+        works in real pixels whatever the display scaling)."""
+        if self.hwnd and panel_hwnd:
+            _win32()[0].SendMessageW(self.hwnd, WM_APP_PLACE, panel_hwnd, 0)
 
     def position(self) -> tuple[int, int, int]:
         """(x, y, size) of the window in screen pixels."""
@@ -552,6 +589,34 @@ class RingWindow:
         gdi32.DeleteDC(memory)
         user32.ReleaseDC(None, screen)
 
+    def _place(self, panel: int) -> None:  # pragma: no cover - Windows only
+        import ctypes
+        import ctypes.wintypes as wt
+
+        class MONITORINFO(ctypes.Structure):
+            _fields_ = [
+                ("cbSize", wt.DWORD),
+                ("rcMonitor", wt.RECT),
+                ("rcWork", wt.RECT),
+                ("dwFlags", wt.DWORD),
+            ]
+
+        user32 = _win32()[0]
+        ring, box = wt.RECT(), wt.RECT()
+        user32.GetWindowRect(self.hwnd, ctypes.byref(ring))
+        user32.GetWindowRect(panel, ctypes.byref(box))
+        info = MONITORINFO()
+        info.cbSize = ctypes.sizeof(MONITORINFO)
+        monitor = user32.MonitorFromWindow(self.hwnd, 2)  # MONITOR_DEFAULTTONEAREST
+        user32.GetMonitorInfoW(monitor, ctypes.byref(info))
+        work = info.rcWork
+        x, y = panel_origin(
+            (ring.left, ring.top, ring.right, ring.bottom),
+            (box.right - box.left, box.bottom - box.top),
+            (work.left, work.top, work.right, work.bottom),
+        )
+        user32.SetWindowPos(panel, None, x, y, 0, 0, 0x0001 | 0x0004 | 0x0010)
+
     def _wndproc(self, hwnd, message, wparam, lparam):  # pragma: no cover - Windows
         import ctypes
         import ctypes.wintypes as wt
@@ -570,6 +635,9 @@ class RingWindow:
             if message == WM_APP_SHOW:
                 self._paint()
                 user32.ShowWindow(hwnd, 4)
+                return 0
+            if message == WM_APP_PLACE:
+                self._place(wparam)
                 return 0
             if message == WM_APP_HIDE:
                 user32.ShowWindow(hwnd, 0)
@@ -624,6 +692,7 @@ __all__ = [
     "MOTION",
     "RingWindow",
     "breath",
+    "panel_origin",
     "load_position",
     "premultiplied_bgra",
     "render_frame",
