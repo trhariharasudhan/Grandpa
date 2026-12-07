@@ -56,3 +56,10 @@ def test_key_listener_presses_toggle(monkeypatch):
     monkeypatch.setattr(orb_toggle, "toggle", lambda: "on")
     assert orb_hotkey.on_press() == "on"
     assert orb_hotkey.LABEL == "Ctrl+Alt+A"
+
+
+def test_only_one_key_listener_runs(monkeypatch, tmp_path):
+    from grandpa.frontend.ui import orb_hotkey
+
+    monkeypatch.setenv("GRANDPA_HOME", str(tmp_path))
+    assert orb_hotkey.claim_listener() is True

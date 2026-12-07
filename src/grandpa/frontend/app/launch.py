@@ -25,6 +25,7 @@ from pathlib import Path
 PROGRAMS: dict[str, tuple[str, ...]] = {
     "app": ("-m", "grandpa", "app"),
     "avatar": ("-m", "grandpa", "orb"),  # the orb ring (pid file keeps its old name)
+    "orb-hotkey": ("-m", "grandpa.frontend.ui.orb_hotkey"),  # the Ctrl+Alt+A listener
 }
 
 
