@@ -6,6 +6,7 @@ bubble, the old chat bubble was retired on 2026-11-26: this orb replaces it.)
 
 from __future__ import annotations
 
+import os
 import threading
 import time
 
@@ -340,8 +341,13 @@ def avatar(
             # The off key pressed while still loading: hide now, stop before
             # the window opens.
             def _quit_while_loading() -> None:
+                # Nothing is open or saved yet, so stop right here: free the
+                # orb's slot and end the process (a flag checked later could be
+                # missed if the press lands mid-start).
                 shown_early.hide()
                 quit_early.set()
+                release("avatar")
+                os._exit(0)
 
             shown_early.on_quit = _quit_while_loading
     orb_only = orb_only or not character
