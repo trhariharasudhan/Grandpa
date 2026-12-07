@@ -224,6 +224,7 @@
   };
   // The native ring (its own window on Windows) opens the panel through this.
   window.grandpaOpen = function () { if (!isOpen()) setOpen(true); };
+  window.grandpaClose = function () { if (isOpen()) setOpen(false); };
   if (address) connect();
   else label.textContent = "Waiting for Grandpa...";
 })();

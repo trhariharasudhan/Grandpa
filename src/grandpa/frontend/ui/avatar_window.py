@@ -99,6 +99,7 @@ class WindowApi:
                     ring.place_panel(window_handle(self._window))
                     self._window.show()
                     ring.place_panel(window_handle(self._window))
+                    activate(self._window)
                     ring.set_unread(False)
                     ring.hide()
                 else:
@@ -352,6 +353,23 @@ def round_corners(form: Any, radius: float) -> None:
         pass
 
 
+def activate(window: Any) -> bool:
+    """Give our own panel the keyboard, so typing goes straight into it.
+
+    The ring never takes focus (it would steal it from whatever Captain was
+    using), so the panel asks for it itself when it opens. It only ever
+    activates this window, never another app's.
+    """
+    try:
+        from System import Action
+
+        form = window.native
+        form.Invoke(Action(form.Activate))
+        return True
+    except Exception:  # noqa: BLE001 - focus is a nicety
+        return False
+
+
 def window_handle(window: Any) -> int:
     """The window's HWND (Windows), or 0."""
     try:
@@ -582,6 +600,14 @@ def run_window(
             window.evaluate_js("window.grandpaOpen && window.grandpaOpen()")
 
         ring.on_click = lambda: threading.Thread(target=_open, daemon=True).start()
+
+        def _toggle() -> None:
+            if api.expanded:
+                window.evaluate_js("window.grandpaClose && window.grandpaClose()")
+            else:
+                _open()
+
+        ring.on_hotkey = lambda: threading.Thread(target=_toggle, daemon=True).start()
 
     def _hand_over(*_args: Any) -> None:
         window.evaluate_js(connect_script(ws_url))

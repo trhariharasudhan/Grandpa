@@ -307,6 +307,10 @@ WM_APP_SHOW = 0x8002
 WM_APP_HIDE = 0x8003
 WM_APP_PLACE = 0x8004
 WM_APP_NUDGE = 0x8005
+HOTKEY_ID = 0x6701
+HOTKEY_MODIFIERS = 0x0001 | 0x0002 | 0x4000  # MOD_ALT | MOD_CONTROL | MOD_NOREPEAT
+HOTKEY_KEY = 0x47  # G
+HOTKEY_LABEL = "Ctrl+Alt+G"
 
 
 def panel_origin(
@@ -344,9 +348,12 @@ class RingWindow:
         self,
         on_click: Callable[[], None] | None = None,
         on_right_click: Callable[[], None] | None = None,
+        on_hotkey: Callable[[], None] | None = None,
     ) -> None:
         self.on_click = on_click
         self.on_right_click = on_right_click
+        self.on_hotkey = on_hotkey
+        self.hotkey_ok = False
         self.state = "idle"
         self.unread = False
         self.visible = True
@@ -509,6 +516,13 @@ class RingWindow:
         self._paint()
         user32.ShowWindow(hwnd, 4)  # SW_SHOWNOACTIVATE
         user32.SetTimer(hwnd, 1, int(1000 / FPS_BUSY), None)
+        # Ctrl+Alt+G opens or closes the orb from anywhere. If another app
+        # already owns it, the orb still works by clicking.
+        self.hotkey_ok = bool(
+            ctypes.windll.user32.RegisterHotKey(
+                wt.HWND(hwnd), HOTKEY_ID, HOTKEY_MODIFIERS, HOTKEY_KEY
+            )
+        )
 
     def _start_position(self) -> tuple[int, int]:  # pragma: no cover - Windows
         import ctypes
@@ -628,9 +642,6 @@ class RingWindow:
             (work.left, work.top, work.right, work.bottom),
         )
         user32.SetWindowPos(panel, None, x, y, 0, 0, 0x0001 | 0x0004 | 0x0010)
-        # The ring never takes focus, so hand it to the panel: typing goes
-        # straight into the box. (Allowed: this process just got the click.)
-        ctypes.windll.user32.SetForegroundWindow(wt.HWND(panel))
 
     def _wndproc(self, hwnd, message, wparam, lparam):  # pragma: no cover - Windows
         import ctypes
@@ -650,6 +661,10 @@ class RingWindow:
             if message == WM_APP_SHOW:
                 self._paint()
                 user32.ShowWindow(hwnd, 4)
+                return 0
+            if message == 0x0312:  # WM_HOTKEY
+                if wparam == HOTKEY_ID and self.on_hotkey:
+                    self.on_hotkey()
                 return 0
             if message == WM_APP_NUDGE:
                 dx, dy = getattr(self, "_nudge_by", (0.0, 0.0))
@@ -712,6 +727,7 @@ class RingWindow:
                 return 0
             if message == 0x0010:  # WM_CLOSE
                 user32.KillTimer(hwnd, 1)
+                ctypes.windll.user32.UnregisterHotKey(wt.HWND(hwnd), HOTKEY_ID)
                 user32.DestroyWindow(hwnd)
                 return 0
             if message == 0x0002:  # WM_DESTROY
