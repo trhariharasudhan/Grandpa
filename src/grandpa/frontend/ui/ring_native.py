@@ -309,11 +309,13 @@ WM_APP_PLACE = 0x8004
 WM_APP_NUDGE = 0x8005
 HOTKEY_ID = 0x6701
 HOTKEY_MODIFIERS = 0x0001 | 0x0002 | 0x4000  # MOD_ALT | MOD_CONTROL | MOD_NOREPEAT
-HOTKEY_KEY = 0x20  # Space
-HOTKEY_LABEL = "Ctrl+Alt+Space"
-#: Ctrl+Alt+G turns the whole orb on and off. It belongs to the Start-menu
+HOTKEY_KEY = 0x51  # Q
+HOTKEY_LABEL = "Ctrl+Alt+Q"
+#: Both keys sit under the left hand. (Ctrl+Alt+Space was taken by another
+#: program on Captain's laptop, so the panel key never reached the orb.)
+#: Ctrl+Alt+A turns the whole orb on and off. It belongs to the Start-menu
 #: shortcut (which works even when the orb is not running), not to the orb.
-TOGGLE_KEY_LABEL = "Ctrl+Alt+G"
+TOGGLE_KEY_LABEL = "Ctrl+Alt+A"
 CLASS_NAME = "GrandpaOrbRing"
 QUIT_MESSAGE = "Grandpa.Orb.Quit"
 
@@ -547,8 +549,8 @@ class RingWindow:
         self._paint()
         user32.ShowWindow(hwnd, 4)  # SW_SHOWNOACTIVATE
         user32.SetTimer(hwnd, 1, int(1000 / FPS_BUSY), None)
-        # Ctrl+Alt+G opens or closes the orb from anywhere. If another app
-        # already owns it, the orb still works by clicking.
+        # Ctrl+Alt+Q opens or closes the chat panel from anywhere. If another
+        # app already owns it, the orb still works by clicking.
         self.hotkey_ok = bool(
             ctypes.windll.user32.RegisterHotKey(
                 wt.HWND(hwnd), HOTKEY_ID, HOTKEY_MODIFIERS, HOTKEY_KEY

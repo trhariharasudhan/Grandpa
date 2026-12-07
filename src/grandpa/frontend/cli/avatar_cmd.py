@@ -296,7 +296,7 @@ def stop_running_orb(wait: float = 6.0) -> bool:
 @click.option(
     "--toggle",
     is_flag=True,
-    help="Turn the orb off if it is on, on if it is off (the Ctrl+Alt+G key).",
+    help="Turn the orb off if it is on, on if it is off (the Ctrl+Alt+A key).",
 )
 @click.option(
     "--perf-log",
@@ -330,6 +330,11 @@ def avatar(
     if not no_window and not claim("avatar"):
         click.echo("Grandpa's orb is already on screen.")
         return
+    shown_early = None
+    if not no_window:
+        from grandpa.frontend.ui.avatar_window import early_ring
+
+        shown_early = early_ring()
     orb_only = orb_only or not character
     from grandpa.frontend.ui.session_bridge import SessionBridge
 
@@ -440,6 +445,7 @@ def avatar(
                     echo=click.echo,
                     wake=wake,
                     server=server,
+                    ring=shown_early,
                 )
             except RuntimeError as exc:
                 safe_cli_error(str(exc))
@@ -456,6 +462,8 @@ def avatar(
             reminders.stop(timeout=1.0)
         bridge.stop()
         server.stop()
+        if shown_early is not None:
+            shown_early.close()
         if not no_window:
             release("avatar")
 

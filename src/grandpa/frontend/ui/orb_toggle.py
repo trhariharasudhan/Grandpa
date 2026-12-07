@@ -1,4 +1,4 @@
-"""Ctrl+Alt+G: turn the orb off if it is on, on if it is off. Kept tiny.
+"""Ctrl+Alt+A: turn the orb off if it is on, on if it is off. Kept tiny.
 
 The Start-menu shortcut runs ``pythonw -m grandpa.frontend.ui.orb_toggle``.
 Loading the whole command line first took about 4.5 s on Captain's laptop;

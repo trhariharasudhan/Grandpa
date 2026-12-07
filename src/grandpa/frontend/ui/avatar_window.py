@@ -558,6 +558,7 @@ def run_window(
     pystray_module: Any = None,
     wake: Any = None,
     server: Any = None,
+    ring: Any = None,
 ) -> None:
     """Open the window and block until it is closed (pywebview owns the loop)."""
     if webview_module is None:
@@ -609,7 +610,7 @@ def run_window(
 
         ring.on_hotkey = lambda: threading.Thread(target=_toggle, daemon=True).start()
 
-        # Ctrl+Alt+G (the Start-menu shortcut) asks a running orb to close.
+        # Ctrl+Alt+A (the Start-menu shortcut) asks a running orb to close.
         def _quit() -> None:
             ring.hide()  # gone at once; the rest of the shutdown follows
             window.hide()
@@ -659,29 +660,56 @@ def webview_module_is_real(webview_module: Any) -> bool:
     return getattr(webview_module, "__name__", "") == "webview"
 
 
-def start_native_ring(api: WindowApi, server: Any = None) -> Any:
-    """The smooth native ring (Windows), following the server's state.
-
-    ``None`` when it cannot run (not Windows, ``GRANDPA_ORB_WEB_RING=1``, or
-    the window failed): the page's own ring is used instead.
-    """
+def native_ring_wanted() -> bool:
     import os
     import sys
 
-    if sys.platform != "win32" or os.environ.get("GRANDPA_ORB_WEB_RING", "") == "1":
+    return sys.platform == "win32" and os.environ.get("GRANDPA_ORB_WEB_RING", "") != "1"
+
+
+def early_ring() -> Any:
+    """Put the ring on screen first, busy-breathing while the orb loads.
+
+    Voice, wake word and the window take several seconds to start; drawing
+    the ring first means the key press shows something within a second or
+    two. :func:`run_window` takes it over when everything is ready.
+    """
+    if not native_ring_wanted():
+        return None
+    try:
+        from grandpa.frontend.ui.ring_native import RingWindow
+
+        ring = RingWindow()
+        ring.set_state("thinking")
+        return ring if ring.start() else None
+    except Exception:  # noqa: BLE001 - the window brings its own ring later
+        logger.debug("early ring unavailable", exc_info=True)
+        return None
+
+
+def start_native_ring(api: WindowApi, server: Any = None, ring: Any = None) -> Any:
+    """The smooth native ring (Windows), following the server's state.
+
+    *ring* is one already on screen (:func:`early_ring`). ``None`` when it
+    cannot run (not Windows, ``GRANDPA_ORB_WEB_RING=1``, or the window
+    failed): the page's own ring is used instead.
+    """
+    if not native_ring_wanted():
         return None
     try:
         from grandpa.frontend.ui.avatar_states import ChatMessage, StateMessage
         from grandpa.frontend.ui.ring_native import RingWindow
 
-        ring = RingWindow()
+        reused = ring is not None
+        ring = ring or RingWindow()
         if server is not None and getattr(server, "on_talk", None) is not None:
             talk = server.on_talk
             ring.on_right_click = lambda: threading.Thread(
                 target=talk, daemon=True
             ).start()
-        if not ring.start():
+        if not reused and not ring.start():
             return None
+        ring.set_state("idle")  # loaded: resting until something happens
         if server is not None:
 
             def follow(message: Any) -> None:

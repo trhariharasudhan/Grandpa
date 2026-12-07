@@ -1,4 +1,4 @@
-"""Ctrl+Alt+G runs `grandpa orb --toggle`: off when on, on when off."""
+"""Ctrl+Alt+A runs `grandpa orb --toggle`: off when on, on when off."""
 
 from __future__ import annotations
 

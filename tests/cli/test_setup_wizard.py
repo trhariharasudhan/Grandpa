@@ -342,4 +342,4 @@ def test_shortcuts_open_the_app_and_give_the_orb_its_on_off_key() -> None:
     text = (INSTALLER.parent / "install_app_shortcut.ps1").read_text(encoding="utf-8")
     assert "CreateShortcut" in text and "pythonw.exe" in text
     assert '"-m grandpa app"' in text
-    assert '"-m grandpa.frontend.ui.orb_toggle"' in text and '"CTRL+ALT+G"' in text
+    assert '"-m grandpa.frontend.ui.orb_toggle"' in text and '"CTRL+ALT+A"' in text

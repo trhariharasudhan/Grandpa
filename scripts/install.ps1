@@ -18,7 +18,7 @@
     6. Wizard      - grandpa setup --yes: config, Ollama models
                      (grandpa models setup), offline voice downloads
     7. Shortcuts   - "Grandpa" in the Start menu and on the desktop (the
-                     app), "Grandpa Orb" with the key Ctrl+Alt+G, and start
+                     app), "Grandpa Orb" with the key Ctrl+Alt+A, and start
                      with Windows (grandpa startup enable)
     8. Doctor      - grandpa doctor, ending with the exact fix per item
 
@@ -164,7 +164,7 @@ if ($NoShortcut) {
   if (-not $DryRun) {
     try {
       & $maker | ForEach-Object { Write-Host "     $_" }
-      Ok "Start menu and desktop: Grandpa. Orb on/off: Ctrl+Alt+G"
+      Ok "Start menu and desktop: Grandpa. Orb on/off: Ctrl+Alt+A"
     } catch {
       Problem "Could not make the shortcuts: $($_.Exception.Message)" "powershell -ExecutionPolicy Bypass -File scripts\install_app_shortcut.ps1"
     }
