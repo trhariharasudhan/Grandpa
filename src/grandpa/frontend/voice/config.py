@@ -161,11 +161,19 @@ def _model_for_language(model: str, language: str) -> str:
     """
     cleaned = (model or "").strip()
     code = (language or "").strip().lower()
-    if not cleaned.endswith(".en"):
-        return cleaned
     if not code or code.split("-")[0] == "en":
         return cleaned
-    return cleaned[: -len(".en")]
+    if cleaned.endswith(".en"):
+        cleaned = cleaned[: -len(".en")]
+    if code.split("-")[0] in NEEDS_SMALL and cleaned in {"tiny", "base"}:
+        # tiny and base barely know Tamil; small is the smallest that does.
+        cleaned = "small"
+    return cleaned
+
+
+#: Languages (and "auto", which may hear them) that need at least the small
+#: multilingual model to be understood at all.
+NEEDS_SMALL = frozenset({"ta", "auto", "detect", "any", "multi"})
 
 
 def _first_non_empty(*values: object) -> str:

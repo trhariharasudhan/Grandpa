@@ -297,9 +297,23 @@ def build_transcription_options(
         # defence against a degenerate loop is _is_hallucinated_repetition.
         "compression_ratio_threshold": None if trust_audio else 2.4,
         "log_prob_threshold": -1.0,
-        "language": language or "en",
+        # "auto" lets Whisper pick the language per utterance: Tamil, English
+        # or a mix (Thanglish) in one setting. Empty still means English.
+        "language": whisper_language(language),
     }
     return options
+
+
+#: Settings words that mean "detect the language each time".
+AUTO_LANGUAGE = frozenset({"auto", "detect", "any", "multi"})
+
+
+def whisper_language(language: str | None) -> str | None:
+    """The language code for Whisper: None to detect, "en" when unset."""
+    code = (language or "").strip().lower()
+    if code in AUTO_LANGUAGE:
+        return None
+    return code or "en"
 
 
 def segments_whisper_kept(segments_list: list[Any]) -> tuple[list[Any], int]:
