@@ -9,8 +9,9 @@
 
   Makes:
     - "Grandpa" (Start menu and desktop): opens the app window.
-    - "Grandpa Orb" (Start menu) with the key Ctrl+Alt+A: turns the orb on,
-      and the same key turns it off again (grandpa.frontend.ui.orb_toggle).
+    - "Grandpa Orb" (Start menu): turns the orb on, or off if it is on.
+    - Starts the Ctrl+Alt+A listener (grandpa.frontend.ui.orb_hotkey), which
+      also starts at sign-in: the same key turns the orb on and off.
 
   Both start the project's own pythonw.exe (no terminal window) and carry
   Grandpa's icon. No new .exe is made, so Smart App Control has nothing to
@@ -27,7 +28,7 @@ $desktop = [Environment]::GetFolderPath("Desktop")
 $shortcuts = @(
   @{ Path = (Join-Path $programs "Grandpa.lnk"); Args = "-m grandpa app"; Key = ""; Note = "Grandpa, your local AI assistant" },
   @{ Path = (Join-Path $desktop "Grandpa.lnk"); Args = "-m grandpa app"; Key = ""; Note = "Grandpa, your local AI assistant" },
-  @{ Path = (Join-Path $programs "Grandpa Orb.lnk"); Args = "-m grandpa.frontend.ui.orb_toggle"; Key = "CTRL+ALT+A"; Note = "Turn Grandpa's orb on or off (Ctrl+Alt+A)" }
+  @{ Path = (Join-Path $programs "Grandpa Orb.lnk"); Args = "-m grandpa.frontend.ui.orb_toggle"; Key = ""; Note = "Turn Grandpa's orb on or off" }
 )
 if ($Remove) {
   foreach ($s in $shortcuts) { if (Test-Path $s.Path) { Remove-Item $s.Path; "Removed $($s.Path)" } }
@@ -43,7 +44,11 @@ foreach ($s in $shortcuts) {
   $shortcut.WorkingDirectory = $Root
   $shortcut.IconLocation = "$Root\assets\brand\grandpa.ico,0"
   $shortcut.Description = $s.Note
-  if ($s.Key) { $shortcut.Hotkey = $s.Key }
+  # No shortcut key: the listener owns Ctrl+Alt+A (a shortcut's key could
+  # stop working until the shortcut was saved again).
+  $shortcut.Hotkey = ""
   $shortcut.Save()
-  if ($s.Key) { "Made $($s.Path) (key: $($s.Key))" } else { "Made $($s.Path)" }
+  "Made $($s.Path)"
 }
+Start-Process -FilePath $pythonw -ArgumentList "-m", "grandpa.frontend.ui.orb_hotkey" -WorkingDirectory $Root
+"Orb key ready: Ctrl+Alt+A turns the orb on and off"

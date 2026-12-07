@@ -47,6 +47,12 @@ def orb_command(python_executable: str | Path | None = None) -> list[str]:
     return [_windowless(python_executable), "-m", "grandpa", "orb"]
 
 
+def orb_key_command(python_executable: str | Path | None = None) -> list[str]:
+    """The tiny Ctrl+Alt+A listener that turns the orb on and off."""
+
+    return [_windowless(python_executable), "-m", "grandpa.frontend.ui.orb_hotkey"]
+
+
 def get_startup_entry_path(startup_dir: Path | str | None = None) -> Path:
     """Return Grandpa's owned current-user Startup entry path."""
 
@@ -76,7 +82,9 @@ def enable_startup(
                 error="Refusing to overwrite unrelated Startup folder file.",
             )
         quiet = [_windowless(python_executable), *command[1:]]
-        content = _launcher_content(quiet, orb_command(python_executable))
+        content = _launcher_content(
+            quiet, orb_command(python_executable), orb_key_command(python_executable)
+        )
         if entry_path.exists() and entry_path.read_text(encoding="utf-8") == content:
             return StartupResult(
                 True,
@@ -227,7 +235,9 @@ def _startup_dir(startup_dir: Path | str | None = None) -> Path:
     )
 
 
-def _launcher_content(command: list[str], orb: list[str] | None = None) -> str:
+def _launcher_content(
+    command: list[str], orb: list[str] | None = None, key: list[str] | None = None
+) -> str:
     executable = _cmd_quote(command[0])
     args = " ".join(_cmd_quote(part) for part in command[1:])
     lines = [
@@ -242,6 +252,10 @@ def _launcher_content(command: list[str], orb: list[str] | None = None) -> str:
         orb_exe = _cmd_quote(orb[0])
         orb_args = " ".join(_cmd_quote(part) for part in orb[1:])
         lines += ["timeout /t 5 /nobreak >nul", f'start "" {orb_exe} {orb_args}']
+    if key:
+        key_exe = _cmd_quote(key[0])
+        key_args = " ".join(_cmd_quote(part) for part in key[1:])
+        lines.append(f'start "" {key_exe} {key_args}')
     lines.append("endlocal")
     return "\n".join(lines) + "\n"
 
@@ -289,6 +303,7 @@ __all__ = [
     "enable_startup",
     "get_startup_entry_path",
     "orb_command",
+    "orb_key_command",
     "startup_command",
     "startup_status",
 ]

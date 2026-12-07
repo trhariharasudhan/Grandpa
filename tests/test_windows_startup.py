@@ -193,3 +193,14 @@ def test_startup_also_opens_the_orb_without_a_console(tmp_path):
     assert result.ok
     text = result.entry_path.read_text(encoding="utf-8")
     assert "pythonw.exe" in text and '"grandpa" "orb"' in text
+
+
+def test_startup_also_runs_the_orb_key_listener(tmp_path):
+    python = tmp_path / "python.exe"
+    python.write_text("")
+    (tmp_path / "pythonw.exe").write_text("")
+    result = enable_startup(
+        startup_dir=tmp_path / "Startup", python_executable=python, platform="win32"
+    )
+    text = result.entry_path.read_text(encoding="utf-8")
+    assert '"grandpa.frontend.ui.orb_hotkey"' in text

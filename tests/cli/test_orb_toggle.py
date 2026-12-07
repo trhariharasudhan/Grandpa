@@ -48,3 +48,11 @@ def test_key_starts_the_orb_when_none_is_running(monkeypatch, tmp_path):
     )
     assert orb_toggle.toggle() == "on"
     assert started and started[0][-2:] == ["grandpa", "orb"]
+
+
+def test_key_listener_presses_toggle(monkeypatch):
+    from grandpa.frontend.ui import orb_hotkey, orb_toggle
+
+    monkeypatch.setattr(orb_toggle, "toggle", lambda: "on")
+    assert orb_hotkey.on_press() == "on"
+    assert orb_hotkey.LABEL == "Ctrl+Alt+A"
