@@ -57,14 +57,91 @@ SENSITIVE_PATTERN = re.compile(
 )
 _PERSONAL_FACT_PATTERNS = (
     re.compile(
-        r"^my\s+(?P<key>name|favorite\s+[a-z][a-z0-9]*"
+        r"^my\s+(?P<key>name|nickname|birthday|hometown|favou?rite\s+[a-z][a-z0-9]*"
         r"(?:\s+[a-z][a-z0-9]*){0,3}|"
         r"preferred\s+(?:browser|editor|language)|timezone|location|profession|"
-        r"role|pronouns)\s+is\s+(?P<value>.+)$",
+        r"role|pronouns|job|college|school)\s+is\s+(?P<value>.+)$",
         re.IGNORECASE,
     ),
     re.compile(r"^my\s+project(?:\s+name)?\s+is\s+(?P<value>.+)$", re.IGNORECASE),
 )
+#: The people in the user's life: "my sister's name is Priya".
+_RELATION_NAME = re.compile(
+    r"^my\s+(?P<who>(?:best\s+)?friend|sister|brother|mother|mom|mum|amma|father|"
+    r"dad|appa|wife|husband|son|daughter|boss|manager|teacher|partner|"
+    r"girlfriend|boyfriend|grandmother|grandfather|uncle|aunt|cousin)"
+    r"(?:'s|\u2019s|s)?\s+name\s+is\s+(?P<value>.+)$",
+    re.IGNORECASE,
+)
+#: Plain first-person statements: "I live in Bengaluru", "call me Captain".
+_FIRST_PERSON_FACTS = (
+    (
+        re.compile(r"^i\s+live\s+in\s+(?P<value>.+)$", re.IGNORECASE),
+        "people",
+        "location",
+    ),
+    (
+        re.compile(r"^i\s+work\s+(?:at|for|in)\s+(?P<value>.+)$", re.IGNORECASE),
+        "people",
+        "workplace",
+    ),
+    (
+        re.compile(
+            r"^i\s+(?:work|am\s+working)\s+as\s+(?:an?\s+)?(?P<value>.+)$",
+            re.IGNORECASE,
+        ),
+        "people",
+        "profession",
+    ),
+    (
+        re.compile(
+            r"^(?:you\s+can\s+|please\s+)?call\s+me\s+(?P<value>.+)$", re.IGNORECASE
+        ),
+        "people",
+        "preferred_name",
+    ),
+    (
+        re.compile(r"^i\s+was\s+born\s+on\s+(?P<value>.+)$", re.IGNORECASE),
+        "people",
+        "birthday",
+    ),
+)
+#: British and American spellings meet in one key, so "favourite colour" is
+#: found by "favorite color" and back again.
+_SPELLINGS = {"favourite": "favorite", "colour": "color", "colours": "colors"}
+_PEOPLE_KEYS = {
+    "name",
+    "nickname",
+    "pronouns",
+    "birthday",
+    "hometown",
+    "preferred_name",
+    "location",
+    "workplace",
+    "profession",
+}
+
+
+#: Words a question uses for a fact stored under a different key:
+#: "where do I live?" finds location, "where do I work?" finds workplace.
+_KEY_WORDS = {
+    "location": "live lives living stay city town place",
+    "workplace": "work works working company office job",
+    "profession": "work job do occupation",
+    "preferred_name": "call name",
+    "birthday": "born birth date",
+    "hometown": "from native place",
+}
+
+
+def _same_spelling(text: str) -> str:
+    return re.sub(
+        r"[a-z]+",
+        lambda m: _SPELLINGS.get(m.group(0), m.group(0)),
+        text.casefold(),
+    )
+
+
 #: "what is my ...", "who do I ...", "when did we ..." -- a question about the
 #: user's own facts, which must get "I don't know" rather than a guess.
 _PERSONAL_QUESTION = re.compile(
@@ -72,6 +149,15 @@ _PERSONAL_QUESTION = re.compile(
     re.IGNORECASE,
 )
 _MEMORY_QUERY_STOP_WORDS = {
+    # question words: they ask, they are not what is asked about
+    "where",
+    "when",
+    "which",
+    "should",
+    "would",
+    "could",
+    "does",
+    "you",
     "a",
     "about",
     "am",
@@ -844,30 +930,40 @@ def capture_natural_personal_fact(
 ) -> bool:
     """Persist a conservative, explicit first-person durable fact."""
 
-    original = text.strip().strip(".")
+    original = text.strip().strip(".!")
     if not original or len(original) > 300 or _looks_sensitive(original):
         return False
+    found = _personal_fact(original)
+    if found is None:
+        return False
+    category, key, value = found
+    if not value or _looks_sensitive(value):
+        return False
+    (store or MemoryStore()).remember(category, key, value, source="natural_chat")
+    return True
+
+
+def _personal_fact(text: str) -> tuple[str, str, str] | None:
+    """(category, key, value) for a durable first-person fact, else None."""
     for index, pattern in enumerate(_PERSONAL_FACT_PATTERNS):
-        match = pattern.fullmatch(original)
+        match = pattern.fullmatch(text)
         if not match:
             continue
         value = match.group("value").strip()
-        if not value or _looks_sensitive(value):
-            return False
         if index == 1:
-            category, key = "project", "project"
-        else:
-            raw_key = match.group("key").strip()
-            key = _slug(raw_key)
-            category = "people" if key in {"name", "pronouns"} else "preferences"
-        (store or MemoryStore()).remember(
-            category,
-            key,
-            value,
-            source="natural_chat",
-        )
-        return True
-    return False
+            return "project", "project", value
+        key = _slug(_same_spelling(match.group("key").strip()))
+        category = "people" if key in _PEOPLE_KEYS else "preferences"
+        return category, key, value
+    match = _RELATION_NAME.fullmatch(text)
+    if match:
+        who = _slug(match.group("who"))
+        return "people", f"{who}_name", match.group("value").strip()
+    for pattern, category, key in _FIRST_PERSON_FACTS:
+        match = pattern.fullmatch(text)
+        if match:
+            return category, key, match.group("value").strip()
+    return None
 
 
 def build_personal_memory_context(
@@ -881,13 +977,20 @@ def build_personal_memory_context(
     query_tokens = _meaningful_memory_tokens(query)
     if not query_tokens:
         return ""
-    candidates = (store or MemoryStore()).search_memories(
-        query, limit=max(limit * 3, 8)
-    )
+    store = store or MemoryStore()
+    candidates = store.search_memories(query, limit=max(limit * 3, 8))
+    # The word search misses a fact asked in other words ("where do I live"
+    # for a stored location, "favourite" for "favorite"); personal memory is
+    # small, so also look through the user's own facts directly.
+    seen = {item.get("id") for item in candidates}
+    for item in store.list_memories(limit=200):
+        if item.get("id") not in seen:
+            candidates.append(item)
     relevant: list[dict[str, Any]] = []
     for item in candidates:
         candidate_tokens = _meaningful_memory_tokens(
-            f"{item['category']} {item['key']} {item['value']}"
+            f"{item['category']} {item['key']} {item['value']} "
+            f"{_KEY_WORDS.get(str(item['key']), '')}"
         )
         # Same words, or (with the Ollama embedder) the same meaning.
         by_meaning = (
@@ -1546,7 +1649,7 @@ def _slug(text: str) -> str:
 def _meaningful_memory_tokens(text: str) -> set[str]:
     return {
         token
-        for token in re.findall(r"[a-z0-9]+", text.casefold())
+        for token in re.findall(r"[a-z0-9]+", _same_spelling(text))
         if len(token) > 1 and token not in _MEMORY_QUERY_STOP_WORDS
     }
 

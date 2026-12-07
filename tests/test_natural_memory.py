@@ -98,3 +98,37 @@ def test_forget_removes_naturally_captured_memory(tmp_path: Path) -> None:
 
     assert "forgot 1" in forgotten.message
     assert recalled.message == "I do not know your favorite color yet."
+
+
+@pytest.mark.parametrize(
+    ("said", "asked", "value"),
+    [
+        ("My favourite colour is blue.", "What is my favorite color?", "blue"),
+        ("My favourite bike is Yamaha R15", "what is my favourite bike", "Yamaha R15"),
+        ("My sister's name is Priya", "What is my sister's name?", "Priya"),
+        ("my best friend name is Vicky", "what is my best friend's name", "Vicky"),
+        ("I live in Bengaluru", "Where do I live?", "Bengaluru"),
+        ("I work at Skypro", "Where do I work?", "Skypro"),
+        ("Call me Captain", "What should you call me?", "Captain"),
+        ("My birthday is 4 March", "When is my birthday?", "4 March"),
+    ],
+)
+def test_everyday_ways_of_saying_a_fact_are_remembered_and_found(
+    tmp_path: Path, said: str, asked: str, value: str
+) -> None:
+    database = tmp_path / "personal_memory.db"
+    assert capture_natural_personal_fact(said, store=MemoryStore(database))
+    context = build_personal_memory_context(asked, store=MemoryStore(database))
+    assert value in context
+
+
+@pytest.mark.parametrize(
+    "said",
+    ["I live for the weekend? maybe", "call me when you are done please and thanks"],
+)
+def test_questions_and_requests_are_not_taken_as_facts(
+    tmp_path: Path, said: str
+) -> None:
+    store = MemoryStore(tmp_path / "personal_memory.db")
+    capture_natural_personal_fact(said, store=store)
+    assert all("?" not in m["value"] for m in store.list_memories())
