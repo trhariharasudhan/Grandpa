@@ -628,6 +628,9 @@ class RingWindow:
             (work.left, work.top, work.right, work.bottom),
         )
         user32.SetWindowPos(panel, None, x, y, 0, 0, 0x0001 | 0x0004 | 0x0010)
+        # The ring never takes focus, so hand it to the panel: typing goes
+        # straight into the box. (Allowed: this process just got the click.)
+        ctypes.windll.user32.SetForegroundWindow(wt.HWND(panel))
 
     def _wndproc(self, hwnd, message, wparam, lparam):  # pragma: no cover - Windows
         import ctypes
