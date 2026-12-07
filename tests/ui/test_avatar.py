@@ -593,11 +593,29 @@ def test_the_command_is_registered() -> None:
     assert "--no-window" in result.output
 
 
+class _QuietSession:
+    """Stands in for the orb's real chat session: starting the real one runs
+    the chat engine on a background thread that outlives the test and leaves
+    the chat printer patched for later tests (test_chat_cmd failed after it)."""
+
+    def __init__(self, **_kwargs) -> None:
+        pass
+
+    def warm(self) -> tuple[bool, str]:
+        return True, ""
+
+    def stop(self) -> None:
+        pass
+
+
 def test_the_voices_load_only_after_the_server_is_up(monkeypatch) -> None:
     """Loading MMS Tamil (~5 s, holding Python's lock) used to make the
     server miss its start deadline: "The avatar server did not start in time"."""
     from click.testing import CliRunner
 
+    from grandpa.frontend.ui import session_bridge
+
+    monkeypatch.setattr(session_bridge, "SessionBridge", _QuietSession)
     from grandpa.frontend.cli import avatar_cmd
     from grandpa.frontend.ui import avatar_character, avatar_window, lipsync
 
@@ -652,6 +670,9 @@ def test_the_orb_is_ring_only_unless_the_character_is_asked_for(monkeypatch) -> 
     """The 3D character is on hold: by default only the ring is shown."""
     from click.testing import CliRunner
 
+    from grandpa.frontend.ui import session_bridge
+
+    monkeypatch.setattr(session_bridge, "SessionBridge", _QuietSession)
     from grandpa.frontend.cli import avatar_cmd
     from grandpa.frontend.ui import avatar_window, lipsync
 
