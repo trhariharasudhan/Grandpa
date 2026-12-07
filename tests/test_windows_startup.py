@@ -167,7 +167,8 @@ def test_cli_status_calls_startup_manager(monkeypatch, tmp_path: Path) -> None:
 
     assert cli_result.exit_code == 0
     assert "Grandpa startup enabled" in cli_result.output
-    assert "grandpa.frontend.cli start" in cli_result.output
+    # Long temp paths wrap the line on narrow consoles (GitHub's runner).
+    assert "grandpa.frontend.cli start" in " ".join(cli_result.output.split())
 
 
 def test_cli_unsupported_exits_cleanly(monkeypatch) -> None:
