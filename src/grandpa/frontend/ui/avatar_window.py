@@ -608,8 +608,14 @@ def run_window(
                 _open()
 
         ring.on_hotkey = lambda: threading.Thread(target=_toggle, daemon=True).start()
+
         # Ctrl+Alt+G (the Start-menu shortcut) asks a running orb to close.
-        ring.on_quit = lambda: threading.Thread(target=api.quit, daemon=True).start()
+        def _quit() -> None:
+            ring.hide()  # gone at once; the rest of the shutdown follows
+            window.hide()
+            api.quit()
+
+        ring.on_quit = lambda: threading.Thread(target=_quit, daemon=True).start()
 
     def _hand_over(*_args: Any) -> None:
         window.evaluate_js(connect_script(ws_url))

@@ -10,7 +10,7 @@
   Makes:
     - "Grandpa" (Start menu and desktop): opens the app window.
     - "Grandpa Orb" (Start menu) with the key Ctrl+Alt+G: turns the orb on,
-      and the same key turns it off again (`grandpa orb --toggle`).
+      and the same key turns it off again (grandpa.frontend.ui.orb_toggle).
 
   Both start the project's own pythonw.exe (no terminal window) and carry
   Grandpa's icon. No new .exe is made, so Smart App Control has nothing to
@@ -27,7 +27,7 @@ $desktop = [Environment]::GetFolderPath("Desktop")
 $shortcuts = @(
   @{ Path = (Join-Path $programs "Grandpa.lnk"); Args = "-m grandpa app"; Key = ""; Note = "Grandpa, your local AI assistant" },
   @{ Path = (Join-Path $desktop "Grandpa.lnk"); Args = "-m grandpa app"; Key = ""; Note = "Grandpa, your local AI assistant" },
-  @{ Path = (Join-Path $programs "Grandpa Orb.lnk"); Args = "-m grandpa orb --toggle"; Key = "CTRL+ALT+G"; Note = "Turn Grandpa's orb on or off (Ctrl+Alt+G)" }
+  @{ Path = (Join-Path $programs "Grandpa Orb.lnk"); Args = "-m grandpa.frontend.ui.orb_toggle"; Key = "CTRL+ALT+G"; Note = "Turn Grandpa's orb on or off (Ctrl+Alt+G)" }
 )
 if ($Remove) {
   foreach ($s in $shortcuts) { if (Test-Path $s.Path) { Remove-Item $s.Path; "Removed $($s.Path)" } }

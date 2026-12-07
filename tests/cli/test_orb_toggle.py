@@ -23,3 +23,28 @@ def test_nothing_running_means_nothing_to_stop(monkeypatch, tmp_path):
     monkeypatch.setenv("GRANDPA_HOME", str(tmp_path))
     monkeypatch.setattr("sys.platform", "linux")
     assert avatar_cmd.stop_running_orb(wait=0.1) is False
+
+
+def test_key_turns_a_running_orb_off(monkeypatch):
+    from grandpa.frontend.ui import orb_toggle, ring_native
+
+    monkeypatch.setattr(ring_native, "ask_running_orb_to_quit", lambda: True)
+    started = []
+    monkeypatch.setattr(
+        orb_toggle.subprocess, "Popen", lambda *a, **k: started.append(a)
+    )
+    assert orb_toggle.toggle() == "off"
+    assert started == []
+
+
+def test_key_starts_the_orb_when_none_is_running(monkeypatch, tmp_path):
+    from grandpa.frontend.ui import orb_toggle, ring_native
+
+    monkeypatch.setenv("GRANDPA_HOME", str(tmp_path))
+    monkeypatch.setattr(ring_native, "ask_running_orb_to_quit", lambda: False)
+    started = []
+    monkeypatch.setattr(
+        orb_toggle.subprocess, "Popen", lambda args, **k: started.append(args)
+    )
+    assert orb_toggle.toggle() == "on"
+    assert started and started[0][-2:] == ["grandpa", "orb"]
