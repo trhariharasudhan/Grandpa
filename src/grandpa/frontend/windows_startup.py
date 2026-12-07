@@ -30,14 +30,21 @@ def startup_command(python_executable: str | Path | None = None) -> list[str]:
     return [executable, "-m", "grandpa.frontend.cli", "start"]
 
 
-def orb_command(python_executable: str | Path | None = None) -> list[str]:
-    """The orb, started without a console window (``pythonw`` next to python)."""
+def _windowless(python_executable: str | Path | None = None) -> str:
+    """``pythonw.exe`` next to ``python.exe`` when there is one: no console
+    window, so nothing shows on the taskbar as "Python" at sign-in."""
 
     executable = Path(python_executable or sys.executable)
     windowed = executable.with_name("pythonw.exe")
     if executable.name.lower() == "python.exe" and windowed.exists():
-        executable = windowed
-    return [str(executable), "-m", "grandpa", "orb"]
+        return str(windowed)
+    return str(executable)
+
+
+def orb_command(python_executable: str | Path | None = None) -> list[str]:
+    """The orb, started without a console window."""
+
+    return [_windowless(python_executable), "-m", "grandpa", "orb"]
 
 
 def get_startup_entry_path(startup_dir: Path | str | None = None) -> Path:
@@ -68,7 +75,8 @@ def enable_startup(
                 command=command,
                 error="Refusing to overwrite unrelated Startup folder file.",
             )
-        content = _launcher_content(command, orb_command(python_executable))
+        quiet = [_windowless(python_executable), *command[1:]]
+        content = _launcher_content(quiet, orb_command(python_executable))
         if entry_path.exists() and entry_path.read_text(encoding="utf-8") == content:
             return StartupResult(
                 True,
@@ -227,7 +235,7 @@ def _launcher_content(command: list[str], orb: list[str] | None = None) -> str:
         ENTRY_MARKER,
         "setlocal",
         f"if not exist {executable} exit /b 1",
-        f'start "" /min {executable} {args}',
+        f'start "" {executable} {args}',
     ]
     if orb:
         # The orb on screen at sign-in, a few seconds after the backend.
