@@ -570,7 +570,7 @@ def run_window(
     ensure_js_mime()
     api = WindowApi(wake)
     ring = (
-        start_native_ring(api, server)
+        start_native_ring(api, server, ring)
         if webview_module_is_real(webview_module)
         else None
     )

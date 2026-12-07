@@ -101,3 +101,39 @@ def test_panel_opens_down_and_right_from_a_ring_top_left():
 def test_panel_always_stays_inside_the_work_area():
     x, y = ring_native.panel_origin((1890, 1000, 1950, 1060), PANEL, AREA)
     assert 0 <= x <= AREA[2] - PANEL[0] and 0 <= y <= AREA[3] - PANEL[1]
+
+
+def test_the_ring_shown_while_loading_is_the_one_the_window_keeps(monkeypatch):
+    """One ring only: a second one would grab the panel key and ignore it."""
+    from grandpa.frontend.ui import avatar_window
+
+    early = object()
+    seen = {}
+
+    def fake_start(api, server=None, ring=None):
+        seen["ring"] = ring
+        return None
+
+    monkeypatch.setattr(avatar_window, "start_native_ring", fake_start)
+    monkeypatch.setattr(avatar_window, "webview_module_is_real", lambda _m: True)
+
+    class Events:
+        def __init__(self):
+            self.loaded = self
+            self.shown = self
+
+        def __iadd__(self, _f):
+            return self
+
+    class Window:
+        events = Events()
+
+    class Webview:
+        def create_window(self, *a, **k):
+            return Window()
+
+        def start(self, **k):
+            return None
+
+    avatar_window.run_window("ws://x", webview_module=Webview(), tray=False, ring=early)
+    assert seen["ring"] is early
