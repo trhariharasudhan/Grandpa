@@ -118,12 +118,40 @@
 
   // --- what Python sends ---------------------------------------------------
 
+  // An empty chat shows a short welcome with things to try; the first line
+  // of conversation replaces it.
+  const welcome = document.getElementById("welcome");
+  function showWelcome() {
+    if (welcome) welcome.hidden = history.querySelector("li:not(.pending)") !== null;
+  }
+  document.querySelectorAll("#ideas .idea").forEach((button) => {
+    button.addEventListener("click", () => send(button.textContent));
+  });
+
+  // While Grandpa works on an answer, a quiet "..." line sits where it will go.
+  function showPending(busy) {
+    let pending = history.querySelector("li.pending");
+    if (busy && !pending) {
+      pending = document.createElement("li");
+      pending.className = "grandpa pending";
+      pending.setAttribute("aria-label", "Grandpa is working on it");
+      for (let i = 0; i < 3; i += 1) pending.appendChild(document.createElement("span"));
+      history.appendChild(pending);
+      history.scrollTop = history.scrollHeight;
+    } else if (!busy && pending) {
+      pending.remove();
+    }
+  }
+
   function addLine(role, text, failed) {
     const item = document.createElement("li");
     item.className = role + (failed ? " failed" : "");
     item.textContent = text; // text, never HTML
-    history.appendChild(item);
+    const pending = history.querySelector("li.pending");
+    if (pending && role === "grandpa") history.insertBefore(item, pending);
+    else history.appendChild(item);
     history.scrollTop = history.scrollHeight;
+    showWelcome();
     if (role === "grandpa" && connected && !isOpen()) ring.classList.add("unread");
   }
 
@@ -144,6 +172,7 @@
     question.textContent = asking ? msg.question : "";
     if (asking && !isOpen()) setOpen(true); // a question must be seen to be answered
     const busy = BUSY.has(msg.state);
+    showPending(msg.state === "thinking" || msg.state === "working");
     input.disabled = busy;
     sendButton.disabled = busy;
     input.placeholder = msg.state === "listening" ? "Listening… release the keys when done"
@@ -163,6 +192,7 @@
     if (BUSY.has(app.dataset.state)) return;
     clearing = true;
     history.textContent = "";
+    showWelcome();
     send("/clear");
     setTimeout(() => { clearing = false; }, 8000);
   });

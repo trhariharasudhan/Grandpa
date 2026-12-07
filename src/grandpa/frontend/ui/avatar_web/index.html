@@ -32,6 +32,16 @@
       <button type="button" id="quit" class="bar-icon" hidden title="Close the orb (the app stays open)" aria-label="Close the orb"><span data-icon="power" data-icon-size="16"></span></button>
       <button type="button" id="close" class="bar-icon" aria-label="Close the chat" title="Close the chat (Esc)"><span data-icon="close" data-icon-size="16"></span></button>
     </header>
+    <div id="welcome">
+      <p id="welcome-title">What can I do for you?</p>
+      <div id="ideas" role="group" aria-label="Things to ask">
+        <button type="button" class="idea">Open Notepad</button>
+        <button type="button" class="idea">Remind me in 20 minutes to drink water</button>
+        <button type="button" class="idea">What's on my screen?</button>
+        <button type="button" class="idea">Today's weather</button>
+      </div>
+      <p id="welcome-keys">Ctrl+Alt+Q opens this chat. Hold Ctrl+Win to talk.</p>
+    </div>
     <ol id="history" aria-label="Conversation"></ol>
     <div id="confirm" hidden>
       <p id="question"></p>
