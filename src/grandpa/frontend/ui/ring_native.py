@@ -695,6 +695,14 @@ class RingWindow:
                 self._paint()
                 user32.ShowWindow(hwnd, 4)
                 return 0
+            if message == 0x0112 and (wparam & 0xFFF0) == 0xF150:
+                # WM_SYSCOMMAND / SC_HOTKEY: the Start-menu key pressed again.
+                # Windows gives the key to the process the shortcut started
+                # (this orb) instead of running the shortcut a second time,
+                # so here it means "turn off".
+                if self.on_quit:
+                    self.on_quit()
+                return 0
             if self._quit_message and message == self._quit_message:
                 if self.on_quit:
                     self.on_quit()
