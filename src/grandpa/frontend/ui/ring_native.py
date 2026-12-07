@@ -306,6 +306,7 @@ WM_APP_UPDATE = 0x8001
 WM_APP_SHOW = 0x8002
 WM_APP_HIDE = 0x8003
 WM_APP_PLACE = 0x8004
+WM_APP_NUDGE = 0x8005
 
 
 def panel_origin(
@@ -389,6 +390,17 @@ class RingWindow:
         works in real pixels whatever the display scaling)."""
         if self.hwnd and panel_hwnd:
             _win32()[0].SendMessageW(self.hwnd, WM_APP_PLACE, panel_hwnd, 0)
+
+    def nudge(self, panel_hwnd: int, dx: float, dy: float) -> None:
+        """Move the panel by (dx, dy) page pixels from where it really is.
+
+        pywebview's own ``move`` starts from a remembered position that goes
+        stale once the panel has been placed natively, which made the panel
+        jump across the screen when dragged.
+        """
+        if self.hwnd and panel_hwnd:
+            self._nudge_by = (float(dx), float(dy))
+            _win32()[0].SendMessageW(self.hwnd, WM_APP_NUDGE, panel_hwnd, 0)
 
     def position(self) -> tuple[int, int, int]:
         """(x, y, size) of the window in screen pixels."""
@@ -635,6 +647,27 @@ class RingWindow:
             if message == WM_APP_SHOW:
                 self._paint()
                 user32.ShowWindow(hwnd, 4)
+                return 0
+            if message == WM_APP_NUDGE:
+                dx, dy = getattr(self, "_nudge_by", (0.0, 0.0))
+                try:
+                    import ctypes as _c
+
+                    dpi = _c.windll.user32.GetDpiForWindow(wparam) or 96
+                except (AttributeError, OSError):
+                    dpi = 96
+                rect = wt.RECT()
+                user32.GetWindowRect(wparam, ctypes.byref(rect))
+                scale = dpi / 96
+                user32.SetWindowPos(
+                    wparam,
+                    None,
+                    rect.left + round(dx * scale),
+                    rect.top + round(dy * scale),
+                    0,
+                    0,
+                    0x0001 | 0x0004 | 0x0010,
+                )
                 return 0
             if message == WM_APP_PLACE:
                 self._place(wparam)

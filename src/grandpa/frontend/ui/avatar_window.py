@@ -155,6 +155,9 @@ class WindowApi:
         window = self._window
         if window is None or (dx == 0 and dy == 0):
             return
+        if self._ring is not None:
+            self._ring.nudge(window_handle(window), dx, dy)
+            return
         with self._lock:
             window.move(int(window.x) + dx, int(window.y) + dy)
 
