@@ -56,4 +56,8 @@ def toggle(*, run_here: bool = False) -> str:
 
 
 if __name__ == "__main__":
-    toggle(run_here=True)
+    # Not run_here: this process must end quickly. Windows hands the next
+    # press of a shortcut's key to the process it started, if that is still
+    # running, instead of running the shortcut again -- so an orb living in
+    # this process could never be turned off by the same key.
+    toggle()
