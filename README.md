@@ -108,7 +108,7 @@ More: [How Grandpa is built](docs/architecture/overview.md) and
 - [Install](docs/getting-started/installation.md) and [Settings](docs/getting-started/configuration.md)
 - [Everyday use](docs/user-guide/everyday-use.md): reminders, voice, automation, fixing problems
 - [Terminal interface](docs/user-guide/terminal-interface.md), [Wake word](docs/user-guide/wake-word.md), [Phone access](docs/user-guide/phone-access.md)
-- [Security](docs/architecture/security.md)
+- [Security](docs/architecture/security.md), [Privacy](PRIVACY.md), [Code signing](CODE_SIGNING.md)
 - [Product plan](docs/product/PRODUCT-PLAN.md)
 
 ## Status
