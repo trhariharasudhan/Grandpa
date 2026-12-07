@@ -331,10 +331,19 @@ def avatar(
         click.echo("Grandpa's orb is already on screen.")
         return
     shown_early = None
+    quit_early = threading.Event()
     if not no_window:
         from grandpa.frontend.ui.avatar_window import early_ring
 
         shown_early = early_ring()
+        if shown_early is not None:
+            # The off key pressed while still loading: hide now, stop before
+            # the window opens.
+            def _quit_while_loading() -> None:
+                shown_early.hide()
+                quit_early.set()
+
+            shown_early.on_quit = _quit_while_loading
     orb_only = orb_only or not character
     from grandpa.frontend.ui.session_bridge import SessionBridge
 
@@ -424,6 +433,9 @@ def avatar(
                 page.shutdown()
         else:
             from grandpa.frontend.ui.avatar_window import run_window
+
+            if quit_early.is_set():
+                return
 
             if not no_budget or perf_log:
                 watch = budget_watch(
