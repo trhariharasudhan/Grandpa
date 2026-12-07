@@ -7,6 +7,9 @@ Talk to it, type to it, and it does the work: opens apps, controls the PC,
 reads the screen, keeps reminders and remembers what matters to you.
 Everything runs locally.</p>
 
+<p align="center"><a href="https://trhariharasudhan.github.io/Grandpa/">Website</a> ·
+<a href="#quick-start">Install</a> · <a href="PRIVACY.md">Privacy</a></p>
+
 ---
 
 ## What Grandpa does
@@ -37,6 +40,9 @@ Everything runs locally.</p>
 | `grandpa do open notepad` | One command, done, back to work. |
 
 All four share one brain, so they answer the same way.
+
+Keys (left hand, from any app): **Ctrl+Alt+A** turns the orb on and off,
+**Ctrl+Alt+Q** opens the chat, hold **Ctrl+Win** to talk.
 
 ## Quick start
 
