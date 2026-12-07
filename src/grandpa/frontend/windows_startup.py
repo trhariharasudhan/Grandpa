@@ -30,6 +30,16 @@ def startup_command(python_executable: str | Path | None = None) -> list[str]:
     return [executable, "-m", "grandpa.frontend.cli", "start"]
 
 
+def orb_command(python_executable: str | Path | None = None) -> list[str]:
+    """The orb, started without a console window (``pythonw`` next to python)."""
+
+    executable = Path(python_executable or sys.executable)
+    windowed = executable.with_name("pythonw.exe")
+    if executable.name.lower() == "python.exe" and windowed.exists():
+        executable = windowed
+    return [str(executable), "-m", "grandpa", "orb"]
+
+
 def get_startup_entry_path(startup_dir: Path | str | None = None) -> Path:
     """Return Grandpa's owned current-user Startup entry path."""
 
@@ -58,7 +68,7 @@ def enable_startup(
                 command=command,
                 error="Refusing to overwrite unrelated Startup folder file.",
             )
-        content = _launcher_content(command)
+        content = _launcher_content(command, orb_command(python_executable))
         if entry_path.exists() and entry_path.read_text(encoding="utf-8") == content:
             return StartupResult(
                 True,
@@ -209,17 +219,23 @@ def _startup_dir(startup_dir: Path | str | None = None) -> Path:
     )
 
 
-def _launcher_content(command: list[str]) -> str:
+def _launcher_content(command: list[str], orb: list[str] | None = None) -> str:
     executable = _cmd_quote(command[0])
     args = " ".join(_cmd_quote(part) for part in command[1:])
-    return (
-        "@echo off\n"
-        f"{ENTRY_MARKER}\n"
-        "setlocal\n"
-        f"if not exist {executable} exit /b 1\n"
-        f'start "" /min {executable} {args}\n'
-        "endlocal\n"
-    )
+    lines = [
+        "@echo off",
+        ENTRY_MARKER,
+        "setlocal",
+        f"if not exist {executable} exit /b 1",
+        f'start "" /min {executable} {args}',
+    ]
+    if orb:
+        # The orb on screen at sign-in, a few seconds after the backend.
+        orb_exe = _cmd_quote(orb[0])
+        orb_args = " ".join(_cmd_quote(part) for part in orb[1:])
+        lines += ["timeout /t 5 /nobreak >nul", f'start "" {orb_exe} {orb_args}']
+    lines.append("endlocal")
+    return "\n".join(lines) + "\n"
 
 
 def _cmd_quote(value: str) -> str:
@@ -264,6 +280,7 @@ __all__ = [
     "disable_startup",
     "enable_startup",
     "get_startup_entry_path",
+    "orb_command",
     "startup_command",
     "startup_status",
 ]

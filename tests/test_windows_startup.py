@@ -180,3 +180,15 @@ def test_cli_unsupported_exits_cleanly(monkeypatch) -> None:
 
     assert result.exit_code == 1
     assert "only supported on Windows" in result.output
+
+
+def test_startup_also_opens_the_orb_without_a_console(tmp_path):
+    python = tmp_path / "python.exe"
+    python.write_text("")
+    (tmp_path / "pythonw.exe").write_text("")
+    result = enable_startup(
+        startup_dir=tmp_path / "Startup", python_executable=python, platform="win32"
+    )
+    assert result.ok
+    text = result.entry_path.read_text(encoding="utf-8")
+    assert "pythonw.exe" in text and '"grandpa" "orb"' in text
