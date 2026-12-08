@@ -30,8 +30,9 @@ split. Never add a new top-level module under `src/grandpa/`.
 - No secrets in code, config, logs or commits. API keys live in Windows user
   environment variables only.
 - No emoji in replies, UI or docs; line icons only.
-- `LICENSE` and `NOTICE` are legal files: change them only when the
-  inherited-code list is empty (see `docs/development/restructure-plan.md`).
+- `LICENSE` (Grandpa's proprietary licence) and `NOTICE` (open-source
+  attributions, kept by law) are legal files: change them only when Captain
+  asks. Never remove the OpenJarvis attribution from `NOTICE`.
 - Captain's data under `~/.grandpa` is never deleted without his yes.
 
 ## Test

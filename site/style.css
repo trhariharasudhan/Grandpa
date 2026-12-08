@@ -82,7 +82,11 @@ h2 { font-weight: 600; line-height: 1.05; font-size: clamp(2rem, 4.4vw, 3.2rem);
 @keyframes fadeout { to { opacity: 0; } }
 .word { display: inline-flex; }
 .word > span { display: inline-block; opacity: 0; transform: translateY(0.45em); animation: letter 0.6s var(--ease) forwards; animation-delay: calc(0.5s + var(--i) * 0.05s); }
-.word > span:nth-child(-n + 2) { background: linear-gradient(135deg, var(--violet), var(--violet-2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+/* whole name in ink, with a gold light passing through it now and then */
+.word { background: linear-gradient(100deg, var(--ink) 42%, #e2c687 49%, #fff3d0 50%, #e2c687 51%, var(--ink) 58%) 120% 0 / 300% 100% no-repeat, var(--ink);
+  -webkit-background-clip: text; background-clip: text; color: transparent; animation: sweep 7s ease-in-out 2.4s infinite; }
+.word > span { color: transparent; }
+@keyframes sweep { 0% { background-position: 120% 0, 0 0; } 35%, 100% { background-position: -20% 0, 0 0; } }
 .brand:hover .word > span { animation: wave 0.5s var(--ease) both; animation-delay: calc(var(--i) * 0.04s); opacity: 1; }
 @keyframes letter { to { opacity: 1; transform: none; } }
 @keyframes wave { 0%, 100% { transform: none; } 50% { transform: translateY(-0.18em); } }
@@ -241,6 +245,24 @@ kbd { display: inline-block; min-width: 2.2rem; padding: 0.3rem 0.5rem; margin-r
 .facts dt { font: 600 1rem var(--display); color: var(--ink); }
 .facts dd { margin: 0.15rem 0 0; font-size: 0.88rem; color: var(--muted); }
 
+/* ---------- pricing ---------- */
+.plans { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; max-width: 900px; }
+.plan { display: flex; flex-direction: column; padding: 2rem 1.8rem; }
+.plan h3 { font-size: 1.4rem; font-weight: 600; margin-bottom: 0.6rem; }
+.price { margin: 0 0 1.4rem; display: flex; align-items: baseline; gap: 0.6rem; flex-wrap: wrap; }
+.price b { font: 600 2rem var(--display); color: var(--ink); letter-spacing: -0.03em; }
+.price span { color: var(--muted); font-size: 0.88rem; }
+.plan ul { list-style: none; margin: 0 0 2rem; padding: 0; display: grid; gap: 0.65rem; }
+.plan li { position: relative; padding-left: 1.6rem; font-size: 0.94rem; }
+.plan li::before { content: ""; position: absolute; left: 0; top: 0.5em; width: 0.7rem; height: 0.4rem; border-left: 2px solid var(--accent); border-bottom: 2px solid var(--accent); transform: rotate(-45deg); }
+.plan .btn { margin-top: auto; align-self: flex-start; }
+.plan.pro { border-color: color-mix(in srgb, var(--violet-2) 55%, transparent); background: linear-gradient(160deg, var(--accent-soft), transparent 55%), var(--surface); }
+.plan.pro::after { content: ""; position: absolute; inset: -1px; border-radius: inherit; padding: 1px; pointer-events: none;
+  background: linear-gradient(120deg, var(--violet-2), transparent 40%, var(--gold)); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
+.plan-tag { position: absolute; top: 1.4rem; right: 1.4rem; font: 500 0.64rem var(--mono); letter-spacing: 0.12em; text-transform: uppercase; padding: 0.25rem 0.6rem; border-radius: 999px; background: var(--gold); color: #1a1408; }
+.pro .price b { font-size: 1.5rem; }
+@media (max-width: 760px) { .plans { grid-template-columns: minmax(0, 1fr); } }
+
 /* ---------- vision ---------- */
 .road { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1rem; position: relative; }
 .road::before { content: ""; position: absolute; left: 28px; right: 2%; top: 27px; height: 2px; background: linear-gradient(90deg, var(--violet-2), var(--gold) 30%, var(--line-2) 31%); transform-origin: left; transform: scaleX(0); transition: transform 1.6s var(--ease) 0.2s; }
@@ -325,4 +347,5 @@ footer { border-top: 1px solid var(--line); padding: 3.2rem 0 2.5rem; font-size:
   .js [data-reveal] { opacity: 1; transform: none; filter: none; }
   .mark-line, .mark-shine { display: none; }
   .mark-fill, .word > span { opacity: 1 !important; transform: none !important; }
+  .word { animation: none; }
 }

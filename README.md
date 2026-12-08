@@ -125,4 +125,6 @@ voice are being trained.
 
 ## License
 
-See [LICENSE](LICENSE) and [NOTICE](NOTICE).
+Grandpa is proprietary software by Hari Hara Sudhan (Trident); see
+[LICENSE](LICENSE). Open-source parts it uses keep their own licences, listed
+in [NOTICE](NOTICE) with their texts in [licenses/](licenses/).

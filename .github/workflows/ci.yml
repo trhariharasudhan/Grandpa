@@ -1,14 +1,17 @@
 name: Checks
 
-# Lint and test every push to main and every pull request.
-# Grandpa is a Windows assistant, so the tests run on Windows; lint runs on
-# Linux because it is faster there and the result is the same.
+# Lint every push. The full Windows test run is costly on a private repo
+# (Windows minutes count double against the free 2,000 a month), so it runs
+# once a week, on demand (Actions > Checks > Run workflow), on pull requests,
+# and on any push whose commit message contains [test].
 
 on:
   push:
     branches: [main]
   pull_request:
     branches: [main]
+  schedule:
+    - cron: "30 20 * * 0"
   workflow_dispatch:
 
 concurrency:
@@ -27,6 +30,7 @@ jobs:
       - run: uv run ruff check src tests
 
   test:
+    if: github.event_name != 'push' || contains(github.event.head_commit.message, '[test]')
     runs-on: windows-latest
     timeout-minutes: 45
     steps:

@@ -28,8 +28,11 @@ A scan of all tracked source (src/, scripts/) found no third-party
 copyright or SPDX headers, and no vendored third-party code other than the three.js files and the
 FFmpeg build recorded below.
 
-Both the upstream work and this derivative are licensed under the Apache
-License, Version 2.0. See the LICENSE file for the full license text.
+The parts of Grandpa that derive from OpenJarvis remain under the Apache
+License, Version 2.0; its full text is in licenses/Apache-2.0.txt. Grandpa's
+own code, models and artwork are proprietary (see LICENSE). The Apache
+licence allows a derivative to be distributed under different terms as long
+as this notice and the Apache licence text travel with it.
 
 ------------------------------------------------------------------------------
 Third-party components
@@ -51,6 +54,12 @@ FFmpeg
 
     Corresponding source and build provenance for this binary distribution
     are recorded in voice_runtime/README.md.
+
+Lenis 1.3.27 and model-viewer 4.4.0 (website only)
+    site/vendor/lenis.min.js -- MIT License, Copyright (c) darkroom.engineering
+    site/vendor/model-viewer.min.js -- Apache License 2.0, Copyright Google LLC
+    Unmodified minified builds from npm, used by the website at
+    site/index.html. 3D icons on the website are from 3dicons.co (CC0).
 
 three.js r169
     src/grandpa/frontend/ui/avatar_web/vendor/three/
