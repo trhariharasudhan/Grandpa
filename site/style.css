@@ -34,6 +34,8 @@
 }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scroll-padding-top: 84px; }
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
 body { margin: 0; background: var(--bg); color: var(--ink-2); font: 400 1rem/1.65 var(--body); -webkit-font-smoothing: antialiased; transition: background 0.4s, color 0.4s; overflow-x: hidden; }
 ::selection { background: var(--violet); color: #fff; }
 a { color: inherit; }
@@ -68,7 +70,24 @@ h2 { font-weight: 600; line-height: 1.05; font-size: clamp(2rem, 4.4vw, 3.2rem);
 .top.scrolled { background: color-mix(in srgb, var(--bg) 80%, transparent); backdrop-filter: saturate(1.4) blur(16px); -webkit-backdrop-filter: saturate(1.4) blur(16px); border-color: var(--line); }
 .top-in { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 .brand { display: inline-flex; align-items: center; gap: 0.55rem; text-decoration: none; color: var(--ink); font: 700 1.3rem var(--display); letter-spacing: -0.03em; }
-.brand img { width: 30px; height: 30px; }
+/* the animated mark: outline draws itself, gold fills in, a light sweeps across */
+.mark { display: inline-block; width: 30px; height: 30px; flex: none; }
+.mark svg { width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 4px 12px rgba(212, 176, 106, 0.3)); transition: transform 0.6s var(--ease); }
+.brand:hover .mark svg { transform: rotate(-14deg) scale(1.08); }
+.mark-line { fill: none; stroke-width: 18; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 1.4s var(--ease) 0.1s forwards, fadeout 0.6s ease 1.5s forwards; }
+.mark-fill { opacity: 0; animation: fadein 0.7s ease 0.9s forwards; }
+.mark-shine { mix-blend-mode: overlay; pointer-events: none; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+@keyframes fadein { to { opacity: 1; } }
+@keyframes fadeout { to { opacity: 0; } }
+.word { display: inline-flex; }
+.word > span { display: inline-block; opacity: 0; transform: translateY(0.45em); animation: letter 0.6s var(--ease) forwards; animation-delay: calc(0.5s + var(--i) * 0.05s); }
+.word > span:nth-child(-n + 2) { background: linear-gradient(135deg, var(--violet), var(--violet-2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.brand:hover .word > span { animation: wave 0.5s var(--ease) both; animation-delay: calc(var(--i) * 0.04s); opacity: 1; }
+@keyframes letter { to { opacity: 1; transform: none; } }
+@keyframes wave { 0%, 100% { transform: none; } 50% { transform: translateY(-0.18em); } }
+.foot-word { font-family: var(--display); font-weight: 700; letter-spacing: -0.04em; line-height: 1; font-size: clamp(4rem, 18vw, 14rem); color: transparent; -webkit-text-stroke: 1.5px rgba(139, 108, 240, 0.45); text-align: center; margin: 2.5rem 0 0.5rem; overflow: hidden; user-select: none; transition: -webkit-text-stroke-color 0.4s; }
+.foot-word:hover { -webkit-text-stroke-color: var(--violet-2); }
 .nav { display: flex; gap: 0.15rem; padding: 0.3rem; border-radius: 999px; border: 1px solid var(--line); background: color-mix(in srgb, var(--bg) 60%, transparent); backdrop-filter: blur(10px); }
 .nav a { color: var(--muted); text-decoration: none; font-size: 0.85rem; font-weight: 500; padding: 0.4rem 0.85rem; border-radius: 999px; transition: color 0.2s, background 0.2s; }
 .nav a:hover, .nav a.here { color: var(--ink); background: var(--accent-soft); }
@@ -203,7 +222,7 @@ h2 { font-weight: 600; line-height: 1.05; font-size: clamp(2rem, 4.4vw, 3.2rem);
 
 /* ---------- says ---------- */
 .says { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
-.say { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 0.3rem 1rem; padding: 1.3rem; align-items: start; }
+.say { display: grid; gap: 0.4rem; padding: 1.4rem 1.4rem 1.5rem; align-content: start; }
 .say img { grid-row: span 2; width: 56px; height: 56px; object-fit: contain; filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.3)); transition: transform 0.5s var(--ease); }
 .say:hover img { transform: rotate(-8deg) scale(1.08); }
 .say b { font: 600 1.04rem/1.35 var(--display); color: var(--ink); letter-spacing: -0.02em; }
@@ -217,7 +236,7 @@ h2 { font-weight: 600; line-height: 1.05; font-size: clamp(2rem, 4.4vw, 3.2rem);
 .keys dd { margin: 0; color: var(--muted); font-size: 0.9rem; }
 kbd { display: inline-block; min-width: 2.2rem; padding: 0.3rem 0.5rem; margin-right: 0.2rem; font: 500 0.78rem var(--mono); color: var(--ink); text-align: center; background: var(--bg-2); border: 1px solid var(--line-2); border-bottom-width: 3px; border-radius: 8px; }
 .facts { margin: 0; padding: 0.4rem 1.6rem; }
-.facts div { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 0 1rem; padding: 1.15rem 0; border-bottom: 1px dashed var(--line-2); }
+.facts div { padding: 1.15rem 0; border-bottom: 1px dashed var(--line-2); }
 .facts div:last-child { border-bottom: 0; }
 .facts img { grid-row: span 2; width: 44px; height: 44px; object-fit: contain; }
 .facts dt { font: 600 1rem var(--display); color: var(--ink); }
@@ -246,7 +265,8 @@ kbd { display: inline-block; min-width: 2.2rem; padding: 0.3rem 0.5rem; margin-r
 .aurora.small { inset: -40% -20%; height: auto; opacity: 0.5; z-index: -1; }
 .aurora.small i:nth-child(1) { left: 10%; top: 10%; width: 40vw; height: 40vw; }
 .aurora.small i:nth-child(2) { left: 55%; top: 20%; }
-.dl-mark { width: 64px; height: 64px; margin-bottom: 1.2rem; animation: float 6s ease-in-out infinite; }
+.dl-mark { width: 64px; height: 64px; margin-bottom: 1.2rem; }
+.maker-mark { width: 56px; height: 56px; }
 .dl p { margin: 0 auto; max-width: 50ch; color: var(--muted); }
 .dl-actions { margin: 2rem 0 1.4rem; display: flex; justify-content: center; }
 .reqs { list-style: none; margin: 0 0 1.6rem; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; }
@@ -304,4 +324,6 @@ footer { border-top: 1px solid var(--line); padding: 3.2rem 0 2.5rem; font-size:
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition-duration: 0.01ms !important; }
   .js [data-reveal] { opacity: 1; transform: none; filter: none; }
+  .mark-line, .mark-shine { display: none; }
+  .mark-fill, .word > span { opacity: 1 !important; transform: none !important; }
 }
