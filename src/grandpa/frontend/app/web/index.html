@@ -236,7 +236,7 @@
   </div>
 </div>
 
-<!-- settings -->
+<!-- settings: a full page with sections on the left -->
 <div id="settings" class="shade" hidden>
   <section id="settings-box" role="dialog" aria-modal="true" aria-labelledby="settings-title">
     <header>
@@ -244,44 +244,114 @@
       <button type="button" id="settings-close" class="icon-btn" aria-label="Close"><span data-icon="close"></span></button>
     </header>
     <nav id="settings-tabs">
-      <button type="button" data-tab="profile" class="active">Profile</button>
-      <button type="button" data-tab="appearance">Appearance</button>
-      <button type="button" data-tab="chat">Chat</button>
-      <button type="button" data-tab="data">Data &amp; privacy</button>
-      <button type="button" data-tab="phone" id="phone-tab" hidden>Phone</button>
-      <button type="button" data-tab="keys">Shortcuts</button>
-      <button type="button" data-tab="about">About</button>
+      <button type="button" data-tab="profile" class="active"><span data-icon="sliders" data-icon-size="16"></span>General</button>
+      <button type="button" data-tab="account"><span data-icon="user" data-icon-size="16"></span>Account</button>
+      <button type="button" data-tab="data"><span data-icon="shield" data-icon-size="16"></span>Privacy</button>
+      <button type="button" data-tab="billing"><span data-icon="card" data-icon-size="16"></span>Billing</button>
+      <button type="button" data-tab="capabilities"><span data-icon="memory" data-icon-size="16"></span>Capabilities</button>
+      <button type="button" data-tab="phone" id="phone-tab" hidden><span data-icon="app" data-icon-size="16"></span>Phone</button>
+      <button type="button" data-tab="keys"><span data-icon="command" data-icon-size="16"></span>Shortcuts</button>
+      <button type="button" data-tab="about"><span data-icon="help" data-icon-size="16"></span>Help</button>
     </nav>
+
     <div class="tab" data-tab="profile">
+      <h3>Profile</h3>
       <p id="profile-welcome" class="hint" hidden>Welcome! Tell Grandpa a little about you. It stays on this PC.</p>
-      <label>Title
-        <select id="set-title">
-          <option value="">No title</option><option>Mr.</option><option>Ms.</option><option>Mrs.</option><option>Mx.</option>
+      <div class="two">
+        <label>Full name<input id="set-name" maxlength="40" placeholder="Your name"></label>
+        <label>Title
+          <select id="set-title">
+            <option value="">No title</option><option>Mr.</option><option>Ms.</option><option>Mrs.</option><option>Mx.</option>
+          </select></label>
+      </div>
+      <label>What best describes your work?
+        <select id="set-work">
+          <option value="">Select your work</option>
+          <option>Student</option><option>Software development</option><option>Design</option><option>Business owner</option>
+          <option>Teaching</option><option>Sales and marketing</option><option>Support and operations</option><option>Other</option>
         </select></label>
-      <label>Name<input id="set-name" maxlength="40" placeholder="Your name"></label>
-      <label>Email (optional)<input id="set-email" type="email" maxlength="120" placeholder="name@example.com"></label>
+      <label>What personal preferences should Grandpa consider in replies?
+        <textarea id="set-prefs" rows="4" maxlength="1500" placeholder="For example: Reply in simple Thanglish. Keep answers short. I use Windows 11 and Python."></textarea>
+        <span class="hint small">Grandpa reads this with every message in the app. Kept on this PC.</span></label>
       <div class="row-actions"><button type="button" id="save-profile" class="primary">Save</button><span id="profile-msg" class="hint"></span></div>
-      <p class="hint">The same profile as the terminal's <code>/profile</code>: Grandpa calls you by it everywhere.</p>
-    </div>
-    <div class="tab" data-tab="appearance" hidden>
-      <p>Colour mode</p>
+      <hr>
+      <h3>Appearance</h3>
+      <p class="label">Colour mode</p>
       <div class="seg" id="set-theme"><button type="button" data-v="dark"><span data-icon="moon" data-icon-size="14"></span>Dark</button><button type="button" data-v="light"><span data-icon="sun" data-icon-size="14"></span>Light</button><button type="button" data-v="system">System</button></div>
-      <p>Text size</p>
+      <p class="label">Text size</p>
       <div class="seg" id="set-size"><button type="button" data-v="s">Small</button><button type="button" data-v="m">Medium</button><button type="button" data-v="l">Large</button></div>
-    </div>
-    <div class="tab" data-tab="chat" hidden>
+      <hr>
+      <h3>Chat</h3>
       <label>Start every new chat with this model (blank keeps the current one)
         <input id="set-model" placeholder="for example: mini, fast, brain" maxlength="60"></label>
       <label class="check"><input type="checkbox" id="set-enter"> Enter sends (Shift+Enter makes a new line)</label>
       <label class="check"><input type="checkbox" id="set-stream"> Show replies as they are written</label>
       <button type="button" id="open-models" class="ghost"><span data-icon="key" data-icon-size="16"></span>Models &amp; API keys…</button>
     </div>
+
+    <div class="tab" data-tab="account" hidden>
+      <h3>Account</h3>
+      <div class="kv">
+        <div><span>Account</span><b>Local account on this PC</b></div>
+        <div><span>Name</span><b id="acct-name">-</b></div>
+      </div>
+      <label>Email (optional)<input id="set-email" type="email" maxlength="120" placeholder="name@example.com"></label>
+      <div class="row-actions"><button type="button" id="save-email" class="primary small">Save email</button></div>
+      <div class="note-card">
+        <b>Grandpa account</b>
+        <p>Sign-in, Pro plan and sync across your devices arrive with the first public release. Until then everything stays on this PC.</p>
+        <button type="button" disabled>Sign in, coming soon</button>
+      </div>
+    </div>
+
     <div class="tab" data-tab="data" hidden>
-      <p>Chats and projects are kept only on this PC, in this window's storage. Incognito chats are never kept.</p>
+      <h3>Privacy</h3>
+      <p>Chats and projects are kept only on this PC, in this window's storage. Incognito chats are never kept. Nothing is sent to the Grandpa team.</p>
+      <div class="kv">
+        <div><span>Chats on this PC</span><b id="stat-chats">0</b></div>
+        <div><span>Messages</span><b id="stat-msgs">0</b></div>
+      </div>
       <button type="button" id="export-chats"><span data-icon="download" data-icon-size="16"></span>Export all chats (JSON)</button>
       <button type="button" id="delete-chats" class="danger"><span data-icon="trash" data-icon-size="16"></span>Delete all chats and projects…</button>
     </div>
+
+    <div class="tab" data-tab="billing" hidden>
+      <h3>Billing</h3>
+      <div class="plan-now">
+        <div><span class="badge">Current plan</span><b>Free</b><p class="hint">Terminal and app chat, local models, memory, reminders and tools.</p></div>
+        <span class="price">&#8377;0</span>
+      </div>
+      <div class="plan-up">
+        <div class="plan-up-head"><span data-icon="spark" data-icon-size="18"></span><b>Grandpa Pro</b><span class="badge gold">Coming soon</span></div>
+        <ul>
+          <li>The orb on your screen, always one key away</li>
+          <li>The 3D Grandpa character with lip-sync</li>
+          <li>Voice in English and Tamil</li>
+          <li>New features first</li>
+        </ul>
+        <button type="button" class="primary" disabled>Upgrade to Pro</button>
+        <p class="hint small">Price is announced with the first release. No card is stored on this PC.</p>
+      </div>
+      <h3>Invoices</h3>
+      <p class="hint">No invoices yet.</p>
+    </div>
+
+    <div class="tab" data-tab="capabilities" hidden>
+      <h3>Memory</h3>
+      <p>Grandpa remembers things you tell it, like your name, family names or how you like answers. Everything stays on this PC and you can forget any of it.</p>
+      <div class="kv"><div><span>Things remembered</span><b id="stat-mem">-</b></div></div>
+      <button type="button" id="open-memory"><span data-icon="memory" data-icon-size="16"></span>Manage memory…</button>
+      <hr>
+      <h3>Skills and connectors</h3>
+      <p>Skills teach Grandpa a way of doing a task. Connectors let it reach other apps and tools.</p>
+      <div class="row-actions">
+        <button type="button" id="open-skills"><span data-icon="spark" data-icon-size="16"></span>Skills…</button>
+        <button type="button" id="open-connectors"><span data-icon="plug" data-icon-size="16"></span>Connectors…</button>
+      </div>
+    </div>
+
     <div class="tab" data-tab="phone" hidden>
+      <h3>Phone</h3>
       <p>Use Grandpa from your phone (hotspot, Wi-Fi or mobile data) through <strong>Tailscale</strong>: only your own signed-in devices can reach it, and it stays encrypted end to end.</p>
       <p id="phone-state" class="hint"></p>
       <label class="check"><input type="checkbox" id="phone-on"> Phone access</label>
@@ -296,7 +366,9 @@
       <p>Paired phones</p>
       <ul id="phone-devices" class="phone-devices"><li class="hint">None yet.</li></ul>
     </div>
+
     <div class="tab" data-tab="keys" hidden>
+      <h3>Keyboard shortcuts</h3>
       <dl class="keys">
         <dt>Ctrl+N</dt><dd>New chat</dd>
         <dt>Ctrl+K</dt><dd>Search chats and commands</dd>
@@ -305,12 +377,24 @@
         <dt>Ctrl+,</dt><dd>Settings</dd>
         <dt>F6</dt><dd>Switch model</dd>
         <dt>Esc</dt><dd>Stop a reply, close a menu</dd>
+        <dt>Ctrl+Alt+A</dt><dd>Turn the orb on or off</dd>
+        <dt>Ctrl+Alt+Q</dt><dd>Open the orb's chat</dd>
         <dt>Ctrl+Win (hold)</dt><dd>Talk to the orb from anywhere</dd>
       </dl>
     </div>
+
     <div class="tab" data-tab="about" hidden>
-      <p><strong>Grandpa</strong>: your local AI assistant. The chat engine and every model run on this PC; nothing is sent to a cloud.</p>
-      <p class="hint">Grandpa's desktop app. The same engine powers the terminal (<code>grandpa</code>) and the orb (<code>grandpa avatar</code>).</p>
+      <h3>Help</h3>
+      <div class="help-grid">
+        <a class="help-card" href="https://trhariharasudhan.github.io/Grandpa/" target="_blank" rel="noopener"><span data-icon="app" data-icon-size="18"></span><b>Grandpa website</b><span>Features, plans and what is coming</span></a>
+        <a class="help-card" href="https://trident-tech.vercel.app/#contact" target="_blank" rel="noopener"><span data-icon="help" data-icon-size="18"></span><b>Get help</b><span>Report a problem or ask the Trident team</span></a>
+        <button type="button" class="help-card" id="help-keys"><span data-icon="command" data-icon-size="18"></span><b>Keyboard shortcuts</b><span>Every key Grandpa knows</span></button>
+        <button type="button" class="help-card" id="help-commands"><span data-icon="search" data-icon-size="18"></span><b>Commands</b><span>Ctrl+K lists everything you can do</span></button>
+      </div>
+      <hr>
+      <h3>About</h3>
+      <p><strong>Grandpa</strong>: your local AI assistant, by Trident. The chat engine and every model run on this PC.</p>
+      <p class="hint">The same engine powers the terminal (<code>grandpa</code>), this app and the orb (<code>grandpa avatar</code>).</p>
     </div>
   </section>
 </div>

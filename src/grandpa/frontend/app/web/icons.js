@@ -48,6 +48,11 @@
     plug: [["path", { d: "M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4" }]],
     key: [["circle", { cx: 8, cy: 15, r: 4 }], ["path", { d: "M11 12l9-9M17 6l3 3M15 8l2 2" }]],
     warning: [["path", { d: "M12 4l9 16H3z" }], ["path", { d: "M12 10v4M12 17v.5" }]],
+    user: [["circle", { cx: "12", cy: "8", r: "4" }], ["path", { d: "M4.5 20c1.2-3.6 4-5.5 7.5-5.5s6.3 1.9 7.5 5.5" }]],
+    card: [["rect", { x: "3", y: "5.5", width: "18", height: "13", rx: "2.5" }], ["path", { d: "M3 10h18M7 15h4" }]],
+    help: [["circle", { cx: "12", cy: "12", r: "9" }], ["path", { d: "M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.1-2.4 3.6M12 17v.4" }]],
+    shield: [["path", { d: "M12 3l7.5 3v5.5c0 4.5-3.2 8-7.5 9.5-4.3-1.5-7.5-5-7.5-9.5V6z" }]],
+    sliders: [["path", { d: "M4 7h10M18 7h2M4 17h4M12 17h8" }], ["circle", { cx: "16", cy: "7", r: "2" }], ["circle", { cx: "10", cy: "17", r: "2" }]],
   };
 
   // Grandpa's mark (assets/brand/grandpa-mark.svg): the gold sail, the same

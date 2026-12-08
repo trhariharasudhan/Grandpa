@@ -36,7 +36,7 @@
   }
   let db = read(STORE, { current: null, chats: [], projects: [] });
   if (!Array.isArray(db.projects)) db.projects = [];
-  let settings = read(SETTINGS, { name: "", theme: "", size: "m", model: "", enter: true, stream: true });
+  let settings = read(SETTINGS, { name: "", theme: "", size: "m", model: "", enter: true, stream: true, work: "", prefs: "" });
   try { if (!settings.theme) settings.theme = localStorage.getItem("grandpa.theme") || "dark"; } catch (_) { settings.theme = "dark"; }
   function save() { try { localStorage.setItem(STORE, JSON.stringify(db)); } catch (_) { toast("Couldn't save the chat list (storage full?)", true); } }
   function saveSettings() { try { localStorage.setItem(SETTINGS, JSON.stringify(settings)); } catch (_) { /* ignore */ } }
@@ -395,10 +395,12 @@
     e.stopPropagation();
     showMenu($("user-button"), [
       { text: "Settings", icon: "settings", run: () => openSettings() },
+      { text: "Upgrade plan", icon: "spark", run: () => { openSettings(); showTab("billing"); } },
       { text: "Memory", icon: "memory", run: () => setView("memory") },
       { text: "Show the orb", icon: "orb", run: showOrb },
       { text: document.documentElement.dataset.theme === "dark" ? "Light mode" : "Dark mode", icon: document.documentElement.dataset.theme === "dark" ? "sun" : "moon", run: toggleTheme },
       { text: "Keyboard shortcuts", icon: "command", run: () => { openSettings(); showTab("keys"); } },
+      { text: "Get help", icon: "help", run: () => { openSettings(); showTab("about"); } },
     ], true);
   });
 
@@ -858,11 +860,21 @@
     if (lines.length) parts.push("Earlier in this chat (continue from here):\n" + lines.join("\n"));
     return parts.join("\n\n").slice(0, CONTEXT_CHARS);
   }
+  // Settings > General: what the user wrote about themselves, sent with every
+  // message (Grandpa's chat engine reads it as context, not as their words).
+  function personalContext() {
+    const bits = [];
+    if (settings.work) bits.push("The user's work: " + settings.work + ".");
+    if (settings.prefs) bits.push("The user's personal preferences for replies (follow them unless they ask otherwise):\n" + settings.prefs);
+    return bits.join("\n");
+  }
   function withContext(then, upto) {
     const a = api();
     const skill = activeSkill;
-    if ((!contextPending && !skill) || !a || !a.set_next_context) { contextPending = false; return then(); }
+    const prefs = personalContext();
+    if ((!contextPending && !skill && !prefs) || !a || !a.set_next_context) { contextPending = false; return then(); }
     const parts = [];
+    if (prefs) parts.push(prefs);
     if (contextPending) { const history = contextFor(currentChat(), upto); if (history) parts.push(history); }
     contextPending = false;
     if (skill) { parts.push("Use the skill \u201c" + skill.name + "\u201d for this message:\n" + skill.instructions); setSkill(null); }
@@ -1131,6 +1143,12 @@
     $("set-name").value = profile ? profile.name || "" : settings.name || "";
     $("set-title").value = profile ? profile.title || "" : "";
     $("set-email").value = profile ? profile.email || "" : "";
+    $("set-work").value = settings.work || "";
+    $("set-prefs").value = settings.prefs || "";
+    $("acct-name").textContent = (profile && (profile.display || profile.name)) || settings.name || "Not set";
+    const msgs = db.chats.reduce((n, c) => n + c.messages.length, 0);
+    $("stat-chats").textContent = String(db.chats.filter((c) => c.messages.length).length);
+    $("stat-msgs").textContent = String(msgs);
     $("set-title").disabled = $("set-email").disabled = !profile;
     $("profile-msg").textContent = "";
     $("set-model").value = settings.model || "";
@@ -1187,6 +1205,11 @@
 
   function showTab(name) {
     if (name === "phone") loadPhone();
+    if (name === "capabilities") {
+      const a = api();
+      $("stat-mem").textContent = "-";
+      if (a && a.list_memories) a.list_memories().then((m) => { $("stat-mem").textContent = String((m || []).length); }).catch(() => {});
+    }
     document.querySelectorAll("#settings-tabs button").forEach((b) => b.classList.toggle("active", b.dataset.tab === name));
     document.querySelectorAll("#settings-box .tab").forEach((t) => { t.hidden = t.dataset.tab !== name; });
   }
@@ -1203,6 +1226,7 @@
   function saveProfile() {
     const a = api();
     const msg = $("profile-msg");
+    settings.work = $("set-work").value; settings.prefs = $("set-prefs").value.trim().slice(0, 1500); saveSettings();
     if (!a || !a.save_profile || !profile) {        // browser tab: the page keeps the name
       settings.name = $("set-name").value.trim().slice(0, 40); saveSettings(); applySettings(); redraw();
       msg.textContent = "Saved"; return;
@@ -1215,6 +1239,12 @@
     }).catch(() => { msg.textContent = "Couldn't save."; });
   }
   $("save-profile").addEventListener("click", saveProfile);
+  $("save-email").addEventListener("click", saveProfile);
+  $("open-memory").addEventListener("click", () => { closeSettings(); setView("memory"); });
+  $("open-skills").addEventListener("click", () => { closeSettings(); setView("skills"); });
+  $("open-connectors").addEventListener("click", () => { closeSettings(); setView("connectors"); });
+  $("help-keys").addEventListener("click", () => showTab("keys"));
+  $("help-commands").addEventListener("click", () => { closeSettings(); openPalette(); });
   ["set-name", "set-email"].forEach((id) => $(id).addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); saveProfile(); } }));
   $("set-model").addEventListener("change", () => { settings.model = $("set-model").value.trim().replace(/[^\w.:\-]/g, "").slice(0, 60); saveSettings(); syncSettingsForm(); });
   $("set-enter").addEventListener("change", () => { settings.enter = $("set-enter").checked; saveSettings(); });
