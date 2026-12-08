@@ -214,17 +214,57 @@
   if (still) con.classList.add("paused");
   show(0);
 
-  // ---------- character: real 3D model (model-viewer, Apache-2.0), loaded when near ----------
+  // ---------- character turntable: a 360 sequence of real frames ----------
+  // Drag (or arrow keys) to turn him; on his own he turns slowly. Frames load
+  // only when the section comes near.
   var tt = document.getElementById("turntable");
-  var model = document.getElementById("model");
-  function loadViewer() {
-    if (window.customElements && customElements.get("model-viewer")) return;
-    var sc = document.createElement("script"); sc.src = "vendor/model-viewer.min.js"; document.head.appendChild(sc);
+  var frameImg = document.getElementById("frame");
+  var count = parseInt(tt.dataset.frames || "1", 10);
+  var frames = [], loaded = false, pos = 0, vel = 0, dragging = false, lastX = 0, lastT = 0, idleAt = 0;
+  function src(i) { return "character/turn/" + (i < 10 ? "0" : "") + i + ".webp"; }
+  function load() {
+    if (loaded) return;
+    loaded = true;
+    for (var i = 0; i < count; i++) { var im = new Image(); im.decoding = "async"; im.src = src(i); frames.push(im); }
+  }
+  function draw() {
+    var i = ((Math.round(pos) % count) + count) % count;
+    var im = frames[i];
+    if (im && im.complete && im.naturalWidth && frameImg.src !== im.src) frameImg.src = im.src;
+  }
+  function tick(t) {
+    if (!dragging) {
+      if (Math.abs(vel) > 0.02) { pos += vel; vel *= 0.94; }
+      else if (!still && t - idleAt > 1800) pos += 0.16;
+      draw();
+    }
+    requestAnimationFrame(tick);
   }
   if ("IntersectionObserver" in window) {
-    var mio = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { loadViewer(); mio.disconnect(); } }, { rootMargin: "600px" });
-    mio.observe(tt);
-  } else loadViewer();
-  if (still) model.removeAttribute("auto-rotate");
-  ["pointerdown", "wheel", "keydown"].forEach(function (ev) { tt.addEventListener(ev, function () { tt.classList.add("used"); }, { passive: true }); });
+    var tio = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { load(); tio.disconnect(); } }, { rootMargin: "500px" });
+    tio.observe(tt);
+  } else load();
+  tt.addEventListener("pointerdown", function (e) {
+    load(); dragging = true; vel = 0; lastX = e.clientX; lastT = performance.now();
+    tt.classList.add("dragging", "used"); tt.setPointerCapture(e.pointerId);
+  });
+  tt.addEventListener("pointermove", function (e) {
+    if (!dragging) return;
+    var now = performance.now(), step = -(e.clientX - lastX) / 7;
+    pos += step; vel = step / Math.max(1, (now - lastT) / 16); lastX = e.clientX; lastT = now;
+    draw();
+  });
+  function end() {
+    if (!dragging) return;
+    dragging = false; idleAt = performance.now(); tt.classList.remove("dragging");
+    vel = Math.max(-3, Math.min(3, vel));
+  }
+  tt.addEventListener("pointerup", end);
+  tt.addEventListener("pointercancel", end);
+  tt.addEventListener("keydown", function (e) {
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+    e.preventDefault(); load(); tt.classList.add("used"); idleAt = performance.now();
+    pos += e.key === "ArrowRight" ? 3 : -3; draw();
+  });
+  requestAnimationFrame(tick);
 })();

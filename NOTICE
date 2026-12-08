@@ -55,10 +55,9 @@ FFmpeg
     Corresponding source and build provenance for this binary distribution
     are recorded in voice_runtime/README.md.
 
-Lenis 1.3.27 and model-viewer 4.4.0 (website only)
+Lenis 1.3.27 (website only)
     site/vendor/lenis.min.js -- MIT License, Copyright (c) darkroom.engineering
-    site/vendor/model-viewer.min.js -- Apache License 2.0, Copyright Google LLC
-    Unmodified minified builds from npm, used by the website at
+    Unmodified minified build from npm, used by the website at
     site/index.html. 3D icons on the website are from 3dicons.co (CC0).
 
 three.js r169

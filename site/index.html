@@ -156,15 +156,11 @@
 
   <section id="character" class="band">
     <div class="wrap char-in">
-      <div class="turntable" id="turntable" data-lenis-prevent>
+      <div class="turntable" id="turntable" data-frames="71" tabindex="0" role="img" aria-label="Grandpa, turning around. Drag, or use the arrow keys, to turn him.">
         <div class="stage-light" aria-hidden="true"></div>
-        <model-viewer id="model" src="character/grandpa.glb" poster="character/front.webp" alt="Grandpa's 3D character. Drag to turn him around."
-          camera-controls auto-rotate auto-rotate-delay="1500" rotation-per-second="18deg" interaction-prompt="none"
-          camera-orbit="0deg 82deg 118%" min-camera-orbit="auto 40deg 70%" max-camera-orbit="auto 110deg 140%"
-          field-of-view="28deg" shadow-intensity="1.1" shadow-softness="0.9" exposure="1.05" environment-image="neutral"
-          touch-action="pan-y" disable-pan loading="lazy"></model-viewer>
+        <div class="figure"><img id="frame" src="character/turn/00.webp" alt="" width="337" height="880" draggable="false"></div>
         <div class="platform" aria-hidden="true"><i></i></div>
-        <p class="hint" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12h16M8 8l-4 4 4 4M16 8l4 4-4 4"/></svg>Drag to turn, scroll to zoom</p>
+        <p class="hint" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12h16M8 8l-4 4 4 4M16 8l4 4-4 4"/></svg>Drag to turn him</p>
       </div>
       <div class="char-copy">
         <h2 data-reveal>Meet Grandpa</h2>
@@ -174,7 +170,7 @@
           <li>Blinks, breathes and reacts to what he is doing</li>
           <li>Same memory and safety rules as every other way in</li>
         </ul>
-        <p class="note" data-reveal style="--i:3">An early 3D model, made from one picture. The finished model, with lip-sync and a proper back view, is on its way.</p>
+        <p class="note" data-reveal style="--i:3">A full turnaround of the new look. The 3D model inside the app is being built from it.</p>
       </div>
     </div>
   </section>

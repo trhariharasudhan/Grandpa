@@ -209,8 +209,8 @@ h2 { font-weight: 600; line-height: 1.05; font-size: clamp(2rem, 4.4vw, 3.2rem);
 .turntable::before { content: ""; position: absolute; inset: 0; background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px); background-size: 40px 40px; -webkit-mask-image: linear-gradient(transparent, #000 60%); mask-image: linear-gradient(transparent, #000 60%); }
 .turntable:active { cursor: grabbing; }
 .stage-light { position: absolute; inset: 0; background: radial-gradient(40% 30% at 50% 8%, rgba(255, 255, 255, 0.18), transparent 70%); pointer-events: none; }
-#model { position: absolute; inset: 0; width: 100%; height: 100%; --poster-color: transparent; background: transparent; outline: none; }
-#model::part(default-progress-bar) { background: var(--gold); }
+.figure { position: absolute; inset: 4% 0 7%; display: flex; justify-content: center; align-items: flex-end; pointer-events: none; }
+.figure img { height: 100%; width: auto; object-fit: contain; filter: drop-shadow(0 26px 30px rgba(0, 0, 0, 0.45)); user-select: none; }
 .platform { position: absolute; left: 50%; bottom: 6%; pointer-events: none; width: 62%; height: 46px; translate: -50% 0; border-radius: 50%;
   background: radial-gradient(closest-side, rgba(0, 0, 0, 0.5), transparent); }
 .platform i { position: absolute; inset: 6px 8%; border-radius: 50%; border: 2px solid rgba(139, 108, 240, 0.55); box-shadow: 0 0 24px rgba(139, 108, 240, 0.5), inset 0 0 18px rgba(212, 176, 106, 0.25); animation: halo 3.6s ease-in-out infinite; }
