@@ -205,14 +205,13 @@ h2 { font-weight: 600; line-height: 1.05; font-size: clamp(2rem, 4.4vw, 3.2rem);
 .turntable::before { content: ""; position: absolute; inset: 0; background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px); background-size: 40px 40px; -webkit-mask-image: linear-gradient(transparent, #000 60%); mask-image: linear-gradient(transparent, #000 60%); }
 .turntable:active { cursor: grabbing; }
 .stage-light { position: absolute; inset: 0; background: radial-gradient(40% 30% at 50% 8%, rgba(255, 255, 255, 0.18), transparent 70%); pointer-events: none; }
-.figure { position: absolute; inset: 5% 0 7.5%; display: flex; justify-content: center; perspective: 1100px; }
-.figure img { height: 100%; width: auto; object-fit: contain; transform: rotateY(var(--ry, 0deg)); transition: transform 0.6s var(--ease); will-change: transform; filter: drop-shadow(0 30px 30px rgba(0, 0, 0, 0.35)); }
-.turntable.dragging .figure img { transition: none; }
-.platform { position: absolute; left: 50%; bottom: 5%; width: 62%; height: 46px; translate: -50% 0; border-radius: 50%;
+#model { position: absolute; inset: 0; width: 100%; height: 100%; --poster-color: transparent; background: transparent; outline: none; }
+#model::part(default-progress-bar) { background: var(--gold); }
+.platform { position: absolute; left: 50%; bottom: 6%; pointer-events: none; width: 62%; height: 46px; translate: -50% 0; border-radius: 50%;
   background: radial-gradient(closest-side, rgba(0, 0, 0, 0.5), transparent); }
 .platform i { position: absolute; inset: 6px 8%; border-radius: 50%; border: 2px solid rgba(139, 108, 240, 0.55); box-shadow: 0 0 24px rgba(139, 108, 240, 0.5), inset 0 0 18px rgba(212, 176, 106, 0.25); animation: halo 3.6s ease-in-out infinite; }
 @keyframes halo { 50% { box-shadow: 0 0 40px rgba(139, 108, 240, 0.8), inset 0 0 26px rgba(212, 176, 106, 0.45); border-color: rgba(212, 176, 106, 0.7); } }
-.hint { position: absolute; left: 50%; bottom: 16px; translate: -50% 0; margin: 0; display: inline-flex; gap: 0.4rem; align-items: center; padding: 0.35rem 0.75rem; border-radius: 999px; background: rgba(10, 11, 16, 0.6); color: #e5e7eb; font: 500 0.72rem var(--mono); backdrop-filter: blur(6px); transition: opacity 0.4s; }
+.hint { white-space: nowrap; pointer-events: none; position: absolute; left: 50%; bottom: 16px; translate: -50% 0; margin: 0; display: inline-flex; gap: 0.4rem; align-items: center; padding: 0.35rem 0.75rem; border-radius: 999px; background: rgba(10, 11, 16, 0.6); color: #e5e7eb; font: 500 0.72rem var(--mono); backdrop-filter: blur(6px); transition: opacity 0.4s; }
 .hint svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .turntable.used .hint { opacity: 0; }
 .ticks { list-style: none; padding: 0; margin: 0 0 1.6rem; display: grid; gap: 0.7rem; }

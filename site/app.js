@@ -214,48 +214,17 @@
   if (still) con.classList.add("paused");
   show(0);
 
-  // ---------- character turntable ----------
-  // Frames go round the character in order (front, front-right, right, ...).
-  // With one picture it tilts instead, until the turnaround pictures land.
+  // ---------- character: real 3D model (model-viewer, Apache-2.0), loaded when near ----------
   var tt = document.getElementById("turntable");
-  var frame = document.getElementById("frame");
-  var frames = [];
-  try { frames = JSON.parse(tt.dataset.frames || "[]"); } catch (e) {}
-  frames.slice(1).forEach(function (src) { var im = new Image(); im.src = src; });
-  var pos = 0, startX = 0, startPos = 0, dragging = false, spin = null;
-  var many = frames.length > 1;
-  function render() {
-    if (many) {
-      var n = frames.length;
-      var idx = ((Math.round(pos) % n) + n) % n;
-      if (frame.getAttribute("src") !== frames[idx]) frame.src = frames[idx];
-    } else {
-      frame.style.setProperty("--ry", Math.max(-22, Math.min(22, pos)) + "deg");
-    }
+  var model = document.getElementById("model");
+  function loadViewer() {
+    if (window.customElements && customElements.get("model-viewer")) return;
+    var sc = document.createElement("script"); sc.src = "vendor/model-viewer.min.js"; document.head.appendChild(sc);
   }
-  function release() {
-    if (!many) { pos = 0; render(); }
-  }
-  tt.addEventListener("pointerdown", function (e) {
-    dragging = true; startX = e.clientX; startPos = pos;
-    tt.classList.add("dragging", "used"); tt.setPointerCapture(e.pointerId);
-    clearInterval(spin);
-  });
-  tt.addEventListener("pointermove", function (e) {
-    if (!dragging) return;
-    var dx = e.clientX - startX;
-    pos = startPos + (many ? dx / 40 : dx / 6);
-    render();
-  });
-  function end() { if (!dragging) return; dragging = false; tt.classList.remove("dragging"); release(); }
-  tt.addEventListener("pointerup", end);
-  tt.addEventListener("pointercancel", end);
-  tt.addEventListener("keydown", function (e) {
-    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
-    e.preventDefault(); tt.classList.add("used");
-    pos += (e.key === "ArrowRight" ? 1 : -1) * (many ? 1 : 10);
-    render();
-    if (!many) setTimeout(release, 500);
-  });
-  if (many && !still) spin = setInterval(function () { pos += 1; render(); }, 220);
+  if ("IntersectionObserver" in window) {
+    var mio = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { loadViewer(); mio.disconnect(); } }, { rootMargin: "600px" });
+    mio.observe(tt);
+  } else loadViewer();
+  if (still) model.removeAttribute("auto-rotate");
+  ["pointerdown", "wheel", "keydown"].forEach(function (ev) { tt.addEventListener(ev, function () { tt.classList.add("used"); }, { passive: true }); });
 })();
