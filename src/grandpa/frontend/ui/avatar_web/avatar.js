@@ -113,6 +113,13 @@
     if (event.key === "Enter" || event.key === " ") { event.preventDefault(); setOpen(!isOpen()); }
   });
   document.addEventListener("keydown", (event) => {
+    // While Grandpa asks, Y and N answer (when nothing is typed), and Esc says no
+    // instead of hiding the question.
+    if (!confirmBox.hidden && !input.value) {
+      const key = event.key.toLowerCase();
+      if (key === "y") { event.preventDefault(); send("yes"); return; }
+      if (key === "n" || key === "escape") { event.preventDefault(); send("no"); return; }
+    }
     if (event.key === "Escape" && isOpen()) setOpen(false);
   });
 
@@ -171,12 +178,13 @@
     confirmBox.hidden = !asking;
     question.textContent = asking ? msg.question : "";
     if (asking && !isOpen()) setOpen(true); // a question must be seen to be answered
+    if (asking) document.getElementById("yes").focus({ preventScroll: true });
     const busy = BUSY.has(msg.state);
     showPending(msg.state === "thinking" || msg.state === "working");
     input.disabled = busy;
     sendButton.disabled = busy;
     input.placeholder = msg.state === "listening" ? "Listening… release the keys when done"
-      : "Ask Grandpa · hold Ctrl+Win to talk";
+      : "Ask Grandpa, or hold Ctrl+Win to talk";
   }
 
   // A6, click-to-talk: ask Python to listen for one sentence. The message

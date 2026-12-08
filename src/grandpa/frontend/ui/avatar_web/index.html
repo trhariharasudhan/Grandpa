@@ -43,13 +43,16 @@
       <p id="welcome-keys">Ctrl+Alt+Q opens this chat. Hold Ctrl+Win to talk.</p>
     </div>
     <ol id="history" aria-label="Conversation"></ol>
-    <div id="confirm" hidden>
+    <div id="confirm" hidden role="alertdialog" aria-labelledby="question">
+      <p id="confirm-title">Grandpa needs your yes</p>
       <p id="question"></p>
-      <button type="button" id="yes">Yes</button>
-      <button type="button" id="no">No</button>
+      <div id="confirm-buttons">
+        <button type="button" id="yes" title="Yes (Y)">Yes, do it</button>
+        <button type="button" id="no" title="No (N or Esc)">No</button>
+      </div>
     </div>
     <form id="entry" autocomplete="off">
-      <input id="text" type="text" maxlength="2000" placeholder="Ask Grandpa · or say Hey Grandpa" aria-label="Message">
+      <input id="text" type="text" maxlength="2000" placeholder="Ask Grandpa, or hold Ctrl+Win to talk" aria-label="Message">
       <button type="submit" id="send" aria-label="Send" title="Send (Enter)"><span data-icon="send" data-icon-size="18"></span></button>
     </form>
   </section>
