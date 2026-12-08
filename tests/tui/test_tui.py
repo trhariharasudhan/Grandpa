@@ -420,6 +420,21 @@ def test_files_outside_the_folder_and_home_are_refused(tmp_path, monkeypatch) ->
     assert contents is None and "only files" in note
 
 
+def test_a_big_file_is_cut_and_the_note_gives_its_real_size(tmp_path) -> None:
+    from grandpa.frontend.tui.helpers import MAX_ATTACH_BYTES, read_attachment
+
+    # Just over the limit: the note must not say "100 KB of 100 KB".
+    (tmp_path / "log.txt").write_text("a" * (MAX_ATTACH_BYTES + 500), encoding="utf-8")
+    contents, note = read_attachment("log.txt", tmp_path)
+    assert contents is not None and len(contents) == MAX_ATTACH_BYTES
+    assert note == "log.txt: only the first 100 KB of 101 KB attached"
+
+    # A file that fits is attached whole, with no note.
+    (tmp_path / "small.txt").write_text("b" * MAX_ATTACH_BYTES, encoding="utf-8")
+    contents, note = read_attachment("small.txt", tmp_path)
+    assert contents is not None and len(contents) == MAX_ATTACH_BYTES and note == ""
+
+
 def test_export_writes_markdown(tmp_path) -> None:
     from datetime import datetime
 

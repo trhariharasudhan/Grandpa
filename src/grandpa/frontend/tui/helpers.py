@@ -215,7 +215,12 @@ def read_attachment(
     note = ""
     if len(data) > MAX_ATTACH_BYTES:
         data = data[:MAX_ATTACH_BYTES]
-        note = f"{raw}: only the first {MAX_ATTACH_BYTES // 1000} KB of {size // 1000} KB attached"
+        # Round the total up: a 100.5 KB file must not read "100 KB of 100 KB".
+        total_kb = -(-size // 1000)
+        note = (
+            f"{raw}: only the first {MAX_ATTACH_BYTES // 1000} KB "
+            f"of {total_kb} KB attached"
+        )
     return data.decode("utf-8", errors="replace"), note
 
 
