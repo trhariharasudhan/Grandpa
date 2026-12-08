@@ -50,31 +50,30 @@
     warning: [["path", { d: "M12 4l9 16H3z" }], ["path", { d: "M12 10v4M12 17v.5" }]],
   };
 
-  // Grandpa's emblem (assets/brand): the sail with its three cuts, in the
-  // current text colour. The cuts are a mask, so any background shows through.
-  const LOGO_OUTER = "M48 912 C 120 560, 380 222, 776 52 C 600 300, 548 610, 756 892 C 610 770, 480 660, 352 612 C 238 700, 130 800, 48 912 Z";
-  const LOGO_CUTS = "M138 676 L159 656 L179 636 L199 618 L218 600 L237 583 L256 566 L274 551 L292 537 L310 523 L327 510 L344 498 L360 487 L375 476 L392 468 L391 467 L375 474 L357 481 L338 489 L320 499 L301 511 L282 524 L264 538 L245 554 L226 571 L208 589 L190 609 L172 630 L154 652 L137 675 Z M398 472 L407 457 L417 442 L427 427 L436 412 L446 397 L455 382 L465 367 L474 352 L484 337 L493 322 L503 307 L512 292 L521 277 L530 262 L529 261 L518 275 L508 289 L497 304 L487 318 L477 333 L467 347 L456 362 L446 376 L436 391 L426 405 L416 420 L406 434 L395 449 L385 463 Z M385 473 L400 491 L414 509 L429 527 L444 545 L458 563 L473 581 L488 599 L503 617 L517 635 L532 653 L547 671 L562 689 L577 707 L593 724 L594 723 L581 704 L567 685 L553 666 L539 648 L525 629 L511 610 L497 592 L483 573 L469 555 L455 536 L441 518 L427 499 L412 481 L398 462 Z";
+  // Grandpa's mark (assets/brand/grandpa-mark.svg): the gold sail, the same
+  // mark as the website and the app icon.
+  const LOGO_PATH = "M156.6,925.8C155.5,920.6 154.0,885.0 154.0,863.0C154.0,695.4 212.7,547.0 333.9,408.0C349.9,389.7 388.9,350.4 408.0,333.4C480.8,268.6 566.1,211.8 661.5,164.5C722.9,134.1 790.0,106.9 851.2,87.6C870.7,81.5 877.0,80.1 877.0,81.9C877.0,82.6 873.0,88.4 868.2,94.8C818.4,160.7 774.4,245.0 747.0,327.0C713.1,428.6 704.0,525.3 719.5,619.2C726.9,664.2 743.2,717.2 763.0,761.0C785.7,811.0 812.6,854.6 852.4,905.4C857.2,911.5 857.8,913.0 855.9,913.0C853.4,913.0 819.2,897.1 788.0,881.6C675.6,825.5 589.8,765.2 514.0,689.1C489.2,664.3 459.0,630.8 459.0,628.2C459.0,627.0 460.8,626.9 469.8,627.5C519.2,630.7 564.1,645.0 609.4,672.0C637.5,688.8 669.4,713.0 692.4,734.9C697.4,739.7 692.3,731.6 654.2,674.5C610.1,608.4 564.2,539.9 537.5,500.5C521.2,476.4 519.0,472.5 519.0,467.5C519.0,458.0 555.3,395.8 605.0,320.0C615.3,304.3 624.1,290.8 624.5,290.0C626.8,286.1 596.7,313.5 581.0,329.6C548.6,362.9 524.0,394.2 499.0,433.9C494.3,441.3 488.8,449.0 486.8,451.0C484.2,453.6 478.3,456.8 466.8,461.9C421.2,482.3 384.5,504.2 353.5,529.5C308.8,566.1 274.1,609.5 244.9,665.6C241.1,672.9 238.0,679.2 238.0,679.5C238.0,679.9 241.8,674.9 246.5,668.5C263.9,644.7 282.2,623.7 302.7,603.9C343.8,564.3 389.2,533.5 443.8,508.1C458.9,501.0 482.2,491.2 487.6,489.6C490.1,488.9 493.0,492.6 520.5,531.5C528.7,543.0 545.2,566.3 557.1,583.2C589.1,628.4 588.9,628.0 585.6,628.0C584.9,628.0 581.4,626.7 577.9,625.1C568.4,620.8 550.8,615.4 536.9,612.4C521.6,609.2 492.9,608.0 477.3,609.9C427.4,616.1 375.3,642.1 322.0,687.4C290.2,714.4 253.5,756.4 227.0,796.0C205.7,827.7 180.4,875.3 166.3,910.0C162.4,919.6 158.7,927.6 158.1,927.8C157.5,928.0 156.8,927.1 156.6,925.8Z";
   let logoCount = 0;
   function logo(size) {
-    const id = "grandpa-logo-cuts-" + (logoCount += 1);
+    const id = "grandpa-logo-gold-" + (logoCount += 1);
     const svg = document.createElementNS(NS, "svg");
-    svg.setAttribute("viewBox", "0 0 800 960");
+    svg.setAttribute("viewBox", "70 61 886 886");
     svg.setAttribute("height", String(size || 20));
-    svg.setAttribute("width", String(Math.round((size || 20) * 800 / 960)));
+    svg.setAttribute("width", String(size || 20));
     svg.setAttribute("aria-hidden", "true");
     svg.setAttribute("class", "logo-svg");
     const defs = document.createElementNS(NS, "defs");
-    const mask = document.createElementNS(NS, "mask");
-    mask.setAttribute("id", id);
-    const white = document.createElementNS(NS, "rect");
-    white.setAttribute("width", "800"); white.setAttribute("height", "960"); white.setAttribute("fill", "#fff");
-    const cuts = document.createElementNS(NS, "path");
-    cuts.setAttribute("d", LOGO_CUTS); cuts.setAttribute("fill", "#000");
-    const knot = document.createElementNS(NS, "circle");
-    knot.setAttribute("cx", "392"); knot.setAttribute("cy", "468"); knot.setAttribute("r", "8"); knot.setAttribute("fill", "#000");
-    mask.appendChild(white); mask.appendChild(cuts); mask.appendChild(knot); defs.appendChild(mask); svg.appendChild(defs);
+    const grad = document.createElementNS(NS, "linearGradient");
+    grad.setAttribute("id", id);
+    grad.setAttribute("x1", "0"); grad.setAttribute("y1", "1"); grad.setAttribute("x2", "1"); grad.setAttribute("y2", "0");
+    [["0", "#9C7A3C"], ["0.55", "#C9A55E"], ["1", "#E2C687"]].forEach(function (s) {
+      const stop = document.createElementNS(NS, "stop");
+      stop.setAttribute("offset", s[0]); stop.setAttribute("stop-color", s[1]);
+      grad.appendChild(stop);
+    });
+    defs.appendChild(grad); svg.appendChild(defs);
     const sail = document.createElementNS(NS, "path");
-    sail.setAttribute("d", LOGO_OUTER); sail.setAttribute("fill", "currentColor"); sail.setAttribute("mask", "url(#" + id + ")");
+    sail.setAttribute("d", LOGO_PATH); sail.setAttribute("fill", "url(#" + id + ")");
     svg.appendChild(sail);
     return svg;
   }
