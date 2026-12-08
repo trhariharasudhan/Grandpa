@@ -63,3 +63,28 @@ def test_only_one_key_listener_runs(monkeypatch, tmp_path):
 
     monkeypatch.setenv("GRANDPA_HOME", str(tmp_path))
     assert orb_hotkey.claim_listener() is True
+
+
+def test_key_pressed_while_the_orb_is_closing_waits_then_starts_a_new_one(
+    monkeypatch, tmp_path
+):
+    """Off then on again quickly: the second press must not ask a closing orb to quit."""
+    from grandpa.frontend.app import launch
+    from grandpa.frontend.ui import orb_toggle, ring_native
+
+    monkeypatch.setenv("GRANDPA_HOME", str(tmp_path))
+    states = iter(["closing", "closing", "closing", "none"])
+    monkeypatch.setattr(ring_native, "orb_window_state", lambda: next(states, "none"))
+    monkeypatch.setattr(
+        ring_native,
+        "ask_running_orb_to_quit",
+        lambda: (_ for _ in ()).throw(AssertionError("asked a closing orb to quit")),
+    )
+    monkeypatch.setattr(launch, "running_pid", lambda _name: None)
+    monkeypatch.setattr("time.sleep", lambda _s: None)
+    started = []
+    monkeypatch.setattr(
+        orb_toggle.subprocess, "Popen", lambda args, **k: started.append(args)
+    )
+    assert orb_toggle.toggle() == "on"
+    assert started and started[0][-2:] == ["grandpa", "orb"]

@@ -318,6 +318,30 @@ HOTKEY_LABEL = "Ctrl+Alt+Q"
 TOGGLE_KEY_LABEL = "Ctrl+Alt+A"
 CLASS_NAME = "GrandpaOrbRing"
 QUIT_MESSAGE = "Grandpa.Orb.Quit"
+# The ring window's title while its orb shuts down, so a second press of the
+# key knows to wait for it instead of asking it to quit again.
+CLOSING_TITLE = "Grandpa (closing)"
+
+
+def orb_window_state() -> str:
+    """'none', 'running' or 'closing': what the ring window of a running orb says.
+
+    Windows only; elsewhere always 'none'.
+    """
+    import sys
+
+    if sys.platform != "win32":
+        return "none"
+    import ctypes
+
+    user32 = ctypes.windll.user32
+    user32.FindWindowW.restype = ctypes.c_void_p
+    hwnd = user32.FindWindowW(CLASS_NAME, None)
+    if not hwnd:
+        return "none"
+    buffer = ctypes.create_unicode_buffer(64)
+    user32.GetWindowTextW(ctypes.c_void_p(hwnd), buffer, 64)
+    return "closing" if buffer.value == CLOSING_TITLE else "running"
 
 
 def ask_running_orb_to_quit() -> bool:
@@ -584,6 +608,17 @@ class RingWindow:
             user32.TranslateMessage(ctypes.byref(msg))
             user32.DispatchMessageW(ctypes.byref(msg))
 
+    def _closing(self, hwnd: Any) -> None:  # pragma: no cover - needs Windows
+        """Quit once: mark the window as closing, then run the orb's quit path."""
+        import ctypes
+
+        if getattr(self, "_quitting", False):
+            return
+        self._quitting = True
+        ctypes.windll.user32.SetWindowTextW(ctypes.c_void_p(hwnd), CLOSING_TITLE)
+        if self.on_quit:
+            self.on_quit()
+
     def _paint(self) -> None:  # pragma: no cover - needs a Windows desktop
         import ctypes
         import ctypes.wintypes as wt
@@ -700,12 +735,10 @@ class RingWindow:
                 # Windows gives the key to the process the shortcut started
                 # (this orb) instead of running the shortcut a second time,
                 # so here it means "turn off".
-                if self.on_quit:
-                    self.on_quit()
+                self._closing(hwnd)
                 return 0
             if self._quit_message and message == self._quit_message:
-                if self.on_quit:
-                    self.on_quit()
+                self._closing(hwnd)
                 return 0
             if message == 0x0312:  # WM_HOTKEY
                 if wparam == HOTKEY_ID and self.on_hotkey:

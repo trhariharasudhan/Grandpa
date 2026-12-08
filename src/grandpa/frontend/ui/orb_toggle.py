@@ -22,22 +22,48 @@ def _windowless_python() -> str:
     return str(executable)
 
 
+def _end(pid: int | None) -> bool:
+    """End the orb process ``pid``; False when there was none."""
+    if pid is None:
+        return False
+    try:
+        import psutil
+
+        psutil.Process(pid).terminate()
+    except Exception:  # noqa: BLE001 - already gone
+        pass
+    return True
+
+
+def _wait_until_gone(window_state, running_pid, timeout: float = 10.0) -> None:
+    """Wait (up to ``timeout`` s) for a closing orb's window and process to end."""
+    import time
+
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        if window_state() == "none" and running_pid("avatar") is None:
+            return
+        time.sleep(0.1)
+
+
 def toggle(*, run_here: bool = False) -> str:
     """'off' if a running orb was asked to close, else 'on' (one was started)."""
     from grandpa.frontend.app.launch import running_pid
-    from grandpa.frontend.ui.ring_native import ask_running_orb_to_quit
+    from grandpa.frontend.ui.ring_native import (
+        ask_running_orb_to_quit,
+        orb_window_state,
+    )
 
-    if ask_running_orb_to_quit():
+    state = orb_window_state()
+    if state == "closing":
+        # Pressed again while the last orb is still shutting down: that press
+        # means "on", so wait for the old one to finish, then start a new one.
+        _wait_until_gone(orb_window_state, running_pid)
+        _end(running_pid("avatar"))  # still there after the wait: stuck
+    elif ask_running_orb_to_quit():
         return "off"
-    pid = running_pid("avatar")
-    if pid is not None:
-        # An orb without its ring window (the page ring fallback): end it.
-        try:
-            import psutil
-
-            psutil.Process(pid).terminate()
-        except Exception:  # noqa: BLE001 - already gone
-            pass
+    elif _end(running_pid("avatar")):
+        # An orb without its ring window (the page ring fallback): ended.
         return "off"
     if run_here:
         # The key's own process becomes the orb: no second Python to start.
