@@ -926,6 +926,7 @@ class GrandpaApp(App):
         self._spinner = 0
         self._exit_code = 0
         self._stopped = False
+        self._closing = False  # set while the window closes; see call_from_thread
         self._notice: tuple[str, str, float] | None = None  # text, role, until
         self._level = 0.0
         self.turns: list[Turn] = []
@@ -988,6 +989,33 @@ class GrandpaApp(App):
             self.bridge = ChatBridge(hooks, width=width, chat_args=self._chat_args)
         self._busy_since = time.monotonic()
         self.bridge.start()
+
+    def call_from_thread(self, callback, *args, **kwargs):  # type: ignore[override]
+        """Like Textual's, but a message that arrives after the window closed is dropped.
+
+        The chat runs on its own thread and can still be printing (a last line,
+        "Goodbye") while the window shuts. Textual raises for that, and would
+        block on a closing loop; there is nobody left to show it to.
+        """
+        if self._closing or not self.is_running:
+            return None
+        return super().call_from_thread(callback, *args, **kwargs)
+
+    def on_unmount(self) -> None:
+        """Stop the chat thread, so it puts back what it patched in the chat command.
+
+        Without this, a window closed mid-conversation leaves the chat thread
+        waiting for input, with the chat command still wired to this window:
+        a later plain ``grandpa chat`` in the same process would print into a
+        window that is gone.
+        """
+        self._closing = True
+        bridge = self.bridge
+        if bridge is not None and getattr(bridge, "alive", False):
+            bridge.quit()
+            join = getattr(bridge, "join", None)
+            if join is not None:
+                join(timeout=2.0)
 
     def on_key(self, event: events.Key) -> None:
         """Typing while the chat log has focus goes to the input box."""

@@ -172,12 +172,13 @@ def test_the_marker_is_registered() -> None:
 def test_the_opt_out_reaches_the_real_machine() -> None:
     """With the marker, nothing is pinned.
 
-    Asserted without depending on what is focused: the title is whatever this
-    machine says, and the only claim is that it is not the pinned stand-in.
+    Asserted without depending on what is focused. Comparing titles is not
+    enough: when tests run in parallel, another worker may really have opened
+    Notepad, whose title is the same as the pinned stand-in's. So the claim is
+    that the answer did not come from the pin.
     """
     from grandpa.backend import desktop_context
 
     result = desktop_context.get_active_process()
-    title = result.evidence.get("process", {}).get("title", "")
 
-    assert title != NEUTRAL_PROCESS["title"] or not result.supported
+    assert "Pinned by tests/host_state.py" not in result.message

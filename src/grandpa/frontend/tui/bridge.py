@@ -217,6 +217,12 @@ class ChatBridge:
         )
         return changed == 1
 
+    def join(self, timeout: float | None = None) -> None:
+        """Wait for the chat thread to finish (after :meth:`quit`)."""
+        thread = self._thread
+        if thread is not None and thread is not threading.current_thread():
+            thread.join(timeout)
+
     @property
     def alive(self) -> bool:
         return bool(self._thread and self._thread.is_alive())
