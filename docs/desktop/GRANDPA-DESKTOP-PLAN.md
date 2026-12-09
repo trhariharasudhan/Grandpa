@@ -1,5 +1,8 @@
 # GRANDPA Desktop: repository assessment and plan
 
+Updated 2026-12-09 evening: phases 3, 4, 5 (backup), 6 (Files), 7 and 8
+(notifications) moved to Done; see the tables.
+
 Phase 1 of the GRANDPA Desktop brief (2026-12-09). Everything below was
 checked in the code on `main` (commit `1508ba1`) or on Captain's laptop.
 Status words: **Done**, **Partial**, **Missing**, **TBD**.
@@ -28,7 +31,7 @@ Status words: **Done**, **Partial**, **Missing**, **TBD**.
 | File attachment and drag-and-drop | Done (preview: Partial) |
 | Edit, retry, copy messages | Done |
 | Streaming replies | Done |
-| Markdown, code blocks with Copy | Done; syntax colours: Partial (light) |
+| Markdown, code blocks with Copy, syntax colours, [text](link) links | Done (2026-12-09) |
 | Light/dark themes, text size | Done |
 | Keyboard shortcuts, command palette (Ctrl+K) | Done |
 | Settings: General, Account, Privacy, Billing, Capabilities, Help | Done (2026-12-08) |
@@ -37,8 +40,8 @@ Status words: **Done**, **Partial**, **Missing**, **TBD**.
 | Feature | Status |
 | --- | --- |
 | Ollama local models, keep-alive, auto-start of Ollama | Done (auto-start 2026-12-09) |
-| Cloud providers via official APIs | Done (Groq free tier hits rate limits) |
-| Model routing | Partial: fallback order exists; no "fast model for easy questions" rule yet |
+| Cloud providers via official APIs | Done; rate limits are waited out and retried (`ai/engine/cloud.py`) |
+| Model routing | Done: fallback order. A per-question small model was measured and rejected for answer quality (see `frontend/voice/assistant.py`); the default is now odin-fast (qwen3 4B instruct), which does not reason in its reply |
 | Persistent memory, projects with instructions | Done |
 | Personal preferences in every message | Done (app) |
 | Document understanding | Partial |
@@ -49,13 +52,14 @@ Status words: **Done**, **Partial**, **Missing**, **TBD**.
 | Tool calling through the action layer with risk levels | Done |
 | Approval before risky actions | Done |
 | Multi-step plans, workflows, scheduler | Done in backend; app view of progress: Partial |
-| MCP client | Done in backend; app Connectors page: Partial |
-| Execution log visible in the app | Missing |
+| MCP client and app Connectors page (add, test, toggle, remove) | Done |
+| Execution log visible in the app | Done: tool output is a quiet step that opens to its full log (2026-12-09) |
 
 ### D. File and coding workspace
 | Feature | Status |
 | --- | --- |
-| File explorer, terminal panel, diff viewer, Git panel inside the app | Missing |
+| File explorer, file preview, Git diff viewer inside the app (Files view) | Done, read-only (2026-12-09) |
+| Terminal panel inside the app | Planned: commands keep going through the action layer with approval |
 | File create/edit through tools | Done (backend, with approval) |
 | Isolated code execution | TBD (needs a sandbox decision) |
 
@@ -64,10 +68,10 @@ Status words: **Done**, **Partial**, **Missing**, **TBD**.
 | --- | --- |
 | Voice in/out | Done (English); Tamil STT: Partial |
 | System tray, start with Windows, orb hotkey | Done |
-| Windows notifications from the app | Missing |
+| Windows notifications from the app | Done: reply-ready notification and taskbar flash (2026-12-09) |
 | Secure credential storage | Done (`core/security/secret_store.py`; keys in user env vars) |
 | Auto-update | Missing |
-| Signed installer | Missing: needs a code-signing certificate (Smart App Control) |
+| Installer | Inno Setup script ready (`scripts/release/build_installer.ps1`); needs Inno Setup installed. Code signing: not planned (free tools only) |
 
 ### F. Identity
 Gold sail mark, purple accent, animated logo and launch splash, own icons:
