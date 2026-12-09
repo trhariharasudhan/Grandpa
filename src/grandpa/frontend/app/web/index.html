@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
+  <div id="splash" aria-hidden="true"><span data-icon="logo" data-icon-size="96"></span></div>
 <div id="app" data-state="starting" data-view="chat">
 
   <!-- ===== left panel ===================================================== -->
@@ -322,15 +323,23 @@
         <span class="price">&#8377;0</span>
       </div>
       <div class="plan-up">
-        <div class="plan-up-head"><span data-icon="spark" data-icon-size="18"></span><b>Grandpa Pro</b><span class="badge gold">Coming soon</span></div>
+        <div class="plan-up-head"><span data-icon="spark" data-icon-size="18"></span><b>Grandpa Pro</b><span class="badge">Mid price</span><span class="badge gold">Coming soon</span></div>
         <ul>
-          <li>The orb on your screen, always one key away</li>
-          <li>The 3D Grandpa character with lip-sync</li>
-          <li>Voice in English and Tamil</li>
-          <li>New features first</li>
+          <li>Everything in Free</li>
+          <li>The orb ring on your screen, one key away</li>
+          <li>Voice in English and Tamil, wake word and hands-free</li>
         </ul>
         <button type="button" class="primary" disabled>Upgrade to Pro</button>
-        <p class="hint small">Price is announced with the first release. No card is stored on this PC.</p>
+      </div>
+      <div class="plan-up max">
+        <div class="plan-up-head"><span data-icon="user" data-icon-size="18"></span><b>Grandpa Max</b><span class="badge">Top price</span><span class="badge gold">Coming soon</span></div>
+        <ul>
+          <li>Everything in Pro</li>
+          <li>The 3D Grandpa character with lip-sync</li>
+          <li>Character looks and outfits, new features first</li>
+        </ul>
+        <button type="button" class="primary" disabled>Upgrade to Max</button>
+        <p class="hint small">Prices are announced with the first release. No card is stored on this PC.</p>
       </div>
       <h3>Invoices</h3>
       <p class="hint">No invoices yet.</p>

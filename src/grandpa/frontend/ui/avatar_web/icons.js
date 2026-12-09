@@ -76,9 +76,23 @@
       stop.setAttribute("offset", s[0]); stop.setAttribute("stop-color", s[1]);
       grad.appendChild(stop);
     });
+    // A slow light sweep across the gold (skipped when the user asks for
+    // less motion): the gradient slides along and reflects back.
+    grad.setAttribute("spreadMethod", "reflect");
+    if (!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)) {
+      [["x1", "0;1;0"], ["x2", "1;2;1"]].forEach(function (a) {
+        const anim = document.createElementNS(NS, "animate");
+        anim.setAttribute("attributeName", a[0]); anim.setAttribute("values", a[1]);
+        anim.setAttribute("dur", "6s"); anim.setAttribute("repeatCount", "indefinite");
+        grad.appendChild(anim);
+      });
+    }
     defs.appendChild(grad); svg.appendChild(defs);
     const sail = document.createElementNS(NS, "path");
     sail.setAttribute("d", LOGO_PATH); sail.setAttribute("fill", "url(#" + id + ")");
+    // pathLength 1 lets the stylesheet draw the outline in, then fill it.
+    sail.setAttribute("pathLength", "1"); sail.setAttribute("stroke", "url(#" + id + ")");
+    sail.setAttribute("class", "logo-sail");
     svg.appendChild(sail);
     return svg;
   }

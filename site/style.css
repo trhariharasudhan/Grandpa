@@ -246,7 +246,7 @@ kbd { display: inline-block; min-width: 2.2rem; padding: 0.3rem 0.5rem; margin-r
 .facts dd { margin: 0.15rem 0 0; font-size: 0.88rem; color: var(--muted); }
 
 /* ---------- pricing ---------- */
-.plans { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; max-width: 900px; }
+.plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; max-width: 1120px; }
 .plan { display: flex; flex-direction: column; padding: 2rem 1.8rem; }
 .plan h3 { font-size: 1.4rem; font-weight: 600; margin-bottom: 0.6rem; }
 .price { margin: 0 0 1.4rem; display: flex; align-items: baseline; gap: 0.6rem; flex-wrap: wrap; }
@@ -349,3 +349,7 @@ footer { border-top: 1px solid var(--line); padding: 3.2rem 0 2.5rem; font-size:
   .mark-fill, .word > span { opacity: 1 !important; transform: none !important; }
   .word { animation: none; }
 }
+
+.plan.max { border-color: color-mix(in srgb, #A855F7 55%, transparent); background: linear-gradient(160deg, color-mix(in srgb, #A855F7 12%, transparent), transparent 55%); }
+.plan.max .plan-tag { background: #A855F7; color: #fff; }
+@media (max-width: 1000px) and (min-width: 761px) { .plans { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
