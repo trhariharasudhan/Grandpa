@@ -115,7 +115,7 @@ class Workspace:
             return {"ok": False, "error": f"Can't read this file: {exc.strerror}"}
         if b"\x00" in raw[:8192]:
             return {"ok": False, "error": "This looks like a binary file; no preview."}
-        text = raw.decode("utf-8", errors="replace")
+        text = raw.decode("utf-8", errors="replace").replace("\r\n", "\n")
         return {
             "ok": True,
             "path": str(target),
