@@ -114,6 +114,13 @@ def get_engine(
     for name in dict.fromkeys(wanted):
         if EngineRegistry.contains(name):
             engine = _healthy(name, config)
+            if engine is None and name == "ollama":
+                # Grandpa often starts before Ollama (at sign-in): start it
+                # once rather than falling through to a cloud engine.
+                from grandpa.ai.runtime.ollama_service import try_autostart_once
+
+                if try_autostart_once():
+                    engine = _healthy(name, config)
             if engine is not None:
                 return name, engine
     others = discover_engines(config)
