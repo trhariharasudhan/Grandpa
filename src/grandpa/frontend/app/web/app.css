@@ -446,3 +446,27 @@ button.card:hover { border-color: var(--border); }
   100% { transform: rotate(360deg) scale(1); opacity: .85; }
 }
 @media (prefers-reduced-motion: reduce) { .thinking .logo-svg { animation: none; } }
+
+/* Files: a folder tree on the left, the file (or Git changes) on the right */
+.page.wide { max-width: 1240px; }
+.files-split { display: grid; grid-template-columns: minmax(220px, 300px) 1fr; gap: 14px; margin-top: 14px; height: calc(100vh - 210px); min-height: 320px; }
+.files-tree, .files-preview { border: 1px solid var(--panel); border-radius: 12px; overflow: auto; margin: 0; }
+.files-tree { list-style: none; padding: 6px; }
+.files-tree ul { list-style: none; padding-left: 14px; margin: 0; }
+.files-tree button { display: flex; gap: 7px; align-items: center; width: 100%; text-align: left; background: transparent; border: 0; border-radius: 7px; padding: 4px 8px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.files-tree button:hover { background: var(--panel); color: var(--text); }
+.files-tree button.sel { background: var(--panel); color: var(--text); box-shadow: inset 3px 0 0 var(--accent); }
+.files-tree button.dir { color: var(--text); }
+.files-tree .empty, .files-preview .empty { color: var(--faint); padding: 14px; }
+.files-preview { display: flex; flex-direction: column; }
+.files-preview .file-head { display: flex; gap: 10px; align-items: center; padding: 10px 14px; border-bottom: 1px solid var(--panel); position: sticky; top: 0; background: var(--bg); z-index: 1; }
+.files-preview .file-head b { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.files-preview .code-block { margin: 0; border: 0; border-radius: 0; }
+.diff { margin: 0; padding: 10px 0; font: .88em ui-monospace, Consolas, monospace; white-space: pre; }
+.diff span { display: block; padding: 0 14px; }
+.diff .add { background: color-mix(in srgb, var(--green) 14%, transparent); }
+.diff .del { background: color-mix(in srgb, var(--red) 14%, transparent); }
+.diff .hunk { color: var(--muted) !important; }
+.diff .d-file { color: var(--text); font-weight: 650; padding-top: 10px; }
+.diff span { color: var(--text); }
+@media (max-width: 760px) { .files-split { grid-template-columns: 1fr; height: auto; } .files-tree { max-height: 260px; } }

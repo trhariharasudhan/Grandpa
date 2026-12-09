@@ -218,5 +218,5 @@
     return root;
   }
 
-  window.GrandpaMarkdown = { render };
+  window.GrandpaMarkdown = { render, codeBlock };
 })();

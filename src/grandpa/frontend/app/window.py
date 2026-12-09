@@ -184,6 +184,53 @@ class AppApi:
             paths = [self._session.allow_file(p) for p in paths]
         return paths
 
+    # --- Files view (read-only; see grandpa.frontend.app.workspace) ----------
+
+    def _files(self) -> Any:
+        if getattr(self, "_workspace", None) is None:
+            from grandpa.frontend.app.workspace import Workspace
+
+            self._workspace = Workspace()
+        return self._workspace
+
+    def files_open_folder(self) -> dict[str, Any] | None:
+        """The folder dialog; the picked folder becomes browsable."""
+        if self._window is None:
+            return None
+        try:
+            webview = self._webview
+            if webview is None:
+                import webview
+            dialog = getattr(webview, "FileDialog", None)
+            kind = dialog.FOLDER if dialog is not None else webview.FOLDER_DIALOG
+            chosen = self._window.create_file_dialog(kind)
+        except Exception:  # noqa: BLE001 - no dialog is "nothing picked"
+            logger.exception("folder dialog failed")
+            return None
+        if not chosen:
+            return None
+        return self._files().open_root(
+            list(chosen)[0] if not isinstance(chosen, str) else chosen
+        )
+
+    def files_list(self, path: Any) -> dict[str, Any]:
+        return self._files().list_dir(path)
+
+    def files_read(self, path: Any) -> dict[str, Any]:
+        return self._files().read_text(path)
+
+    def files_diff(self, path: Any) -> dict[str, Any]:
+        return self._files().git_diff(path)
+
+    def files_attach(self, path: Any) -> str | None:
+        """Attach a file from an open folder to the next message."""
+        target = self._files()._inside(path)
+        if target is None or not target.is_file():
+            return None
+        if self._session is not None:
+            return self._session.allow_file(str(target))
+        return str(target)
+
     def pick_file(self) -> str | None:  # the older page's name for it
         paths = self.pick_files()
         return paths[0] if paths else None

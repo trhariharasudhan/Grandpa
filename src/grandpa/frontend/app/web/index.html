@@ -29,6 +29,7 @@
       <button type="button" id="nav-skills" class="nav-item" data-goto="skills"><span data-icon="spark"></span><span>Skills</span></button>
       <button type="button" id="nav-connectors" class="nav-item" data-goto="connectors"><span data-icon="plug"></span><span>Connectors</span></button>
       <button type="button" id="nav-memory" class="nav-item" data-goto="memory"><span data-icon="memory"></span><span>Memory</span></button>
+      <button type="button" id="nav-files" class="nav-item" data-goto="files"><span data-icon="file"></span><span>Files</span></button>
     </nav>
 
     <div class="side-scroll">
@@ -203,6 +204,21 @@
     </section>
 
     <!-- memory view -->
+    <section id="files-view" class="view page wide" hidden>
+      <div class="page-head">
+        <h2>Files</h2>
+        <div class="row-actions">
+          <button type="button" id="files-diff" class="link-btn" disabled><span data-icon="edit" data-icon-size="15"></span>Changes</button>
+          <button type="button" id="files-open" class="primary"><span data-icon="folder" data-icon-size="16"></span>Open folder</button>
+        </div>
+      </div>
+      <p class="hint">Look through a folder on this PC and attach files to a chat. Read-only: Grandpa changes files only through its actions, and asks first.</p>
+      <div class="files-split">
+        <ul id="files-tree" class="files-tree"><li class="empty">Open a folder to start.</li></ul>
+        <div id="files-preview" class="files-preview"><p class="empty">Pick a file to see it here.</p></div>
+      </div>
+    </section>
+
     <section id="memory-view" class="view page" hidden>
       <div class="page-head"><h2>Memory</h2></div>
       <p class="hint">What Grandpa remembers about you, kept on this PC. Forget anything, or add a note.</p>

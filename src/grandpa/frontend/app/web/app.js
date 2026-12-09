@@ -166,6 +166,7 @@
     if (view === "skills") loadSkills();
     if (view === "connectors") loadConnectors();
     if (view === "models") loadModels();
+    if (view === "files") drawFilesEmpty();
     if (view === "chat") setTimeout(() => input.focus(), 30);
     if (narrow.matches) app.classList.remove("side-open-small");
   }
@@ -573,6 +574,96 @@
     });
   }
   $("plus-skill").addEventListener("click", (e) => { e.stopPropagation(); pickSkill(); });
+
+  // --- files (read-only folder browser; see app/workspace.py) -------------------------------------
+  let filesRoot = null, filesSel = null;
+  const EXT_LANG = { py: "python", js: "javascript", ts: "typescript", json: "json", css: "css", html: "html",
+    md: "markdown", ps1: "powershell", sh: "bash", rs: "rust", toml: "toml", yml: "yaml", yaml: "yaml", c: "c", cpp: "cpp", java: "java", go: "go" };
+  function drawFilesEmpty() {
+    const a = window.pywebview && window.pywebview.api;
+    $("files-open").disabled = !(a && a.files_open_folder);
+    if (!(a && a.files_open_folder)) { $("files-tree").textContent = ""; $("files-tree").appendChild(el("li", "empty", "Files works in the Grandpa window on this PC.")); }
+  }
+  function fileRow(entry, ul) {
+    const li = el("li");
+    const b = el("button", entry.dir ? "dir" : "");
+    b.type = "button"; b.title = entry.path;
+    b.appendChild(icon(entry.dir ? "chevron" : "file", 14));
+    b.appendChild(el("span", "", entry.name));
+    li.appendChild(b); ul.appendChild(li);
+    if (entry.dir) {
+      let open = null;
+      b.addEventListener("click", () => {
+        if (open) { open.remove(); open = null; b.classList.remove("open"); return; }
+        open = el("ul"); li.appendChild(open); b.classList.add("open");
+        listInto(entry.path, open);
+      });
+    } else b.addEventListener("click", () => {
+      document.querySelectorAll("#files-tree button.sel").forEach((x) => x.classList.remove("sel"));
+      b.classList.add("sel"); showFile(entry.path);
+    });
+  }
+  function listInto(path, ul) {
+    const a = window.pywebview.api;
+    a.files_list(path).then((r) => {
+      ul.textContent = "";
+      if (!r || !r.ok) { ul.appendChild(el("li", "empty", (r && r.error) || "Can't read this folder.")); return; }
+      if (!r.entries.length) ul.appendChild(el("li", "empty", "Empty folder"));
+      r.entries.forEach((e) => fileRow(e, ul));
+    });
+  }
+  function previewHead(title, buttons) {
+    const box = $("files-preview"); box.textContent = "";
+    const head = el("div", "file-head"); head.appendChild(el("b", "", title));
+    buttons.forEach((b) => head.appendChild(b)); box.appendChild(head);
+    return box;
+  }
+  function showFile(path) {
+    filesSel = path;
+    window.pywebview.api.files_read(path).then((r) => {
+      if (!r || !r.ok) { previewHead(path.split(/[\\/]/).pop(), []).appendChild(el("p", "empty", (r && r.error) || "No preview.")); return; }
+      const attach = el("button", "primary small"); attach.type = "button";
+      attach.appendChild(icon("paperclip", 14)); attach.appendChild(el("span", "", "Attach to chat"));
+      attach.addEventListener("click", () => window.pywebview.api.files_attach(r.path).then((p) => {
+        if (!p) return toast("Couldn't attach this file.", true);
+        setView("chat"); addPaths([p]); toast("Attached " + r.name);
+      }));
+      const box = previewHead(r.name + (r.cut ? "  (first 256 KB)" : ""), [attach]);
+      const ext = (r.name.split(".").pop() || "").toLowerCase();
+      box.appendChild(window.GrandpaMarkdown.codeBlock(r.text, EXT_LANG[ext] || ext));
+    });
+  }
+  function showDiff() {
+    if (!filesRoot) return;
+    window.pywebview.api.files_diff(filesSel || filesRoot).then((r) => {
+      const box = previewHead("Changes since the last commit", []);
+      if (!r || !r.ok) { box.appendChild(el("p", "empty", (r && r.error) || "No changes.")); return; }
+      if (!r.diff.trim()) { box.appendChild(el("p", "empty", "No changes. Everything is committed.")); return; }
+      const pre = el("pre", "diff");
+      r.diff.split("\n").forEach((line) => {
+        const cls = line.startsWith("diff --git") ? "d-file" : line.startsWith("@@") ? "hunk"
+          : line.startsWith("+") && !line.startsWith("+++") ? "add" : line.startsWith("-") && !line.startsWith("---") ? "del" : "";
+        pre.appendChild(el("span", cls, line || " "));
+      });
+      box.appendChild(pre);
+      if (r.cut) box.appendChild(el("p", "empty", "Showing the first 400 KB of changes."));
+    });
+  }
+  $("files-open").addEventListener("click", () => {
+    const a = window.pywebview && window.pywebview.api;
+    if (!a || !a.files_open_folder) return;
+    a.files_open_folder().then((root) => {
+      if (!root) return;
+      filesRoot = root.path; filesSel = null; $("files-diff").disabled = false;
+      const tree = $("files-tree"); tree.textContent = "";
+      const top = el("li"); const label = el("button", "dir open"); label.type = "button";
+      label.appendChild(icon("folder", 14)); label.appendChild(el("span", "", root.name)); label.title = root.path;
+      top.appendChild(label); const ul = el("ul"); top.appendChild(ul); tree.appendChild(top);
+      listInto(root.path, ul);
+      $("files-preview").textContent = ""; $("files-preview").appendChild(el("p", "empty", "Pick a file to see it here."));
+    });
+  });
+  $("files-diff").addEventListener("click", showDiff);
 
   // --- connectors (MCP) --------------------------------------------------------------------------
   const MCP_PRESETS = [
