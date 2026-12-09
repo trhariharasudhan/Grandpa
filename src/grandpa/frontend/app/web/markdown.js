@@ -2,7 +2,7 @@
 // It never parses strings as HTML: every node is built with createElement/textContent,
 // so text from the model can never become markup or script.
 // Supported: headings, paragraphs, **bold**, *italic*, `code`, ``` fences,
-// - / * / 1. lists, > quotes, --- rules, http(s) links.
+// - / * / 1. lists, > quotes, --- rules, http(s) links and [text](https://...).
 // Also: tables, and code blocks with a header (language, Copy) and light
 // syntax colours. Highlights (one colour per kind, see app.css): "Label:" at
 // a line start, good words (connected, done, a tick...) and bad words
@@ -12,7 +12,7 @@
 (function () {
   const GOOD = /(\u2713|\u2714|\b(?:done|ok|OK|connected|Connected|active|Active|ready|Ready|installed|Installed|enabled|Enabled|success|passed)\b)/;
   const BAD = /(\u2717|\u2718|\b(?:failed|Failed|error|Error|not installed|not available|not connected|disabled|Disabled|blocked|Blocked)\b)/;
-  const INLINE = /(\*\*[^*\n]+\*\*|`[^`\n]+`|\*[^*\n]+\*|_[^_\n]+_|https?:\/\/[^\s<>()\]]+)/;
+  const INLINE = /(\[[^\]\n]{1,200}\]\(https?:\/\/[^\s<>()]+\)|\*\*[^*\n]+\*\*|`[^`\n]+`|\*[^*\n]+\*|_[^_\n]+_|https?:\/\/[^\s<>()\]]+)/;
 
   function el(tag, cls, text) {
     const node = document.createElement(tag);
@@ -42,7 +42,14 @@
       if (!m) { words(parent, rest); return; }
       if (m.index) words(parent, rest.slice(0, m.index));
       const t = m[0];
-      if (t.startsWith("**")) inline(parent.appendChild(el("strong")), t.slice(2, -2));
+      if (t.startsWith("[")) {
+        // [text](https://...): the text as a link; only http(s) addresses.
+        const cut = t.lastIndexOf("](");
+        const a = el("a", null, t.slice(1, cut));
+        a.href = t.slice(cut + 2, -1); a.target = "_blank"; a.rel = "noopener noreferrer";
+        a.title = a.href;
+        parent.appendChild(a);
+      } else if (t.startsWith("**")) inline(parent.appendChild(el("strong")), t.slice(2, -2));
       else if (t.startsWith("`")) parent.appendChild(el("code", null, t.slice(1, -1)));
       else if (t.startsWith("http")) {
         const a = el("a", null, t);
@@ -83,6 +90,7 @@
       else if (/^\d/.test(t)) cls = "tok-num";
       else if (KEYWORDS.has(t)) cls = "tok-key";
       else if (t[0] === "$") cls = "tok-var";
+      else if (text[m.index + t.length] === "(") cls = "tok-fn";
       if (!cls) continue;
       if (m.index > last) code.appendChild(document.createTextNode(text.slice(last, m.index)));
       code.appendChild(el("span", cls, t));

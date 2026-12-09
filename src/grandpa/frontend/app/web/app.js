@@ -285,8 +285,8 @@
   function showThinking() {
     if (thinkingLi || liveLi) return;
     thinkingLi = el("li", "thinking");
-    const m = el("span", "mark"); thinkingLi.appendChild(m);
-    thinkingLi.appendChild(el("span", "", "Thinking…"));
+    thinkingLi.setAttribute("aria-label", "Grandpa is working");
+    thinkingLi.appendChild(window.GrandpaIcons.logo(26));
     list.appendChild(thinkingLi); updateEmpty();
     feed.scrollTop = feed.scrollHeight;
   }
