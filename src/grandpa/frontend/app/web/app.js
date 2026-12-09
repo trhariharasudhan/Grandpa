@@ -215,8 +215,21 @@
       actions.appendChild(el("span", "meta", when + (msg.secs ? " · " + msg.secs + "s" : "") + (msg.model ? " · " + msg.model : "")));
       li.appendChild(actions);
     } else if (msg.type === "note") {
+      // What Grandpa did on the way (tool output): one quiet line that opens
+      // to the full log, like a step in a work log. Failures stay open.
       li.className = "msg-note" + (msg.failed ? " failed" : "");
-      li.textContent = msg.text;
+      const text = String(msg.text || "").trim();
+      const first = text.split("\n")[0];
+      if (text.length > 90 || text.includes("\n")) {
+        const box = el("details", "step");
+        if (msg.failed) box.open = true;
+        const sum = el("summary");
+        sum.appendChild(icon(msg.failed ? "warning" : "command", 14));
+        sum.appendChild(el("span", "step-title", first.length > 90 ? first.slice(0, 88) + "…" : first));
+        box.appendChild(sum);
+        box.appendChild(el("pre", "step-log", text));
+        li.appendChild(box);
+      } else li.textContent = text;
     } else return null;
     list.appendChild(li);
     return li;
