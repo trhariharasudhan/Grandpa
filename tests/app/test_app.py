@@ -247,6 +247,8 @@ def test_the_window_api_only_picks_files_and_reads_the_name(monkeypatch) -> None
         "save_profile",
         "open_orb",
         "notify_reply",
+        "chats_backup",
+        "chats_restore",
         "files_open_folder",
         "files_list",
         "files_read",

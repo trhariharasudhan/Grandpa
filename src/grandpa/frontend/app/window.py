@@ -431,6 +431,17 @@ class AppApi:
             return {"ok": False, "error": "Grandpa is already running."}
         return {"ok": True}
 
+    def chats_backup(self, text: Any) -> bool:
+        """Keep a copy of the app's chat list in Grandpa's folder."""
+        from grandpa.frontend.app import chat_backup
+
+        return chat_backup.save(text)
+
+    def chats_restore(self) -> str:
+        from grandpa.frontend.app import chat_backup
+
+        return chat_backup.load()
+
     def notify_reply(self, title: Any = "", text: Any = "") -> dict[str, bool]:
         """A reply finished while the window was in the background."""
         from grandpa.frontend.app.notify import reply_ready

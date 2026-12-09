@@ -38,7 +38,29 @@
   if (!Array.isArray(db.projects)) db.projects = [];
   let settings = read(SETTINGS, { name: "", theme: "", size: "m", model: "", enter: true, stream: true, work: "", prefs: "" });
   try { if (!settings.theme) settings.theme = localStorage.getItem("grandpa.theme") || "dark"; } catch (_) { settings.theme = "dark"; }
-  function save() { try { localStorage.setItem(STORE, JSON.stringify(db)); } catch (_) { toast("Couldn't save the chat list (storage full?)", true); } }
+  // The WebView's storage is the working copy; a copy also goes to Grandpa's
+  // own folder (app/chat_backup.py) so a WebView reset never loses chats.
+  let backupTimer = 0;
+  function backupChats() {
+    const a = window.pywebview && window.pywebview.api;
+    if (a && a.chats_backup) a.chats_backup(JSON.stringify(db)).catch(() => { /* best effort */ });
+  }
+  function save() {
+    try { localStorage.setItem(STORE, JSON.stringify(db)); } catch (_) { toast("Couldn't save the chat list (storage full?)", true); }
+    clearTimeout(backupTimer); backupTimer = setTimeout(backupChats, 1500);
+  }
+  function restoreChats(a) {
+    if (!a.chats_restore || db.chats.some((c) => c.messages && c.messages.length)) return;
+    a.chats_restore().then((text) => {
+      if (!text) return;
+      let copy; try { copy = JSON.parse(text); } catch (_) { return; }
+      if (!copy || !Array.isArray(copy.chats) || !copy.chats.some((c) => c.messages && c.messages.length)) return;
+      db = Object.assign({ current: null, chats: [], projects: [] }, copy);
+      if (!Array.isArray(db.projects)) db.projects = [];
+      try { localStorage.setItem(STORE, JSON.stringify(db)); } catch (_) { /* the copy stays in the folder */ }
+      redraw(); toast("Your chats were restored from Grandpa's folder.");
+    }).catch(() => { /* nothing to restore */ });
+  }
   function saveSettings() { try { localStorage.setItem(SETTINGS, JSON.stringify(settings)); } catch (_) { /* ignore */ } }
   function newId() { return String(Date.now()) + Math.random().toString(36).slice(2, 6); }
   function project(id) { return db.projects.find((p) => p.id === id) || null; }
@@ -141,6 +163,7 @@
     attachBtn.disabled = !a;
     $("plus-orb").disabled = !(a && a.open_orb);
     $("phone-tab").hidden = !(a && a.phone_status);
+    if (a && window.pywebview && a === window.pywebview.api) restoreChats(a);
     if (!a || !a.get_profile) return;
     a.get_profile().then((p) => {
       profile = p || null;
