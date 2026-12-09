@@ -1167,6 +1167,7 @@
     $("set-model").value = settings.model || "";
     $("set-enter").checked = settings.enter !== false;
     $("set-stream").checked = settings.stream !== false;
+    $("set-notify").checked = settings.notify !== false;
     document.querySelectorAll("#set-theme button").forEach((b) => b.classList.toggle("on", b.dataset.v === settings.theme));
     document.querySelectorAll("#set-size button").forEach((b) => b.classList.toggle("on", b.dataset.v === settings.size));
   }
@@ -1262,6 +1263,7 @@
   $("set-model").addEventListener("change", () => { settings.model = $("set-model").value.trim().replace(/[^\w.:\-]/g, "").slice(0, 60); saveSettings(); syncSettingsForm(); });
   $("set-enter").addEventListener("change", () => { settings.enter = $("set-enter").checked; saveSettings(); });
   $("set-stream").addEventListener("change", () => { settings.stream = $("set-stream").checked; saveSettings(); });
+  $("set-notify").addEventListener("change", () => { settings.notify = $("set-notify").checked; saveSettings(); });
   document.querySelectorAll("#set-theme button").forEach((b) => b.addEventListener("click", () => { settings.theme = b.dataset.v; saveSettings(); applySettings(); syncSettingsForm(); }));
   document.querySelectorAll("#set-size button").forEach((b) => b.addEventListener("click", () => { settings.size = b.dataset.v; saveSettings(); applySettings(); syncSettingsForm(); }));
   $("export-chats").addEventListener("click", () => {
@@ -1375,6 +1377,12 @@
         dropLive(); hideThinking();
         if (busySince) msg.secs = ((Date.now() - busySince) / 1000).toFixed(1);
         if (modelName) msg.model = modelName;
+        // Away from the window: a Windows notification and a flashing
+        // taskbar button (Settings > General > Notify me).
+        if (settings.notify !== false && !document.hasFocus()) {
+          const a = window.pywebview && window.pywebview.api;  // this PC's window only, never a phone
+          if (a && a.notify_reply) a.notify_reply(currentChat().title || "Grandpa", String(msg.text || "").slice(0, 400));
+        }
       }
       keep(msg);
       if (msg.type === "user" && state === "thinking") showThinking();

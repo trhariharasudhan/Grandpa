@@ -384,6 +384,12 @@ class AppApi:
             return {"ok": False, "error": "Grandpa is already running."}
         return {"ok": True}
 
+    def notify_reply(self, title: Any = "", text: Any = "") -> dict[str, bool]:
+        """A reply finished while the window was in the background."""
+        from grandpa.frontend.app.notify import reply_ready
+
+        return reply_ready(self._window, title, text)
+
     def open_orb(self) -> str:
         from grandpa.frontend.app.launch import launch
 

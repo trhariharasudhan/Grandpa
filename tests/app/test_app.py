@@ -246,6 +246,7 @@ def test_the_window_api_only_picks_files_and_reads_the_name(monkeypatch) -> None
         "get_profile",
         "save_profile",
         "open_orb",
+        "notify_reply",
         "restart_engine",
         "set_next_context",
         "list_memories",
