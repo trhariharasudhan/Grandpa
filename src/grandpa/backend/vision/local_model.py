@@ -11,7 +11,13 @@ import httpx
 DEFAULT_VISION_PROMPT = "Describe this image clearly and mention any visible text."
 FALLBACK_VISION_MODELS = ("odin-eyes:latest", "llava:latest")
 OLLAMA_ENGINE = "ollama"
-OLLAMA_UNAVAILABLE = "Ollama is not available. Start it with: ollama serve"
+OLLAMA_UNAVAILABLE = (
+    "The Odin Engine isn't answering. Open Grandpa again, or press Retry in the app."
+)
+EYES_SLOW = (
+    "The eyes model (odin-eyes) took too long; the first look after a while has to "
+    "load it, which can take a minute or two on this PC. Ask again in a moment."
+)
 
 
 def local_model_status() -> dict[str, Any]:
@@ -100,7 +106,9 @@ def analyze_image_with_local_model(
                 )
             response.raise_for_status()
             body = response.json()
-    except (httpx.ConnectError, httpx.TimeoutException, httpx.NetworkError):
+    except httpx.TimeoutException:
+        return _response(False, None, "", EYES_SLOW)
+    except (httpx.ConnectError, httpx.NetworkError):
         return _response(False, None, "", OLLAMA_UNAVAILABLE)
     except httpx.HTTPStatusError as exc:
         text = exc.response.text[:300] if exc.response is not None else ""

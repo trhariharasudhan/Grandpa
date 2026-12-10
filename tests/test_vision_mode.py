@@ -21,7 +21,7 @@ def _mock_local_model_unavailable(monkeypatch: pytest.MonkeyPatch) -> None:
             "available": False,
             "model": None,
             "analysis": "",
-            "error": "Ollama is not available. Start it with: ollama serve",
+            "error": "The Odin Engine isn't answering. Open Grandpa again, or press Retry in the app.",
         },
     )
     monkeypatch.setattr(
@@ -103,7 +103,7 @@ def test_local_model_ollama_unavailable(monkeypatch: pytest.MonkeyPatch) -> None
         "available": False,
         "model": None,
         "analysis": "",
-        "error": "Ollama is not available. Start it with: ollama serve",
+        "error": "The Odin Engine isn't answering. Open Grandpa again, or press Retry in the app.",
     }
 
 
