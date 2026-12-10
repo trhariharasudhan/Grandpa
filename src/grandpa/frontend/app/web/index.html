@@ -105,6 +105,7 @@
           <div id="model-menu" class="pop right" role="menu" hidden></div>
         </div>
         <button type="button" id="mic" class="icon-btn" title="Voice typing: say one sentence" aria-label="Voice typing"><span data-icon="mic"></span></button>
+        <button type="button" id="voice-mode-btn" class="icon-btn" title="Voice mode: talk with Grandpa" aria-label="Voice mode"><span data-icon="wave"></span></button>
         <button type="button" id="stop" class="send-btn stop" hidden title="Stop (Esc)" aria-label="Stop"><span data-icon="stop"></span></button>
         <button type="submit" id="send" class="send-btn" title="Send (Enter)" aria-label="Send"><span data-icon="send"></span></button>
       </div>
@@ -470,6 +471,16 @@
 </div>
 
 <div id="drop-shade" hidden><div><span data-icon="file" data-icon-size="32"></span><p>Drop files to add them to your message</p></div></div>
+<!-- voice mode: talk and listen, hands-free, until closed -->
+<div id="voice-mode" role="dialog" aria-modal="true" aria-label="Voice mode" hidden>
+  <div class="vm-orb" id="vm-orb"><span></span></div>
+  <p id="vm-state" class="vm-state" aria-live="polite">Starting…</p>
+  <p id="vm-said" class="vm-said"></p>
+  <div class="vm-buttons">
+    <button type="button" id="vm-pause" class="vm-btn" title="Pause listening" aria-label="Pause listening"><span data-icon="mic"></span></button>
+    <button type="button" id="vm-close" class="vm-btn end" title="End voice mode (Esc)" aria-label="End voice mode"><span data-icon="close"></span></button>
+  </div>
+</div>
 <div id="toast" role="status" hidden></div>
 <script src="icons.js"></script>
 <script src="markdown.js"></script>

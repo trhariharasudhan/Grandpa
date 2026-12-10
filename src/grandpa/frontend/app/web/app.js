@@ -1631,7 +1631,10 @@
     if (msg.type === "ask") return question(msg);
     if (msg.type === "delta") return onDelta(msg);
     if (msg.type === "engine_down") return engineDown(msg);
-    if (msg.type === "listening") return listening(true);
+    if (msg.type === "level") return voiceMode.level(msg.v);
+    if (msg.type === "listening") { if (voiceMode.on) return voiceMode.listening(); return listening(true); }
+    if (msg.type === "heard" && voiceMode.dropNext) { voiceMode.dropNext = false; return; }
+    if (msg.type === "heard" && voiceMode.on) return voiceMode.heard(msg);
     if (msg.type === "heard") {
       listening(false);
       if (msg.error) return toast(msg.error, true);
@@ -1661,8 +1664,9 @@
         }
       }
       keep(msg);
+      if (msg.type === "reply" && voiceMode.on) voiceMode.reply(msg.text);
       if (msg.type === "user") noteActivity();
-      if (msg.type === "reply" && settings.autoread && window.speechSynthesis) {
+      if (msg.type === "reply" && settings.autoread && !voiceMode.on && window.speechSynthesis) {
         window.speechSynthesis.cancel();
         window.speechSynthesis.speak(new SpeechSynthesisUtterance(String(msg.text || "").replace(/```[\s\S]*?```/g, " code block ").replace(/[*_#>`|]/g, "")));
       }
@@ -1680,9 +1684,75 @@
     socket.onclose = () => { failCalls();
       if (servedToPhone && ++phoneFails === 3) phoneHelp("Can't reach Grandpa. Is the PC on, the app open and Tailscale on? If this phone was removed, pair it again."); statusLine.textContent = "Reconnecting…"; setTimeout(connect, retry); retry = Math.min(retry * 2, 8000); };
   }
+  // --- Voice mode: listen, send, say the reply, listen again ---------------------
+  // The PC's microphone records (the same recorder as the mic button); it
+  // stops by itself when you go quiet. Replies are spoken with Windows' voice.
+  const voiceMode = (() => {
+    const box = $("voice-mode"), orb = $("vm-orb"), stateEl = $("vm-state"), said = $("vm-said"), pauseBtn = $("vm-pause");
+    const vm = { on: false, paused: false, misses: 0, phase: "idle" };
+    function show(phase, text) {
+      vm.phase = phase; box.dataset.phase = phase; stateEl.textContent = text;
+      if (phase !== "listening") orb.style.setProperty("--lvl", "0");
+    }
+    function listen() {
+      if (!vm.on || vm.paused) return;
+      if (state === "thinking" || state === "starting") return show("thinking", "Thinking…");
+      if (!send({ type: "talk" })) return show("idle", "Not connected to Grandpa yet.");
+      show("starting", "Starting the mic…");
+    }
+    vm.listening = () => show("listening", "Listening…");
+    vm.level = (v) => { if (vm.on && vm.phase === "listening") orb.style.setProperty("--lvl", String(Math.min(1, Number(v) || 0))); };
+    vm.heard = (m) => {
+      const words = String(m.text || "").trim();
+      if (m.error || !words) {
+        if (++vm.misses >= 3) { vm.paused = true; pauseBtn.setAttribute("aria-pressed", "true"); return show("idle", "Didn't hear anything. Tap the mic to talk again."); }
+        return setTimeout(listen, 400);
+      }
+      vm.misses = 0; said.textContent = words;
+      show("thinking", "Thinking…");
+      input.value = words; submit();
+    };
+    vm.reply = (text) => {
+      said.textContent = "";
+      const speech = window.speechSynthesis;
+      const plain = String(text || "").replace(/```[\s\S]*?```/g, " code block ").replace(/[*_#>`|]/g, "").slice(0, 1200);
+      if (!speech || !plain.trim()) return listen();
+      show("speaking", "Speaking…");
+      speech.cancel();
+      const say = new SpeechSynthesisUtterance(plain);
+      say.onend = say.onerror = () => { if (vm.on && vm.phase === "speaking") listen(); };
+      speech.speak(say);
+    };
+    vm.open = () => {
+      if (!socket || socket.readyState !== WebSocket.OPEN) return toast("Not connected to Grandpa yet.", true);
+      vm.on = true; vm.paused = false; vm.misses = 0; said.textContent = "";
+      pauseBtn.setAttribute("aria-pressed", "false");
+      box.hidden = false; listen();
+    };
+    vm.close = () => {
+      if (!vm.on) return;
+      vm.on = false; box.hidden = true;
+      if (window.speechSynthesis) window.speechSynthesis.cancel();
+      if (vm.phase === "listening" || vm.phase === "starting") { vm.dropNext = true; send({ type: "talk" }); }   // stop the recorder; its words are dropped
+      show("idle", "");
+    };
+    pauseBtn.addEventListener("click", () => {
+      vm.paused = !vm.paused; pauseBtn.setAttribute("aria-pressed", String(vm.paused));
+      if (vm.paused) {
+        if (window.speechSynthesis) window.speechSynthesis.cancel();
+        if (vm.phase === "listening") { vm.dropNext = true; send({ type: "talk" }); }
+        show("idle", "Paused. Tap the mic to talk.");
+      } else { vm.misses = 0; listen(); }
+    });
+    $("vm-close").addEventListener("click", vm.close);
+    box.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.stopPropagation(); vm.close(); } });
+    $("voice-mode-btn").addEventListener("click", () => { vm.open(); $("vm-close").focus(); });
+    return vm;
+  })();
+
   // The PC's window (pywebview serves this page over http, so it first looks
   // like a phone's tab): the mic records on this PC, so it shows again.
-  window.grandpaConnect = function (url) { if (!url) return; micBtn.hidden = false; if (socket) return; address = url; connect(); };
+  window.grandpaConnect = function (url) { if (!url) return; micBtn.hidden = false; $("voice-mode-btn").hidden = false; if (socket) return; address = url; connect(); };
 
   applySettings(); currentChat(); redraw(); setState("starting");
   if (api()) windowReady(); else { attachBtn.disabled = true; $("plus-orb").disabled = true; }
@@ -1716,6 +1786,7 @@
     // a moment, so wait before treating this page as a phone's tab.
     if (address || socket || window.pywebview) return;
     micBtn.hidden = true;   // the mic button records on the PC; not from a phone
+    $("voice-mode-btn").hidden = true;
     statusLine.textContent = "Connecting to your PC…";
     deviceKey().then((key) => {
       if (!key) { phoneHelp(); return; }

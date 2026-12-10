@@ -28,6 +28,7 @@ import logging
 import re
 import secrets
 import threading
+import time
 from collections.abc import Callable
 from typing import Any
 
@@ -75,6 +76,7 @@ class AppSession:
         self.state = "starting"
         self.model: str | None = None
         self._talk = None
+        self._last_level = 0.0
         self._after_question: str = ""
         #: Files picked in the window's file dialog: those may be attached
         #: from any folder, because choosing them there is the permission.
@@ -214,7 +216,7 @@ class AppSession:
                 on_error=lambda message: self._emit(
                     {"type": "heard", "error": message}
                 ),
-                on_level=None,
+                on_level=self._level,
             )
         if self._talk.recording:
             self._talk.stop()
@@ -223,6 +225,14 @@ class AppSession:
         if started:
             self._emit({"type": "listening"})
         return started
+
+    def _level(self, rms: float) -> None:
+        """Mic loudness for voice mode's orb: about 12 updates a second."""
+        now = time.monotonic()
+        if now - self._last_level < 0.08:
+            return
+        self._last_level = now
+        self._emit({"type": "level", "v": round(min(1.0, max(0.0, rms / 2500.0)), 3)})
 
     def cancel(self) -> bool:
         with self._lock:

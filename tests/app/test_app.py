@@ -668,3 +668,15 @@ def test_app_ships_its_own_icon():
     from grandpa.frontend.app.window import ICON
 
     assert ICON.exists() and ICON.suffix == ".ico"
+
+
+def test_mic_levels_are_throttled_for_voice_mode(monkeypatch) -> None:
+    from grandpa.frontend.app import session as session_module
+
+    session, _bridge, published = _session()
+    clock = iter([10.0, 10.01, 10.2, 10.21])
+    monkeypatch.setattr(session_module.time, "monotonic", lambda: next(clock))
+    for rms in (5000, 100, 1250, 0):
+        session._level(rms)
+    levels = [m["v"] for m in published if m["type"] == "level"]
+    assert levels == [1.0, 0.5]
