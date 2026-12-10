@@ -53,7 +53,6 @@
 <main>
   <section class="hero">
     <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
-    <div class="grid-bg" aria-hidden="true"></div>
     <div class="wrap hero-in">
       <div class="hero-copy">
         <div class="tags" data-reveal>
@@ -62,60 +61,20 @@
           <span class="tag">English and Tamil</span>
         </div>
         <h1 data-reveal style="--i:1">Your own AI, living on <span class="grad">your PC.</span></h1>
-        <p class="lead" data-reveal style="--i:2">Grandpa runs local AI models on your Windows computer. Talk or type, and it opens apps, sets reminders, reads your screen and remembers what you tell it. Your words never leave the machine, and it asks before anything risky.</p>
+        <p class="lead" data-reveal style="--i:2">Grandpa runs AI models on your own Windows computer. Chat in the terminal or the app for free, or let the orb run your PC by voice. Your words stay on the machine, and it asks before anything risky.</p>
         <div class="ctas" data-reveal style="--i:3">
           <a class="btn btn-main" href="#download" data-magnet>Download for Windows
             <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v9M4 7.5 8 11.5l4-4M3 14h10"/></svg></a>
           <a class="btn btn-ghost" href="#ways">See it work</a>
         </div>
         <dl class="mini-facts" data-reveal style="--i:4">
-          <div><dt>Account</dt><dd>None needed</dd></div>
+          <div><dt>Chat</dt><dd>Free</dd></div>
           <div><dt>Telemetry</dt><dd>Off, always</dd></div>
           <div><dt>Runs on</dt><dd>Your PC</dd></div>
         </dl>
       </div>
 
-      <div class="console" data-reveal style="--i:2" id="console">
-        <div class="console-bar">
-          <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
-          <div class="console-tabs" role="tablist" aria-label="Ways to use Grandpa">
-            <button role="tab" aria-selected="true" data-tab="0">Terminal</button>
-            <button role="tab" aria-selected="false" data-tab="1">App</button>
-            <button role="tab" aria-selected="false" data-tab="2">Orb</button>
-            <button role="tab" aria-selected="false" data-tab="3">Character</button>
-          </div>
-        </div>
-        <div class="console-body">
-          <div class="pane on" data-pane="0" role="tabpanel" aria-label="Terminal">
-            <pre class="term" id="term"></pre>
-          </div>
-          <div class="pane" data-pane="1" role="tabpanel" aria-label="Desktop app">
-            <div class="app">
-              <aside><b>Chats</b><span class="on">Weekend plan</span><span>/summarise report</span><span>Notes for Monday</span><span>Memory</span></aside>
-              <div class="app-chat">
-                <p class="msg me">What did I say my favourite colour was?</p>
-                <p class="msg gp">Teal. You told me last week.</p>
-                <p class="msg me">Open Spotify and play something calm</p>
-                <p class="msg gp">Spotify is open.</p>
-                <div class="app-input"><span>Message Grandpa</span><i aria-hidden="true"></i></div>
-              </div>
-            </div>
-          </div>
-          <div class="pane" data-pane="2" role="tabpanel" aria-label="Orb">
-            <div class="desk">
-              <div class="orb" id="orb"></div>
-              <p class="orb-cap" id="orbcap"><b>Resting</b>, press Ctrl+Alt+A</p>
-            </div>
-          </div>
-          <div class="pane" data-pane="3" role="tabpanel" aria-label="Character">
-            <div class="char-pane">
-              <img src="character/front.webp" alt="" width="380" height="676" loading="lazy">
-              <div class="bubble">Vanakkam! Enna help venum?</div>
-            </div>
-          </div>
-        </div>
-        <div class="console-foot"><span class="ok-dot" aria-hidden="true"></span><span>local model ready</span><span class="sp"></span><span id="paneName">grandpa</span></div>
-      </div>
+      <div class="hero-mark" data-reveal style="--i:2" aria-hidden="true"><span class="mark" data-mark></span></div>
     </div>
   </section>
 
@@ -123,32 +82,32 @@
     <div class="wrap">
       <div class="head" data-reveal>
         <h2>One assistant, four ways in</h2>
-        <p>They share the same brain, memory and safety checks. A reminder set in the terminal rings through the orb; a memory saved in the app is there when you talk to the character.</p>
+        <p>All four share the same brain and memory. The terminal and the app are for chatting; the orb and the character can also see your screen and work your PC for you.</p>
       </div>
       <div class="ways">
         <article class="card glow" data-reveal style="--i:0">
-          <img class="icon3d" src="icons/computer.webp" alt="" width="88" height="88" loading="lazy">
+          <span class="way-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="m7 9.5 3 2.5-3 2.5M12.5 15h4"/></svg></span>
           <h3>Terminal</h3>
-          <p>A full-screen chat in the terminal, plus one-line commands for quick jobs and scripts.</p>
-          <code>grandpa do open notepad</code>
+          <p>A full-screen AI chat right in your terminal. Free.</p>
+          <code>grandpa</code>
         </article>
         <article class="card glow" data-reveal style="--i:1">
-          <img class="icon3d" src="icons/chat-bubble.webp" alt="" width="88" height="88" loading="lazy">
+          <span class="way-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 5.5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H10l-4 3v-3H5a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z"/><path d="M8 10.5h8M8 13.5h5"/></svg></span>
           <h3>Desktop app</h3>
-          <p>Saved chats, slash commands, settings and the full list of what Grandpa remembers.</p>
-          <code>Start menu: Grandpa</code>
+          <p>Saved chats, projects, files, memory and settings in one window. Free.</p>
+          <code>Free</code>
         </article>
         <article class="card glow" data-reveal style="--i:2">
           <span class="icon-orb" aria-hidden="true"></span>
           <h3>Orb</h3>
-          <p>A small ring on your screen that breathes in a colour for each state. Click it to chat, hold a key to talk.</p>
-          <code>Ctrl+Alt+A</code>
+          <p>A small ring on your screen that hears you, sees your screen and runs your PC by voice.</p>
+          <code>Pro</code>
         </article>
         <article class="card glow" data-reveal style="--i:3">
           <img class="icon-face" src="character/face.webp" alt="" width="88" height="88" loading="lazy">
           <h3>Character</h3>
-          <p>Grandpa in 3D: he blinks, breathes and moves his lips as he speaks.</p>
-          <code>In progress</code>
+          <p>Grandpa in 3D: he blinks, breathes, moves his lips as he speaks, and runs your PC like the orb.</p>
+          <code>Max</code>
         </article>
       </div>
     </div>
@@ -196,12 +155,7 @@
     <div class="wrap split">
       <div>
         <h2 data-reveal>Your words stay on your computer</h2>
-        <p class="lead" data-reveal style="--i:1">No account, no telemetry, nothing sent to us. The AI models run on your own machine through Ollama.</p>
-        <dl class="keys" data-reveal style="--i:2">
-          <div><dt><kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>A</kbd></dt><dd>Orb on or off</dd></div>
-          <div><dt><kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>Q</kbd></dt><dd>Open the chat</dd></div>
-          <div><dt><kbd>Ctrl</kbd><kbd>Win</kbd></dt><dd>Hold to talk</dd></div>
-        </dl>
+        <p class="lead" data-reveal style="--i:1">No telemetry and nothing from your chats is sent to us. Your account is only for sign-in and your plan; the AI models run on your own machine.</p>
       </div>
       <dl class="facts card" data-reveal style="--i:1">
         <div><dt>Local models by default</dt><dd>Chat, speech recognition and voices run on your PC.</dd></div>
@@ -262,29 +216,17 @@
   <section id="vision" class="band">
     <div class="wrap">
       <div class="head" data-reveal>
-        <h2>From your PC to your whole home</h2>
-        <p>Grandpa starts on one Windows PC. The plan is one assistant across your phone, a small home server, its own circuit board and the devices in your house.</p>
+        <h2>Where Grandpa is going</h2>
+        <p>Grandpa starts on your Windows PC. There is more on the way.</p>
       </div>
-      <ol class="road" data-reveal>
+      <ol class="road two" data-reveal>
         <li class="stop now">
           <span class="node"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></span>
-          <span class="state">Available</span><h3>Windows PC</h3><p>Chat, voice, apps, reminders, screen reading and memory, all local.</p>
-        </li>
-        <li class="stop soon">
-          <span class="node"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/></svg></span>
-          <span class="state">Early</span><h3>Phone</h3><p>Pair your phone to send commands, get notifications and approve actions.</p>
+          <span class="state">Available</span><h3>Windows PC</h3><p>Chat, voice, screen reading, PC control and memory, on your own computer.</p>
         </li>
         <li class="stop later">
-          <span class="node"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="7" rx="1.5"/><rect x="4" y="14" width="16" height="7" rx="1.5"/><path d="M8 6.5h.01M8 17.5h.01"/></svg></span>
-          <span class="state">Planned</span><h3>Home server</h3><p>A small always-on node that keeps memory, schedules and devices running while the PC sleeps.</p>
-        </li>
-        <li class="stop later">
-          <span class="node"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1.5"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/><rect x="9.5" y="9.5" width="5" height="5" rx=".5"/></svg></span>
-          <span class="state">In design</span><h3>GrandpaMB</h3><p>Grandpa's own circuit board for sensors and controls, now being built in simulation.</p>
-        </li>
-        <li class="stop later">
-          <span class="node"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/></svg></span>
-          <span class="state">Planned</span><h3>Smart home</h3><p>Lights, fans and other devices by voice, with the same ask-first rules.</p>
+          <span class="node"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/><circle cx="12" cy="12" r="3"/></svg></span>
+          <span class="state">Coming soon</span><h3>What comes next</h3><p>Grandpa is growing beyond one PC. We will show it when it is ready.</p>
         </li>
       </ol>
     </div>
@@ -296,15 +238,25 @@
         <div class="aurora small" aria-hidden="true"><i></i><i></i></div>
         <span class="mark dl-mark" data-mark></span>
         <h2>Get Grandpa for Windows</h2>
-        <p>One installer sets up everything: the app, the orb, the voices and the local AI models.</p>
+        <p>One installer sets up everything: the terminal, the app, the voices and the AI model that fits your PC.</p>
         <div class="dl-actions">
           <span class="btn btn-main btn-lg is-soon" aria-disabled="true">Download for Windows <span class="soon-badge">Coming soon</span></span>
         </div>
-        <ul class="reqs">
-          <li>Windows 11, 64-bit</li>
-          <li>16 GB memory</li>
-          <li>About 10 GB free for the AI models</li>
-        </ul>
+        <div class="specs">
+          <h3>Will it run on my PC?</h3>
+          <p class="specs-note">Grandpa picks a model that fits your computer. Bigger models answer better; lighter ones answer faster on smaller machines. You can switch any time.</p>
+          <table>
+            <thead><tr><th scope="col"></th><th scope="col">Lite</th><th scope="col">Recommended</th><th scope="col">Best</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Memory (RAM)</th><td>8 GB</td><td>16 GB</td><td>32 GB, or a graphics card with 8 GB</td></tr>
+              <tr><th scope="row">Processor</th><td>4 cores, 2018 or newer</td><td>Ryzen 5 / Core i5, 2020 or newer</td><td>Ryzen 7 / Core i7 or better</td></tr>
+              <tr><th scope="row">Free disk space</th><td>4 GB</td><td>8 GB</td><td>15 GB</td></tr>
+              <tr><th scope="row">Model</th><td>odin-mini (0.4 GB)</td><td>odin-fast (2.5 GB)</td><td>odin-brain (5.2 GB)</td></tr>
+              <tr><th scope="row">Good for</th><td>Quick chat and short answers</td><td>Everyday chat, voice and PC control</td><td>Long answers, coding and screen reading</td></tr>
+            </tbody>
+          </table>
+          <p class="specs-note">Windows 10 or 11, 64-bit. A microphone for voice; a webcam only if you want Grandpa to see through it.</p>
+        </div>
         <p class="dl-note">The first public release is being finished. Want to know when it is out? <a href="https://trident-tech.vercel.app/#contact">Tell Trident</a> and we will message you.</p>
       </div>
     </div>
@@ -350,7 +302,7 @@
     </div>
   </div>
   <p class="foot-word" aria-hidden="true">Grandpa</p>
-  <div class="wrap legal"><span>Grandpa is a Trident product, made by Hari Hara Sudhan.</span><span>3D icons by 3dicons.co</span></div>
+  <div class="wrap legal"><span>Grandpa is a Trident product, made by Hari Hara Sudhan.</span></div>
 </footer>
 
 <script src="vendor/lenis.min.js" defer></script>

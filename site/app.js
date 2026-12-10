@@ -1,4 +1,4 @@
-// Grandpa website: theme switch, scroll reveals, the four-ways console,
+// Grandpa website: theme switch, scroll reveals,
 // the orb walk-through, the character turntable and the small hover effects.
 (function () {
   "use strict";
@@ -123,96 +123,6 @@
       b.addEventListener("pointerleave", function () { b.style.transform = ""; });
     });
   }
-
-  // ---------- terminal typing ----------
-  var term = document.getElementById("term");
-  var script = [
-    ["cmd", "grandpa do open notepad"],
-    ["ok", "Opened Notepad."],
-    ["cmd", "grandpa do remind me at 6 to call amma"],
-    ["ok", "Reminder set for 6:00 pm."],
-    ["cmd", "grandpa do delete the old downloads"],
-    ["ask", "14 files, 2.1 GB. Move them to the Recycle Bin? (yes/no)"],
-    ["cmd", "no"],
-    ["dim", "Okay, nothing deleted."]
-  ];
-  var typing = null;
-  function el(cls, text) { var s = document.createElement("span"); if (cls) s.className = cls; s.textContent = text; return s; }
-  function runTerm() {
-    clearTimeout(typing);
-    term.replaceChildren();
-    var caret = el("caret", "");
-    var line = 0, ch = 0, current = null;
-    function step() {
-      if (line >= script.length) { term.append(el("p", "> "), caret); return; }
-      var kind = script[line][0], text = script[line][1];
-      if (kind !== "cmd") {
-        term.append(el(kind, text + "\n"));
-        line += 1; ch = 0;
-        typing = setTimeout(step, 420);
-        return;
-      }
-      if (ch === 0) { term.append(el("p", "> ")); current = el("", ""); term.append(current, caret); }
-      current.textContent = text.slice(0, ch + 1);
-      ch += 1;
-      if (ch >= text.length) { caret.remove(); term.append(document.createTextNode("\n")); line += 1; ch = 0; typing = setTimeout(step, 380); }
-      else typing = setTimeout(step, 28 + Math.random() * 40);
-    }
-    if (still) {
-      script.forEach(function (l) { term.append(l[0] === "cmd" ? el("p", "> ") : "", el(l[0] === "cmd" ? "" : l[0], l[1] + "\n")); });
-      return;
-    }
-    step();
-  }
-
-  // ---------- orb walk-through ----------
-  var orb = document.getElementById("orb");
-  var cap = document.getElementById("orbcap");
-  var orbSteps = [
-    ["idle", "3.6s", "Resting", ", press Ctrl+Alt+A"],
-    ["listening", "0.75s", "Listening", ": “open notepad”"],
-    ["thinking", "1s", "Thinking", ""],
-    ["working", "1.1s", "Working", ": opening Notepad"],
-    ["speaking", "0.45s", "Speaking", ": “Notepad is open.”"],
-    ["done", "2.6s", "Done", ""]
-  ];
-  var orbTimer = null, orbAt = 0;
-  function orbShow() {
-    var s = orbSteps[orbAt];
-    orb.className = "orb" + (s[0] === "working" ? " working" : "");
-    orb.style.setProperty("--c", "var(--" + s[0] + ")");
-    orb.style.setProperty("--period", s[1]);
-    cap.style.setProperty("--c", "var(--" + s[0] + ")");
-    var b = document.createElement("b"); b.textContent = s[2];
-    cap.replaceChildren(b, document.createTextNode(s[3]));
-    orbAt = (orbAt + 1) % orbSteps.length;
-  }
-  function runOrb() { clearInterval(orbTimer); orbAt = 0; orbShow(); if (!still) orbTimer = setInterval(orbShow, 1100); }
-
-  // ---------- console tabs ----------
-  var con = document.getElementById("console");
-  var tabs = con.querySelectorAll("[data-tab]");
-  var panes = con.querySelectorAll("[data-pane]");
-  var names = ["grandpa", "Grandpa app", "orb", "grandpa avatar"];
-  var times = [8200, 5200, 6800, 5200];
-  var nameEl = document.getElementById("paneName");
-  var at = 0, auto = !still, cycle = null;
-  function show(i) {
-    at = i;
-    tabs.forEach(function (t, j) { t.setAttribute("aria-selected", j === i ? "true" : "false"); });
-    panes.forEach(function (p, j) { p.classList.toggle("on", j === i); });
-    nameEl.textContent = names[i];
-    con.style.setProperty("--tab-time", times[i] + "ms");
-    if (i === 0) runTerm();
-    if (i === 2) runOrb(); else clearInterval(orbTimer);
-    clearTimeout(cycle);
-    if (auto) cycle = setTimeout(function () { show((at + 1) % tabs.length); }, times[i]);
-  }
-  tabs.forEach(function (t, j) {
-    t.addEventListener("click", function () { auto = false; con.classList.add("paused"); show(j); });
-  });
-  if (still) con.classList.add("paused");
-  show(0);
 
   // ---------- character turntable: a 360 sequence of real frames ----------
   // Drag (or arrow keys) to turn him; on his own he turns slowly. Frames load
