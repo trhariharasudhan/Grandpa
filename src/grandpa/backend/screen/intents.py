@@ -18,7 +18,13 @@ def handle_screen_command(
     action = _match_action(normalized)
     if action is None:
         return ScreenCommandResult("no_match", "")
-    manager = service or ScreenVisionService()
+    if service is None:
+        # The vision model (odin-eyes) answers "what's on my screen?" in a
+        # sentence or two; without it the answer is the short summary below.
+        from grandpa.backend.screen.eyes import look
+
+        service = ScreenVisionService(eyes=look)
+    manager = service
     try:
         if action == "capture":
             return manager.capture()

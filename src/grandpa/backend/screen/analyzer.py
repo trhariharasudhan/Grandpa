@@ -78,27 +78,24 @@ class DeterministicScreenAnalyzer:
         error = detect_visible_error(ocr.text)
         content_type = _content_type(title, ocr.text)
         names = tuple(item.title for item in windows[:10])
+        # Spoken by the orb, so short and plain: where you are, what it looks
+        # like, and an error if one is showing. The raw screen text stays in
+        # text_excerpt for whoever needs it, never read out.
+        app = _short_title(title)
         parts = [
-            f"The active window is {title}."
-            if title
-            else "The active window could not be identified."
+            f"You're in {app}, which looks like {content_type}."
+            if app
+            else f"The screen looks like {content_type}."
         ]
-        parts.append(
-            f"The screen is {screenshot.width} by {screenshot.height} pixels and appears to show {content_type}."
-        )
         if error.error_detected:
             parts.append(
-                f"A likely {error.error_type.replace('_', ' ')} is visible: {error.headline}"
+                f"There's a {error.error_type.replace('_', ' ')} showing: {error.headline[:160]}"
             )
-        elif ocr.text:
-            excerpt = " ".join(ocr.text.split())[:500]
-            parts.append(f"Visible text includes: {excerpt}")
-        else:
-            parts.append("No readable text was detected.")
-        if names:
-            parts.append("Other visible windows include " + ", ".join(names[:4]) + ".")
+        others = [n for n in (_short_title(t) for t in names) if n and n != app][:3]
+        if others:
+            parts.append("Also open: " + ", ".join(others) + ".")
         return ScreenDescription(
-            summary="\n\n".join(parts),
+            summary=" ".join(parts),
             content_type=content_type,
             active_window_title=title,
             visible_windows=names,
@@ -106,6 +103,19 @@ class DeterministicScreenAnalyzer:
             text_excerpt=ocr.text[:1000],
             error=error,
         )
+
+
+def _short_title(title: str | None) -> str:
+    """'Grandpa, a private AI ... - Google Chrome' -> 'Google Chrome: Grandpa, a private AI ...'."""
+    title = " ".join((title or "").split())
+    if not title:
+        return ""
+    for sep in (" - ", " — ", " | "):
+        if sep in title:
+            page, _, app = title.rpartition(sep)
+            page = page if len(page) <= 40 else page[:38].rstrip() + "..."
+            return f"{app} ({page})" if page else app
+    return title if len(title) <= 50 else title[:48].rstrip() + "..."
 
 
 def _content_type(title: str, text: str) -> str:

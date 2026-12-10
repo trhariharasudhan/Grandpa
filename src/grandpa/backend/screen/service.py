@@ -368,7 +368,9 @@ class ScreenVisionService:
             if eyes.sensitive:
                 raise SensitiveScreenDetectedError(SENSITIVE_MESSAGE)
             if eyes.available:
-                summary = f"Grandpa sees: {eyes.text}\n\n{summary}"
+                # The model's own words answer the question; no stacking the
+                # mechanical summary under it.
+                summary = eyes.text
                 eyes_model = eyes.model
             elif eyes.note:
                 summary = f"{summary}\n\nVision model not used: {eyes.note}"

@@ -360,7 +360,9 @@ def test_deterministic_description_uses_only_supplied_local_context() -> None:
         windows=[WindowInfo("Google Chrome")],
     )
     assert "Visual Studio Code" in description.summary
-    assert "likely python traceback" in description.summary
+    assert "python traceback showing" in description.summary
+    # Short enough to speak: no raw screen text dump.
+    assert "Visible text" not in description.summary and len(description.summary) < 400
     assert description.provider == "deterministic"
 
 

@@ -308,8 +308,8 @@ def test_service_describe_adds_the_eyes_summary(monkeypatch):
         lambda image, **kw: eyes.look(image, analyze=fake, **kw)
     ).describe()
 
-    assert result.message.startswith("Grandpa sees: An editor with a short note.")
-    assert "Local description." in result.message
+    # The model's answer alone: short enough for the orb to say.
+    assert result.message == "An editor with a short note."
     assert result.data["eyes_model"] == "odin-eyes:latest"
     assert "hello world" in fake.calls[0]["prompt"]
 
