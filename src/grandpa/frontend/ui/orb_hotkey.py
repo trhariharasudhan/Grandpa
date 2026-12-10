@@ -57,8 +57,9 @@ def _log_to_file() -> None:
             folder / "orb-hotkey.log", maxBytes=200_000, backupCount=1, encoding="utf-8"
         )
         handler.setFormatter(logging.Formatter("%(asctime)s %(levelname)s %(message)s"))
-        logging.getLogger().addHandler(handler)
-        logging.getLogger().setLevel(logging.INFO)
+        # On this module's own logger: the CLI may reset the root logger.
+        logger.addHandler(handler)
+        logger.setLevel(logging.INFO)
     except Exception:  # noqa: BLE001 - logging must never stop the key
         pass
 
@@ -74,28 +75,11 @@ def ensure_running() -> bool:
 
     if running_pid("orb-hotkey") is not None:
         return False
-    import subprocess
+    from grandpa.frontend.app.launch import launch
 
-    from grandpa.frontend.app.launch import detached_flags
-
-    exe = sys.executable
-    if exe.lower().endswith("python.exe"):
-        exe = exe[: -len("python.exe")] + "pythonw.exe"
     try:
-        if getattr(sys, "frozen", False):
-            cmd = [sys.executable, "orb-key"]
-        else:
-            cmd = [exe, "-m", "grandpa.frontend.ui.orb_hotkey"]
-        subprocess.Popen(  # noqa: S603 - fixed command, no user input
-            cmd,
-            creationflags=detached_flags(),
-            close_fds=True,
-            stdin=subprocess.DEVNULL,
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
-        )
-        return True
-    except OSError:
+        return launch("orb-hotkey") == "started"
+    except (OSError, ValueError):
         logger.warning("could not start the orb key listener", exc_info=True)
         return False
 

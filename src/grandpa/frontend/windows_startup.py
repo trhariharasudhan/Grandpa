@@ -45,6 +45,9 @@ def _windowless(python_executable: str | Path | None = None) -> str:
     """``pythonw.exe`` next to ``python.exe`` when there is one: no console
     window, so nothing shows on the taskbar as "Python" at sign-in."""
 
+    installed = _installed_exe(python_executable)
+    if installed:
+        return installed
     executable = Path(python_executable or sys.executable)
     windowed = executable.with_name("pythonw.exe")
     if executable.name.lower() == "python.exe" and windowed.exists():

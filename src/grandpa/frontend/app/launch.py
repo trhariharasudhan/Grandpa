@@ -28,6 +28,22 @@ PROGRAMS: dict[str, tuple[str, ...]] = {
     "orb-hotkey": ("-m", "grandpa.frontend.ui.orb_hotkey"),  # the Ctrl+Alt+A listener
 }
 
+#: The same programs in the installed Grandpa (PyInstaller): Grandpa.exe takes
+#: the command directly, there is no ``python -m``.
+INSTALLED: dict[str, tuple[str, ...]] = {
+    "app": ("app",),
+    "avatar": ("orb",),
+    "orb-hotkey": ("orb-key",),
+}
+
+
+def command_for(name: str) -> list[str]:
+    """The command line that starts ``name``, from source or from the installer."""
+    if getattr(sys, "frozen", False):
+        exe = Path(sys.executable).with_name("Grandpa.exe")
+        return [str(exe if exe.exists() else sys.executable), *INSTALLED[name]]
+    return [sys.executable, *PROGRAMS[name]]
+
 
 def run_dir() -> Path:
     from grandpa.core.runtime_paths import grandpa_home
@@ -121,18 +137,20 @@ def launch(name: str, *, popen=subprocess.Popen) -> str:
     else:
         kwargs["start_new_session"] = True
     try:
-        popen([sys.executable, *PROGRAMS[name]], **kwargs)
+        popen(command_for(name), **kwargs)
     except OSError:
         if sys.platform != "win32":
             raise
         # Some job objects refuse to let a child break away; detached is enough.
         kwargs["creationflags"] &= ~0x01000000
-        popen([sys.executable, *PROGRAMS[name]], **kwargs)
+        popen(command_for(name), **kwargs)
     return "started"
 
 
 __all__ = [
+    "INSTALLED",
     "PROGRAMS",
+    "command_for",
     "claim",
     "detached_flags",
     "launch",
