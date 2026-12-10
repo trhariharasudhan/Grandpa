@@ -587,3 +587,5 @@ html[data-contrast="high"] .set-list, html[data-contrast="high"] .set-row { bord
 .vm-btn[aria-pressed="true"] { color: var(--red); border-color: var(--red); }
 .vm-btn.end { background: var(--red); border-color: var(--red); color: var(--bg); }
 @media (prefers-reduced-motion: reduce) { .vm-orb { transition: none; } #voice-mode .vm-orb { animation: none !important; } }
+/* Reduced motion skips the splash (it leaves by an animation). */
+html[data-motion="reduced"] #splash { display: none; }
