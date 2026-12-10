@@ -140,6 +140,12 @@ class WindowApi:
             self._wake.set_enabled(on)
         return self.wake_status()
 
+    def ui_font(self) -> str:
+        """The interface font picked in the app's Settings > Appearance."""
+        from grandpa.frontend.app import ui_prefs
+
+        return ui_prefs.load()["font"]
+
     def select_area(self) -> dict[str, Any]:
         """Freeze the screen, let the user box a part, answer about it.
 

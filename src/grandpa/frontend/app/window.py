@@ -473,6 +473,28 @@ class AppApi:
 
         return chat_backup.load()
 
+    def account_status(self, refresh: Any = False) -> dict[str, Any]:
+        """The Grandpa account: signed in or not, email, name and plan."""
+        from grandpa.frontend.app import account
+
+        return account.status(refresh=bool(refresh))
+
+    def account_sign_in(self, email: Any = "", password: Any = "") -> dict[str, Any]:
+        from grandpa.frontend.app import account
+
+        return account.sign_in(email, password)
+
+    def account_sign_out(self) -> dict[str, Any]:
+        from grandpa.frontend.app import account
+
+        return account.sign_out()
+
+    def ui_prefs_set(self, prefs: Any = None) -> bool:
+        """Look settings the orb shares with the app (its font)."""
+        from grandpa.frontend.app import ui_prefs
+
+        return ui_prefs.save(prefs)
+
     def notify_reply(self, title: Any = "", text: Any = "") -> dict[str, bool]:
         """A reply finished while the window was in the background."""
         from grandpa.frontend.app.notify import reply_ready

@@ -162,3 +162,7 @@ button:disabled, input:disabled { opacity: 0.5; cursor: default; }
 #app[data-state="listening"] #entry { border-color: #50a8ff; box-shadow: 0 0 8px rgba(80,168,255,0.5); }
 
 #app[data-panel="open"] { background: var(--bg); border-radius: 16px; }
+
+/* Font picked in the app's Settings > Appearance. */
+html[data-font="serif"] body { font-family: Georgia, Cambria, "Noto Sans Tamil", serif; }
+html[data-font="geometric"] body { font-family: Bahnschrift, "Segoe UI", "Noto Sans Tamil", sans-serif; }

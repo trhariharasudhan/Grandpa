@@ -120,6 +120,8 @@
     const api = windowApi();
     const can = !!(api && api.select_area);
     selectButton.hidden = !can; selectIdea.hidden = !can;
+    // The same font as the app (Settings > Appearance > Font).
+    if (api && api.ui_font) Promise.resolve(api.ui_font()).then((f) => { if (f) document.documentElement.dataset.font = f; }).catch(() => {});
   });
   selectButton.addEventListener("click", selectArea);
   selectIdea.addEventListener("click", (e) => { e.stopPropagation(); selectArea(); });

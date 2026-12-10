@@ -511,6 +511,7 @@ def test_the_page_can_reach_only_the_window_methods() -> None:
         "wake_status",
         "set_wake",
         "select_area",
+        "ui_font",
     }
 
 

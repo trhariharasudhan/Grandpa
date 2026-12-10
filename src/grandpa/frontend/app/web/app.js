@@ -35,6 +35,10 @@
     catch (_) { return fallback; }
   }
   let db = read(STORE, { current: null, chats: [], projects: [] });
+  // Every start opens a new, empty chat (the old ones wait in Recents);
+  // empty chats left over from earlier runs are dropped.
+  db.chats = (db.chats || []).filter((c) => c.messages && c.messages.length);
+  db.current = null;
   if (!Array.isArray(db.projects)) db.projects = [];
   let settings = read(SETTINGS, { name: "", theme: "", size: "m", model: "", enter: true, stream: true, work: "", prefs: "" });
   try { if (!settings.theme) settings.theme = localStorage.getItem("grandpa.theme") || "dark"; } catch (_) { settings.theme = "dark"; }
@@ -93,13 +97,6 @@
     const name = String(path).split(/[\\/]/).pop() || String(path);
     return /[\\/]uploads[\\/]/i.test(String(path)) ? name.replace(/^\d{8}-\d{6}-/, "") : name;
   }
-  function ago(at) {
-    const s = Math.round((Date.now() - (at || 0)) / 1000);
-    if (s < 60) return "just now";
-    if (s < 3600) return Math.round(s / 60) + " min ago";
-    if (s < 86400) return Math.round(s / 3600) + " h ago";
-    return new Date(at).toLocaleDateString();
-  }
   function copyText(text, button) {
     const done = (ok) => {
       if (!button) return toast(ok ? "Copied" : "Couldn't copy", !ok);
@@ -124,6 +121,9 @@
     const mode = settings.theme === "system" ? (darkScheme.matches ? "dark" : "light") : settings.theme;
     document.documentElement.dataset.theme = mode === "light" ? "light" : "dark";
     document.documentElement.dataset.size = ["s", "m", "l"].includes(settings.size) ? settings.size : "m";
+    const root = document.documentElement.dataset;
+    root.font = settings.font || "grandpa"; root.rfont = settings.rfont || "grandpa";
+    root.width = settings.width || "normal"; root.motion = settings.motion || "system"; root.contrast = settings.contrast || "normal";
     const name = settings.name || "You";
     $("user-name").textContent = name;
     $("avatar").textContent = name.replace(/^(Mr|Ms|Mrs|Mx)\.\s+/i, "").trim().charAt(0).toUpperCase() || "?";
@@ -235,6 +235,14 @@
     if (onRemove) chip.appendChild(iconButton("close", "Remove", onRemove));
     return chip;
   }
+  function afterCommand(index) {
+    const msgs = currentChat().messages;
+    for (let i = Math.min(index, msgs.length) - 1; i >= 0; i--) {
+      if (msgs[i].type === "reply") return false;
+      if (msgs[i].type === "user") return String(userText(msgs[i]) || "").trim().startsWith("/");
+    }
+    return false;
+  }
   function draw(msg, index) {
     const li = el("li");
     li.dataset.index = String(index);
@@ -259,13 +267,25 @@
       li.appendChild(body);
       const actions = el("div", "actions");
       actions.appendChild(iconButton("copy", "Copy", (e) => copyText(msg.text, e.currentTarget)));
-      actions.appendChild(iconButton("retry", "Retry", () => retryLast(), "retry-btn"));
-      const when = new Date(msg.at || Date.now()).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-      actions.appendChild(el("span", "meta", when + (msg.secs ? " · " + msg.secs + "s" : "") + (msg.model ? " · " + msg.model : "")));
+      actions.appendChild(iconButton("speaker", "Read aloud", (e) => readAloud(msg.text, e.currentTarget)));
+      const up = iconButton("thumb-up", "Good reply", () => rate(msg, up, down, "up"));
+      const down = iconButton("thumb-down", "Bad reply", () => rate(msg, up, down, "down"));
+      up.setAttribute("aria-pressed", String(msg.rating === "up"));
+      down.setAttribute("aria-pressed", String(msg.rating === "down"));
+      actions.appendChild(up); actions.appendChild(down);
+      actions.appendChild(iconButton("retry", "Try again", () => retryLast(), "retry-btn"));
+      const meta = el("span", "meta", ago(msg.at));
+      meta.dataset.at = String(msg.at || Date.now());
+      meta.title = new Date(msg.at || Date.now()).toLocaleString();
+      actions.appendChild(meta);
       li.appendChild(actions);
     } else if (msg.type === "note") {
-      // What Grandpa did on the way (tool output): one quiet line that opens
-      // to the full log, like a step in a work log. Failures stay open.
+      // What Grandpa did on the way (tool output) is not shown: the reply is
+      // what matters, and the thinking line names the step while it runs.
+      // Only a failure stays, as one quiet line that opens to its log.
+      // A slash command ("/status", "/help") answers with this output, so
+      // it stays visible after one.
+      if (!msg.failed && !afterCommand(index)) return null;
       li.className = "msg-note" + (msg.failed ? " failed" : "");
       const text = String(msg.text || "").trim();
       const first = text.split("\n")[0];
@@ -347,12 +367,56 @@
   function showThinking() {
     if (thinkingLi || liveLi) return;
     thinkingLi = el("li", "thinking");
-    thinkingLi.setAttribute("aria-label", "Grandpa is working");
-    thinkingLi.appendChild(window.GrandpaIcons.logo(26));
+    thinkingLi.setAttribute("aria-live", "polite");
+    thinkingLi.appendChild(window.GrandpaIcons.logo(22));
+    thinkLabel = el("span", "think-label", "Thinking");
+    thinkingLi.appendChild(thinkLabel);
+    clearTimeout(thinkTimer);
+    thinkTimer = setTimeout(() => { if (thinkLabel && thinkLabel.textContent === "Thinking") thinkLabel.textContent = "Thinking it through"; }, 9000);
     list.appendChild(thinkingLi); updateEmpty();
     feed.scrollTop = feed.scrollHeight;
   }
-  function hideThinking() { if (thinkingLi) { thinkingLi.remove(); thinkingLi = null; } }
+  function hideThinking() { clearTimeout(thinkTimer); if (thinkingLi) { thinkingLi.remove(); thinkingLi = null; thinkLabel = null; } }
+  let thinkLabel = null, thinkTimer = 0;
+  // A tool's output becomes words on the thinking line ("Checking the time").
+  const STEP_WORDS = [
+    [/datetime|clock|time/i, "Checking the time"], [/memory|remember|recall/i, "Looking through memory"],
+    [/web|search|fetch/i, "Searching the web"], [/remind/i, "Setting a reminder"], [/note/i, "Checking your notes"],
+    [/mail|gmail/i, "Checking mail"], [/calendar|event/i, "Checking your calendar"], [/file|read/i, "Reading files"],
+  ];
+  function stepWords(text) {
+    const first = String(text || "").split("\n")[0];
+    const hit = STEP_WORDS.find((pair) => pair[0].test(first));
+    return hit ? hit[1] : "Working on it";
+  }
+  // "just now", "5 min ago", "2 hours ago", then the date.
+  function ago(at) {
+    const s = Math.max(0, (Date.now() - (at || Date.now())) / 1000);
+    if (s < 45) return "just now";
+    if (s < 3600) return Math.round(s / 60) + " min ago";
+    if (s < 86400) { const h = Math.round(s / 3600); return h + (h === 1 ? " hour ago" : " hours ago"); }
+    const d = Math.round(s / 86400);
+    return d < 7 ? d + (d === 1 ? " day ago" : " days ago") : new Date(at).toLocaleDateString();
+  }
+  setInterval(() => document.querySelectorAll(".actions .meta[data-at]").forEach((m) => { m.textContent = ago(Number(m.dataset.at)); }), 60000);
+  // Read aloud with Windows' own voices (nothing leaves the PC).
+  function readAloud(text, button) {
+    const speech = window.speechSynthesis;
+    if (!speech) return toast("Read aloud isn't available here.", true);
+    if (speech.speaking) { speech.cancel(); button.setAttribute("aria-pressed", "false"); return; }
+    const plain = String(text || "").replace(/```[\s\S]*?```/g, " code block ").replace(/[*_#>`|]/g, "");
+    const say = new SpeechSynthesisUtterance(plain);
+    say.onend = say.onerror = () => button.setAttribute("aria-pressed", "false");
+    button.setAttribute("aria-pressed", "true");
+    speech.speak(say);
+  }
+  function rate(msg, up, down, how) {
+    msg.rating = msg.rating === how ? null : how;
+    up.setAttribute("aria-pressed", String(msg.rating === "up"));
+    down.setAttribute("aria-pressed", String(msg.rating === "down"));
+    if (!incognito) save();
+    if (msg.rating) toast(how === "up" ? "Thanks. Marked as a good reply." : "Thanks. Marked as a bad reply.");
+  }
   function renderLive() {
     liveTimer = 0;
     if (!liveLi) return;
@@ -1309,6 +1373,13 @@
     $("set-notify").checked = settings.notify !== false;
     document.querySelectorAll("#set-theme button").forEach((b) => b.classList.toggle("on", b.dataset.v === settings.theme));
     document.querySelectorAll("#set-size button").forEach((b) => b.classList.toggle("on", b.dataset.v === settings.size));
+    const DEF = { font: "grandpa", rfont: "grandpa", width: "normal", motion: "system", contrast: "normal" };
+    document.querySelectorAll(".seg[data-setting]").forEach((seg) => {
+      const v = settings[seg.dataset.setting] || DEF[seg.dataset.setting];
+      seg.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.v === v));
+    });
+    document.querySelectorAll("input[data-setting]").forEach((c) => { c.checked = !!settings[c.dataset.setting]; });
+    if (window.GrandpaAccount) window.GrandpaAccount.draw();
   }
   // --- Settings > Phone (the PC's own window) ----------------------------------
   function phoneWhen(seconds) { return seconds ? new Date(seconds * 1000).toLocaleDateString() : ""; }
@@ -1405,6 +1476,65 @@
   $("set-notify").addEventListener("change", () => { settings.notify = $("set-notify").checked; saveSettings(); });
   document.querySelectorAll("#set-theme button").forEach((b) => b.addEventListener("click", () => { settings.theme = b.dataset.v; saveSettings(); applySettings(); syncSettingsForm(); }));
   document.querySelectorAll("#set-size button").forEach((b) => b.addEventListener("click", () => { settings.size = b.dataset.v; saveSettings(); applySettings(); syncSettingsForm(); }));
+  document.querySelectorAll(".seg[data-setting]").forEach((seg) => seg.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => {
+    settings[seg.dataset.setting] = b.dataset.v; saveSettings(); applySettings(); syncSettingsForm();
+    const a = api();
+    if (seg.dataset.setting === "font" && a && a.ui_prefs_set) a.ui_prefs_set({ font: b.dataset.v });   // the orb uses it too
+  })));
+  document.querySelectorAll("input[data-setting]").forEach((c) => c.addEventListener("change", () => { settings[c.dataset.setting] = c.checked; saveSettings(); }));
+
+  // --- Settings > Account: the Grandpa account (Supabase, through Python) -------
+  const account = { state: null };
+  window.GrandpaAccount = {
+    draw() {
+      const st = account.state, a = api();
+      const can = !!(a && a.account_status);
+      const signedIn = !!(st && st.signed_in);
+      $("acct-out").hidden = signedIn; $("acct-form").hidden = signedIn || !can; $("acct-in").hidden = !signedIn;
+      if (!can) $("acct-msg").textContent = "Sign in from the Grandpa window on your PC.";
+      const plan = (st && st.plan) || "free";
+      const label = plan.charAt(0).toUpperCase() + plan.slice(1) + " plan";
+      $("bill-plan").textContent = label;
+      if (signedIn) { $("acct-who").textContent = st.name ? st.name + "  ·  " + st.email : st.email; $("acct-plan").textContent = label; }
+    },
+  };
+  function loadAccount(refresh) {
+    const a = api();
+    if (!a || !a.account_status) return window.GrandpaAccount.draw();
+    Promise.resolve(a.account_status(!!refresh)).then((st) => {
+      account.state = st; window.GrandpaAccount.draw();
+      if (st && st.expired) toast("Signed out: sign in again to see your plan.", true);
+    }).catch(() => window.GrandpaAccount.draw());
+  }
+  $("acct-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const a = api(); if (!a || !a.account_sign_in) return;
+    const msg = $("acct-msg"); msg.textContent = "Signing in…"; msg.style.color = "";
+    Promise.resolve(a.account_sign_in($("acct-email").value, $("acct-pass").value)).then((r) => {
+      $("acct-pass").value = "";
+      if (!r || !r.ok) { msg.textContent = (r && r.error) || "Sign-in failed."; msg.style.color = "var(--red)"; return; }
+      msg.textContent = ""; account.state = r; window.GrandpaAccount.draw(); toast("Signed in as " + r.email);
+    }).catch(() => { msg.textContent = "Sign-in failed."; });
+  });
+  $("acct-signup").addEventListener("click", () => window.open("https://trhariharasudhan.github.io/Grandpa/account.html", "_blank", "noopener"));
+  $("acct-refresh").addEventListener("click", () => loadAccount(true));
+  $("acct-signout").addEventListener("click", () => {
+    const a = api(); if (!a || !a.account_sign_out) return;
+    Promise.resolve(a.account_sign_out()).then((st) => { account.state = st; window.GrandpaAccount.draw(); toast("Signed out"); });
+  });
+  window.addEventListener("pywebviewready", () => loadAccount(true));
+
+  // --- Wellbeing: a gentle break note after an hour of chatting ----------------
+  let sessionStart = Date.now(), lastActive = Date.now(), breakShown = false;
+  function noteActivity() {
+    const now = Date.now();
+    if (now - lastActive > 15 * 60000) { sessionStart = now; breakShown = false; }   // a real pause resets it
+    lastActive = now;
+    if (settings.breaks && !breakShown && now - sessionStart > 60 * 60000) {
+      breakShown = true; toast("You've been chatting for an hour. A short break might help.");
+    }
+  }
+
   $("export-chats").addEventListener("click", () => {
     const data = JSON.stringify({ exported: new Date().toISOString(), projects: db.projects, chats: db.chats }, null, 2);
     const url = URL.createObjectURL(new Blob([data], { type: "application/json" }));
@@ -1512,6 +1642,7 @@
         db.lastRun = msg.run; db.lastSeq = msg.seq; if (!incognito) save();
       }
       if (swallowed(msg)) return;
+      if (msg.type === "note" && !msg.failed && thinkLabel && !afterCommand(currentChat().messages.length)) thinkLabel.textContent = stepWords(msg.text);
       if (msg.type === "reply") {
         dropLive(); hideThinking();
         if (busySince) msg.secs = ((Date.now() - busySince) / 1000).toFixed(1);
@@ -1524,6 +1655,11 @@
         }
       }
       keep(msg);
+      if (msg.type === "user") noteActivity();
+      if (msg.type === "reply" && settings.autoread && window.speechSynthesis) {
+        window.speechSynthesis.cancel();
+        window.speechSynthesis.speak(new SpeechSynthesisUtterance(String(msg.text || "").replace(/```[\s\S]*?```/g, " code block ").replace(/[*_#>`|]/g, "")));
+      }
       if (msg.type === "user" && state === "thinking") showThinking();
     }
   }
