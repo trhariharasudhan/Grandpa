@@ -561,3 +561,7 @@ html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-
 html[data-motion="reduced"] .think-label { -webkit-text-fill-color: currentColor; }
 html[data-contrast="high"] { --muted: var(--text); --border: var(--text); }
 html[data-contrast="high"] .set-list, html[data-contrast="high"] .set-row { border-color: var(--border); }
+.set-row.stack .set-text { align-items: flex-start; text-align: left; }
+.set-ctl { min-width: 0; flex-shrink: 1; }
+.set-ctl input { width: 180px; min-width: 0; flex: 1 1 auto; }
+.tab { overflow-x: hidden; }

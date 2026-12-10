@@ -1246,7 +1246,13 @@
   $("plus-orb").addEventListener("click", showOrb);
 
   // voice typing: Grandpa listens for one sentence; the words land in the box
-  function listening(on) { micBtn.classList.toggle("on", on); app.classList.toggle("listening", on); micBtn.title = on ? "Listening… click to stop" : "Voice typing: say one sentence"; }
+  let placeholderBefore = "";
+  function listening(on) {
+    micBtn.classList.toggle("on", on); app.classList.toggle("listening", on);
+    micBtn.title = on ? "Listening… click to stop" : "Voice typing: say one sentence";
+    if (on) { placeholderBefore = input.placeholder; input.placeholder = "Listening… speak now, then click the mic to stop"; }
+    else if (placeholderBefore) { input.placeholder = placeholderBefore; placeholderBefore = ""; }
+  }
   micBtn.addEventListener("click", () => { if (send({ type: "talk" }) && micBtn.classList.contains("on")) listening(false); });
 
   // --- chats ---------------------------------------------------------------------------------------------
@@ -1674,7 +1680,9 @@
     socket.onclose = () => { failCalls();
       if (servedToPhone && ++phoneFails === 3) phoneHelp("Can't reach Grandpa. Is the PC on, the app open and Tailscale on? If this phone was removed, pair it again."); statusLine.textContent = "Reconnecting…"; setTimeout(connect, retry); retry = Math.min(retry * 2, 8000); };
   }
-  window.grandpaConnect = function (url) { if (socket || !url) return; address = url; connect(); };
+  // The PC's window (pywebview serves this page over http, so it first looks
+  // like a phone's tab): the mic records on this PC, so it shows again.
+  window.grandpaConnect = function (url) { if (!url) return; micBtn.hidden = false; if (socket) return; address = url; connect(); };
 
   applySettings(); currentChat(); redraw(); setState("starting");
   if (api()) windowReady(); else { attachBtn.disabled = true; $("plus-orb").disabled = true; }
@@ -1703,7 +1711,10 @@
       });
   }
   if (address) connect();
-  else if (servedToPhone) {
+  else if (servedToPhone) setTimeout(() => {
+    // The PC's window is served over http too; it calls grandpaConnect within
+    // a moment, so wait before treating this page as a phone's tab.
+    if (address || socket || window.pywebview) return;
     micBtn.hidden = true;   // the mic button records on the PC; not from a phone
     statusLine.textContent = "Connecting to your PC…";
     deviceKey().then((key) => {
@@ -1711,6 +1722,7 @@
       address = (location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/avatar?device=" + encodeURIComponent(key);
       connect();
     }).catch((e) => phoneHelp(e.message + " Pair again from the PC."));
-  } else statusLine.textContent = "Waiting for Grandpa…";
+  }, 1500);
+  else statusLine.textContent = "Waiting for Grandpa…";
   input.focus();
 })();
