@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import importlib.util
 import subprocess
+import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable, Iterable, Protocol
@@ -26,7 +27,11 @@ from grandpa.ai.intelligence.grandpa_models import (
 )
 
 #: Where the ``Modelfile.<role>`` recipes live in a source checkout.
-DEFAULT_MODELFILE_DIR = Path(__file__).resolve().parents[4] / "models"
+DEFAULT_MODELFILE_DIR = (
+    Path(getattr(sys, "_MEIPASS", "")) / "models"  # the installed Grandpa
+    if getattr(sys, "frozen", False)
+    else Path(__file__).resolve().parents[4] / "models"  # a source checkout
+)
 
 MEMORY_MODEL_TAG = "odin-memory:latest"
 MEMORY_SOURCE_TAG = "nomic-embed-text:latest"

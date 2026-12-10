@@ -124,6 +124,16 @@
     });
   }
 
+  // ---------- copy buttons ----------
+  document.querySelectorAll("[data-copy]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var text = document.getElementById(b.dataset.copy).textContent;
+      (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(function () {
+        b.textContent = "Copied"; setTimeout(function () { b.textContent = "Copy"; }, 1600);
+      }, function () { b.textContent = "Select and copy"; });
+    });
+  });
+
   // ---------- character turntable: a 360 sequence of real frames ----------
   // Drag (or arrow keys) to turn him; on his own he turns slowly. Frames load
   // only when the section comes near.

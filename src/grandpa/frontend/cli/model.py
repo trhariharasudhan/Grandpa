@@ -500,7 +500,13 @@ def roles(as_json: bool) -> None:
     default=None,
     help="Directory holding Modelfile.<role> (default: the repo's models/).",
 )
-def setup(yes: bool, modelfile_dir: str | None) -> None:
+@click.option(
+    "--only",
+    "only",
+    multiple=True,
+    help="Build just these roles (repeatable), e.g. --only fast --only memory.",
+)
+def setup(yes: bool, modelfile_dir: str | None, only: tuple[str, ...] = ()) -> None:
     """Build every missing Ollama role from its Modelfile (dry run unless --yes)."""
     from pathlib import Path
 
@@ -520,6 +526,9 @@ def setup(yes: bool, modelfile_dir: str | None) -> None:
         sys.exit(1)
     folder = Path(modelfile_dir) if modelfile_dir else DEFAULT_MODELFILE_DIR
     plan = plan_setup(tags, folder)
+    if only:
+        wanted = {name.strip().lower() for name in only}
+        plan.steps = [step for step in plan.steps if step.role in wanted]
     if not plan.steps:
         console.print("[green]Every Ollama role is already installed.[/green]")
         return

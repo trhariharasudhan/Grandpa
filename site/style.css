@@ -352,3 +352,10 @@ footer { border-top: 1px solid var(--line); padding: 3.2rem 0 2.5rem; font-size:
 .specs thead th { color: var(--gold); font-weight: 600; }
 .specs tbody th { color: var(--muted); font-weight: 500; white-space: nowrap; }
 @media (max-width: 760px) { .specs { overflow-x: auto; } .specs table { min-width: 560px; } .road.two { grid-template-columns: minmax(0, 1fr); } }
+
+/* One-line install */
+.oneline { margin-top: 1.6rem; }
+.oneline p { font-size: 0.92rem; }
+.cmd { display: flex; align-items: center; gap: 0.6rem; max-width: 640px; margin: 0.8rem auto 0; padding: 0.55rem 0.6rem 0.55rem 1rem; border-radius: 12px; background: var(--window, #0b0d12); border: 1px solid var(--line-2); text-align: left; }
+.cmd code { flex: 1; font: 0.82rem var(--mono); color: #e5e7eb; overflow-x: auto; white-space: nowrap; }
+.cmd .copy { border: 0; border-radius: 8px; padding: 0.4rem 0.8rem; font: 600 0.78rem var(--body); background: var(--gold); color: #0b0d12; cursor: pointer; }

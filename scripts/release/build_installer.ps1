@@ -31,4 +31,9 @@ $version = (Select-String -Path (Join-Path $Root "pyproject.toml") -Pattern '^ve
 & $iscc "/DAppVersion=$version" (Join-Path $PSScriptRoot "grandpa_installer.iss")
 if ($LASTEXITCODE -ne 0) { Write-Error "Inno Setup failed ($LASTEXITCODE)." }
 $out = Join-Path $Root "dist\installer\Grandpa-Setup-$version.exe"
+# Stable names for the release page, used by site/install.ps1.
+$stable = Join-Path $Root "dist\installer\Grandpa-Setup.exe"
+Copy-Item $out $stable -Force
+(Get-FileHash $stable -Algorithm SHA256).Hash.ToLower() + "  Grandpa-Setup.exe" | Set-Content "$stable.sha256" -Encoding ASCII
 Write-Host "Installer: $out ($('{0:N0} MB' -f ((Get-Item $out).Length / 1MB)))"
+Write-Host "For the release: $stable and $stable.sha256"
