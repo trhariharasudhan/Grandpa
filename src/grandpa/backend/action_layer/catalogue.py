@@ -479,6 +479,7 @@ _CALLS: dict[str, _Call] = {
     "system_info": _Call(_R_A),
     "screen_capture": _Call(Binding.FUNCTION_KWARGS),
     "screen_describe": _Call(Binding.FUNCTION_KWARGS),
+    "camera_look": _Call(Binding.FUNCTION_KWARGS),
     "screen_active_window": _Call(Binding.FUNCTION_KWARGS),
     "read_window": _Call(Binding.FUNCTION_KWARGS),
     "screen_click": _Call(Binding.FUNCTION_KWARGS),
@@ -2315,6 +2316,17 @@ _SCREEN_ACTIONS: tuple[ActionSpec, ...] = (
         "out is removed rather than kept.",
     ),
     _spec(
+        "camera_look",
+        _MEDIUM,
+        "Take one picture with the webcam and describe it, or answer a question "
+        'about it ("what am I holding?"). Asks the user first every time.',
+        "grandpa.backend.vision.camera.camera_look_answer",
+        _schema({"question": _string("What to look for. Optional.")}),
+        notes="One frame, described by the local vision model and discarded; "
+        "never saved, never sent anywhere.",
+        confirmation=Confirmation.LAYER,
+    ),
+    _spec(
         "screen_active_window",
         _LOW,
         "Name the window in front.",
@@ -2434,6 +2446,11 @@ LAYER_OWNED: Mapping[str, str] = MappingProxyType(
         # here keeps both properties: nothing silently appears, and nothing in
         # this list may also be in a pc_control table, so it cannot be used to
         # hide a disagreement about risk.
+        "camera_look": (
+            "The orb's eye (Captain, 2026-12-10): one webcam frame described by "
+            "the local vision model and discarded. pc_control has no camera; "
+            "MEDIUM and always asks, because a camera is private."
+        ),
         "volume_get": (
             "There was a volume setter and no getter, which is why 'what is my "
             "volume set to' could only be answered by inventing a number. Added "
@@ -2751,6 +2768,7 @@ DOMAINS: Mapping[str, tuple[str, ...]] = MappingProxyType(
             "screen_active_window",
             "screen_diagnostics",
             "screenshot_describe",
+            "camera_look",
         ),
         "files": (
             "file_read",

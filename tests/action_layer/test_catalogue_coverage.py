@@ -191,6 +191,7 @@ EXPECTED_LAYER_RISK: dict[str, tuple[str, Confirmation]] = {
     "volume_get": ("LOW", NONE),
     "file_read": ("LOW", NONE),
     "screenshot_describe": ("LOW", NONE),
+    "camera_look": ("MEDIUM", LAYER),
     # notes: reading and creating are LOW like file_create, changing existing
     # content is MEDIUM like file_rename, deleting is HIGH like file_delete
     # because NotesStore.delete unlinks the file. Its confirmation rule is
@@ -354,6 +355,8 @@ def test_confirmation_is_not_decoration() -> None:
         "process_kill",
         # C3: a press in another app acts on the user's behalf there.
         "screen_click",
+        # The webcam is private: one picture, and only after a yes.
+        "camera_look",
     }, asking
 
 

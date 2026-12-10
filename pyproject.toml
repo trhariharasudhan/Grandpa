@@ -140,6 +140,8 @@ screen = [
     "mss>=9.0",
     "pywin32>=306; sys_platform == 'win32'",
 ]
+# The orb's camera eye (camera_look): one webcam frame for the vision model.
+camera = ["opencv-python-headless>=4.9"]
 # Brightness only. pycaw and comtypes moved into the base dependencies -- see
 # the comment there. screen-brightness-control stays optional because it needs
 # WMI or DDC/CI support that many external monitors and virtual machines simply
