@@ -23,9 +23,20 @@ class StartupResult:
     error: str | None = None
 
 
+def _installed_exe(python_executable: str | Path | None) -> str | None:
+    """The installed Grandpa.exe (no console) when running from the installer."""
+    if python_executable is not None or not getattr(sys, "frozen", False):
+        return None
+    windowed = Path(sys.executable).with_name("Grandpa.exe")
+    return str(windowed if windowed.exists() else sys.executable)
+
+
 def startup_command(python_executable: str | Path | None = None) -> list[str]:
     """Return the backend/background command launched at Windows sign-in."""
 
+    exe = _installed_exe(python_executable)
+    if exe:
+        return [exe, "start"]
     executable = str(python_executable or sys.executable)
     return [executable, "-m", "grandpa.frontend.cli", "start"]
 
@@ -44,12 +55,18 @@ def _windowless(python_executable: str | Path | None = None) -> str:
 def orb_command(python_executable: str | Path | None = None) -> list[str]:
     """The orb, started without a console window."""
 
+    exe = _installed_exe(python_executable)
+    if exe:
+        return [exe, "orb"]
     return [_windowless(python_executable), "-m", "grandpa", "orb"]
 
 
 def orb_key_command(python_executable: str | Path | None = None) -> list[str]:
     """The tiny Ctrl+Alt+A listener that turns the orb on and off."""
 
+    exe = _installed_exe(python_executable)
+    if exe:
+        return [exe, "orb-key"]
     return [_windowless(python_executable), "-m", "grandpa.frontend.ui.orb_hotkey"]
 
 

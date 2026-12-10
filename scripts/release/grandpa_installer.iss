@@ -74,4 +74,9 @@ Name: "{userprograms}\Grandpa"; Filename: "{app}\Grandpa.exe"; IconFilename: "{a
 Name: "{userdesktop}\Grandpa"; Filename: "{app}\Grandpa.exe"; Tasks: desktopicon
 
 [Run]
+; Start with Windows: the background server, the orb and its Ctrl+Alt+A key.
+Filename: "{app}\grandpa-cli.exe"; Parameters: "startup enable"; Flags: runhidden waituntilterminated
 Filename: "{app}\Grandpa.exe"; Description: "Open Grandpa now"; Flags: nowait postinstall skipifsilent
+
+[UninstallRun]
+Filename: "{app}\grandpa-cli.exe"; Parameters: "startup disable"; Flags: runhidden waituntilterminated; RunOnceId: "GrandpaStartupOff"
