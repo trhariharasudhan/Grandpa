@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grandpa admin</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<script>
+  (function () {
+    var t = null;
+    try { t = localStorage.getItem("gp-theme"); } catch (e) {}
+    if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+    document.documentElement.dataset.theme = t;
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="account.css">
+</head>
+<body class="acct-page">
+  <main class="acct wide">
+    <a class="acct-brand" href="./"><img class="mark" src="mark.svg" alt="" width="34" height="34"><b>Grandpa</b></a>
+
+    <section id="gate" class="acct-card">
+      <p id="gate-msg" class="acct-msg">Checking your account...</p>
+      <a class="btn btn-main btn-sm" href="account.html" id="gate-signin" hidden>Sign in</a>
+    </section>
+
+    <section id="admin" class="admin" hidden>
+      <div class="admin-head">
+        <h1>Customers</h1>
+        <input id="q" type="search" placeholder="Search email or name" aria-label="Search customers">
+      </div>
+      <div class="stats">
+        <div><b id="n-all">0</b><span>Accounts</span></div>
+        <div><b id="n-free">0</b><span>Free</span></div>
+        <div><b id="n-pro">0</b><span>Pro</span></div>
+        <div><b id="n-max">0</b><span>Max</span></div>
+        <div><b id="n-week">0</b><span>New this week</span></div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Customer</th><th>Plan</th><th>Joined</th><th>Last seen</th><th>Admin</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <p id="admin-msg" class="acct-msg" role="status"></p>
+      <div class="acct-actions"><a class="btn btn-ghost btn-sm" href="account.html">My account</a></div>
+    </section>
+  </main>
+
+<script src="vendor/supabase.js"></script>
+<script src="auth.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>

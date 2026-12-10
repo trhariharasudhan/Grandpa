@@ -1,0 +1,41 @@
+/* Account and admin pages */
+.acct-page { min-height: 100vh; display: grid; place-items: center; padding: 2rem 1rem; }
+.acct { width: min(440px, 100%); display: grid; gap: 1.2rem; }
+.acct.wide { width: min(1000px, 100%); }
+.acct-brand { display: flex; align-items: center; gap: 0.6rem; text-decoration: none; color: var(--ink); font: 700 1.3rem var(--display, inherit); justify-self: center; }
+.acct-brand .mark { width: 34px; height: 34px; }
+.acct-card { border: 1px solid var(--line-2); border-radius: 18px; padding: 1.6rem; background: var(--surface, rgba(255,255,255,0.03)); }
+.acct-card h1, .admin h1 { font-size: 1.4rem; margin: 0 0 1rem; }
+.acct-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 12px; background: var(--line); margin-bottom: 1.2rem; }
+.acct-tabs button { border: 0; border-radius: 9px; padding: 0.55rem; font: 600 0.9rem inherit; background: transparent; color: var(--muted); cursor: pointer; }
+.acct-tabs button[aria-selected="true"] { background: var(--bg, #0a0b10); color: var(--ink); }
+.acct form { display: grid; gap: 0.9rem; }
+.acct label { display: grid; gap: 0.35rem; font-size: 0.85rem; color: var(--muted); }
+.acct input, .acct select { font: inherit; font-size: 0.95rem; padding: 0.65rem 0.8rem; border-radius: 10px; border: 1px solid var(--line-2); background: transparent; color: var(--ink); }
+.acct input:focus, .acct select:focus { outline: 2px solid var(--gold); outline-offset: 1px; }
+.acct .btn { justify-content: center; }
+.linkish { border: 0; background: none; color: var(--muted); font: inherit; font-size: 0.85rem; cursor: pointer; justify-self: start; padding: 0; text-decoration: underline; }
+.acct-msg { min-height: 1.2em; font-size: 0.88rem; color: var(--muted); margin: 0.8rem 0 0; }
+.acct-msg.bad { color: #ff6b72; }
+.acct-kv { display: grid; gap: 0; margin: 0 0 1rem; border: 1px solid var(--line); border-radius: 12px; }
+.acct-kv div { display: flex; justify-content: space-between; padding: 0.7rem 0.9rem; }
+.acct-kv div + div { border-top: 1px solid var(--line); }
+.acct-kv dt { color: var(--muted); } .acct-kv dd { margin: 0; }
+.plan-pill { padding: 0.15rem 0.6rem; border-radius: 99px; font-size: 0.8rem; font-weight: 600; background: var(--line-2); }
+.plan-pill[data-plan="pro"] { background: var(--gold); color: #0b0d12; }
+.plan-pill[data-plan="max"] { background: #A855F7; color: #fff; }
+.acct form.inline { grid-template-columns: 1fr auto; align-items: end; }
+.acct-note { color: var(--muted); font-size: 0.88rem; margin: 1rem 0; }
+.acct-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.admin-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.admin-head input { min-width: 260px; }
+.stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.6rem; margin: 1rem 0; }
+.stats div { border: 1px solid var(--line-2); border-radius: 14px; padding: 0.9rem 1rem; display: grid; }
+.stats b { font: 700 1.6rem var(--display, inherit); } .stats span { color: var(--muted); font-size: 0.82rem; }
+.table-wrap { border: 1px solid var(--line-2); border-radius: 14px; overflow-x: auto; }
+.admin table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+.admin th, .admin td { padding: 0.7rem 0.9rem; text-align: left; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.admin th { color: var(--muted); font-weight: 500; }
+.admin td .sub { display: block; color: var(--muted); font-size: 0.8rem; }
+.admin select { padding: 0.35rem 0.5rem; }
+@media (max-width: 700px) { .stats { grid-template-columns: repeat(2, 1fr); } }
