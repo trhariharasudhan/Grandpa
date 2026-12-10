@@ -140,6 +140,16 @@ class WindowApi:
             self._wake.set_enabled(on)
         return self.wake_status()
 
+    def select_area(self) -> dict[str, Any]:
+        """Freeze the screen, let the user box a part, answer about it.
+
+        See frontend/ui/screen_select.py: the capture stays in memory and
+        sensitive windows are refused.
+        """
+        from grandpa.frontend.ui.screen_select import select_and_ask
+
+        return select_and_ask()
+
     def quit(self) -> None:
         """Close the orb (its own window only; the app, if open, stays)."""
         window = self._window

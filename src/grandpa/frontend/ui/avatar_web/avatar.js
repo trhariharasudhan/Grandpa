@@ -99,6 +99,30 @@
   }
   quitButton.addEventListener("click", () => { const api = windowApi(); if (api && api.quit) api.quit(); });
   window.addEventListener("pywebviewready", showOpenApp);
+
+  // --- select on screen: freeze it, box a part, ask (ui/screen_select.py) ---
+  const selectButton = document.getElementById("select-area");
+  const selectIdea = document.getElementById("idea-select");
+  function selectArea() {
+    const api = windowApi();
+    if (!api || !api.select_area) return;
+    if (!isOpen()) setOpen(true);
+    addLine("user", "Select on screen");
+    showPending(true);
+    api.select_area().then((r) => {
+      showPending(false);
+      if (!r || r.cancelled) { addLine("grandpa", "Cancelled."); return; }
+      if (r.question) addLine("user", r.question);
+      addLine("grandpa", r.text || "I couldn't read that part.", !r.ok);
+    }).catch(() => { showPending(false); addLine("grandpa", "Selecting on the screen failed.", true); });
+  }
+  window.addEventListener("pywebviewready", () => {
+    const api = windowApi();
+    const can = !!(api && api.select_area);
+    selectButton.hidden = !can; selectIdea.hidden = !can;
+  });
+  selectButton.addEventListener("click", selectArea);
+  selectIdea.addEventListener("click", (e) => { e.stopPropagation(); selectArea(); });
   showOpenApp();
 
   // "Hey Grandpa" has no button in the panel (Captain, 2026-11-26): it is on
@@ -131,7 +155,7 @@
   function showWelcome() {
     if (welcome) welcome.hidden = history.querySelector("li:not(.pending)") !== null;
   }
-  document.querySelectorAll("#ideas .idea").forEach((button) => {
+  document.querySelectorAll("#ideas .idea:not(#idea-select)").forEach((button) => {
     button.addEventListener("click", () => send(button.textContent));
   });
 
