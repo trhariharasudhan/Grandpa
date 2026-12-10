@@ -597,3 +597,17 @@ def _track_sqlite_connections(request):
             f"\n[sqlite] {nodeid} left {len(leaked)} connection(s) open:\n"
             + sqlite_tracker.describe(leaked)
         )
+
+
+@pytest.fixture(autouse=True)
+def _interface_unset(monkeypatch):
+    """Each test starts with no front end chosen (full action layer).
+
+    `grandpa`, `grandpa chat`, `do` and `app` set GRANDPA_INTERFACE=chat in
+    os.environ when a CLI test invokes them; this keeps it from leaking.
+    """
+    import os
+
+    os.environ.pop("GRANDPA_INTERFACE", None)
+    yield
+    os.environ.pop("GRANDPA_INTERFACE", None)

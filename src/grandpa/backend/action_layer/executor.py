@@ -791,6 +791,20 @@ def execute(
         _audit(request, risk=request.risk, confirmed=None, result=result)
         return result
 
+    from grandpa.backend.action_layer.interface_policy import (
+        NOT_HERE,
+        NOT_HERE_MESSAGE,
+        allowed,
+    )
+
+    if not allowed(spec.name):
+        # Terminal chat and the app only talk; the orb and character act.
+        result = ActionResult.failed(
+            NOT_HERE, message=NOT_HERE_MESSAGE, action=spec.name
+        )
+        _audit(request, risk=spec.risk, confirmed=None, result=result)
+        return result
+
     if spec.risk is RiskLevel.BLOCKED:  # pragma: no cover - none are catalogued
         result = ActionResult.failed(
             BLOCKED, message=f"{spec.name} is blocked and is never performed."

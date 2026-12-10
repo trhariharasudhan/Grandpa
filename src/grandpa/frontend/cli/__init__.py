@@ -217,6 +217,7 @@ def cli(
 
     ctx.ensure_object(dict)
     ctx.obj.update(verbose=verbose, quiet=quiet, fullscreen=fullscreen)
+    _set_interface(ctx.invoked_subcommand)
     setup_logging(verbose=verbose, quiet=quiet)
 
     if ctx.invoked_subcommand:
@@ -228,6 +229,27 @@ def cli(
         from grandpa.frontend.cli._first_run import check_and_route
 
         check_and_route(ctx)
+
+
+# The terminal chat and the desktop app only talk; the orb, the character, voice
+# and the background server may control the PC (action_layer/interface_policy).
+CHAT_INTERFACES = frozenset({None, "chat", "tui", "ask", "do", "app"})
+CONTROL_INTERFACES = frozenset(
+    {"orb", "avatar", "voice", "wake", "serve", "server", "start"}
+)
+
+
+def _set_interface(subcommand: str | None) -> None:
+    from grandpa.backend.action_layer.interface_policy import (
+        CHAT,
+        CONTROL,
+        set_interface,
+    )
+
+    if subcommand in CHAT_INTERFACES:
+        set_interface(CHAT)
+    elif subcommand in CONTROL_INTERFACES:
+        set_interface(CONTROL)
 
 
 for _entry in COMMANDS:

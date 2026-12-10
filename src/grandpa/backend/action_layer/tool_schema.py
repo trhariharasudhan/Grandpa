@@ -101,9 +101,25 @@ def as_tool_definitions(
     which is what a caller wants when it is not paying a cold-start cost --
     a cloud model, or a test.
     """
+    from grandpa.backend.action_layer.interface_policy import allowed
+
     return [
-        as_tool_definition(spec) for spec in (CATALOGUE if specs is None else specs)
+        as_tool_definition(spec)
+        for spec in (CATALOGUE if specs is None else specs)
+        if allowed(spec.name)
     ]
+
+
+def _offered_domains() -> list[str]:
+    """Loadable subjects, minus the PC-control ones in a chat-only front end."""
+    from grandpa.backend.action_layer.interface_policy import (
+        CHAT,
+        CHAT_DOMAINS,
+        current,
+    )
+
+    domains = list(loadable_domains())
+    return [d for d in domains if d in CHAT_DOMAINS] if current() == CHAT else domains
 
 
 def _load_tools_definition() -> dict[str, Any]:
@@ -125,7 +141,7 @@ def _load_tools_definition() -> dict[str, Any]:
                     "domain": {
                         "type": "string",
                         "description": "Which subject's tools to load.",
-                        "enum": list(loadable_domains()),
+                        "enum": _offered_domains(),
                     }
                 },
                 "required": ["domain"],
@@ -139,14 +155,22 @@ def core_tool_definitions() -> list[dict[str, Any]]:
 
     Fixed order, fixed content. This is the prefix Ollama caches.
     """
-    return [as_tool_definition(get(name)) for name in CORE_ACTIONS] + [
+    from grandpa.backend.action_layer.interface_policy import allowed
+
+    return [as_tool_definition(get(name)) for name in CORE_ACTIONS if allowed(name)] + [
         _load_tools_definition()
     ]
 
 
 def domain_tool_definitions(domain: str) -> list[dict[str, Any]]:
     """What a domain adds beyond core. Empty for an unknown domain."""
-    return [as_tool_definition(spec) for spec in extended_actions(domain)]
+    from grandpa.backend.action_layer.interface_policy import allowed
+
+    return [
+        as_tool_definition(spec)
+        for spec in extended_actions(domain)
+        if allowed(spec.name)
+    ]
 
 
 def tool_definitions_for(loaded: Sequence[str] = ()) -> list[dict[str, Any]]:
