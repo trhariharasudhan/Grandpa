@@ -34,6 +34,17 @@ PHRASES = {
 
 
 @pytest.fixture(autouse=True)
+def _full_control(monkeypatch: pytest.MonkeyPatch) -> None:
+    """These tests check the wiring from a phrase to the action layer.
+
+    `grandpa do` is chat-only for users (PC control lives in the orb, see
+    test_do_is_chat_only below), so here the interface switch is held at
+    "control" to exercise the same path the orb uses.
+    """
+    monkeypatch.setattr("grandpa.frontend.cli._set_interface", lambda _sub: None)
+
+
+@pytest.fixture(autouse=True)
 def audit_log(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     monkeypatch.setenv("GRANDPA_LOCAL_ACTION_LOG", str(tmp_path / "actions.jsonl"))
     return tmp_path / "actions.jsonl"
@@ -161,3 +172,15 @@ def test_dry_run_sends_nothing_to_the_model() -> None:
     assert "Would send this to the action layer" in result.output
     assert "system" in result.output
     assert engine.requests == []
+
+
+def test_do_is_chat_only() -> None:
+    """For a user, `grandpa do open notepad` points to the orb instead."""
+    import os
+
+    from grandpa.backend.action_layer.interface_policy import ENV, allowed
+    from grandpa.frontend.cli import CHAT_INTERFACES
+
+    assert "do" in CHAT_INTERFACES
+    os.environ[ENV] = "chat"
+    assert allowed("open_app") is False

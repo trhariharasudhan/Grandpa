@@ -14,6 +14,7 @@ from __future__ import annotations
 import functools
 import json
 import logging
+import sys
 import threading
 from pathlib import Path
 from typing import Any, Callable
@@ -431,6 +432,36 @@ class AppApi:
             return {"ok": False, "error": "Grandpa is already running."}
         return {"ok": True}
 
+    # --- Grandpa's own title bar (app/titlebar.py) ----------------------------
+
+    def win_frameless(self) -> bool:
+        return self._window is not None and own_title_bar()
+
+    def win_drag(self) -> bool:
+        from grandpa.frontend.app import titlebar
+
+        return titlebar.begin_drag(self._window)
+
+    def win_resize(self, edge: Any) -> bool:
+        from grandpa.frontend.app import titlebar
+
+        return titlebar.begin_resize(self._window, edge)
+
+    def win_minimize(self) -> None:
+        from grandpa.frontend.app import titlebar
+
+        titlebar.minimize(self._window)
+
+    def win_maximize(self) -> bool:
+        from grandpa.frontend.app import titlebar
+
+        return titlebar.toggle_maximize(self._window)
+
+    def win_close(self) -> None:
+        from grandpa.frontend.app import titlebar
+
+        titlebar.close(self._window)
+
     def chats_backup(self, text: Any) -> bool:
         """Keep a copy of the app's chat list in Grandpa's folder."""
         from grandpa.frontend.app import chat_backup
@@ -455,6 +486,15 @@ class AppApi:
             return launch("avatar")
         except (OSError, ValueError):
             return "failed"
+
+
+def own_title_bar() -> bool:
+    """Frameless window with Grandpa's title bar (Windows, unless turned off)."""
+    import os
+
+    return sys.platform == "win32" and os.environ.get(
+        "GRANDPA_NATIVE_TITLEBAR", ""
+    ) in ("", "0")
 
 
 def start_ollama_service(wait: float = 25.0) -> str:
@@ -859,6 +899,10 @@ def run(
             y=y,
             min_size=(min(MIN_SIZE[0], width), min(MIN_SIZE[1], height)),
             background_color=BACKGROUND,
+            # Grandpa draws its own title bar (app/titlebar.py); the Windows
+            # frame comes back with GRANDPA_NATIVE_TITLEBAR=1.
+            frameless=own_title_bar(),
+            easy_drag=False,
         )
         # Without this the 📎 dialog had no window to open on and quietly did
         # nothing -- the "attaching doesn't work" Captain saw.
@@ -875,6 +919,10 @@ def run(
 
         window.events.loaded += _loaded
         window.events.shown += lambda *_a: set_window_icon(window)
+        if own_title_bar():
+            from grandpa.frontend.app.titlebar import round_corners
+
+            window.events.shown += lambda *_a: round_corners(window)
         storage = _storage_dir()
         kwargs: dict[str, Any] = {"http_server": True, "debug": debug}
         if storage:

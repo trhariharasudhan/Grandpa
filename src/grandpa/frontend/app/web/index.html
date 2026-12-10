@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
+  <div id="win-edges" hidden><i data-edge="top"></i><i data-edge="bottom"></i><i data-edge="left"></i><i data-edge="right"></i><i data-edge="top-left"></i><i data-edge="top-right"></i><i data-edge="bottom-left"></i><i data-edge="bottom-right"></i></div>
   <div id="splash" aria-hidden="true"><span data-icon="logo" data-icon-size="96"></span></div>
 <div id="app" data-state="starting" data-view="chat">
 
@@ -62,6 +63,11 @@
       <span id="status">Starting…</span>
       <span class="spacer"></span>
       <button type="button" id="incognito" class="icon-btn" aria-pressed="false" title="Incognito chat: not kept, Grandpa forgets it" aria-label="Incognito chat"><span data-icon="incognito"></span></button>
+      <div id="win-buttons" class="win-buttons" hidden>
+        <button type="button" id="win-min" aria-label="Minimise" title="Minimise"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1 5h8"/></svg></button>
+        <button type="button" id="win-max" aria-label="Maximise" title="Maximise"><svg viewBox="0 0 10 10" aria-hidden="true"><rect x="1.5" y="1.5" width="7" height="7" rx="1"/></svg></button>
+        <button type="button" id="win-close" class="close" aria-label="Close" title="Close"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 1.5l7 7M8.5 1.5l-7 7"/></svg></button>
+      </div>
     </header>
 
     <p id="incognito-banner" hidden><span data-icon="incognito" data-icon-size="14"></span> Incognito chat: it won't be kept, and Grandpa forgets it when you leave.</p>

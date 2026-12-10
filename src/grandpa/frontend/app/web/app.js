@@ -173,6 +173,31 @@
   }
   window.addEventListener("pywebviewready", windowReady);
 
+  // --- Grandpa's own title bar: drag the top bars, double-click to maximise,
+  // window buttons and resize edges (the window has no Windows frame). ------
+  function titleBar() {
+    const a = window.pywebview && window.pywebview.api;
+    if (!a || !a.win_frameless) return;
+    a.win_frameless().then((on) => {
+      if (!on) return;
+      document.body.classList.add("frameless");
+      $("win-buttons").hidden = false; $("win-edges").hidden = false;
+      const bars = [$("top"), document.querySelector(".side-top")];
+      const onBar = (e) => !e.target.closest("button, input, textarea, select, a, [contenteditable]");
+      bars.forEach((bar) => {
+        if (!bar) return;
+        bar.addEventListener("mousedown", (e) => { if (e.button === 0 && e.detail === 1 && onBar(e)) a.win_drag(); });
+        bar.addEventListener("dblclick", (e) => { if (onBar(e)) a.win_maximize(); });
+      });
+      document.querySelectorAll("#win-edges [data-edge]").forEach((edge) =>
+        edge.addEventListener("mousedown", (e) => { if (e.button === 0) { e.preventDefault(); a.win_resize(edge.dataset.edge); } }));
+      $("win-min").addEventListener("click", () => a.win_minimize());
+      $("win-max").addEventListener("click", () => a.win_maximize());
+      $("win-close").addEventListener("click", () => a.win_close());
+    }).catch(() => { /* keep the Windows frame */ });
+  }
+  window.addEventListener("pywebviewready", titleBar);
+
   // --- views -------------------------------------------------------------------
   let viewProject = null;
   function setView(view, arg) {

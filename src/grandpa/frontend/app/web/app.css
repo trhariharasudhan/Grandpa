@@ -470,3 +470,20 @@ button.card:hover { border-color: var(--border); }
 .diff .d-file { color: var(--text); font-weight: 650; padding-top: 10px; }
 .diff span { color: var(--text); }
 @media (max-width: 760px) { .files-split { grid-template-columns: 1fr; height: auto; } .files-tree { max-height: 260px; } }
+
+/* Grandpa's own title bar (frameless window, app/titlebar.py) */
+.win-buttons { display: flex; align-self: stretch; margin: -10px -14px -10px 6px; }
+.win-buttons button { width: 46px; border: 0; border-radius: 0; background: transparent; color: var(--muted); display: grid; place-items: center; }
+.win-buttons button:hover { background: var(--panel); color: var(--text); }
+.win-buttons button.close:hover { background: var(--red); color: #fff; }
+.win-buttons svg { width: 10px; height: 10px; fill: none; stroke: currentColor; stroke-width: 1.1; }
+body.frameless #top, body.frameless .side-top { user-select: none; }
+#win-edges i { position: fixed; z-index: 200; }
+#win-edges [data-edge="top"] { top: 0; left: 8px; right: 8px; height: 4px; cursor: ns-resize; }
+#win-edges [data-edge="bottom"] { bottom: 0; left: 8px; right: 8px; height: 5px; cursor: ns-resize; }
+#win-edges [data-edge="left"] { left: 0; top: 8px; bottom: 8px; width: 5px; cursor: ew-resize; }
+#win-edges [data-edge="right"] { right: 0; top: 8px; bottom: 8px; width: 5px; cursor: ew-resize; }
+#win-edges [data-edge="top-left"] { top: 0; left: 0; width: 8px; height: 8px; cursor: nwse-resize; }
+#win-edges [data-edge="bottom-right"] { bottom: 0; right: 0; width: 10px; height: 10px; cursor: nwse-resize; }
+#win-edges [data-edge="top-right"] { top: 0; right: 0; width: 8px; height: 8px; cursor: nesw-resize; }
+#win-edges [data-edge="bottom-left"] { bottom: 0; left: 0; width: 10px; height: 10px; cursor: nesw-resize; }
