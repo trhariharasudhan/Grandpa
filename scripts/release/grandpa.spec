@@ -9,13 +9,19 @@
 # ruff: noqa
 import os
 
-from PyInstaller.utils.hooks import collect_all, collect_data_files, collect_submodules
+from PyInstaller.utils.hooks import (
+    collect_all,
+    collect_data_files,
+    collect_submodules,
+    copy_metadata,
+)
 
 ROOT = os.path.abspath(os.path.join(SPECPATH, "..", ".."))
 ICON = os.path.join(ROOT, "assets", "brand", "grandpa.ico")
 
 wv_datas, wv_binaries, wv_hidden = collect_all("webview")
-datas = collect_data_files("grandpa") + wv_datas + [(os.path.join(ROOT, "models"), "models")]
+# copy_metadata: `grandpa --version` reads the version from the package metadata.
+datas = collect_data_files("grandpa") + copy_metadata("grandpa") + wv_datas + [(os.path.join(ROOT, "models"), "models")]
 hidden = collect_submodules("grandpa") + wv_hidden
 
 a = Analysis(
