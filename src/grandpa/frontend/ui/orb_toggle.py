@@ -74,11 +74,20 @@ def toggle(*, run_here: bool = False) -> str:
     flags = 0x00000008 | 0x00000200 if sys.platform == "win32" else 0
     # DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP: the orb outlives this script.
     subprocess.Popen(  # noqa: S603 - our own interpreter and module, no shell
-        [_windowless_python(), "-m", "grandpa", "orb"],
+        _orb_command(),
         creationflags=flags,
         close_fds=True,
     )
     return "on"
+
+
+def _orb_command() -> list[str]:
+    """`pythonw -m grandpa orb` from source; `Grandpa.exe orb` when installed."""
+    if getattr(sys, "frozen", False):
+        from grandpa.frontend.app.launch import command_for
+
+        return command_for("avatar")
+    return [_windowless_python(), "-m", "grandpa", "orb"]
 
 
 if __name__ == "__main__":

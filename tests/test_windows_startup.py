@@ -204,3 +204,23 @@ def test_startup_also_runs_the_orb_key_listener(tmp_path):
     )
     text = result.entry_path.read_text(encoding="utf-8")
     assert '"grandpa.frontend.ui.orb_hotkey"' in text
+
+
+def test_installed_exe_launches_programs_without_python_m(
+    monkeypatch, tmp_path
+) -> None:
+    """In the installer build there is no `python -m`: Grandpa.exe <command>."""
+    import sys
+
+    from grandpa.frontend.app import launch
+    from grandpa.frontend.ui import orb_toggle
+
+    cli = tmp_path / "grandpa-cli.exe"
+    app = tmp_path / "Grandpa.exe"
+    cli.write_bytes(b"")
+    app.write_bytes(b"")
+    monkeypatch.setattr(sys, "frozen", True, raising=False)
+    monkeypatch.setattr(sys, "executable", str(cli))
+    assert launch.command_for("avatar") == [str(app), "orb"]
+    assert launch.command_for("orb-hotkey") == [str(app), "orb-key"]
+    assert orb_toggle._orb_command() == [str(app), "orb"]
