@@ -128,9 +128,11 @@ def test_local_slash_command_does_not_need_generation() -> None:
     result = INTERACTIVE_COMMANDS.dispatch(session, "/status")
 
     assert result.handled is True
-    assert "Engine: ollama" in (result.message or "")
-    assert "Model: Odin Fast" in (result.message or "")
-    assert "Runtime tag: odin-fast:latest" in (result.message or "")
+    message = result.message or ""
+    assert "Engine: Odin Engine" in message
+    assert "Model: Odin Fast" in message
+    # Grandpa's own names only: no runtime or base-model names.
+    assert "ollama" not in message.lower() and "qwen" not in message.lower()
 
 
 def test_model_command_updates_current_session() -> None:
@@ -182,7 +184,7 @@ def test_startup_header_is_compact_and_status_remains_detailed() -> None:
     status = INTERACTIVE_COMMANDS.dispatch(session, "/status")
     assert "Directory:" in (status.message or "")
     assert "Memory:" in (status.message or "")
-    assert "Ollama:" in (status.message or "")
+    assert "Engine: Odin Engine" in (status.message or "")
 
 
 def test_the_greeting_follows_the_clock_and_the_profile() -> None:

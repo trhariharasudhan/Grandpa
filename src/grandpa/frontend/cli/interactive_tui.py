@@ -421,7 +421,7 @@ def _config(session: InteractiveSession, _argument: str) -> LocalCommandResult:
     return LocalCommandResult(
         True,
         f"Config: {DEFAULT_CONFIG_PATH}\n"
-        f"Engine: {session.engine_name}\nModel: {session.model}",
+        f"Engine: {_engine_label(session.engine_name)}\nModel: {session.model}",
     )
 
 
@@ -633,25 +633,21 @@ def interactive_prompt(session: InteractiveSession) -> str:
 
 
 def runtime_status_text(session: InteractiveSession) -> str:
+    from grandpa.ai.engine.branding import engine_label
     from grandpa.ai.intelligence.grandpa_models import get_model_role
 
     entry = get_model_role(session.model)
     if entry:
-        model_lines = (
-            f"Model: {entry.display_name}\n"
-            f"Role: {entry.description}\n"
-            f"Runtime tag: {entry.ollama_tag}\n"
-            f"Base family: {entry.base_family}"
-        )
+        # Grandpa's own names only: no runtime tags or base-model families.
+        model_lines = f"Model: {entry.display_name}\nRole: {entry.description}"
     else:
         model_lines = f"Model: {session.model}"
     return (
         f"Grandpa v{grandpa.__version__}\n"
-        f"Engine: {session.engine_name}\n"
+        f"Engine: {engine_label(session.engine_name)} ({_ollama_status(session)})\n"
         f"{model_lines}\n"
         f"Directory: {Path.cwd()}\n"
-        f"Memory: {_memory_status()}\n"
-        f"Ollama: {_ollama_status(session)}"
+        f"Memory: {_memory_status()}"
     )
 
 
@@ -665,10 +661,15 @@ def _memory_status() -> str:
     return "Active"
 
 
+def _engine_label(runtime: str | None) -> str:
+    from grandpa.ai.engine.branding import engine_label
+
+    return engine_label(runtime)
+
+
 def _ollama_status(session: InteractiveSession) -> str:
-    if session.engine_name != "ollama":
-        return "Not active"
-    return "Connected" if _engine_health(session.engine) else "Unreachable"
+    """The engine's state in plain words (the runtime's name stays inside)."""
+    return "connected" if _engine_health(session.engine) else "not answering"
 
 
 def _engine_health(engine: object) -> bool:

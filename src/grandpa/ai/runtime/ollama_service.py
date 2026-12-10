@@ -55,7 +55,10 @@ def start_ollama_service(wait: float = 25.0) -> str:
         return "ok"
     exe = shutil.which("ollama")
     if not exe:
-        return "Ollama isn't installed. Get it from ollama.com, then press Retry."
+        return (
+            "The Odin Engine's model runtime (Ollama) isn't installed. "
+            "Run the Grandpa installer again, or get it from ollama.com, then press Retry."
+        )
     flags = 0
     if sys.platform == "win32":
         flags = 0x00000008 | 0x00000200 | 0x08000000  # detached, new group, no window
@@ -69,14 +72,14 @@ def start_ollama_service(wait: float = 25.0) -> str:
             creationflags=flags,
         )
     except OSError as exc:
-        return f"Couldn't start Ollama: {exc}"
+        return f"Couldn't start the Odin Engine: {exc}"
     deadline = time.monotonic() + wait
     while time.monotonic() < deadline:
         if ollama_up():
             logger.info("Started Ollama for Grandpa.")
             return "ok"
         time.sleep(0.5)
-    return "Ollama didn't answer in time. Open the Ollama app, then press Retry."
+    return "The Odin Engine didn't answer in time. Press Retry in a moment."
 
 
 def autostart_allowed() -> bool:

@@ -919,6 +919,10 @@ def run(
 
         window.events.loaded += _loaded
         window.events.shown += lambda *_a: set_window_icon(window)
+        # Ctrl+Alt+A must always work: start its listener if it has stopped.
+        from grandpa.frontend.ui.orb_hotkey import ensure_running
+
+        window.events.shown += lambda *_a: ensure_running()
         if own_title_bar():
             from grandpa.frontend.app.titlebar import round_corners
 

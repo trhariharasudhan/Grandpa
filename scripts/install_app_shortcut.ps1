@@ -9,7 +9,7 @@
 
   Makes:
     - "Grandpa" (Start menu and desktop): opens the app window.
-    - "Grandpa Orb" (Start menu): turns the orb on, or off if it is on.
+    The orb has no Start-menu entry: Ctrl+Alt+A or the app opens it.
     - Starts the Ctrl+Alt+A listener (grandpa.frontend.ui.orb_hotkey), which
       also starts at sign-in: the same key turns the orb on and off.
 
@@ -27,9 +27,11 @@ $programs = [Environment]::GetFolderPath("Programs")
 $desktop = [Environment]::GetFolderPath("Desktop")
 $shortcuts = @(
   @{ Path = (Join-Path $programs "Grandpa.lnk"); Args = "-m grandpa app"; Key = ""; Note = "Grandpa, your local AI assistant" },
-  @{ Path = (Join-Path $desktop "Grandpa.lnk"); Args = "-m grandpa app"; Key = ""; Note = "Grandpa, your local AI assistant" },
-  @{ Path = (Join-Path $programs "Grandpa Orb.lnk"); Args = "-m grandpa.frontend.ui.orb_toggle"; Key = ""; Note = "Turn Grandpa's orb on or off" }
+  @{ Path = (Join-Path $desktop "Grandpa.lnk"); Args = "-m grandpa app"; Key = ""; Note = "Grandpa, your local AI assistant" }
 )
+# Older versions made a separate "Grandpa Orb" entry; it is not wanted.
+$oldOrb = Join-Path $programs "Grandpa Orb.lnk"
+if (Test-Path $oldOrb) { Remove-Item $oldOrb; "Removed $oldOrb" }
 if ($Remove) {
   foreach ($s in $shortcuts) { if (Test-Path $s.Path) { Remove-Item $s.Path; "Removed $($s.Path)" } }
   return

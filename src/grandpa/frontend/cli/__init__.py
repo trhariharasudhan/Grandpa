@@ -35,6 +35,11 @@ COMMANDS: tuple[Entry, ...] = (
     Entry("app", C + "app_cmd:app", "Desktop app: a chat window."),
     Entry("orb", C + "avatar_cmd:orb", 'The orb: "Hey Grandpa", Ctrl+Win, chat panel.'),
     Entry(
+        "orb-key",
+        C + "orb_key_cmd:orb_key",
+        "Listen for Ctrl+Alt+A to open and close the orb.",
+    ),
+    Entry(
         "avatar",
         C + "avatar_cmd:avatar_3d",
         "3D avatar preview (on hold; use `grandpa orb`).",
@@ -235,7 +240,7 @@ def cli(
 # and the background server may control the PC (action_layer/interface_policy).
 CHAT_INTERFACES = frozenset({None, "chat", "tui", "ask", "do", "app"})
 CONTROL_INTERFACES = frozenset(
-    {"orb", "avatar", "voice", "wake", "serve", "server", "start"}
+    {"orb", "orb-key", "avatar", "voice", "wake", "serve", "server", "start"}
 )
 
 

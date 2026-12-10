@@ -1469,7 +1469,7 @@
       });
       row.appendChild(b);
     };
-    if (msg.ollama) retryButton("Start Ollama and retry", true);
+    if (msg.ollama) retryButton("Start the Odin Engine and retry", true);
     retryButton("Retry", false);
     downCard.appendChild(row);
     list.appendChild(downCard);
