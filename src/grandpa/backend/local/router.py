@@ -65,6 +65,24 @@ def _workflow_phrase(text: str, origin: str | None) -> LocalActionResult | None:
     )
 
 
+# What a chat-only front end may still do through the local fast path.
+CHAT_LOCAL_KINDS = frozenset(
+    {
+        "reminder",
+        "reminders",
+        "memory",
+        "note",
+        "notes",
+        "time",
+        "date",
+        "clock",
+        "session_control",
+        "calculator",
+        "weather",
+    }
+)
+
+
 def handle_local_action(
     text: str,
     *,
@@ -129,7 +147,29 @@ def handle_local_action(
         audit.log_attempt(command, result)
         return result
 
-    workflow_result = _workflow_phrase(text, deferred_origin) if execute else None
+    from grandpa.backend.action_layer.interface_policy import CHAT, current
+
+    chat_only = current() == CHAT
+    if chat_only and execute:
+        # Terminal chat and the app only talk (action_layer/interface_policy):
+        # a phrase that would drive the PC gets the pointer to the orb, and
+        # nothing is run, staged or planned.
+        dry = handle_local_action(text, execute=False)
+        if dry.status != "no_match" and (dry.kind or "") not in CHAT_LOCAL_KINDS:
+            from grandpa.backend.action_layer.interface_policy import NOT_HERE_MESSAGE
+
+            return LocalActionResult(
+                status="handled",
+                kind="not_here",
+                target=command,
+                message=NOT_HERE_MESSAGE,
+                tts_text=NOT_HERE_MESSAGE,
+                permission="blocked",
+            )
+
+    workflow_result = (
+        _workflow_phrase(text, deferred_origin) if execute and not chat_only else None
+    )
     if workflow_result is not None:
         return workflow_result
 
@@ -156,7 +196,7 @@ def handle_local_action(
         audit.log_attempt(command, user_skill_result)
         return user_skill_result
 
-    if execute and not _prefer_deterministic_browser_route(command):
+    if execute and not chat_only and not _prefer_deterministic_browser_route(command):
         routed = _route_with_intent_router(command)
         if routed is not None:
             audit.audit_decision(command, routed, routed.status)

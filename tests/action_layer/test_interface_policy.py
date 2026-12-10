@@ -74,3 +74,12 @@ def test_cli_sets_the_interface_per_command() -> None:
     assert os.environ[policy.ENV] == "control"
     _set_interface("doctor")
     assert os.environ[policy.ENV] == "control"
+
+
+def test_chat_fast_path_points_pc_commands_to_the_orb(monkeypatch) -> None:
+    """The local fast path must not open, plan or stage anything in chat."""
+    from grandpa.backend.local import handle_local_action
+
+    monkeypatch.setenv(policy.ENV, "chat")
+    result = handle_local_action("open notepad")
+    assert result.kind == "not_here" and "orb" in result.message
