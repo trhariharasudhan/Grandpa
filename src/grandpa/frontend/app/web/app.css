@@ -27,7 +27,7 @@ html[data-size="l"] { font-size: 17px; }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
   font-family: "Segoe UI", system-ui, -apple-system, "Noto Sans Tamil", sans-serif; line-height: 1.6; }
-button { font: inherit; color: inherit; cursor: pointer; }
+button { font: inherit; color: inherit; }
 button:disabled { cursor: default; opacity: .45; }
 input, textarea, select { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -174,7 +174,7 @@ li:hover > .actions, li:focus-within > .actions, li.last > .actions { opacity: 1
 .msg-note { color: var(--muted); font-size: .86em; white-space: pre-wrap; padding-left: 2px; }
 .msg-note.failed { color: var(--red); }
 .msg-note .step { border: 1px solid var(--panel); border-radius: 10px; max-width: 100%; }
-.msg-note .step summary { display: flex; gap: 8px; align-items: center; padding: 6px 10px; cursor: pointer; list-style: none; color: var(--muted); }
+.msg-note .step summary { display: flex; gap: 8px; align-items: center; padding: 6px 10px; list-style: none; color: var(--muted); }
 .msg-note .step summary::-webkit-details-marker { display: none; }
 .msg-note .step summary:hover { color: var(--text); }
 .msg-note .step[open] summary { border-bottom: 1px solid var(--panel); }
@@ -326,7 +326,7 @@ button.card:hover { border-color: var(--border); }
 .plan-up.max { background: linear-gradient(150deg, color-mix(in srgb, var(--accent) 22%, transparent), transparent 60%); border-color: color-mix(in srgb, var(--accent) 60%, var(--panel)); }
 .plan-up.max .plan-up-head { color: var(--accent); }
 .help-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.help-card { display: grid; gap: 4px; align-content: start; line-height: 1.4; text-align: left; padding: 14px 16px; border: 1px solid var(--panel); border-radius: 12px; background: transparent; color: var(--text); text-decoration: none; font: inherit; cursor: pointer; }
+.help-card { display: grid; gap: 4px; align-content: start; line-height: 1.4; text-align: left; padding: 14px 16px; border: 1px solid var(--panel); border-radius: 12px; background: transparent; color: var(--text); text-decoration: none; font: inherit; }
 .help-card:hover { background: var(--panel); }
 .help-card > span:first-child { color: var(--brand); }
 .help-card > span:last-child { color: var(--muted); font-size: .85em; }
@@ -487,3 +487,12 @@ body.frameless #top, body.frameless .side-top { user-select: none; }
 #win-edges [data-edge="bottom-right"] { bottom: 0; right: 0; width: 10px; height: 10px; cursor: nwse-resize; }
 #win-edges [data-edge="top-right"] { top: 0; right: 0; width: 8px; height: 8px; cursor: nesw-resize; }
 #win-edges [data-edge="bottom-left"] { bottom: 0; left: 0; width: 10px; height: 10px; cursor: nesw-resize; }
+
+/* Grandpa's own mouse pointer, only inside the app: a dark arrow edged in
+   gold; over anything clickable it turns gold with a purple dot. Text fields
+   keep the normal text cursor. */
+html { cursor: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><path d="M3 2.5 L3 19 L7.6 14.8 L10.6 21.2 L13.4 20 L10.5 13.8 L16.8 13.8 Z" fill="%23141414" stroke="%23D4B06A" stroke-width="1.4" stroke-linejoin="round"/></svg>') 3 2, auto; }
+button, a, [role="button"], [role="tab"], summary, select, label.check, .nav-item, .chat-item,
+input[type="checkbox"], input[type="radio"], .help-card, .files-tree button {
+  cursor: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><path d="M3 2.5 L3 19 L7.6 14.8 L10.6 21.2 L13.4 20 L10.5 13.8 L16.8 13.8 Z" fill="%23D4B06A" stroke="%23141414" stroke-width="1.4" stroke-linejoin="round"/><circle cx="18.5" cy="18.5" r="3" fill="%23A855F7"/></svg>') 3 2, pointer; }
+button:disabled { cursor: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><path d="M3 2.5 L3 19 L7.6 14.8 L10.6 21.2 L13.4 20 L10.5 13.8 L16.8 13.8 Z" fill="%23141414" stroke="%23D4B06A" stroke-width="1.4" stroke-linejoin="round"/></svg>') 3 2, not-allowed; }
