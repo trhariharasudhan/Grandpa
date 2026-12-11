@@ -148,6 +148,15 @@ class FasterWhisperBackend(SpeechBackend):
         box below" -- Captain never said it).
         """
         options = build_transcription_options(language, trust_audio=trust_audio)
+        if english_only_model(self._model_size) and options.get("language") != "en":
+            # small.en / base.en know only English: asked for Tamil (or to
+            # detect) they write English speech out as broken Tamil script.
+            logger.warning(
+                "Model %s is English-only; using English (set [speech] model to "
+                "'small' for Tamil).",
+                self._model_size,
+            )
+            options["language"] = "en"
         model = self._ensure_model()
         if options.get("language") is None:
             # "auto": Grandpa's users speak English, Tamil or a mix, so the
@@ -325,6 +334,11 @@ def build_transcription_options(
 #: on the laptop, "Can you see my screen?" came back in Tamil script), so
 #: Tamil has to win clearly; otherwise the phrase is read as English.
 TAMIL_MIN_SHARE = 0.75
+
+
+def english_only_model(model_size: str) -> bool:
+    """True for Whisper's English-only models ('small.en', 'base.en', ...)."""
+    return str(model_size or "").strip().lower().endswith(".en")
 
 
 def choose_language(probabilities: dict[str, float]) -> str:

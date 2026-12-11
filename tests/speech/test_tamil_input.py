@@ -53,3 +53,10 @@ def test_auto_picks_tamil_only_when_it_clearly_wins() -> None:
     # Other languages never chosen; nothing for Tamil -> English.
     assert choose_language({"hi": 0.9, "en": 0.05}) == "en"
     assert choose_language({}) == "en"
+
+
+def test_english_only_models_are_never_asked_for_tamil() -> None:
+    from grandpa.frontend.speech.faster_whisper import english_only_model
+
+    assert english_only_model("small.en") and english_only_model("base.EN")
+    assert not english_only_model("small") and not english_only_model("large-v3")
