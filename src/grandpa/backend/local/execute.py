@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 import os
+import time
 import urllib.parse
 import webbrowser
 from pathlib import Path
@@ -181,6 +182,9 @@ def execute_parsed_action(
             tts_text="Screenshot captured." if info.supported else info.message,
         )
 
+    if result.kind == "grid":
+        return _execute_grid(result, confirm)
+
     if result.kind == "automation":
         # Not ``confirmed=consented``: synthetic input keeps its own gate, which
         # asks at the moment it acts even after a staged approval (the
@@ -188,7 +192,9 @@ def execute_parsed_action(
         automation = execute_automation_spec(result.target, confirm_callback=confirm)
         # A web shortcut ("focus|chrome||hotkey|ctrl+tab") that ran says the
         # parser's short line ("Next tab.") rather than each step's log.
-        web_shortcut = result.target.startswith("focus|") and "||hotkey|" in result.target
+        web_shortcut = (
+            result.target.startswith("focus|") and "||hotkey|" in result.target
+        )
         if automation.status == "handled" and web_shortcut and result.message:
             return LocalActionResult(
                 status="handled",
@@ -355,6 +361,52 @@ def execute_parsed_action(
         )
 
     return result
+
+
+def _execute_grid(result: LocalActionResult, confirm: Any) -> LocalActionResult:
+    """The screen grid: draw, zoom, go back, close, or click through the gate."""
+    from grandpa.backend.desktop.control import grid
+
+    def done(message: str, status: str = "handled") -> LocalActionResult:
+        return LocalActionResult(
+            status=status,
+            kind="grid",
+            target=result.target,
+            message=message,
+            tts_text=message,
+        )
+
+    action, _, rest = result.target.partition("|")
+    try:
+        if action == "show":
+            grid.show()
+            from grandpa.frontend.app.launch import launch
+
+            launch("grid")
+            return done(result.message)
+        if action == "close":
+            grid.close()
+            return done(result.message)
+        if action == "back":
+            grid.back()
+            return done(result.message)
+        if action == "zoom":
+            grid.zoom(int(rest))
+            return done(result.message)
+        if action == "click":
+            number, button, clicks = rest.split("|")
+            spec = grid.click_spec(
+                grid.GridCommand(
+                    "click", int(number) or None, button=button, clicks=int(clicks)
+                )
+            )
+            time.sleep(0.25)  # the overlay closes before the click lands
+            clicked = execute_automation_spec(spec, confirm_callback=confirm)
+            message = "Clicked." if clicked.status == "handled" else clicked.message
+            return done(message, clicked.status)
+    except (ValueError, OSError) as exc:
+        return done(str(exc), "unsupported")
+    return done("I can't do that with the grid.", "unsupported")
 
 
 def execute_runtime_skill(result: LocalActionResult) -> LocalActionResult | None:

@@ -83,6 +83,9 @@ _SPEC_ACTIONS: dict[str, tuple[str, str]] = {
     "click": ("mouse_click", "target"),
     "scroll": ("mouse_scroll", "direction"),
     "click_center": ("mouse_click", ""),
+    # "click_at|640,360" or "click_at|640,360,right" or "click_at|640,360,left,2":
+    # an exact point, used by the orb's screen grid.
+    "click_at": ("mouse_click", "point"),
     "move_center": ("mouse_move", ""),
 }
 """Specs that are synthetic input. ``focus`` is not here: it is a window action.
@@ -210,6 +213,24 @@ def execute_spec(
 _SCROLL_NOTCHES = {"up": 3, "down": -3}
 
 
+def _click_at_parameters(argument: str) -> dict[str, Any]:
+    """'x,y[,button[,clicks]]' -> mouse_click parameters."""
+    parts = [part.strip().casefold() for part in argument.split(",")]
+    if len(parts) < 2:
+        raise ValueError("Tell me where on the screen to click.")
+    try:
+        x, y = int(float(parts[0])), int(float(parts[1]))
+    except ValueError:
+        raise ValueError("Tell me where on the screen to click.") from None
+    button = parts[2] if len(parts) > 2 and parts[2] else "left"
+    if button not in {"left", "right", "middle"}:
+        raise ValueError(f"I cannot click with the {button} button.")
+    clicks = 1
+    if len(parts) > 3 and parts[3]:
+        clicks = 2 if parts[3] in {"2", "double"} else 1
+    return {"x": x, "y": y, "button": button, "clicks": clicks}
+
+
 def _layer_parameters(name: str, action_name: str, argument: str) -> dict[str, Any]:
     """The catalogued parameters for a spec, or a refusal the user can act on.
 
@@ -234,6 +255,8 @@ def _layer_parameters(name: str, action_name: str, argument: str) -> dict[str, A
             raise ValueError(f"I cannot scroll {argument!r}.") from None
     if action_name in {"click_center", "move_center"}:
         return dict(_screen_center())
+    if action_name == "click_at":
+        return _click_at_parameters(argument)
     if name == "mouse_click":
         raise ValueError("Tell me where on the screen to click.")
     if name == "mouse_move":

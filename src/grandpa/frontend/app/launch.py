@@ -26,6 +26,7 @@ PROGRAMS: dict[str, tuple[str, ...]] = {
     "app": ("-m", "grandpa", "app"),
     "avatar": ("-m", "grandpa", "orb"),  # the orb ring (pid file keeps its old name)
     "orb-hotkey": ("-m", "grandpa.frontend.ui.orb_hotkey"),  # the Ctrl+Alt+A listener
+    "grid": ("-m", "grandpa.frontend.ui.screen_grid"),  # the orb's screen grid overlay
 }
 
 #: The same programs in the installed Grandpa (PyInstaller): Grandpa.exe takes
@@ -34,6 +35,7 @@ INSTALLED: dict[str, tuple[str, ...]] = {
     "app": ("app",),
     "avatar": ("orb",),
     "orb-hotkey": ("orb-key",),
+    "grid": ("grid",),
 }
 
 

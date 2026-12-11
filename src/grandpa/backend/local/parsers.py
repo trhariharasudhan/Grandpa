@@ -283,7 +283,35 @@ def _is_dangerous(command: str) -> bool:
     return any(re.search(pattern, command) for pattern in _DANGEROUS_PATTERNS)
 
 
+def _parse_grid_action(command: str) -> LocalActionResult | None:
+    """The screen grid ("show grid", then "5", "click 3", "back", "close grid")."""
+    from grandpa.backend.desktop.control import grid
+
+    parsed = grid.parse(command, grid_open=grid.is_open())
+    if parsed is None:
+        return None
+    said = {
+        "show": "Grid on. Say a number to zoom in, or 'click' and a number.",
+        "close": "Grid closed.",
+        "back": "Back.",
+        "zoom": f"Box {parsed.number}.",
+        "click": f"Clicking {'box ' + str(parsed.number) if parsed.number else 'here'}.",
+    }[parsed.action]
+    target = parsed.action
+    if parsed.action == "zoom":
+        target = f"zoom|{parsed.number}"
+    elif parsed.action == "click":
+        target = f"click|{parsed.number or 0}|{parsed.button}|{parsed.clicks}"
+    return LocalActionResult(
+        status="handled", kind="grid", target=target, message=said, tts_text=said
+    )
+
+
 def _parse_safe_action(command: str) -> LocalActionResult:
+    grid_result = _parse_grid_action(command)
+    if grid_result is not None:
+        return grid_result
+
     # Parse Chrome Profile Selection command
     action_result = _route_with_action_modules(command)
     if action_result is not None:
@@ -1076,7 +1104,9 @@ def _parse_browser_action(command: str) -> LocalActionResult:
     youtube = web_keys.youtube_query(command)
     if youtube is not None:
         query, wants_play = youtube
-        url = "https://www.youtube.com/results?search_query=" + urllib.parse.quote_plus(query)
+        url = "https://www.youtube.com/results?search_query=" + urllib.parse.quote_plus(
+            query
+        )
         said = (
             f"Opening YouTube results for {query}. Say 'click the first video' to play it."
             if wants_play
