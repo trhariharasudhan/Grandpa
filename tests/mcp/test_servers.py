@@ -324,11 +324,12 @@ def test_real_stdio_server_skips_noise_and_answers(tmp_path, runtime, monkeypatc
 def test_timeout_kills_the_server_and_the_next_call_restarts(
     tmp_path, runtime, monkeypatch
 ):
-    monkeypatch.setenv("GRANDPA_MCP_CONFIG", str(_stdio_settings(tmp_path, 1)))
+    # 4 s: enough for a slow laptop to start Python, still under the tool's 20 s.
+    monkeypatch.setenv("GRANDPA_MCP_CONFIG", str(_stdio_settings(tmp_path, 4)))
     hub = MCPHub()
     servers.reset_hub(hub)
     try:
-        slow = servers.call_action("mcp__fake__slow", {"seconds": 5})
+        slow = servers.call_action("mcp__fake__slow", {"seconds": 20})
         assert slow.error == "mcp_timeout"
         assert "fake" not in hub._connections
         again = servers.call_action("mcp__fake__echo", {"text": "back"})

@@ -59,9 +59,12 @@ def test_an_unknown_method_raises_with_the_code():
 
 @REAL
 def test_a_slow_tool_times_out():
-    session = McpClient(StdioChannel([sys.executable, FAKE_SERVER], timeout=0.5))
+    # Starting Python can take seconds on a busy Windows laptop, so the
+    # start-up gets time; only the tool call is held to the short timeout.
+    session = McpClient(StdioChannel([sys.executable, FAKE_SERVER], timeout=15))
     try:
         session.initialize()
+        session.channel.timeout = 0.5
         with pytest.raises(McpTimeout):
             session.call_tool("slow", {"seconds": 3})
     finally:
