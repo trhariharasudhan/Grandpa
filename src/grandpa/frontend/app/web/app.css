@@ -56,7 +56,9 @@ code { font-family: Consolas, "Cascadia Mono", monospace; }
 .mark { width: 16px; height: 16px; border-radius: 50%; border: 2.5px solid var(--brand); box-shadow: 0 0 6px var(--brand); flex: none; }
 .mark.big { width: 30px; height: 30px; border-width: 4px; box-shadow: 0 0 12px var(--brand); }
 
-#app { display: grid; grid-template-columns: 272px 1fr; height: 100vh; height: 100dvh; }
+#app { display: grid; grid-template-columns: 272px 1fr; height: 100vh; height: 100dvh; padding: 0; }
+/* #app.empty (no messages yet) must not pick up the generic .empty padding
+   below: that padding was the strip at the window's left and right edges. */
 #app.side-closed { grid-template-columns: 0 1fr; }
 #app.side-closed #sidebar { visibility: hidden; }
 #side-open { display: none; }
@@ -472,8 +474,9 @@ button.card:hover { border-color: var(--border); }
 @media (max-width: 760px) { .files-split { grid-template-columns: 1fr; height: auto; } .files-tree { max-height: 260px; } }
 
 /* Grandpa's own title bar (frameless window, app/titlebar.py) */
-.win-buttons { display: flex; align-self: stretch; margin: -10px -14px -10px 6px; }
-.win-buttons button { width: 46px; border: 0; border-radius: 0; background: transparent; color: var(--muted); display: grid; place-items: center; }
+/* Square boxes, Claude-style: hover shows a rounded square, not a full-height bar. */
+.win-buttons { display: flex; align-items: center; gap: 4px; margin: 0 -4px 0 6px; }
+.win-buttons button { width: 34px; height: 34px; padding: 0; border: 0; border-radius: 8px; background: transparent; color: var(--muted); display: grid; place-items: center; }
 .win-buttons button:hover { background: var(--panel); color: var(--text); }
 .win-buttons button.close:hover { background: var(--red); color: #fff; }
 .win-buttons svg { width: 10px; height: 10px; fill: none; stroke: currentColor; stroke-width: 1.1; }
