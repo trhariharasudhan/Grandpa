@@ -148,7 +148,12 @@ class FasterWhisperBackend(SpeechBackend):
         box below" -- Captain never said it).
         """
         options = build_transcription_options(language, trust_audio=trust_audio)
-        found, info = self._ensure_model().transcribe(str(path), **options)
+        model = self._ensure_model()
+        if options.get("language") is None:
+            # "auto": Grandpa's users speak English, Tamil or a mix, so the
+            # choice is only between those two (see choose_language).
+            options["language"] = self._english_or_tamil(model, path)
+        found, info = model.transcribe(str(path), **options)
         every = list(found)
         kept, dropped = segments_whisper_kept(every)
         text = "".join(part.text for part in kept).strip()
@@ -180,6 +185,17 @@ class FasterWhisperBackend(SpeechBackend):
             duration_seconds=info_of("duration", 0.0),
             segments=[Segment(p.text.strip(), p.start, p.end, None) for p in kept],
         )
+
+    def _english_or_tamil(self, model: Any, path: str | Path) -> str:
+        try:
+            from faster_whisper import decode_audio
+
+            audio = decode_audio(str(path), sampling_rate=16000)
+            _lang, _prob, every = model.detect_language(audio)
+            return choose_language(dict(every or ()))
+        except Exception:  # noqa: BLE001 - older faster-whisper or odd audio
+            logger.debug("language check failed; using English", exc_info=True)
+            return "en"
 
     def health(self) -> bool:
         """Check if model is loaded or loadable."""
@@ -302,6 +318,28 @@ def build_transcription_options(
         "language": whisper_language(language),
     }
     return options
+
+
+#: How sure Whisper must be of Tamil, against English, before Tamil is used.
+#: Whisper's own guess picks Tamil for plenty of Indian-accented English (live
+#: on the laptop, "Can you see my screen?" came back in Tamil script), so
+#: Tamil has to win clearly; otherwise the phrase is read as English.
+TAMIL_MIN_SHARE = 0.75
+
+
+def choose_language(probabilities: dict[str, float]) -> str:
+    """'ta' only when Tamil clearly beats English, else 'en'.
+
+    ``probabilities`` maps Whisper language codes to its probabilities. Only
+    English and Tamil are compared (other languages' scores are ignored:
+    Grandpa listens for those two), as Tamil's share of the pair.
+    """
+    english = float(probabilities.get("en", 0.0) or 0.0)
+    tamil = float(probabilities.get("ta", 0.0) or 0.0)
+    if tamil <= 0.0:
+        return "en"
+    share = tamil / (tamil + english)
+    return "ta" if share >= TAMIL_MIN_SHARE else "en"
 
 
 #: Settings words that mean "detect the language each time".

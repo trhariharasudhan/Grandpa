@@ -41,3 +41,15 @@ def test_tamil_is_passed_through():
 )
 def test_model_is_one_that_can_hear_the_language(model, language, used):
     assert _model_for_language(model, language) == used
+
+
+def test_auto_picks_tamil_only_when_it_clearly_wins() -> None:
+    from grandpa.frontend.speech.faster_whisper import choose_language
+
+    # Accented English: Whisper leans Tamil but not clearly -> English.
+    assert choose_language({"ta": 0.55, "en": 0.35, "hi": 0.05}) == "en"
+    # Real Tamil speech.
+    assert choose_language({"ta": 0.92, "en": 0.04}) == "ta"
+    # Other languages never chosen; nothing for Tamil -> English.
+    assert choose_language({"hi": 0.9, "en": 0.05}) == "en"
+    assert choose_language({}) == "en"
