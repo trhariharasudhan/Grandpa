@@ -15,7 +15,7 @@ from __future__ import annotations
 import logging
 import re
 import threading
-from typing import Callable
+from typing import Any, Callable
 
 logger = logging.getLogger(__name__)
 
@@ -36,6 +36,40 @@ class PushToTalk:
         self.max_seconds = max_seconds
         self._stop = threading.Event()
         self._thread: threading.Thread | None = None
+        # One speech engine for every recording: it keeps Whisper loaded, so
+        # only the first phrase pays the model load (several seconds on CPU).
+        self._engine: Any = None
+        self._engine_lock = threading.Lock()
+
+    def _speech_engine(self) -> Any:
+        with self._engine_lock:
+            if self._engine is None:
+                from grandpa.frontend.voice.speech_input import SpeechInputEngine
+
+                self._engine = SpeechInputEngine()
+            return self._engine
+
+    def warm(self) -> bool:
+        """Load the speech model in the background before the first phrase.
+
+        Returns False when there is nothing to do or no speech support; never
+        raises (a failed warm-up just means the first phrase loads it).
+        """
+
+        def run() -> None:
+            try:
+                backend = self._speech_engine()._get_backend()
+                ensure = getattr(backend, "_ensure_model", None)
+                if callable(ensure):
+                    ensure()
+            except Exception:  # noqa: BLE001 - optional speed-up only
+                return
+
+        try:
+            threading.Thread(target=run, name="grandpa-stt-warm", daemon=True).start()
+        except RuntimeError:
+            return False
+        return True
 
     @property
     def recording(self) -> bool:
@@ -58,7 +92,9 @@ class PushToTalk:
     def _run(self) -> None:
         try:
             from grandpa.frontend.voice.microphone import MicrophoneCapture
-            from grandpa.frontend.voice.speech_input import SpeechInputEngine
+            from grandpa.frontend.voice.speech_input import (  # noqa: F401 - install check
+                SpeechInputEngine,
+            )
         except Exception as exc:  # noqa: BLE001
             self.on_error(
                 f"Voice input isn't installed ({exc}). Install: uv sync --extra voice"
@@ -80,7 +116,7 @@ class PushToTalk:
             self.on_error("Didn't hear anything. Press F2 and speak.")
             return
         try:
-            result = SpeechInputEngine().listen(
+            result = self._speech_engine().listen(
                 audio_bytes=audio.data,
                 audio_format=getattr(audio, "format", "wav"),
                 trust_audio=True,

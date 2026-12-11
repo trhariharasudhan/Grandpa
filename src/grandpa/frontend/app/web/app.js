@@ -1253,6 +1253,11 @@
     if (on) { placeholderBefore = input.placeholder; input.placeholder = "Listening… speak now, then click the mic to stop"; }
     else if (placeholderBefore) { input.placeholder = placeholderBefore; placeholderBefore = ""; }
   }
+  // Pointer on the mic or voice button: load the speech model now, so the
+  // first phrase isn't slowed by it.
+  function warmVoice() { const a = api(); if (a && a.voice_warm) a.voice_warm(); }
+  micBtn.addEventListener("pointerenter", warmVoice, { once: true });
+  $("voice-mode-btn").addEventListener("pointerenter", warmVoice, { once: true });
   micBtn.addEventListener("click", () => { if (send({ type: "talk" }) && micBtn.classList.contains("on")) listening(false); });
 
   // --- chats ---------------------------------------------------------------------------------------------

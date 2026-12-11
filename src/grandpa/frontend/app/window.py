@@ -489,6 +489,12 @@ class AppApi:
 
         return account.sign_out()
 
+    def voice_warm(self) -> bool:
+        """Load the speech model early (the pointer is on the mic)."""
+        if self._session is None:
+            return False
+        return bool(self._session.warm_voice())
+
     def ui_prefs_set(self, prefs: Any = None) -> bool:
         """Look settings the orb shares with the app (its font)."""
         from grandpa.frontend.app import ui_prefs

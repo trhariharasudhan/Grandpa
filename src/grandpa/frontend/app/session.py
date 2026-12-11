@@ -77,6 +77,7 @@ class AppSession:
         self.model: str | None = None
         self._talk = None
         self._last_level = 0.0
+        self._voice_warmed = False
         self._after_question: str = ""
         #: Files picked in the window's file dialog: those may be attached
         #: from any folder, because choosing them there is the permission.
@@ -206,8 +207,7 @@ class AppSession:
 
     # --- voice ------------------------------------------------------------------
 
-    def talk(self) -> bool:
-        """The mic button: record one phrase; the words go to the page's typing box."""
+    def _push_to_talk(self) -> Any:
         if self._talk is None:
             from grandpa.frontend.tui.voice import PushToTalk
 
@@ -218,6 +218,21 @@ class AppSession:
                 ),
                 on_level=self._level,
             )
+        return self._talk
+
+    def warm_voice(self) -> bool:
+        """Load the speech model before the mic is used (pointer on the mic)."""
+        if self._voice_warmed:
+            return True
+        self._voice_warmed = True
+        try:
+            return bool(self._push_to_talk().warm())
+        except Exception:  # noqa: BLE001 - optional speed-up only
+            return False
+
+    def talk(self) -> bool:
+        """The mic button: record one phrase; the words go to the page's typing box."""
+        self._push_to_talk()
         if self._talk.recording:
             self._talk.stop()
             return True

@@ -251,6 +251,7 @@ def test_the_window_api_only_picks_files_and_reads_the_name(monkeypatch) -> None
         "account_sign_in",
         "account_sign_out",
         "ui_prefs_set",
+        "voice_warm",
         "win_frameless",
         "win_drag",
         "win_resize",
@@ -680,3 +681,20 @@ def test_mic_levels_are_throttled_for_voice_mode(monkeypatch) -> None:
         session._level(rms)
     levels = [m["v"] for m in published if m["type"] == "level"]
     assert levels == [1.0, 0.5]
+
+
+def test_voice_warm_loads_once(monkeypatch) -> None:
+    session, _bridge, _published = _session()
+    calls = []
+
+    class FakeTalk:
+        recording = False
+
+        def warm(self):
+            calls.append(1)
+            return True
+
+    session._talk = FakeTalk()
+    assert session.warm_voice() is True
+    assert session.warm_voice() is True
+    assert calls == [1]
