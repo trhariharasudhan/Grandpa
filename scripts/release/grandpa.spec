@@ -24,6 +24,17 @@ wv_datas, wv_binaries, wv_hidden = collect_all("webview")
 datas = collect_data_files("grandpa") + copy_metadata("grandpa") + wv_datas + [(os.path.join(ROOT, "models"), "models")]
 hidden = collect_submodules("grandpa") + wv_hidden
 
+# Voice packages carry data files PyInstaller does not find on its own. Without
+# them the installed orb died on its first spoken reply (Piper's espeak-ng-data
+# missing: espeak exits the process), "Hey Grandpa" had no wake-word models and
+# faster-whisper had no speech-detection model. Optional: skipped if absent.
+for _voice_pkg in ("piper", "faster_whisper", "openwakeword"):
+    try:
+        datas += collect_data_files(_voice_pkg)
+        hidden += collect_submodules(_voice_pkg)
+    except Exception as exc:  # package not installed in this build env
+        print(f"spec: {_voice_pkg} data not collected: {exc}")
+
 a = Analysis(
     [os.path.join(ROOT, "scripts", "release", "grandpa_exe.py")],
     pathex=[os.path.join(ROOT, "src")],
