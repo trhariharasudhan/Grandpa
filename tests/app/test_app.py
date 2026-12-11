@@ -253,6 +253,7 @@ def test_the_window_api_only_picks_files_and_reads_the_name(monkeypatch) -> None
         "ui_prefs_set",
         "voice_warm",
         "update_check",
+        "taskbar_busy",
         "win_frameless",
         "win_drag",
         "win_resize",

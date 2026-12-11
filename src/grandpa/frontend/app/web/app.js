@@ -1005,6 +1005,9 @@
   // --- state -----------------------------------------------------------------------------------------
   function setState(next) {
     if (next === "thinking" && state !== "thinking") busySince = Date.now();
+    if ((next === "thinking") !== (state === "thinking")) {
+      const a = api(); if (a && a.taskbar_busy) Promise.resolve(a.taskbar_busy(next === "thinking")).catch(() => {});
+    }
     state = next; app.dataset.state = next;
     sendBtn.hidden = next === "thinking";
     stopBtn.hidden = next !== "thinking";

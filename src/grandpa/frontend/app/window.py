@@ -489,6 +489,27 @@ class AppApi:
 
         return account.sign_out()
 
+    def taskbar_busy(self, busy: Any = False) -> bool:
+        """Moving progress bar on the taskbar button while Grandpa thinks."""
+        from concurrent.futures import ThreadPoolExecutor
+
+        from grandpa.frontend.app import notify, taskbar
+
+        if getattr(self, "_taskbar_hwnd", None) is None:
+            self._taskbar_hwnd = notify.window_handle(self._window) or 0
+        if getattr(self, "_taskbar_pool", None) is None:
+            # One thread owns the taskbar COM object, so it is made once.
+            self._taskbar_pool = ThreadPoolExecutor(
+                1, thread_name_prefix="grandpa-taskbar"
+            )
+        hwnd = self._taskbar_hwnd
+        try:
+            return bool(
+                self._taskbar_pool.submit(taskbar.set_busy, hwnd, bool(busy)).result(3)
+            )
+        except Exception:  # noqa: BLE001 - cosmetic only
+            return False
+
     def update_check(self, force: Any = False) -> dict[str, Any]:
         """Is a newer Grandpa on the website? (Settings > Help, daily at start)."""
         from grandpa.frontend.app import updates
