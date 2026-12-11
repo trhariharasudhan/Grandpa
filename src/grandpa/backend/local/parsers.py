@@ -1051,6 +1051,32 @@ def _screen_click_target(command: str) -> str:
 
 
 def _parse_browser_action(command: str) -> LocalActionResult:
+    from grandpa.backend.browser import keys as web_keys
+
+    youtube = web_keys.youtube_query(command)
+    if youtube is not None:
+        query, wants_play = youtube
+        url = "https://www.youtube.com/results?search_query=" + urllib.parse.quote_plus(query)
+        said = (
+            f"Opening YouTube results for {query}. Say 'click the first video' to play it."
+            if wants_play
+            else f"Searching YouTube for {query}."
+        )
+        return LocalActionResult(
+            status="handled", kind="browser", target=url, message=said, tts_text=said
+        )
+
+    key = web_keys.web_key(command)
+    if key is not None:
+        process = web_keys.browser_process()
+        return LocalActionResult(
+            status="handled",
+            kind="automation",
+            target=web_keys.web_key_spec(key, process),
+            message=f"{key.message} ({web_keys.browser_label(process)})",
+            tts_text=key.message,
+        )
+
     if command in {
         "what page am i on",
         "what webpage am i on",
@@ -1087,6 +1113,11 @@ def _parse_browser_action(command: str) -> LocalActionResult:
         )
 
     if command in {
+        "read this page",
+        "read the page",
+        "what is on this page",
+        "what's on this page",
+        "whats on this page",
         "summarize this webpage",
         "summarise this webpage",
         "summarize current webpage",
@@ -1206,7 +1237,7 @@ def _parse_browser_action(command: str) -> LocalActionResult:
 
     match = re.fullmatch(_WEB_SEARCH_PATTERN, command)
     if match:
-        query = match.group(1).strip()
+        query = re.sub(r"\s+(?:on|in|using) google$", "", match.group(1).strip())
         url = "https://www.google.com/search?q=" + urllib.parse.quote_plus(query)
         return LocalActionResult(
             status="handled",
