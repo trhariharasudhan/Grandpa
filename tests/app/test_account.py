@@ -95,3 +95,43 @@ def test_ui_prefs_only_known_fonts(home) -> None:
     assert ui_prefs.load()["font"] == "serif"
     assert ui_prefs.save({"font": "../evil"}) is False
     assert ui_prefs.save("x") is False
+
+
+class SignUpHttp(FakeHttp):
+    def __init__(self, status=200, body=None):
+        super().__init__()
+        self.status, self.body = status, body or {}
+
+    def post(self, url, params=None, headers=None, json=None):
+        self.calls.append((url, json or {}))
+        if url.endswith("/signup"):
+            return FakeResponse(self.status, self.body)
+        return super().post(url, params, headers, json)
+
+
+def test_sign_up_waits_for_email_confirmation(home) -> None:
+    http = SignUpHttp(body={"id": "u1", "email": "new@x.io"})
+    r = account.sign_up("new@x.io", "long-enough-pw", "Captain", http=http)
+    assert r["ok"] and r["confirm"] and "new@x.io" in r["message"]
+    assert http.calls[0][1]["data"] == {"full_name": "Captain"}
+    assert account.status()["signed_in"] is False
+
+
+def test_sign_up_signs_in_when_no_confirmation_needed(home) -> None:
+    body = {
+        "access_token": "a",
+        "refresh_token": "r-9",
+        "user": {"id": "u1", "email": "c@x.io"},
+    }
+    r = account.sign_up("c@x.io", "long-enough-pw", http=SignUpHttp(body=body))
+    assert r["ok"] and r["signed_in"] and "r-9" not in str(r)
+
+
+def test_sign_up_checks_input_and_existing_email(home) -> None:
+    assert account.sign_up("bad", "long-enough-pw", http=SignUpHttp())["ok"] is False
+    assert "8" in account.sign_up("a@b.co", "short", http=SignUpHttp())["error"]
+    taken = SignUpHttp(status=422, body={"msg": "User already registered"})
+    assert (
+        "Sign in instead"
+        in account.sign_up("a@b.co", "long-enough-pw", http=taken)["error"]
+    )

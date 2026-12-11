@@ -30,7 +30,10 @@ SUPABASE_URL = os.environ.get(
 PUBLISHABLE_KEY = os.environ.get(
     "GRANDPA_ACCOUNT_KEY", "sb_publishable_y8jlv2xu5IP3tX9hLqo6-A_NdCeBEI0"
 )
-SIGN_UP_PAGE = "https://trhariharasudhan.github.io/Grandpa/account.html"
+# After the confirmation email, Supabase sends the user to the project's Site
+# URL; with no sign-in on the website that is just the home page.
+SITE = "https://trhariharasudhan.github.io/Grandpa/"
+SIGN_UP_PAGE = SITE
 PLANS = ("free", "pro", "max")
 TIMEOUT = 15.0
 
@@ -232,6 +235,59 @@ def sign_in(email: Any, password: Any, http: Any = None) -> dict[str, Any]:
         }
 
 
+MIN_PASSWORD = 8
+
+
+def sign_up(
+    email: Any, password: Any, name: Any = "", http: Any = None
+) -> dict[str, Any]:
+    """Create a Grandpa account from the app (the website has no sign-in).
+
+    With email confirmation on (Supabase default) the answer is ``confirm``:
+    the user opens the email, then signs in here. Without it, the new session
+    is kept and the user is signed in at once.
+    """
+    email, password = str(email or "").strip(), str(password or "")
+    if "@" not in email or "." not in email.split("@")[-1]:
+        return {"ok": False, "error": "Enter a valid email address."}
+    if len(password) < MIN_PASSWORD:
+        return {
+            "ok": False,
+            "error": f"Use a password of at least {MIN_PASSWORD} characters.",
+        }
+    body: dict[str, Any] = {"email": email, "password": password}
+    if str(name or "").strip():
+        body["data"] = {"full_name": str(name).strip()[:80]}
+    try:
+        with _client(http) as c:
+            r = c.post(
+                f"{SUPABASE_URL}/auth/v1/signup",
+                params={"redirect_to": SITE},
+                headers=_headers(),
+                json=body,
+            )
+            if r.status_code not in (200, 201):
+                message = _error(r)
+                if "already" in message.lower() or "registered" in message.lower():
+                    message = "That email already has an account. Sign in instead."
+                return {"ok": False, "error": message}
+            data = r.json()
+            if data.get("access_token") and data.get("refresh_token"):
+                return {"ok": True, **_save_session(c, data)}
+            return {
+                "ok": True,
+                "confirm": True,
+                "message": f"Check {email} for a confirmation email, then sign in here.",
+                **_public({}),
+            }
+    except Exception as exc:  # noqa: BLE001 - network errors
+        log.info("account sign-up failed: %s", exc)
+        return {
+            "ok": False,
+            "error": "Can't reach the Grandpa account service. Check the internet.",
+        }
+
+
 def status(refresh: bool = False, http: Any = None) -> dict[str, Any]:
     """The account as the app shows it; ``refresh`` re-reads the plan online."""
     data = _read()
@@ -267,4 +323,4 @@ def sign_out() -> dict[str, Any]:
     return _public({})
 
 
-__all__ = ["current_plan", "sign_in", "sign_out", "status", "SIGN_UP_PAGE"]
+__all__ = ["current_plan", "sign_in", "sign_out", "sign_up", "status", "SIGN_UP_PAGE"]

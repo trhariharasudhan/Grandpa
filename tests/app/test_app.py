@@ -249,6 +249,7 @@ def test_the_window_api_only_picks_files_and_reads_the_name(monkeypatch) -> None
         "notify_reply",
         "account_status",
         "account_sign_in",
+        "account_sign_up",
         "account_sign_out",
         "ui_prefs_set",
         "voice_warm",

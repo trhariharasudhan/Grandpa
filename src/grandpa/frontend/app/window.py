@@ -484,6 +484,14 @@ class AppApi:
 
         return account.sign_in(email, password)
 
+    def account_sign_up(
+        self, email: Any = "", password: Any = "", name: Any = ""
+    ) -> dict[str, Any]:
+        """Create a Grandpa account (the website has no sign-in)."""
+        from grandpa.frontend.app import account
+
+        return account.sign_up(email, password, name)
+
     def account_sign_out(self) -> dict[str, Any]:
         from grandpa.frontend.app import account
 

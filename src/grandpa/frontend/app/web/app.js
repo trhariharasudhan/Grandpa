@@ -1556,17 +1556,34 @@
       if (st && st.expired) toast("Signed out: sign in again to see your plan.", true);
     }).catch(() => window.GrandpaAccount.draw());
   }
+  // One form, two modes: sign in, or create an account (no website sign-in).
+  let creating = false;
+  function accountMode(create) {
+    creating = create;
+    $("acct-mode-title").textContent = create ? "Create your Grandpa account" : "Sign in";
+    $("acct-submit").textContent = create ? "Create account" : "Sign in";
+    $("acct-signup").textContent = create ? "I have an account" : "Create account";
+    $("acct-pass").autocomplete = create ? "new-password" : "current-password";
+    $("acct-pass").placeholder = create ? "Password (8+ characters)" : "Password";
+    $("acct-msg").textContent = "";
+  }
   $("acct-form").addEventListener("submit", (e) => {
     e.preventDefault();
     const a = api(); if (!a || !a.account_sign_in) return;
-    const msg = $("acct-msg"); msg.textContent = "Signing in…"; msg.style.color = "";
-    Promise.resolve(a.account_sign_in($("acct-email").value, $("acct-pass").value)).then((r) => {
+    const msg = $("acct-msg"); msg.style.color = "";
+    msg.textContent = creating ? "Creating your account…" : "Signing in…";
+    const email = $("acct-email").value, pass = $("acct-pass").value;
+    const call = creating && a.account_sign_up ? a.account_sign_up(email, pass, settings.name || "") : a.account_sign_in(email, pass);
+    Promise.resolve(call).then((r) => {
       $("acct-pass").value = "";
-      if (!r || !r.ok) { msg.textContent = (r && r.error) || "Sign-in failed."; msg.style.color = "var(--red)"; return; }
-      msg.textContent = ""; account.state = r; window.GrandpaAccount.draw(); toast("Signed in as " + r.email);
-    }).catch(() => { msg.textContent = "Sign-in failed."; });
+      if (!r || !r.ok) { msg.textContent = (r && r.error) || "That didn't work."; msg.style.color = "var(--red)"; return; }
+      if (r.confirm) { accountMode(false); msg.textContent = r.message; return; }
+      msg.textContent = ""; account.state = r; window.GrandpaAccount.draw();
+      toast((creating ? "Account created. Signed in as " : "Signed in as ") + r.email);
+      accountMode(false);
+    }).catch(() => { msg.textContent = "That didn't work."; });
   });
-  $("acct-signup").addEventListener("click", () => window.open("https://trhariharasudhan.github.io/Grandpa/account.html", "_blank", "noopener"));
+  $("acct-signup").addEventListener("click", () => accountMode(!creating));
   $("acct-refresh").addEventListener("click", () => loadAccount(true));
   $("acct-signout").addEventListener("click", () => {
     const a = api(); if (!a || !a.account_sign_out) return;
