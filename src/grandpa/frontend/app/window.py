@@ -516,6 +516,17 @@ class AppApi:
 
         return updates.check(force=bool(force))
 
+    def speak_reply(self, text: Any = "", token: Any = None) -> bool:
+        """Say a reply in Grandpa's own voice (the orb's); False: page uses its own."""
+        if self._session is None:
+            return False
+        return bool(self._session.speak(str(text or "")[:4000], token))
+
+    def speak_stop(self) -> bool:
+        if self._session is None:
+            return False
+        return bool(self._session.stop_speaking())
+
     def voice_warm(self) -> bool:
         """Load the speech model early (the pointer is on the mic)."""
         if self._session is None:

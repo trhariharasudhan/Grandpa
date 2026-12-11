@@ -78,6 +78,9 @@ class AppSession:
         self._talk = None
         self._last_level = 0.0
         self._voice_warmed = False
+        self._speech_pool: Any = None
+        self._speaker: Any = None
+        self._speech_stop = threading.Event()
         self._after_question: str = ""
         #: Files picked in the window's file dialog: those may be attached
         #: from any folder, because choosing them there is the permission.
@@ -226,6 +229,7 @@ class AppSession:
             return True
         self._voice_warmed = True
         try:
+            self._voice_worker().submit(self._grandpa_speaker)  # loads Piper too
             return bool(self._push_to_talk().warm())
         except Exception:  # noqa: BLE001 - optional speed-up only
             return False
@@ -248,6 +252,75 @@ class AppSession:
             return
         self._last_level = now
         self._emit({"type": "level", "v": round(min(1.0, max(0.0, rms / 2500.0)), 3)})
+
+    # --- Grandpa's own voice (the orb's speaker: Piper/MMS/ElevenLabs) -------
+
+    def _voice_worker(self) -> Any:
+        if self._speech_pool is None:
+            from concurrent.futures import ThreadPoolExecutor
+
+            # One thread says everything, one reply at a time, in order.
+            self._speech_pool = ThreadPoolExecutor(1, thread_name_prefix="grandpa-say")
+        return self._speech_pool
+
+    def _grandpa_speaker(self) -> Any:
+        if self._speaker is None:
+            from grandpa.frontend.ui.lipsync import default_speaker, play_wav
+
+            speaker, line = default_speaker()
+            logger.info("app voice: %s", line)
+            if speaker is None:
+                self._speaker = False
+                return None
+            stop = self._speech_stop
+
+            def play(path: Any) -> None:
+                if not stop.is_set():
+                    play_wav(path)
+
+            speaker.play = play
+            self._speaker = speaker
+        return self._speaker or None
+
+    def speak(self, text: str, token: Any = None) -> bool:
+        """Say ``text`` in Grandpa's voice; the page hears {"type": "spoken"}."""
+        words = str(text or "").strip()
+        if not words:
+            return False
+        self._speech_stop.clear()
+
+        def run() -> None:
+            ok = False
+            try:
+                speaker = self._grandpa_speaker()
+                if speaker is not None and not self._speech_stop.is_set():
+                    ok = bool(speaker.speak(words, lambda *_: None))
+            except Exception:  # noqa: BLE001 - the page falls back to Windows' voice
+                logger.warning("app speech failed", exc_info=True)
+            self._emit(
+                {
+                    "type": "spoken",
+                    "ok": ok,
+                    "token": token,
+                    "stopped": self._speech_stop.is_set(),
+                }
+            )
+
+        self._voice_worker().submit(run)
+        return True
+
+    def stop_speaking(self) -> bool:
+        self._speech_stop.set()
+        try:
+            import sys
+
+            if sys.platform == "win32":
+                import winsound
+
+                winsound.PlaySound(None, 0)  # stops the sentence playing now
+        except Exception:  # noqa: BLE001
+            pass
+        return True
 
     def cancel(self) -> bool:
         with self._lock:

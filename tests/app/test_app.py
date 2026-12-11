@@ -254,6 +254,8 @@ def test_the_window_api_only_picks_files_and_reads_the_name(monkeypatch) -> None
         "voice_warm",
         "update_check",
         "taskbar_busy",
+        "speak_reply",
+        "speak_stop",
         "win_frameless",
         "win_drag",
         "win_resize",
@@ -700,3 +702,35 @@ def test_voice_warm_loads_once(monkeypatch) -> None:
     assert session.warm_voice() is True
     assert session.warm_voice() is True
     assert calls == [1]
+
+
+def test_app_speaks_in_grandpas_voice_and_reports_back() -> None:
+    session, _bridge, published = _session()
+    said = []
+
+    class FakeSpeaker:
+        def speak(self, text, on_start):
+            said.append(text)
+            return True
+
+    session._speaker = FakeSpeaker()
+    assert session.speak("Hello Captain", token=7) is True
+    session._speech_pool.shutdown(wait=True)
+    assert said == ["Hello Captain"]
+    spoken = [m for m in published if m["type"] == "spoken"]
+    assert spoken and spoken[-1]["ok"] is True and spoken[-1]["token"] == 7
+    assert session.speak("   ") is False
+
+
+def test_stop_speaking_skips_what_is_left() -> None:
+    session, _bridge, published = _session()
+
+    class SlowSpeaker:
+        def speak(self, text, on_start):
+            return True
+
+    session._speaker = SlowSpeaker()
+    session.stop_speaking()
+    session.speak("one", token=1)
+    session._speech_pool.shutdown(wait=True)
+    assert published[-1]["type"] == "spoken"

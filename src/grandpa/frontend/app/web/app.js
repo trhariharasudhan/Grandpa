@@ -399,16 +399,52 @@
     return d < 7 ? d + (d === 1 ? " day ago" : " days ago") : new Date(at).toLocaleDateString();
   }
   setInterval(() => document.querySelectorAll(".actions .meta[data-at]").forEach((m) => { m.textContent = ago(Number(m.dataset.at)); }), 60000);
-  // Read aloud with Windows' own voices (nothing leaves the PC).
-  function readAloud(text, button) {
+  // --- Speaking: Grandpa's own voice (the orb's: Piper, Tamil MMS or the
+  // user's ElevenLabs voice), through Python. Windows' voice only as a fallback.
+  const sayWaiting = new Map();
+  let sayToken = 0, saying = 0;
+  function plainForSpeech(text) {
+    return String(text || "").replace(/```[\s\S]*?```/g, " code block ").replace(/[*_#>`|]/g, "").slice(0, 3000);
+  }
+  function windowsSay(text, done) {
     const speech = window.speechSynthesis;
-    if (!speech) return toast("Read aloud isn't available here.", true);
-    if (speech.speaking) { speech.cancel(); button.setAttribute("aria-pressed", "false"); return; }
-    const plain = String(text || "").replace(/```[\s\S]*?```/g, " code block ").replace(/[*_#>`|]/g, "");
-    const say = new SpeechSynthesisUtterance(plain);
-    say.onend = say.onerror = () => button.setAttribute("aria-pressed", "false");
-    button.setAttribute("aria-pressed", "true");
+    if (!speech) { done(false); return; }
+    speech.cancel();
+    const say = new SpeechSynthesisUtterance(text);
+    say.onend = say.onerror = () => done(true);
     speech.speak(say);
+  }
+  function grandpaSay(text, done) {
+    const words = plainForSpeech(text);
+    done = done || (() => {});
+    if (!words.trim()) { done(false); return; }
+    const a = api();
+    if (!a || !a.speak_reply) { windowsSay(words, done); return; }
+    const token = ++sayToken; saying = token;
+    sayWaiting.set(token, (msg) => {
+      if (msg.ok || msg.stopped) done(!!msg.ok);
+      else windowsSay(words, done);   // no local voice installed: Windows' voice
+    });
+    Promise.resolve(a.speak_reply(words, token)).then((ok) => {
+      if (!ok && sayWaiting.delete(token)) windowsSay(words, done);
+    }).catch(() => { if (sayWaiting.delete(token)) windowsSay(words, done); });
+  }
+  function stopSaying() {
+    saying = 0;
+    const a = api(); if (a && a.speak_stop) a.speak_stop();
+    if (window.speechSynthesis) window.speechSynthesis.cancel();
+  }
+  function spokenMessage(msg) {
+    const cb = sayWaiting.get(msg.token);
+    if (!cb) return;
+    sayWaiting.delete(msg.token);
+    if (saying === msg.token) saying = 0;
+    cb(msg);
+  }
+  function readAloud(text, button) {
+    if (button.getAttribute("aria-pressed") === "true") { stopSaying(); button.setAttribute("aria-pressed", "false"); return; }
+    button.setAttribute("aria-pressed", "true");
+    grandpaSay(text, () => button.setAttribute("aria-pressed", "false"));
   }
   function rate(msg, up, down, how) {
     msg.rating = msg.rating === how ? null : how;
@@ -1660,6 +1696,7 @@
     if (msg.type === "ask") return question(msg);
     if (msg.type === "delta") return onDelta(msg);
     if (msg.type === "engine_down") return engineDown(msg);
+    if (msg.type === "spoken") return spokenMessage(msg);
     if (msg.type === "level") return voiceMode.level(msg.v);
     if (msg.type === "listening") { if (voiceMode.on) return voiceMode.listening(); return listening(true); }
     if (msg.type === "heard" && voiceMode.dropNext) { voiceMode.dropNext = false; return; }
@@ -1695,10 +1732,7 @@
       keep(msg);
       if (msg.type === "reply" && voiceMode.on) voiceMode.reply(msg.text);
       if (msg.type === "user") noteActivity();
-      if (msg.type === "reply" && settings.autoread && !voiceMode.on && window.speechSynthesis) {
-        window.speechSynthesis.cancel();
-        window.speechSynthesis.speak(new SpeechSynthesisUtterance(String(msg.text || "").replace(/```[\s\S]*?```/g, " code block ").replace(/[*_#>`|]/g, "")));
-      }
+      if (msg.type === "reply" && settings.autoread && !voiceMode.on) { stopSaying(); grandpaSay(msg.text); }
       if (msg.type === "user" && state === "thinking") showThinking();
     }
   }
@@ -1743,14 +1777,9 @@
     };
     vm.reply = (text) => {
       said.textContent = "";
-      const speech = window.speechSynthesis;
-      const plain = String(text || "").replace(/```[\s\S]*?```/g, " code block ").replace(/[*_#>`|]/g, "").slice(0, 1200);
-      if (!speech || !plain.trim()) return listen();
+      if (!String(text || "").trim()) return listen();
       show("speaking", "Speaking…");
-      speech.cancel();
-      const say = new SpeechSynthesisUtterance(plain);
-      say.onend = say.onerror = () => { if (vm.on && vm.phase === "speaking") listen(); };
-      speech.speak(say);
+      grandpaSay(String(text).slice(0, 1500), () => { if (vm.on && vm.phase === "speaking") listen(); });
     };
     vm.open = () => {
       if (!socket || socket.readyState !== WebSocket.OPEN) return toast("Not connected to Grandpa yet.", true);
@@ -1761,14 +1790,14 @@
     vm.close = () => {
       if (!vm.on) return;
       vm.on = false; box.hidden = true;
-      if (window.speechSynthesis) window.speechSynthesis.cancel();
+      stopSaying();
       if (vm.phase === "listening" || vm.phase === "starting") { vm.dropNext = true; send({ type: "talk" }); }   // stop the recorder; its words are dropped
       show("idle", "");
     };
     pauseBtn.addEventListener("click", () => {
       vm.paused = !vm.paused; pauseBtn.setAttribute("aria-pressed", String(vm.paused));
       if (vm.paused) {
-        if (window.speechSynthesis) window.speechSynthesis.cancel();
+        stopSaying();
         if (vm.phase === "listening") { vm.dropNext = true; send({ type: "talk" }); }
         show("idle", "Paused. Tap the mic to talk.");
       } else { vm.misses = 0; listen(); }
