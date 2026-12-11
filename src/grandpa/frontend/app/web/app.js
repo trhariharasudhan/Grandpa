@@ -1825,6 +1825,12 @@
     return vm;
   })();
 
+  // On a phone over https (Tailscale): the service worker makes Grandpa
+  // installable ("Install app" / "Add to Home Screen") and opens it offline.
+  if ("serviceWorker" in navigator && location.protocol === "https:" && !window.pywebview) {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+  }
+
   // The PC's window (pywebview serves this page over http, so it first looks
   // like a phone's tab): the mic records on this PC, so it shows again.
   window.grandpaConnect = function (url) { if (!url) return; micBtn.hidden = false; $("voice-mode-btn").hidden = false; if (socket) return; address = url; connect(); };
