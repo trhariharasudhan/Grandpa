@@ -31,6 +31,12 @@ __all__ = ["INVENTORY_TARGETS", "build_desktop_request"]
 def build_desktop_request(text: str) -> tuple[ActionRequest | None, Any]:
     """The request for ``text``, or ``(None, None)`` when this is not for us."""
     from grandpa.backend.desktop.automation import DesktopParser
+    from grandpa.backend.desktop.control import grid
+
+    # The screen grid's words ("close grid", "back", "5") are the grid's;
+    # the local router handles them.
+    if grid.parse(text, grid_open=grid.is_open()) is not None:
+        return None, None
 
     parsed = DesktopParser().parse(text)
     if parsed is None:

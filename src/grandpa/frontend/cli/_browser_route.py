@@ -61,6 +61,12 @@ def build_browser_request(
 ) -> tuple[ActionRequest | None, BrowserAction | None]:
     """The request for ``text``, or ``(None, None)`` when this is not for us."""
     from grandpa.backend.browser.parser import BrowserParser
+    from grandpa.backend.desktop.control import grid
+
+    # The screen grid's words ("close grid", "back", "5") are the grid's;
+    # the local router handles them.
+    if grid.parse(text, grid_open=grid.is_open()) is not None:
+        return None, None
 
     parsed = BrowserParser().parse(text)
     if parsed is None:

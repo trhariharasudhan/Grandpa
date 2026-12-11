@@ -95,3 +95,15 @@ def test_grid_commands_are_allowed_and_clicks_still_ask(monkeypatch) -> None:
 
     shown = LocalActionResult(status="handled", kind="grid", target="show")
     assert permissions.classify_permission("show grid", shown) == "allowed"
+
+
+def test_chat_pipeline_leaves_grid_words_to_the_grid() -> None:
+    from grandpa.frontend.cli._browser_route import build_browser_request
+    from grandpa.frontend.cli._desktop_route import build_desktop_request
+
+    grid.show()
+    for words in ("close grid", "back", "click 5"):
+        assert build_desktop_request(words) == (None, None), words
+        assert build_browser_request(words) == (None, None), words
+    grid.close()
+    assert build_desktop_request("close notepad")[0] is not None
