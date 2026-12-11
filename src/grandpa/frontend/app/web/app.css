@@ -591,3 +591,4 @@ html[data-contrast="high"] .set-list, html[data-contrast="high"] .set-row { bord
 html[data-motion="reduced"] #splash { display: none; }
 a.ghost-link { display: inline-flex; align-items: center; border-radius: 9px; padding: 6px 14px; background: var(--brand); color: var(--bg); text-decoration: none; }
 a.ghost-link[hidden] { display: none; }
+.tab label.set-row.stack, .tab form.set-row.stack { align-items: stretch; }
