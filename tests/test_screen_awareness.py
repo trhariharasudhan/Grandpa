@@ -288,3 +288,16 @@ def test_a_refusal_is_reported_as_blocked_not_handled(monkeypatch) -> None:
     )
 
     assert sa.capture_screen_answer().status == "blocked"
+
+
+def test_natural_ways_to_ask_about_the_screen_reach_the_eyes() -> None:
+    from grandpa.backend.local.router import handle_local_action
+
+    for phrase in (
+        "Can you see my screen?",
+        "Can you able to see my screen?",
+        "look at my screen",
+        "what do you see on my screen",
+    ):
+        result = handle_local_action(phrase, execute=False)
+        assert (result.kind, result.target) == ("screen", "screen_context"), phrase
