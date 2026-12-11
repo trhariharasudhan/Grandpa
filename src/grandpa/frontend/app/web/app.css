@@ -589,3 +589,5 @@ html[data-contrast="high"] .set-list, html[data-contrast="high"] .set-row { bord
 @media (prefers-reduced-motion: reduce) { .vm-orb { transition: none; } #voice-mode .vm-orb { animation: none !important; } }
 /* Reduced motion skips the splash (it leaves by an animation). */
 html[data-motion="reduced"] #splash { display: none; }
+a.ghost-link { display: inline-flex; align-items: center; border-radius: 9px; padding: 6px 14px; background: var(--brand); color: var(--bg); text-decoration: none; }
+a.ghost-link[hidden] { display: none; }

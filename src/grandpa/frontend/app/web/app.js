@@ -1535,6 +1535,27 @@
   });
   window.addEventListener("pywebviewready", () => loadAccount(true));
 
+  // --- Updates: the website's version file, once a day and on "Check now" -------
+  function showUpdate(r, quiet) {
+    if (!r) return;
+    const msg = $("update-msg"), get = $("update-get");
+    if (r.error) { if (!quiet) msg.textContent = r.error; return; }
+    get.hidden = !r.update;
+    if (r.url) get.href = r.url;
+    msg.textContent = r.update
+      ? "Grandpa " + r.latest + " is out (you have " + r.current + "). " + (r.notes || "")
+      : "You have the latest Grandpa (" + r.current + ").";
+    if (r.update && quiet && !r.skipped) toast("Grandpa " + r.latest + " is out. Settings > Help to get it.");
+  }
+  $("update-check").addEventListener("click", () => {
+    const a = api(); if (!a || !a.update_check) return;
+    $("update-msg").textContent = "Checking…";
+    Promise.resolve(a.update_check(true)).then((r) => showUpdate(r, false)).catch(() => { $("update-msg").textContent = "Update check failed."; });
+  });
+  window.addEventListener("pywebviewready", () => setTimeout(() => {
+    const a = api(); if (a && a.update_check) Promise.resolve(a.update_check(false)).then((r) => showUpdate(r, true)).catch(() => {});
+  }, 8000));
+
   // --- Wellbeing: a gentle break note after an hour of chatting ----------------
   let sessionStart = Date.now(), lastActive = Date.now(), breakShown = false;
   function noteActivity() {

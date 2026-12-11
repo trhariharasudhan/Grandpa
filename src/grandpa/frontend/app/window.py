@@ -489,6 +489,12 @@ class AppApi:
 
         return account.sign_out()
 
+    def update_check(self, force: Any = False) -> dict[str, Any]:
+        """Is a newer Grandpa on the website? (Settings > Help, daily at start)."""
+        from grandpa.frontend.app import updates
+
+        return updates.check(force=bool(force))
+
     def voice_warm(self) -> bool:
         """Load the speech model early (the pointer is on the mic)."""
         if self._session is None:

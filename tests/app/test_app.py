@@ -252,6 +252,7 @@ def test_the_window_api_only_picks_files_and_reads_the_name(monkeypatch) -> None
         "account_sign_out",
         "ui_prefs_set",
         "voice_warm",
+        "update_check",
         "win_frameless",
         "win_drag",
         "win_resize",
