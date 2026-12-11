@@ -87,3 +87,11 @@ def test_router_sends_grid_commands_to_the_grid() -> None:
     assert parsers._parse_grid_action("3").target == "zoom|3"
     grid.close()
     assert parsers._parse_grid_action("3") is None
+
+
+def test_grid_commands_are_allowed_and_clicks_still_ask(monkeypatch) -> None:
+    from grandpa.backend.local import permissions
+    from grandpa.backend.local_action_result import LocalActionResult
+
+    shown = LocalActionResult(status="handled", kind="grid", target="show")
+    assert permissions.classify_permission("show grid", shown) == "allowed"

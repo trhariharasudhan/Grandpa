@@ -317,6 +317,9 @@ def classify_permission(command: str, result: LocalActionResult) -> PermissionSt
         "window",
         "app_lookup",
         "pc_control",
+        # The screen grid only draws; its click is an automation spec, which the
+        # input gate asks about inline at the moment it clicks.
+        "grid",
     }:
         return "allowed"
     if result.kind == "blocked":
