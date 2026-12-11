@@ -186,6 +186,17 @@ def execute_parsed_action(
         # asks at the moment it acts even after a staged approval (the
         # enforcement probe's P5b). It moves onto the layer in a later tranche.
         automation = execute_automation_spec(result.target, confirm_callback=confirm)
+        # A web shortcut ("focus|chrome||hotkey|ctrl+tab") that ran says the
+        # parser's short line ("Next tab.") rather than each step's log.
+        web_shortcut = result.target.startswith("focus|") and "||hotkey|" in result.target
+        if automation.status == "handled" and web_shortcut and result.message:
+            return LocalActionResult(
+                status="handled",
+                kind="automation",
+                target=result.target,
+                message=result.message,
+                tts_text=result.tts_text or result.message,
+            )
         return LocalActionResult(
             status=automation.status,
             kind="automation",
