@@ -123,8 +123,9 @@ _add(
     "f11",
     "Toggled full screen.",
 )
-_add(("show history", "open browser history"), "ctrl+h", "Opened history.")
-_add(("show downloads", "open browser downloads"), "ctrl+j", "Opened downloads.")
+# Only "browser ..." here: "show my downloads" is the Downloads folder.
+_add(("open browser history", "browser history"), "ctrl+h", "Opened history.")
+_add(("open browser downloads", "browser downloads"), "ctrl+j", "Opened downloads.")
 _add(
     ("scroll to top", "go to top of the page", "top of the page"),
     "home",

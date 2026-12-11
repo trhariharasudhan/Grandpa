@@ -342,5 +342,7 @@ def test_shortcuts_open_the_app_and_give_the_orb_its_on_off_key() -> None:
     text = (INSTALLER.parent / "install_app_shortcut.ps1").read_text(encoding="utf-8")
     assert "CreateShortcut" in text and "pythonw.exe" in text
     assert '"-m grandpa app"' in text
-    assert '"-m grandpa.frontend.ui.orb_toggle"' in text
+    # No "Grandpa Orb" shortcut any more (Captain, 2026-12-10): Ctrl+Alt+A
+    # comes from the always-on key listener instead.
+    assert '"-m grandpa.frontend.ui.orb_toggle"' not in text
     assert '"grandpa.frontend.ui.orb_hotkey"' in text

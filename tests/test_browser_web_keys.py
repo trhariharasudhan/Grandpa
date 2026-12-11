@@ -73,3 +73,9 @@ def test_default_browser_off_windows_is_chrome(monkeypatch) -> None:
     monkeypatch.setattr(keys.sys, "platform", "linux")
     assert keys.browser_process() == "chrome"
     assert keys.browser_label("msedge") == "Edge"
+
+
+def test_show_my_downloads_stays_the_folder() -> None:
+    assert keys.web_key("show downloads") is None
+    assert keys.web_key("show my downloads") is None
+    assert keys.web_key("browser downloads").keys == "ctrl+j"

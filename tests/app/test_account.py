@@ -60,11 +60,11 @@ def home(tmp_path, monkeypatch):
 
 
 def test_sign_in_keeps_plan_and_never_shows_the_token(home) -> None:
-    r = account.sign_in("c@x.io", "pw", http=FakeHttp())
+    r = account.sign_in("c@x.io", "Pass-Phrase-9137", http=FakeHttp())
     assert r["ok"] and r["plan"] == "pro" and r["name"] == "Captain"
     assert "token" not in r and "r-123" not in json.dumps(r)
     stored = (home / ".grandpa" / "account.json").read_text()
-    assert "pw" not in stored
+    assert "Pass-Phrase-9137" not in stored
     assert account.current_plan() == "pro"
     assert account.status()["signed_in"] is True
 
