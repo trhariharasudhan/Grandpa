@@ -158,6 +158,18 @@
         </table>
         <p class="bench-note">Measured on our everyday test laptop: AMD Ryzen 5 7520U, 16 GB RAM, no graphics card, December 2026. Each model answered the same question three times; the speed is the average of the warm runs. About 7 tokens a second is close to how fast most people read. A graphics card makes every model much faster.</p>
       </div>
+      <div class="card bench" data-reveal>
+        <h3 class="bench-title">What Grandpa's setup adds</h3>
+        <table>
+          <thead><tr><th scope="col">Same questions, same laptop</th><th scope="col">odin-fast</th><th scope="col">The same open model, without Grandpa's setup</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Maths word problems<span>50 from GSM8K</span></th><td>48 right</td><td>47 right</td></tr>
+            <tr><th scope="row">What a Thanglish or Tamil request means<span>20 of Grandpa's own questions</span></th><td>19 right</td><td>17 right</td></tr>
+            <tr><th scope="row">Time to answer all 70</th><td>12.5 min</td><td>19.7 min</td></tr>
+          </tbody>
+        </table>
+        <p class="bench-note">Run on 24 December 2026 on the test laptop above, on battery, every model at temperature 0 with the same 8K context. Maths is about the same; Grandpa's setup made fewer mistakes on Thanglish and Tamil and finished in about a third less time, because its answers are shorter and to the point. These are small test sets, so treat one or two questions of difference as close. Comparisons with other models of the same size are next.</p>
+      </div>
     </div>
   </section>
 
