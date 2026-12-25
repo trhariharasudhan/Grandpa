@@ -53,16 +53,23 @@
 
 <main>
   <section class="hero">
+    <canvas class="hero-sky" aria-hidden="true"></canvas>
     <div class="wrap hero-in">
       <div class="hero-copy">
         <p class="kicker" data-reveal><span class="live" aria-hidden="true"></span>Early preview for Windows</p>
-        <h1 data-reveal style="--i:1">An AI assistant that lives on your PC.</h1>
+        <h1 data-reveal style="--i:1">An AI assistant that <span class="swap" data-swap><span class="on">lives on your PC.</span><span>speaks Thanglish.</span><span>works offline.</span><span>remembers you.</span></span></h1>
         <p class="lead" data-reveal style="--i:2">Grandpa runs its AI models on your own computer. Type or talk to it in the terminal or the desktop app, in English, Tamil or Thanglish. It is free, and your chats stay on your machine.</p>
         <div class="ctas" data-reveal style="--i:3">
           <a class="btn btn-main" href="#download" data-magnet>Download for Windows
             <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v9M4 7.5 8 11.5l4-4M3 14h10"/></svg></a>
           <a class="btn btn-ghost" href="#ways">See what it does</a>
         </div>
+        <dl class="stats" data-reveal style="--i:4">
+          <div><dt><span data-count="0" data-prefix="&#8377;">&#8377;0</span></dt><dd>to chat, for good</dd></div>
+          <div><dt><span data-count="3">3</span></dt><dd>Odin models to pick from</dd></div>
+          <div><dt><span data-count="0">0</span></dt><dd>chats sent to us</dd></div>
+          <div><dt><span data-count="48">48</span>/50</dt><dd>maths problems right</dd></div>
+        </dl>
       </div>
 
       <figure class="term" data-reveal style="--i:2" aria-label="Example: a chat with Grandpa in the terminal">
@@ -79,6 +86,13 @@
       </figure>
     </div>
   </section>
+
+  <div class="ticker" aria-label="Made for students, developers, small shops, Tamil and Thanglish speakers, support engineers, writers and anyone who wants their chats private">
+    <div class="ticker-track" aria-hidden="true">
+      <span>Made for</span><b>students</b><i></i><b>developers</b><i></i><b>small shops</b><i></i><b>Tamil and Thanglish speakers</b><i></i><b>support engineers</b><i></i><b>writers</b><i></i><b>private chats</b><i></i>
+      <span>Made for</span><b>students</b><i></i><b>developers</b><i></i><b>small shops</b><i></i><b>Tamil and Thanglish speakers</b><i></i><b>support engineers</b><i></i><b>writers</b><i></i><b>private chats</b><i></i>
+    </div>
+  </div>
 
   <section id="ways" class="band">
     <div class="wrap">
@@ -147,7 +161,7 @@
         <h2>The Odin models</h2>
         <p>Grandpa thinks with three Odin models, each an open AI model set up and tuned for Grandpa with its own instructions, tools and memory. Pick the one that fits your PC and switch any time. A fully fine-tuned Odin model of our own is next on the roadmap.</p>
       </div>
-      <div class="card bench" data-reveal>
+      <div class="card glow bench" data-reveal>
         <table>
           <thead><tr><th scope="col">Model</th><th scope="col">Download</th><th scope="col">Reply speed</th><th scope="col">First start</th></tr></thead>
           <tbody>
@@ -158,7 +172,7 @@
         </table>
         <p class="bench-note">Measured on our everyday test laptop: AMD Ryzen 5 7520U, 16 GB RAM, no graphics card, December 2026. Each model answered the same question three times; the speed is the average of the warm runs. About 7 tokens a second is close to how fast most people read. A graphics card makes every model much faster.</p>
       </div>
-      <div class="card bench" data-reveal>
+      <div class="card glow bench" data-reveal>
         <h3 class="bench-title">What Grandpa's setup adds</h3>
         <table>
           <thead><tr><th scope="col">Same questions, same laptop</th><th scope="col">odin-fast</th><th scope="col">The same open model, without Grandpa's setup</th></tr></thead>
@@ -180,7 +194,7 @@
         <p>Chat in the terminal and the desktop app is free, for good, with no account. Grandpa Spider comes with Pro once testing is done.</p>
       </div>
       <div class="plans two">
-        <article class="card plan" data-reveal style="--i:0">
+        <article class="card glow plan" data-reveal style="--i:0">
           <h3>Free</h3>
           <p class="price"><b>&#8377;0</b><span>forever</span></p>
           <ul>
@@ -192,7 +206,7 @@
           </ul>
           <a class="btn btn-ghost" href="#download">Download</a>
         </article>
-        <article class="card plan pro" data-reveal style="--i:1">
+        <article class="card glow plan pro" data-reveal style="--i:1">
           <span class="plan-tag">Pro</span>
           <h3>Grandpa Pro</h3>
           <p class="price"><b>&#8377;299</b><span>a month, or &#8377;2,999 a year (two months free)</span></p>
@@ -228,6 +242,32 @@
         <li class="stop later">
           <span class="node"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/><circle cx="12" cy="12" r="3"/></svg></span>
           <span class="state">Coming soon</span><h3>What comes next</h3><p>Grandpa is growing beyond one PC. We will show it when it is ready.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="start" class="band band-tight">
+    <div class="wrap">
+      <div class="head" data-reveal>
+        <h2>Up and talking in three steps</h2>
+        <p>No account, no settings to learn. The installer does the setup and picks what fits your computer.</p>
+      </div>
+      <ol class="steps">
+        <li class="step" data-reveal style="--i:0">
+          <span class="step-n">01</span>
+          <div><b>Download the installer</b><small>About 180 MB</small></div>
+          <p>One file for Windows 10 and 11. It puts the terminal, the desktop app and Grandpa's voices on your PC.</p>
+        </li>
+        <li class="step" data-reveal style="--i:1">
+          <span class="step-n">02</span>
+          <div><b>Let setup pick your model</b><small>A few minutes</small></div>
+          <p>Setup checks your memory and processor and downloads the Odin model that runs well on them: odin-mini, odin-fast or odin-brain.</p>
+        </li>
+        <li class="step" data-reveal style="--i:2">
+          <span class="step-n">03</span>
+          <div><b>Say hello</b><small>Right away</small></div>
+          <p>Type <b>grandpa</b> in a terminal or open the Grandpa app from the Start menu, and ask in English, Tamil or Thanglish.</p>
         </li>
       </ol>
     </div>

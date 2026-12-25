@@ -368,3 +368,83 @@ footer { border-top: 1px solid var(--line); padding: 3.2rem 0 2.5rem; font-size:
 .doc a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
 .doc-lead { font-size: 1.15rem; }
 .doc-date { font-size: 0.85rem; color: var(--muted); }
+
+/* ======================================================================
+   Trident-style motion (25 Dec): hero sky, rotating line, stats,
+   ticker, steps, faint card art. All of it stops for reduced motion.
+   ====================================================================== */
+
+/* hero background: a slowly drifting grid (light) and a star sky (dark) */
+.hero::before { content: ""; position: absolute; inset: -2px; z-index: -2; pointer-events: none;
+  background-image: linear-gradient(var(--grid-line) 1px, transparent 1px), linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 44px 44px; background-position: center 0;
+  -webkit-mask-image: radial-gradient(ellipse 75% 70% at 50% 35%, #000 25%, transparent 100%);
+  mask-image: radial-gradient(ellipse 75% 70% at 50% 35%, #000 25%, transparent 100%);
+  animation: grid-drift 40s linear infinite; transition: opacity 0.6s; }
+@keyframes grid-drift { to { background-position: center 440px; } }
+:root { --grid-line: rgba(255, 255, 255, 0.045); }
+html[data-theme="light"] { --grid-line: rgba(15, 23, 42, 0.055); }
+html[data-theme="dark"] .hero { background: radial-gradient(120% 80% at 50% -10%, #17123a 0%, rgba(10, 11, 16, 0) 60%); }
+html[data-theme="dark"] .hero::before { opacity: 0.35; }
+.hero-sky { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; opacity: 0; transition: opacity 0.8s; }
+html[data-theme="dark"] .hero-sky { opacity: 1; }
+
+/* the hero line that changes: violet to gold shine, one phrase at a time */
+.hero h1 { max-width: none; font-size: clamp(2.3rem, 4vw, 3.45rem); }
+.swap > span { white-space: nowrap; }
+.swap { display: grid; }
+.swap > span { grid-area: 1 / 1; opacity: 0; transform: translateY(0.3em); filter: blur(6px);
+  background: linear-gradient(100deg, var(--violet-2), var(--accent) 30%, var(--gold) 60%, var(--violet-2));
+  background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent;
+  transition: opacity 0.6s var(--ease), transform 0.6s var(--ease), filter 0.6s; animation: shine 6s linear infinite; }
+.swap > span.on { opacity: 1; transform: none; filter: none; }
+@keyframes shine { to { background-position: -200% 0; } }
+
+/* numbers under the buttons */
+.stats { display: grid; grid-template-columns: repeat(4, auto); justify-content: start; gap: 0.4rem 2.2rem; margin: 2.6rem 0 0; padding: 1.4rem 0 0; border-top: 1px solid var(--line); }
+.stats div { margin: 0; }
+.stats dt { font: 600 1.7rem/1 var(--display); letter-spacing: -0.03em; color: var(--ink); }
+.stats dd { margin: 0.4rem 0 0; font-size: 0.8rem; color: var(--muted); max-width: 14ch; line-height: 1.4; }
+
+/* who it is for: a slow ticker */
+.ticker { position: relative; overflow: hidden; border-block: 1px solid var(--line); padding: 1.1rem 0;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); }
+.ticker-track { display: flex; align-items: center; gap: 1.6rem; width: max-content; animation: marquee 42s linear infinite; }
+.ticker:hover .ticker-track { animation-play-state: paused; }
+.ticker span { font: 500 0.72rem var(--mono); color: var(--muted); padding-left: 1.6rem; }
+.ticker b { font: 600 1.15rem var(--display); letter-spacing: -0.02em; color: var(--ink-2); white-space: nowrap; }
+.ticker i { width: 7px; height: 7px; transform: rotate(45deg); background: var(--gold); opacity: 0.7; border-radius: 1px; }
+@keyframes marquee { to { transform: translateX(-50%); } }
+
+/* three steps, a violet-to-gold line runs under the one you point at */
+.band-tight { padding-bottom: clamp(2.5rem, 5vw, 4rem); }
+.steps { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.step { position: relative; display: grid; grid-template-columns: 90px minmax(0, 1fr) minmax(0, 1.25fr); gap: 1.5rem; align-items: start; padding: 1.9rem 0; border-bottom: 1px solid var(--line); }
+.step::after { content: ""; position: absolute; left: 0; bottom: -1px; height: 2px; width: 100%; background: linear-gradient(90deg, var(--violet-2), var(--gold)); transform: scaleX(0); transform-origin: left; transition: transform 0.7s var(--ease); }
+.step:hover::after, .step:focus-within::after { transform: scaleX(1); }
+.step-n { font: 500 1.9rem/1 var(--display); color: var(--muted); opacity: 0.6; transition: color 0.3s, opacity 0.3s; }
+.step:hover .step-n { color: var(--accent); opacity: 1; }
+.step b { display: block; font: 600 1.2rem var(--display); color: var(--ink); letter-spacing: -0.02em; }
+.step small { display: block; margin-top: 0.3rem; font: 500 0.7rem var(--mono); color: var(--muted); }
+.step p { margin: 0; color: var(--muted); font-size: 0.92rem; line-height: 1.65; max-width: 48ch; }
+.step p b { display: inline; font: inherit; font-weight: 600; color: var(--ink-2); }
+
+/* faint, large copy of each interface's icon in its card */
+.card-art { position: absolute; right: -18px; bottom: -22px; width: 150px; height: 150px; color: var(--ink); opacity: 0.05; pointer-events: none; transition: opacity 0.4s, transform 0.8s var(--ease); }
+.card-art svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
+.glow:hover .card-art { opacity: 0.1; transform: scale(1.06) rotate(-4deg); }
+.glow:hover { box-shadow: 0 40px 90px -40px rgba(0, 0, 0, 0.55); }
+html[data-theme="light"] .glow:hover { box-shadow: 0 40px 90px -40px rgba(15, 23, 42, 0.35); }
+
+@media (max-width: 760px) {
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.2rem 1.4rem; }
+  .step { grid-template-columns: 54px minmax(0, 1fr); }
+  .step p { grid-column: 2; }
+  .step-n { font-size: 1.4rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .swap > span:not(.on) { display: none; }
+  .ticker-track { animation: none; }
+}
+@media (max-width: 760px) { .swap > span { white-space: normal; } }

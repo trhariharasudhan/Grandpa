@@ -175,4 +175,126 @@
       hio.observe(term);
     } else go();
   }
+  // ====================================================================
+  // Trident-style motion (25 Dec). Everything here checks reduced motion.
+  // ====================================================================
+  var still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // ---------- night sky behind the hero (dark theme only) ----------
+  // Three depths of stars drift up and twinkle, lean a little towards the
+  // pointer, and a shooting star crosses every few seconds. The loop only
+  // runs while the theme is dark, the hero is on screen and the tab is open.
+  var sky = document.querySelector(".hero-sky");
+  if (sky && sky.getContext) {
+    var cx = sky.getContext("2d"), W = 0, H = 0, stars = [], meteors = [];
+    var run = false, onScreen = true, nextMeteor = 0, px = 0, py = 0, tx = 0, ty = 0, last = 0;
+    var isDark = function () { return document.documentElement.dataset.theme === "dark"; };
+    var seed = function () {
+      var n = Math.min(380, Math.round((W * H) / 4400));
+      stars = [];
+      for (var k = 0; k < n; k++) {
+        var z = Math.random();
+        stars.push({ x: Math.random() * W, y: Math.random() * H, z: z, r: 0.35 + z * 1.2, tw: Math.random() * 6.28, sp: 0.6 + Math.random() * 1.6 });
+      }
+    };
+    var size = function () {
+      var r = sky.getBoundingClientRect(), d = Math.min(window.devicePixelRatio || 1, 2);
+      W = Math.max(1, r.width); H = Math.max(1, r.height);
+      sky.width = Math.round(W * d); sky.height = Math.round(H * d);
+      cx.setTransform(d, 0, 0, d, 0, 0);
+      seed(); draw(performance.now(), 0);
+    };
+    var draw = function (now, dt) {
+      cx.clearRect(0, 0, W, H);
+      px += (tx - px) * 0.04; py += (ty - py) * 0.04;
+      for (var k = 0; k < stars.length; k++) {
+        var st = stars[k];
+        if (!still) { st.y -= (0.02 + st.z * 0.08) * dt; if (st.y < -2) { st.y = H + 2; st.x = Math.random() * W; } }
+        var tw = still ? 0.8 : 0.55 + 0.45 * Math.sin(now * 0.001 * st.sp + st.tw);
+        cx.globalAlpha = (0.25 + st.z * 0.75) * tw;
+        cx.fillStyle = st.z > 0.92 ? "#e2c687" : st.z > 0.84 ? "#b9a8f0" : "#ffffff";
+        cx.beginPath(); cx.arc(st.x + px * st.z * 18, st.y + py * st.z * 12, st.r, 0, 6.2832); cx.fill();
+      }
+      cx.globalAlpha = 1;
+      if (still) return;
+      if (now > nextMeteor) {
+        var left = Math.random() < 0.5, ang = (left ? 1 : -1) * (0.35 + Math.random() * 0.35), sp = 9 + Math.random() * 7;
+        meteors.push({ x: left ? Math.random() * W * 0.6 : W * 0.4 + Math.random() * W * 0.6, y: -20 + Math.random() * H * 0.35,
+          vx: Math.sin(ang) * sp, vy: Math.cos(Math.abs(ang)) * sp * 0.55, life: 0, max: 55 + Math.random() * 35, len: 90 + Math.random() * 110 });
+        nextMeteor = now + 2400 + Math.random() * 4200;
+      }
+      for (var m = meteors.length - 1; m >= 0; m--) {
+        var me = meteors[m];
+        me.life += dt; me.x += me.vx * dt; me.y += me.vy * dt;
+        var t = me.life / me.max;
+        if (t >= 1) { meteors.splice(m, 1); continue; }
+        var a = Math.sin(t * Math.PI), sl = Math.hypot(me.vx, me.vy) || 1;
+        var ex = me.x - (me.vx / sl) * me.len, ey = me.y - (me.vy / sl) * me.len;
+        var g = cx.createLinearGradient(me.x, me.y, ex, ey);
+        g.addColorStop(0, "rgba(255,255,255," + 0.9 * a + ")");
+        g.addColorStop(0.3, "rgba(226,198,135," + 0.45 * a + ")");
+        g.addColorStop(1, "rgba(139,108,240,0)");
+        cx.strokeStyle = g; cx.lineWidth = 1.4; cx.lineCap = "round";
+        cx.beginPath(); cx.moveTo(me.x, me.y); cx.lineTo(ex, ey); cx.stroke();
+      }
+    };
+    var loop = function (now) {
+      if (!run) return;
+      var dt = last ? Math.min(3, (now - last) / 16.67) : 1;
+      last = now; draw(now, dt); requestAnimationFrame(loop);
+    };
+    var sync = function () {
+      var want = isDark() && onScreen && !document.hidden && !still;
+      if (want && !run) { run = true; last = 0; requestAnimationFrame(loop); }
+      if (!want) run = false;
+      if (!want && isDark()) draw(performance.now(), 0);
+    };
+    window.addEventListener("resize", size);
+    document.addEventListener("visibilitychange", sync);
+    new MutationObserver(sync).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    if ("IntersectionObserver" in window) new IntersectionObserver(function (es) { onScreen = es[0].isIntersecting; sync(); }).observe(sky);
+    window.addEventListener("pointermove", function (e) { tx = e.clientX / window.innerWidth - 0.5; ty = e.clientY / window.innerHeight - 0.5; }, { passive: true });
+    size(); sync();
+  }
+
+  // ---------- the hero line that changes every few seconds ----------
+  document.querySelectorAll("[data-swap]").forEach(function (box) {
+    var words = Array.prototype.slice.call(box.children);
+    if (still || words.length < 2) return;
+    var n = 0;
+    setInterval(function () {
+      words[n].classList.remove("on");
+      n = (n + 1) % words.length;
+      words[n].classList.add("on");
+    }, 2800);
+  });
+
+  // ---------- numbers count up when they come into view ----------
+  var counters = document.querySelectorAll("[data-count]");
+  var countUp = function (el) {
+    var target = Number(el.dataset.count || "0"), pre = el.dataset.prefix || "";
+    if (still || !target) { el.textContent = pre + target; return; }
+    var t0 = performance.now();
+    (function tick(now) {
+      var t = Math.min(1, (now - t0) / 1400), e = 1 - Math.pow(1 - t, 3);
+      el.textContent = pre + Math.round(target * e);
+      if (t < 1) requestAnimationFrame(tick);
+    })(t0);
+  };
+  if ("IntersectionObserver" in window) {
+    var cio = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { countUp(e.target); cio.unobserve(e.target); } });
+    });
+    counters.forEach(function (el) { cio.observe(el); });
+  }
+
+  // ---------- each interface card carries a faint, large copy of its icon ----------
+  document.querySelectorAll(".ways .card").forEach(function (card) {
+    var svg = card.querySelector(".way-ico svg");
+    if (!svg) return;
+    var art = document.createElement("span");
+    art.className = "card-art"; art.setAttribute("aria-hidden", "true");
+    art.appendChild(svg.cloneNode(true));
+    card.appendChild(art);
+  });
 })();
