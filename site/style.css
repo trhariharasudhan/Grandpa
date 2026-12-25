@@ -357,3 +357,14 @@ footer { border-top: 1px solid var(--line); padding: 3.2rem 0 2.5rem; font-size:
 .bench tbody th span { display: block; font: 400 0.8rem var(--body); color: var(--muted); }
 .bench + .bench { margin-top: 1.2rem; }
 .bench-title { margin: 0.9rem 0 0.2rem; font-size: 1.1rem; }
+
+/* ---------- privacy and terms pages ---------- */
+.doc { max-width: 760px; padding-top: 130px; padding-bottom: 90px; }
+.doc h1 { font-size: clamp(2.2rem, 5vw, 3.2rem); letter-spacing: -0.04em; margin: 0 0 1rem; }
+.doc h2 { font-size: 1.3rem; margin: 2.4rem 0 0.7rem; }
+.doc p, .doc li { color: var(--ink-2); line-height: 1.7; }
+.doc ul { padding-left: 1.2rem; }
+.doc li { margin-bottom: 0.6rem; }
+.doc a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.doc-lead { font-size: 1.15rem; }
+.doc-date { font-size: 0.85rem; color: var(--muted); }

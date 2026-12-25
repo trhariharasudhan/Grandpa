@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy - Grandpa</title>
+<meta name="description" content="What Grandpa keeps on your PC and the few things that go online, and when.">
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.png" type="image/png">
+<link rel="canonical" href="https://trhariharasudhan.github.io/Grandpa/privacy.html">
+<meta property="og:title" content="Grandpa, a private AI assistant for Windows">
+<meta property="og:description" content="Local AI on your own PC. Type or talk in English, Tamil or Thanglish; your chats stay on your computer. Built by Trident.">
+<meta name="theme-color" content="#0a0b10">
+<script>
+  // Pick the theme before the page paints: saved choice, else the system's.
+  (function () {
+    var t = null;
+    try { t = localStorage.getItem("gp-theme"); } catch (e) {}
+    if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+    document.documentElement.dataset.theme = t;
+    if ("IntersectionObserver" in window) document.documentElement.classList.add("js");
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="./" aria-label="Grandpa home"><span class="mark" data-mark></span><span class="word" aria-label="Grandpa"><span aria-hidden="true" style="--i:0">G</span><span aria-hidden="true" style="--i:1">r</span><span aria-hidden="true" style="--i:2">a</span><span aria-hidden="true" style="--i:3">n</span><span aria-hidden="true" style="--i:4">d</span><span aria-hidden="true" style="--i:5">p</span><span aria-hidden="true" style="--i:6">a</span></span></a>
+    <nav class="nav" aria-label="Page">
+      <a href="./#ways">Interfaces</a>
+      <a href="./#does">What it does</a>
+      <a href="./#models">Models</a>
+      <a href="./#spider">Spider</a>
+      <a href="./#pricing">Pricing</a>
+      <a href="./#vision">Vision</a>
+      <a href="./#download">Download</a>
+    </nav>
+    <div class="acts">
+      <button class="theme" type="button" id="theme" aria-label="Switch theme">
+        <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>
+        <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg>
+      </button>
+      <a class="btn btn-ghost btn-sm hide-sm" href="https://trident-tech.vercel.app/">Trident services</a>
+      <a class="btn btn-main btn-sm" href="./#download" data-magnet>Download</a>
+    </div>
+  </div>
+</header>
+
+<main class="doc wrap">
+<h1>Privacy</h1>
+<p class="doc-lead">Grandpa is built so your conversations stay on your own computer. This page says exactly what stays on your PC and the few things that go online, and when.</p>
+<p class="doc-date">Last updated 25 December 2026.</p>
+
+<h2>What stays on your PC</h2>
+<ul>
+  <li>Your chats, projects, files you add, and everything Grandpa remembers about you. They are stored in your Windows user folder (<code>%USERPROFILE%\.Grandpa</code>) and are never sent to us.</li>
+  <li>The AI models. Grandpa's answers are made by models running on your computer.</li>
+  <li>Speech. Your voice is turned into text on your PC, and Grandpa's replies are spoken on your PC.</li>
+</ul>
+<p>There is no telemetry: Grandpa does not report what you do, how often you use it, or what you say.</p>
+
+<h2>When Grandpa goes online</h2>
+<ul>
+  <li><b>Installing and setup.</b> Grandpa, the local AI runtime, the AI models and the voices are downloaded from their publishers (GitHub, Ollama, Hugging Face). Those sites see your IP address, as with any download.</li>
+  <li><b>Web search, only when you ask.</b> If you ask Grandpa to search the web ("search the web for ..."), the search words are sent to web search engines (DuckDuckGo and others, through the ddgs library). Ordinary chats are never searched.</li>
+  <li><b>Checking for a new version.</b> The app reads a small version file from this website.</li>
+  <li><b>Optional sign-in.</b> Signing in to a Grandpa account is optional. If you sign in, your email address and plan are stored by our account provider (Supabase). Your chats are not.</li>
+  <li><b>Optional online services.</b> Cloud AI models, a cloud voice, Gmail, Calendar or phone access work only if you turn them on with your own key or sign-in. What you send to them goes to that service under its own terms.</li>
+</ul>
+
+<h2>Deleting your data</h2>
+<p>Every memory is listed in the app, where you can edit or forget it. Deleting a chat removes it from your PC. Uninstalling Grandpa asks whether to keep or remove your data folder.</p>
+
+<h2>Children</h2>
+<p>Grandpa is not designed for children under 13.</p>
+
+<h2>Changes and contact</h2>
+<p>If this page changes, the date above changes with it. Questions: <a href="https://github.com/trhariharasudhan/Grandpa/issues">open an issue</a> or use the <a href="https://trident-tech.vercel.app/#contact">Trident contact page</a>.</p>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <div>
+      <a class="brand" href="./" aria-label="Grandpa home"><span class="mark" data-mark></span><span class="word" aria-label="Grandpa"><span aria-hidden="true" style="--i:0">G</span><span aria-hidden="true" style="--i:1">r</span><span aria-hidden="true" style="--i:2">a</span><span aria-hidden="true" style="--i:3">n</span><span aria-hidden="true" style="--i:4">d</span><span aria-hidden="true" style="--i:5">p</span><span aria-hidden="true" style="--i:6">a</span></span></a>
+      <p>A private AI assistant for Windows. Local models, your data on your PC.</p>
+    </div>
+    <div>
+      <h4>Grandpa</h4>
+      <ul>
+        <li><a href="./#download">Download</a></li>
+        <li><a href="./#spider">Grandpa Spider</a></li>
+        <li><a href="./#pricing">Pricing</a></li>
+        <li><a href="./#vision">Roadmap</a></li>
+        <li><a href="privacy.html">Privacy</a></li>
+        <li><a href="terms.html">Terms</a></li>
+        <li><a href="https://github.com/trhariharasudhan/Grandpa/issues">Report a problem</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Trident</h4>
+      <ul>
+        <li><a href="https://trident-tech.vercel.app/">Trident home</a></li>
+        <li><a href="https://trident-tech.vercel.app/#services">Services</a></li>
+        <li><a href="https://trident-tech.vercel.app/#contact">Contact</a></li>
+        <li><a href="https://trhariharasudhanportfolio.vercel.app/" target="_blank" rel="noopener noreferrer">Founder's portfolio</a></li>
+      </ul>
+    </div>
+  </div>
+  <p class="foot-word" aria-hidden="true">Grandpa</p>
+  <div class="wrap legal"><span>Grandpa is a Trident product, made by <a href="https://trhariharasudhanportfolio.vercel.app/" target="_blank" rel="noopener noreferrer">Hari Hara Sudhan</a>.</span></div>
+</footer>
+
+<script src="vendor/lenis.min.js" defer></script>
+<script src="app.js" defer></script>
+</body>
+</html>
