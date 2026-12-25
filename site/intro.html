@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Introducing Grandpa</title>
+<meta name="description" content="Introducing Grandpa: an AI assistant that lives on your Windows PC. Free to chat, private by design, fluent in English, Tamil and Thanglish.">
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.png" type="image/png">
+<link rel="canonical" href="https://trhariharasudhan.github.io/Grandpa/intro.html">
+<meta property="og:title" content="Grandpa, a private AI assistant for Windows">
+<meta property="og:description" content="Local AI on your own PC. Type or talk in English, Tamil or Thanglish; your chats stay on your computer. Built by Trident.">
+<meta name="theme-color" content="#0a0b10">
+<script>
+  // Pick the theme before the page paints: saved choice, else the system's.
+  (function () {
+    var t = null;
+    try { t = localStorage.getItem("gp-theme"); } catch (e) {}
+    if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+    document.documentElement.dataset.theme = t;
+    if ("IntersectionObserver" in window) document.documentElement.classList.add("js");
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="./" aria-label="Grandpa home"><span class="mark" data-mark></span><span class="word" aria-label="Grandpa"><span aria-hidden="true" style="--i:0">G</span><span aria-hidden="true" style="--i:1">r</span><span aria-hidden="true" style="--i:2">a</span><span aria-hidden="true" style="--i:3">n</span><span aria-hidden="true" style="--i:4">d</span><span aria-hidden="true" style="--i:5">p</span><span aria-hidden="true" style="--i:6">a</span></span></a>
+    <nav class="nav" aria-label="Page">
+      <a href="./#ways">Interfaces</a>
+      <a href="./#does">What it does</a>
+      <a href="./#models">Models</a>
+      <a href="./#spider">Spider</a>
+      <a href="./#pricing">Pricing</a>
+      <a href="./#vision">Vision</a>
+      <a href="./#download">Download</a>
+    </nav>
+    <div class="acts">
+      <button class="theme" type="button" id="theme" aria-label="Switch theme">
+        <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>
+        <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg>
+      </button>
+      <a class="btn btn-ghost btn-sm hide-sm" href="https://trident-tech.vercel.app/">Trident services</a>
+      <a class="btn btn-main btn-sm" href="./#download" data-magnet>Download</a>
+    </div>
+  </div>
+</header>
+
+
+<main class="intro">
+  <section class="intro-hero">
+    <canvas class="hero-sky" aria-hidden="true"></canvas>
+    <div class="wrap intro-hero-in">
+      <p class="intro-kicker" data-reveal>Product announcement <span aria-hidden="true">/</span> January 2027</p>
+      <h1 data-reveal style="--i:1">Introducing Grandpa</h1>
+      <p class="intro-sub" data-reveal style="--i:2">An AI assistant that lives on your Windows PC. Free to chat, private by design, and at home in English, Tamil and Thanglish.</p>
+      <div class="ctas" data-reveal style="--i:3">
+        <a class="btn btn-main" href="./#download" data-magnet>Get Grandpa free</a>
+        <a class="btn btn-ghost" href="./">See the home page</a>
+      </div>
+    </div>
+    <div class="intro-stage" aria-hidden="true" data-reveal style="--i:4">
+      <div class="intro-orbit o1"></div><div class="intro-orbit o2"></div><div class="intro-orbit o3"></div>
+      <span class="intro-mark mark" data-mark></span>
+      <span class="intro-chip c1">Remind me at 6 to call amma</span>
+      <span class="intro-chip c2">Indha error-a simple-a sollu</span>
+      <span class="intro-chip c3">Summarise this PDF</span>
+    </div>
+  </section>
+
+  <article class="wrap intro-body">
+    <section class="intro-sec" data-reveal>
+      <h2>Why we built it</h2>
+      <div>
+        <p>Most AI assistants live on someone else's server. Every question, every file and every half-finished thought goes there first. Many people would rather keep those on their own computer, and many talk the way people talk at home: a sentence in English, the next one in Tamil.</p>
+        <p>Grandpa was started by Hari Hara Sudhan, a technical support engineer who wanted an assistant that runs on an ordinary laptop, answers without the internet, and understands Thanglish without being told to. It grew into a full product: a terminal chat, a desktop app, its own voice and its own Odin models.</p>
+      </div>
+    </section>
+
+    <section class="intro-sec" data-reveal>
+      <h2>What you can do today</h2>
+      <div class="intro-grid">
+        <a class="card glow svc mini" href="./#does"><span class="svc-top"><span>01</span><span class="svc-more">Chat <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></span></span><h3>Ask anything</h3><p>Explain an error, plan a week, draft a leave mail. Answers come from a model on your own PC.</p></a>
+        <a class="card glow svc mini" href="./#does"><span class="svc-top"><span>02</span><span class="svc-more">Remember <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></span></span><h3>Reminders and memory</h3><p>"Remind me at 6 to call amma." "My favourite colour is teal." Every memory is listed, ready to edit or forget.</p></a>
+        <a class="card glow svc mini" href="./#does"><span class="svc-top"><span>03</span><span class="svc-more">Files <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></span></span><h3>Your files</h3><p>Drop a PDF or a document into the app and ask about it. It is read on your machine.</p></a>
+        <a class="card glow svc mini" href="./#ways"><span class="svc-top"><span>04</span><span class="svc-more">Voice <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></span></span><h3>Talk to it</h3><p>Voice typing and a hands-free voice mode in the app, with replies read out in Grandpa's own voice.</p></a>
+      </div>
+    </section>
+
+    <section class="intro-sec" data-reveal>
+      <h2>Made for an ordinary laptop</h2>
+      <div>
+        <p>Grandpa thinks with three Odin models. Setup checks your memory and processor and picks the one that runs well on them, so it works on a laptop without a graphics card.</p>
+        <dl class="stats intro-stats">
+          <div><dt><span data-count="48">48</span>/50</dt><dd>school maths problems right (odin-fast)</dd></div>
+          <div><dt><span data-count="19">19</span>/20</dt><dd>Thanglish and Tamil questions right</dd></div>
+          <div><dt><span data-count="3">3</span></dt><dd>Odin models, from 0.4 GB to 5.2 GB</dd></div>
+        </dl>
+        <p class="intro-note">Measured in December 2026 on a Ryzen 5 laptop with 16 GB of memory and no graphics card. <a href="./#models">How we measured</a>.</p>
+      </div>
+    </section>
+
+    <section class="intro-sec" data-reveal>
+      <h2>Private by design</h2>
+      <div>
+        <p>Chat, speech recognition and the voices run on your PC. Nothing from your chats is sent to us, and there is no telemetry. Grandpa goes online only when you ask it to, for example for a web search, and the terminal and the app only talk: they cannot open, change or delete anything on your computer. <a href="privacy.html">Read the privacy details</a>.</p>
+      </div>
+    </section>
+
+    <section class="intro-sec" data-reveal>
+      <h2>What comes next</h2>
+      <div>
+        <p><b>Grandpa Spider</b> is a small ring on your screen that hears you, sees your screen and works your PC by voice. It is being tested now and asks before anything risky. After that comes an Odin model fine-tuned by us for Grandpa, and more ways to reach it.</p>
+      </div>
+    </section>
+
+    <section class="intro-end" data-reveal>
+      <h2>Try it on your PC</h2>
+      <p>Free for the terminal and the desktop app. Windows 10 and 11.</p>
+      <a class="btn btn-main" href="./#download" data-magnet>Get Grandpa free</a>
+    </section>
+  </article>
+</main>
+
+
+<footer>
+  <div class="wrap foot">
+    <div>
+      <a class="brand" href="./" aria-label="Grandpa home"><span class="mark" data-mark></span><span class="word" aria-label="Grandpa"><span aria-hidden="true" style="--i:0">G</span><span aria-hidden="true" style="--i:1">r</span><span aria-hidden="true" style="--i:2">a</span><span aria-hidden="true" style="--i:3">n</span><span aria-hidden="true" style="--i:4">d</span><span aria-hidden="true" style="--i:5">p</span><span aria-hidden="true" style="--i:6">a</span></span></a>
+      <p>A private AI assistant for Windows. Local models, your data on your PC.</p>
+    </div>
+    <div>
+      <h4>Grandpa</h4>
+      <ul>
+        <li><a href="./#download">Download</a></li>
+        <li><a href="intro.html">Introducing Grandpa</a></li>
+        <li><a href="./#spider">Grandpa Spider</a></li>
+        <li><a href="./#pricing">Pricing</a></li>
+        <li><a href="./#vision">Roadmap</a></li>
+        <li><a href="privacy.html">Privacy</a></li>
+        <li><a href="terms.html">Terms</a></li>
+        <li><a href="https://github.com/trhariharasudhan/Grandpa/issues">Report a problem</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Trident</h4>
+      <ul>
+        <li><a href="https://trident-tech.vercel.app/">Trident home</a></li>
+        <li><a href="https://trident-tech.vercel.app/#services">Services</a></li>
+        <li><a href="https://trident-tech.vercel.app/#contact">Contact</a></li>
+        <li><a href="https://trhariharasudhanportfolio.vercel.app/" target="_blank" rel="noopener noreferrer">Founder's portfolio</a></li>
+      </ul>
+    </div>
+  </div>
+  <p class="foot-word" aria-hidden="true">Grandpa</p>
+  <div class="wrap legal"><span>Grandpa is a Trident product, made by <a href="https://trhariharasudhanportfolio.vercel.app/" target="_blank" rel="noopener noreferrer">Hari Hara Sudhan</a>.</span></div>
+</footer>
+
+<script src="app.js" defer></script>
+</body>
+</html>

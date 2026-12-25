@@ -47,19 +47,18 @@
     host.appendChild(svg);
   });
 
-  // ---------- slow, smooth scrolling (Lenis, MIT) ----------
-  if (!still && window.Lenis) {
-    var lenis = new window.Lenis({ lerp: 0.07, wheelMultiplier: 0.8, smoothWheel: true, syncTouch: false, autoRaf: true });
-    document.addEventListener("click", function (e) {
-      var a = e.target.closest && e.target.closest('a[href^="#"]');
-      if (!a || e.button !== 0 || e.metaKey || e.ctrlKey) return;
-      var t = document.getElementById(a.getAttribute("href").slice(1));
-      if (!t) return;
-      e.preventDefault();
-      lenis.scrollTo(t, { offset: -76, duration: 1.4 });
-      history.pushState(null, "", a.getAttribute("href"));
-    }, true);
-  }
+  // ---------- in-page links: a smooth jump under the header ----------
+  // (Lenis smooth scrolling was taken out: on weak laptops it made the page
+  // feel stuck. Native scrolling, with CSS smooth jumps for these links.)
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest('a[href^="#"]');
+    if (!a || e.button !== 0 || e.metaKey || e.ctrlKey) return;
+    var t = document.getElementById(a.getAttribute("href").slice(1));
+    if (!t) return;
+    e.preventDefault();
+    window.scrollTo({ top: t.getBoundingClientRect().top + window.scrollY - 76, behavior: still ? "auto" : "smooth" });
+    history.pushState(null, "", a.getAttribute("href"));
+  }, true);
 
   // ---------- theme ----------
   var themeBtn = document.getElementById("theme");
@@ -178,7 +177,6 @@
   // ====================================================================
   // Trident-style motion (25 Dec). Everything here checks reduced motion.
   // ====================================================================
-  var still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   // ---------- night sky behind the hero (dark theme only) ----------
   // Three depths of stars drift up and twinkle, lean a little towards the
@@ -190,7 +188,7 @@
     var run = false, onScreen = true, nextMeteor = 0, px = 0, py = 0, tx = 0, ty = 0, last = 0;
     var isDark = function () { return document.documentElement.dataset.theme === "dark"; };
     var seed = function () {
-      var n = Math.min(380, Math.round((W * H) / 4400));
+      var n = Math.min(170, Math.round((W * H) / 9000));
       stars = [];
       for (var k = 0; k < n; k++) {
         var z = Math.random();
@@ -198,7 +196,7 @@
       }
     };
     var size = function () {
-      var r = sky.getBoundingClientRect(), d = Math.min(window.devicePixelRatio || 1, 2);
+      var r = sky.getBoundingClientRect(), d = 1;
       W = Math.max(1, r.width); H = Math.max(1, r.height);
       sky.width = Math.round(W * d); sky.height = Math.round(H * d);
       cx.setTransform(d, 0, 0, d, 0, 0);
@@ -240,8 +238,10 @@
     };
     var loop = function (now) {
       if (!run) return;
+      requestAnimationFrame(loop);
+      if (last && now - last < 33) return; // about 30 frames a second is plenty for stars
       var dt = last ? Math.min(3, (now - last) / 16.67) : 1;
-      last = now; draw(now, dt); requestAnimationFrame(loop);
+      last = now; draw(now, dt);
     };
     var sync = function () {
       var want = isDark() && onScreen && !document.hidden && !still;
@@ -288,13 +288,4 @@
     counters.forEach(function (el) { cio.observe(el); });
   }
 
-  // ---------- each interface card carries a faint, large copy of its icon ----------
-  document.querySelectorAll(".ways .card").forEach(function (card) {
-    var svg = card.querySelector(".way-ico svg");
-    if (!svg) return;
-    var art = document.createElement("span");
-    art.className = "card-art"; art.setAttribute("aria-hidden", "true");
-    art.appendChild(svg.cloneNode(true));
-    card.appendChild(art);
-  });
 })();
