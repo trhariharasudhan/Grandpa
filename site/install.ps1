@@ -74,7 +74,7 @@ function Install-Grandpa {
   Say "Release found."
 
   # --- 2. Ollama --------------------------------------------------------------
-  Step 2 "Local AI runtime (Ollama)"
+  Step 2 "Odin Engine (runs Grandpa's AI models)"
   if (Get-Command ollama -ErrorAction SilentlyContinue) {
     Say "Already installed."
   } else {
@@ -90,7 +90,7 @@ function Install-Grandpa {
       Remove-Item $ollamaSetup -ErrorAction SilentlyContinue
     }
     $env:Path = [Environment]::GetEnvironmentVariable("Path", "User") + ";" + [Environment]::GetEnvironmentVariable("Path", "Machine")
-    if (-not (Get-Command ollama -ErrorAction SilentlyContinue)) { Stop-Install "Ollama did not install. Get it from ollama.com, then run this again."; return }
+    if (-not (Get-Command ollama -ErrorAction SilentlyContinue)) { Stop-Install "The Odin Engine did not install. Check the internet connection and run this again."; return }
     Say "Installed."
   }
 
