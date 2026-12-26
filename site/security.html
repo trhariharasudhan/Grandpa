@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-BpLTGfBvUnM2xKnNrZePly3BfdtTTuPhr2mmTZmcWBs='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Security | Grandpa</title>
+<meta name="description" content="What Grandpa runs on your PC, what goes online, what it checks, and how to report a problem.">
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.png" type="image/png">
+<link rel="canonical" href="https://trhariharasudhan.github.io/Grandpa/security.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Grandpa">
+<meta property="og:title" content="Security | Grandpa">
+<meta property="og:description" content="What Grandpa runs on your PC, what goes online, what it checks, and how to report a problem.">
+<meta property="og:url" content="https://trhariharasudhan.github.io/Grandpa/security.html">
+<meta property="og:image" content="https://trhariharasudhan.github.io/Grandpa/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0a0b10">
+<script>
+  // Pick the theme before the page paints: saved choice, else the system's.
+  (function () {
+    var t = null;
+    try { t = localStorage.getItem("gp-theme"); } catch (e) {}
+    if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+    document.documentElement.dataset.theme = t;
+    if ("IntersectionObserver" in window) document.documentElement.classList.add("js");
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=20261226c">
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="./" aria-label="Grandpa home"><span class="mark" data-mark></span><span class="word" aria-label="Grandpa"><span aria-hidden="true" style="--i:0">G</span><span aria-hidden="true" style="--i:1">r</span><span aria-hidden="true" style="--i:2">a</span><span aria-hidden="true" style="--i:3">n</span><span aria-hidden="true" style="--i:4">d</span><span aria-hidden="true" style="--i:5">p</span><span aria-hidden="true" style="--i:6">a</span></span></a>
+    <nav class="nav" aria-label="Site">
+      <a href="./#does">Product</a>
+      <a href="models.html">Models</a>
+      <a href="docs.html">Docs</a>
+      <a href="releases.html">Releases</a>
+      <a href="security.html" aria-current="page">Security</a>
+    </nav>
+    <div class="acts">
+      <button class="theme" type="button" id="theme" aria-label="Switch theme">
+        <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>
+        <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg>
+      </button>
+      <a class="btn btn-ghost btn-sm hide-sm" href="https://trident-tech.vercel.app/">Trident services</a>
+      <a class="btn btn-main btn-sm" href="./#download" data-magnet>Download</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="band page-head">
+    <div class="wrap">
+      <p class="eyebrow-plain">Security</p>
+      <h1>How Grandpa keeps your PC and data safe</h1>
+      <p class="lead">What runs where, what we check, and how to tell us about a problem.</p>
+    </div>
+  </section>
+
+  <section class="band band-top0">
+    <div class="wrap doc">
+      <h2>What runs on your PC</h2>
+      <p>The Odin models, your chats, memory, notes, reminders and voice all run and stay on your computer, in your user folder. Grandpa does not send your chats to us.</p>
+      <h2>What goes online</h2>
+      <ul>
+        <li>A web search you ask for (the question goes to the search service).</li>
+        <li>Downloads during setup: Grandpa, the Odin Engine, the model and the voices.</li>
+        <li>A small version check on this website to tell you about updates.</li>
+      </ul>
+      <h2>What we check for you</h2>
+      <ul>
+        <li>The one-line installer checks the installer's SHA-256 checksum before running it.</li>
+        <li>The installer runs the Odin Engine only if its file is validly signed by its maker.</li>
+        <li>Word, PowerPoint and Excel files with hidden tricks inside (entity attacks, oversized parts) are refused before Grandpa reads them.</li>
+        <li>An answer that tells you to switch off a security check (for example SSL checks or the firewall) gets a safety note with the safer way.</li>
+      </ul>
+      <h2>What chat can and cannot do</h2>
+      <p>The terminal and the desktop app only chat. They cannot open, change or delete anything on your PC, even if an answer or a web page says so. Grandpa's local server answers only on your own computer and needs a key.</p>
+      <h2>Your control</h2>
+      <p>Ask "what do you remember about me?" to see what Grandpa keeps, and tell it to forget anything. Uninstalling asks before deleting your data.</p>
+      <h2>Open-source parts</h2>
+      <p>Grandpa uses open-source software and models; each one and its licence is listed in the <a href="https://github.com/trhariharasudhan/Grandpa/blob/main/NOTICE">NOTICE</a>.</p>
+      <h2>Report a security problem</h2>
+      <p>Please do not post security problems in public. Open a <a href="https://github.com/trhariharasudhan/Grandpa/security/advisories/new">private report on GitHub</a> with what you found and how to reproduce it. We will answer and fix it as fast as we can.</p>
+      <p class="doc-date">Last updated 26 December 2026.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot foot-4">
+    <div>
+      <a class="brand" href="./" aria-label="Grandpa home"><span class="mark" data-mark></span><span class="word" aria-label="Grandpa"><span aria-hidden="true" style="--i:0">G</span><span aria-hidden="true" style="--i:1">r</span><span aria-hidden="true" style="--i:2">a</span><span aria-hidden="true" style="--i:3">n</span><span aria-hidden="true" style="--i:4">d</span><span aria-hidden="true" style="--i:5">p</span><span aria-hidden="true" style="--i:6">a</span></span></a>
+      <p>A private AI assistant for Windows. Local models, your data on your PC.</p>
+    </div>
+    <div>
+      <h4>Product</h4>
+      <ul>
+        <li><a href="./#download">Download</a></li>
+        <li><a href="models.html">Odin models</a></li>
+        <li><a href="releases.html">Release notes</a></li>
+        <li><a href="intro.html">Introducing Grandpa</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Help</h4>
+      <ul>
+        <li><a href="docs.html">Docs</a></li>
+        <li><a href="docs.html#troubleshooting">Troubleshooting</a></li>
+        <li><a href="docs.html#faq">FAQ</a></li>
+        <li><a href="https://github.com/trhariharasudhan/Grandpa/issues">Report a problem</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Trust</h4>
+      <ul>
+        <li><a href="security.html">Security</a></li>
+        <li><a href="privacy.html">Privacy</a></li>
+        <li><a href="terms.html">Terms</a></li>
+        <li><a href="https://trident-tech.vercel.app/">Trident services</a></li>
+      </ul>
+    </div>
+  </div>
+  <p class="foot-word" aria-hidden="true">Grandpa</p>
+  <div class="wrap legal"><span>Grandpa is a Trident product, made by <a href="https://trhariharasudhanportfolio.vercel.app/" target="_blank" rel="noopener noreferrer">Hari Hara Sudhan</a>.</span></div>
+</footer>
+
+<script src="app.js?v=20261226c" defer></script>
+</body>
+</html>

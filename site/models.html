@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-BpLTGfBvUnM2xKnNrZePly3BfdtTTuPhr2mmTZmcWBs='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Odin models | Grandpa</title>
+<meta name="description" content="The three Odin models Grandpa runs on your Windows PC: size, speed, hardware fit and limits.">
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.png" type="image/png">
+<link rel="canonical" href="https://trhariharasudhan.github.io/Grandpa/models.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Grandpa">
+<meta property="og:title" content="Odin models | Grandpa">
+<meta property="og:description" content="The three Odin models Grandpa runs on your Windows PC: size, speed, hardware fit and limits.">
+<meta property="og:url" content="https://trhariharasudhan.github.io/Grandpa/models.html">
+<meta property="og:image" content="https://trhariharasudhan.github.io/Grandpa/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0a0b10">
+<script>
+  // Pick the theme before the page paints: saved choice, else the system's.
+  (function () {
+    var t = null;
+    try { t = localStorage.getItem("gp-theme"); } catch (e) {}
+    if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+    document.documentElement.dataset.theme = t;
+    if ("IntersectionObserver" in window) document.documentElement.classList.add("js");
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=20261226c">
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="./" aria-label="Grandpa home"><span class="mark" data-mark></span><span class="word" aria-label="Grandpa"><span aria-hidden="true" style="--i:0">G</span><span aria-hidden="true" style="--i:1">r</span><span aria-hidden="true" style="--i:2">a</span><span aria-hidden="true" style="--i:3">n</span><span aria-hidden="true" style="--i:4">d</span><span aria-hidden="true" style="--i:5">p</span><span aria-hidden="true" style="--i:6">a</span></span></a>
+    <nav class="nav" aria-label="Site">
+      <a href="./#does">Product</a>
+      <a href="models.html" aria-current="page">Models</a>
+      <a href="docs.html">Docs</a>
+      <a href="releases.html">Releases</a>
+      <a href="security.html">Security</a>
+    </nav>
+    <div class="acts">
+      <button class="theme" type="button" id="theme" aria-label="Switch theme">
+        <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>
+        <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg>
+      </button>
+      <a class="btn btn-ghost btn-sm hide-sm" href="https://trident-tech.vercel.app/">Trident services</a>
+      <a class="btn btn-main btn-sm" href="./#download" data-magnet>Download</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="band page-head">
+    <div class="wrap">
+      <p class="eyebrow-plain">Odin models</p>
+      <h1>The models Grandpa thinks with</h1>
+      <p class="lead">Grandpa runs one of three Odin models on your own PC. The installer picks the one that fits your computer; you can switch any time in chat with <code>/model</code>.</p>
+    </div>
+  </section>
+
+  <section class="band band-top0">
+    <div class="wrap">
+      <div class="mcards">
+        <article class="card glow mcard" id="odin-mini">
+          <span class="svc-top"><span>01</span><span>Lite</span></span>
+          <h3>odin-mini</h3>
+          <p class="mcard-for">PCs with less than 12 GB of memory, and quick short answers.</p>
+          <dl class="spec">
+            <div><dt>Parameters</dt><dd>494 million</dd></div>
+            <div><dt>Quantisation</dt><dd>4-bit (Q4_K_M)</dd></div>
+            <div><dt>Download</dt><dd>0.37 GB</dd></div>
+            <div><dt>Context</dt><dd>Set by the Odin Engine</dd></div>
+            <div><dt>Speed on our test laptop</dt><dd>about 34 tokens a second</dd></div>
+            <div><dt>Languages</dt><dd>English, Tamil, Thanglish</dd></div>
+            <div><dt>Base model licence</dt><dd>Apache 2.0</dd></div>
+            <div><dt>Status</dt><dd><span class="pill pill-ok">Available</span></dd></div>
+          </dl>
+          <p class="mcard-limit"><b>Limits.</b> The smallest model: fine for short questions and everyday chat, weak at long reasoning, careful writing and Tamil. Check important facts.</p>
+          <div class="cmd small"><code>/model mini</code></div>
+        </article>
+        <article class="card glow mcard" id="odin-fast">
+          <span class="svc-top"><span>02</span><span>Recommended</span></span>
+          <h3>odin-fast</h3>
+          <p class="mcard-for">Most laptops with 12 to 24 GB of memory.</p>
+          <dl class="spec">
+            <div><dt>Parameters</dt><dd>4.0 billion</dd></div>
+            <div><dt>Quantisation</dt><dd>4-bit (Q4_K_M)</dd></div>
+            <div><dt>Download</dt><dd>2.33 GB</dd></div>
+            <div><dt>Context</dt><dd>8,192 tokens</dd></div>
+            <div><dt>Speed on our test laptop</dt><dd>about 7 tokens a second</dd></div>
+            <div><dt>Languages</dt><dd>English, Tamil, Thanglish</dd></div>
+            <div><dt>Base model licence</dt><dd>Apache 2.0</dd></div>
+            <div><dt>Status</dt><dd><span class="pill pill-ok">Available</span></dd></div>
+          </dl>
+          <p class="mcard-limit"><b>Limits.</b> Good everyday answers in English, Tamil and Thanglish at reading speed on a laptop. Can still be wrong on facts and long maths; check what matters.</p>
+          <div class="cmd small"><code>/model fast</code></div>
+        </article>
+        <article class="card glow mcard" id="odin-brain">
+          <span class="svc-top"><span>03</span><span>Best answers</span></span>
+          <h3>odin-brain</h3>
+          <p class="mcard-for">PCs with 24 GB or more, or a graphics card with 6 GB or more.</p>
+          <dl class="spec">
+            <div><dt>Parameters</dt><dd>8.2 billion</dd></div>
+            <div><dt>Quantisation</dt><dd>4-bit (Q4_K_M)</dd></div>
+            <div><dt>Download</dt><dd>4.87 GB</dd></div>
+            <div><dt>Context</dt><dd>8,192 tokens</dd></div>
+            <div><dt>Speed on our test laptop</dt><dd>about 4 tokens a second</dd></div>
+            <div><dt>Languages</dt><dd>English, Tamil, Thanglish</dd></div>
+            <div><dt>Base model licence</dt><dd>Apache 2.0</dd></div>
+            <div><dt>Status</dt><dd><span class="pill pill-ok">Available</span></dd></div>
+          </dl>
+          <p class="mcard-limit"><b>Limits.</b> The strongest answers of the three, but slow on a laptop without a graphics card. Can still be wrong; check what matters.</p>
+          <div class="cmd small"><code>/model brain</code></div>
+        </article>
+      </div>
+      <p class="fine">Numbers read from the Odin Engine on 26 December 2026. Speed: AMD Ryzen 5 7520U laptop, 16 GB memory, no graphics card; a graphics card makes every model much faster.</p>
+    </div>
+  </section>
+
+  <section class="band band-top0">
+    <div class="wrap two-col">
+      <div>
+        <h2>Which one will I get?</h2>
+        <p>The installer looks at your PC and picks:</p>
+        <ul class="ticks">
+          <li><b>odin-mini</b> under 12 GB of memory</li>
+          <li><b>odin-fast</b> from 12 GB to under 24 GB</li>
+          <li><b>odin-brain</b> from 24 GB, or with a graphics card that has 6 GB or more</li>
+        </ul>
+        <p>To get another one later, type <code>grandpa model setup --yes --only brain</code> (or <code>mini</code>, <code>fast</code>) in a terminal.</p>
+      </div>
+      <div>
+        <h2>How Odin models are made</h2>
+        <p>Each Odin model is an open-source AI model, set up for Grandpa with its own instructions, memory and safety rules. We did not train the base models; their makers and licences are listed in the <a href="https://github.com/trhariharasudhan/Grandpa/blob/main/NOTICE">NOTICE</a> that ships with Grandpa. A model trained by us is planned after the first release.</p>
+        <p>Every model runs on your PC through the Odin Engine. Your chats are not sent to us.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot foot-4">
+    <div>
+      <a class="brand" href="./" aria-label="Grandpa home"><span class="mark" data-mark></span><span class="word" aria-label="Grandpa"><span aria-hidden="true" style="--i:0">G</span><span aria-hidden="true" style="--i:1">r</span><span aria-hidden="true" style="--i:2">a</span><span aria-hidden="true" style="--i:3">n</span><span aria-hidden="true" style="--i:4">d</span><span aria-hidden="true" style="--i:5">p</span><span aria-hidden="true" style="--i:6">a</span></span></a>
+      <p>A private AI assistant for Windows. Local models, your data on your PC.</p>
+    </div>
+    <div>
+      <h4>Product</h4>
+      <ul>
+        <li><a href="./#download">Download</a></li>
+        <li><a href="models.html">Odin models</a></li>
+        <li><a href="releases.html">Release notes</a></li>
+        <li><a href="intro.html">Introducing Grandpa</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Help</h4>
+      <ul>
+        <li><a href="docs.html">Docs</a></li>
+        <li><a href="docs.html#troubleshooting">Troubleshooting</a></li>
+        <li><a href="docs.html#faq">FAQ</a></li>
+        <li><a href="https://github.com/trhariharasudhan/Grandpa/issues">Report a problem</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Trust</h4>
+      <ul>
+        <li><a href="security.html">Security</a></li>
+        <li><a href="privacy.html">Privacy</a></li>
+        <li><a href="terms.html">Terms</a></li>
+        <li><a href="https://trident-tech.vercel.app/">Trident services</a></li>
+      </ul>
+    </div>
+  </div>
+  <p class="foot-word" aria-hidden="true">Grandpa</p>
+  <div class="wrap legal"><span>Grandpa is a Trident product, made by <a href="https://trhariharasudhanportfolio.vercel.app/" target="_blank" rel="noopener noreferrer">Hari Hara Sudhan</a>.</span></div>
+</footer>
+
+<script src="app.js?v=20261226c" defer></script>
+</body>
+</html>
