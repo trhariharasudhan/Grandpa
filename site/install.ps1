@@ -86,6 +86,11 @@ function Install-Grandpa {
     if (-not $done) {
       $ollamaSetup = Join-Path $env:TEMP "OllamaSetup.exe"
       Invoke-WebRequest "https://ollama.com/download/OllamaSetup.exe" -OutFile $ollamaSetup -UseBasicParsing
+      $sig = Get-AuthenticodeSignature $ollamaSetup
+      if ($sig.Status -ne "Valid" -or $sig.SignerCertificate.Subject -notmatch "Ollama") {
+        Remove-Item $ollamaSetup -ErrorAction SilentlyContinue
+        Stop-Install "The Odin Engine download is not signed by its maker, so it was not run. Try again later."; return
+      }
       Start-Process $ollamaSetup -ArgumentList "/SILENT" -Wait
       Remove-Item $ollamaSetup -ErrorAction SilentlyContinue
     }
