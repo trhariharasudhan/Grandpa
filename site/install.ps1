@@ -91,7 +91,8 @@ function Install-Grandpa {
         Remove-Item $ollamaSetup -ErrorAction SilentlyContinue
         Stop-Install "The Odin Engine download is not signed by its maker, so it was not run. Try again later."; return
       }
-      Start-Process $ollamaSetup -ArgumentList "/SILENT" -Wait
+      # WaitForExit waits for the setup only, not for the engine it starts
+      (Start-Process $ollamaSetup -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART" -PassThru).WaitForExit()
       Remove-Item $ollamaSetup -ErrorAction SilentlyContinue
     }
     # Run the engine hidden: close its own window and keep it out of start-up
@@ -116,7 +117,7 @@ function Install-Grandpa {
   $actual = (Get-FileHash $setup -Algorithm SHA256).Hash.ToLower()
   if ($expected -ne $actual) { Remove-Item $setup -ErrorAction SilentlyContinue; Stop-Install "The download is damaged (checksum mismatch). Run this again."; return }
   Say "Installing..."
-  Start-Process $setup -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/TASKS=desktopicon" -Wait
+  (Start-Process $setup -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/TASKS=desktopicon" -PassThru).WaitForExit()
   Remove-Item $setup -ErrorAction SilentlyContinue
   $app = Join-Path $env:LOCALAPPDATA "Programs\Grandpa"
   $cli = Join-Path $app "grandpa-cli.exe"
