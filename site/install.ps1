@@ -94,6 +94,10 @@ function Install-Grandpa {
       Start-Process $ollamaSetup -ArgumentList "/SILENT" -Wait
       Remove-Item $ollamaSetup -ErrorAction SilentlyContinue
     }
+    # Run the engine hidden: close its own window and keep it out of start-up
+    # (Grandpa starts the engine itself, without a window, when it needs it).
+    Get-Process "ollama app" -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+    Remove-Item (Join-Path ([Environment]::GetFolderPath("Startup")) "Ollama.lnk") -ErrorAction SilentlyContinue
     $env:Path = [Environment]::GetEnvironmentVariable("Path", "User") + ";" + [Environment]::GetEnvironmentVariable("Path", "Machine")
     if (-not (Get-Command ollama -ErrorAction SilentlyContinue)) { Stop-Install "The Odin Engine did not install. Check the internet connection and run this again."; return }
     Say "Installed."
@@ -121,6 +125,11 @@ function Install-Grandpa {
   # --- 4. models --------------------------------------------------------------
   Step 4 "Grandpa's AI model (odin-$role) and memory model"
   Say "This downloads a few GB the first time; it can take a while."
+  $engine = (Get-Command ollama -ErrorAction SilentlyContinue).Source
+  if ($engine) {
+    try { Invoke-WebRequest "http://127.0.0.1:11434/api/tags" -UseBasicParsing -TimeoutSec 2 | Out-Null }
+    catch { Start-Process $engine -ArgumentList "serve" -WindowStyle Hidden; Start-Sleep -Seconds 5 }
+  }
   & $cli model setup --yes --only $role --only memory
   if ($LASTEXITCODE -ne 0) { Say "Model setup did not finish. Run 'grandpa model setup --yes --only $role' later." }
 
