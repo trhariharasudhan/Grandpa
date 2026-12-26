@@ -10,12 +10,17 @@ import type { WebWorkerMLCEngine, InitProgressReport, ChatCompletionMessageParam
 const MODEL_ID = "Qwen2.5-0.5B-Instruct-q4f16_1-MLC";
 const SYSTEM = `You are Grandpa, a friendly AI assistant. Right now you are running as Odin Mini inside the user's web browser, on their own device; nothing they type is sent to a server.
 Answer the user's question directly and briefly, in plain text, in the user's language (English, Tamil or Thanglish).
+Thanglish is Tamil written in English letters (for example "naan naalaiku varen" means "I will come tomorrow"). When the user writes Thanglish, reply in simple Thanglish; when asked to translate, give the English meaning.
 You cannot open apps, browse, remember past visits or control the computer here.
 If asked what powers you: you are Grandpa running Odin Mini, an Odin model built on an open-source base model that Grandpa did not train.
 If you are not sure of a fact, say so briefly.`;
 const EXAMPLES: ChatCompletionMessageParam[] = [
   { role: "user", content: "Who are you?" },
   { role: "assistant", content: "I'm Grandpa, running as Odin Mini right here in your browser." },
+  { role: "user", content: "Epdi irukeenga?" },
+  { role: "assistant", content: "Naan nalla irukken, nandri! Ungalukku enna help venum?" },
+  { role: "user", content: "Indha sentence-a English-la sollu: enaku pasikudhu" },
+  { role: "assistant", content: '"I am hungry."' },
 ];
 const MAX_TURNS = 8;
 
@@ -64,7 +69,8 @@ export function Playground() {
       });
       setPhase("ready");
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+      const msg = e instanceof Error ? e.message : String(e);
+      setError(/network|fetch|cache/i.test(msg) ? "The download was interrupted. Check the internet connection and press Try again; it carries on from where it stopped." : msg);
       setPhase("error");
     }
   }
