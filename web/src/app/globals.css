@@ -1,0 +1,119 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+/* Grandpa design tokens. Dark first; light mode is the `light` class on <html>.
+   Brand: purple #A694DE, gold #FFDF95, ink #111827, mist #E5E7EB, green #22C55E.
+   Names follow shadcn/ui so its components pick them up. */
+
+@custom-variant light (&:where(.light, .light *));
+/* shadcn/ui components use `dark:`; dark is the default here, so it means "not light". */
+@custom-variant dark (&:not(:where(.light, .light *)));
+
+:root {
+  --background: #0d111c;
+  --foreground: #e5e7eb;
+  --card: #141a29;
+  --card-foreground: #e5e7eb;
+  --popover: #141a29;
+  --popover-foreground: #e5e7eb;
+  --primary: #a694de;
+  --primary-foreground: #111827;
+  --secondary: #1b2235;
+  --secondary-foreground: #e5e7eb;
+  --muted: #1b2235;
+  --muted-foreground: #9aa3b5;
+  --accent: #222a40;
+  --accent-foreground: #f3f4f6;
+  --destructive: #ff5a63;
+  --border: #252d43;
+  --input: #2b3450;
+  --ring: #a694de;
+  --gold: #ffdf95;
+  --gold-ink: #3b2f10;
+  --success: #22c55e;
+  --terminal: #0a0d16;
+  --radius: 0.75rem;
+}
+
+.light {
+  --background: #f6f7fb;
+  --foreground: #111827;
+  --card: #ffffff;
+  --card-foreground: #111827;
+  --popover: #ffffff;
+  --popover-foreground: #111827;
+  --primary: #6d58c4;
+  --primary-foreground: #ffffff;
+  --secondary: #eceef5;
+  --secondary-foreground: #111827;
+  --muted: #eceef5;
+  --muted-foreground: #4b5563;
+  --accent: #e7e4f6;
+  --accent-foreground: #111827;
+  --destructive: #c8202c;
+  --border: #dde0ea;
+  --input: #d3d7e3;
+  --ring: #6d58c4;
+  --gold: #b07d06;
+  --gold-ink: #fff8e6;
+  --success: #15803d;
+  --terminal: #0f1422;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-gold: var(--gold);
+  --color-gold-ink: var(--gold-ink);
+  --color-success: var(--success);
+  --color-terminal: var(--terminal);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --font-sans: var(--font-body), var(--font-tamil), "Segoe UI", system-ui, sans-serif;
+  --font-display: var(--font-display-face), Georgia, serif;
+  --font-mono: "Cascadia Mono", Consolas, ui-monospace, monospace;
+}
+
+@layer base {
+  * { border-color: var(--border); }
+  html { scroll-behavior: smooth; color-scheme: dark; }
+  html.light { color-scheme: light; }
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-feature-settings: "ss01", "cv11";
+  }
+  h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.02em; text-wrap: balance; }
+  p { text-wrap: pretty; }
+  ::selection { background: color-mix(in srgb, var(--primary) 35%, transparent); }
+  :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; border-radius: 4px; }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  }
+}
+
+/* The one moment of motion on the site: the hero transcript types itself once. */
+@keyframes line-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.line-in { opacity: 0; animation: line-in 0.45s ease-out forwards; }
+@keyframes caret { 50% { opacity: 0; } }
+.caret { animation: caret 1.1s steps(1) infinite; }

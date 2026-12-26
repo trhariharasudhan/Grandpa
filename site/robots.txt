@@ -1,3 +1,0 @@
-User-agent: *
-Allow: /
-Sitemap: https://trhariharasudhan.github.io/Grandpa/sitemap.xml

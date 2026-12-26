@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="site/mark.svg" alt="Grandpa" width="88">
+  <img src="web/public/mark.svg" alt="Grandpa" width="88">
 </p>
 
 <h1 align="center">Grandpa</h1>
@@ -104,7 +104,7 @@ Windows version, your PC's RAM and what you typed or said.
 
 ## About this repository
 
-This repository holds Grandpa's website (`site/`), the one-line installer and
+This repository holds Grandpa's website (`web/`, Next.js + TypeScript + Tailwind, exported as static files), the one-line installer and
 the release downloads. Grandpa's source code is private.
 
 Grandpa is built by Hari Hara Sudhan at [Trident](https://trident-tech.vercel.app).
