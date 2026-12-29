@@ -38,7 +38,7 @@ const asks = [
 ];
 
 const privacy = [
-  { icon: Cpu, title: "The AI runs on your PC", body: "Chat, speech recognition and voices run on your own computer. No account needed." },
+  { icon: Cpu, title: "The AI runs on your PC", body: "Chat, speech recognition and voices run on your own computer. Sign in once; after that it works offline." },
   { icon: Lock, title: "Nothing sent to us", body: "No telemetry. Web search runs only when you ask, and cloud models need your own key." },
   { icon: MessageSquareText, title: "Talks, never touches", body: "The terminal and the app only chat. They do not open apps, delete files or click anything." },
   { icon: BrainCircuit, title: "Memory you control", body: "Everything Grandpa remembers is listed in the app, ready to edit or forget." },
