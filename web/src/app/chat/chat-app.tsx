@@ -455,7 +455,7 @@ function Welcome(props: {
       <h1 className="font-display text-3xl font-semibold tracking-[-0.035em] text-ink md:text-4xl">
         {greet}, {props.name}.
       </h1>
-      <p className="mt-2 text-lg text-muted-foreground">What can I help with? English, Tamil or Thanglish, all fine.</p>
+      <p className="mt-2 text-lg text-muted-foreground">What can I help with? Type in English, Tamil or Thanglish.</p>
       <div className="mt-8">
         {ready ? (
           <div className="flex flex-wrap gap-2">
