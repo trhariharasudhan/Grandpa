@@ -30,6 +30,14 @@ export const release = {
   sha256: "" as string, // filled from the published release, never guessed
 };
 
+// Account mail (confirm-your-email and reset-password links) goes out once
+// the project's own SMTP sender is saved in Supabase. Until then Supabase only
+// mails the project's team, so new people sign up with Google or GitHub and
+// the email sign-up and reset links are hidden. Flip to true after SMTP works.
+export const accounts = {
+  emailMail: false,
+};
+
 // Paths inside the site, with the GitHub Pages base path.
 export function asset(path: string) {
   return `${site.basePath}${path.startsWith("/") ? path : `/${path}`}`;

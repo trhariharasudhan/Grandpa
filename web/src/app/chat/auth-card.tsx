@@ -5,7 +5,7 @@ import { Mail, LoaderCircle } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import Link from "next/link";
 import { Logo } from "@/components/logo";
-import { asset } from "@/lib/site";
+import { accounts, asset } from "@/lib/site";
 
 type Mode = "signin" | "signup" | "reset";
 
@@ -132,7 +132,9 @@ export function AuthCard() {
           </form>
 
           <div className="mt-5 flex flex-wrap justify-between gap-2 text-sm">
-            {mode === "signin" ? (
+            {mode === "signin" && !accounts.emailMail ? (
+              <p className="text-muted-foreground">New here? Continue with Google or GitHub above.</p>
+            ) : mode === "signin" ? (
               <>
                 <button type="button" onClick={() => setMode("signup")} className="text-primary hover:underline">Create an account</button>
                 <button type="button" onClick={() => setMode("reset")} className="text-muted-foreground hover:text-ink">Forgot password?</button>

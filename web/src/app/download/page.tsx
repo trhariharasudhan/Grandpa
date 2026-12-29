@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 
 const platforms: { name: string; status: Status; note: string }[] = [
   { name: "Windows 10 and 11, 64-bit", status: release.published ? "available" : "planned", note: release.published ? "Installer and one-line install." : `First public release ${release.plannedDate}.` },
-  { name: "Web browser", status: "beta", note: "Odin Mini only, on the Try page." },
+  { name: "Web browser", status: "beta", note: "Odin Mini and Odin Fast, in the Web app." },
   { name: "macOS", status: "unavailable", note: "Not offered." },
   { name: "Linux", status: "unavailable", note: "Not offered." },
   { name: "Android and iPhone", status: "unavailable", note: "Not offered." },
@@ -61,7 +61,7 @@ export default function DownloadPage() {
           </dl>
           <h2 className="mt-12 text-2xl font-medium">Why sign in to download</h2>
           <p className="mt-3 text-muted-foreground">
-            You sign in once with your email (we send a link to confirm it is yours), Google or GitHub. That lets us tell
+            You sign in once with Google or GitHub (they confirm the email is yours). That lets us tell
             you about new versions and security fixes if you want, and count how many people use Grandpa. Your chats and
             files never go to your account: Grandpa runs on your PC. The PowerShell install line is in the same place,
             after you sign in.
