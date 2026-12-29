@@ -28,13 +28,14 @@ export default function PrivacyPage() {
             <li><strong>Installing and setup.</strong> Grandpa, the Odin Engine, the models and the voices are downloaded from GitHub and Hugging Face. Those sites see your IP address, as with any download.</li>
             <li><strong>Web search, only when you ask.</strong> The search words are sent to web search engines. Ordinary chats are never searched.</li>
             <li><strong>Checking for a new version.</strong> The app reads a small version file from this website.</li>
-            <li><strong>Optional sign-in.</strong> Signing in to a Grandpa account is optional. If you sign in, your email address and plan are stored by our account provider (Supabase). Your chats are not.</li>
+            <li><strong>Your Grandpa account.</strong> Grandpa on the web needs an account; in the Windows app it is optional. The account stores your email address, your name, your plan and when you last signed in, with our account provider (Supabase). If you sign in with Google or GitHub, they tell us your email and name. Your chats are not stored there.</li>
             <li><strong>Optional online services.</strong> Cloud AI models and other online services work only if you turn them on with your own key or sign-in. What you send to them goes to that service under its own terms.</li>
           </ul>
           <h2>This website</h2>
           <p>
-            No cookies, no analytics, no trackers. The light or dark choice is kept in your browser. On the Try page your
-            browser downloads Odin Mini from Hugging Face and runs it locally; your messages are not sent anywhere.
+            No analytics and no trackers. The light or dark choice is kept in your browser. In Grandpa on the web your
+            browser keeps your sign-in and your saved chats in its own storage, downloads the Odin model from Hugging
+            Face and runs it locally; your messages are not sent anywhere.
             The site is hosted on GitHub Pages, which keeps its own server logs.
           </p>
           <h2>Deleting your data</h2>

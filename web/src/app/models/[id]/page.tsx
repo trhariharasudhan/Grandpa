@@ -80,7 +80,7 @@ export default async function ModelCard({ params }: PageProps<"/models/[id]">) {
               Switch to it with <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-sm">/model {m.id.replace("odin-", "")}</code>.
             </p>
             {m.inBrowser && (
-              <Link href="/try/" className="mt-4 inline-block text-primary hover:underline">Try it in your browser &rarr;</Link>
+              <Link href="/chat/" className="mt-4 inline-block text-primary hover:underline">Use it in your browser &rarr;</Link>
             )}
           </section>
           <section className="rounded-xl border p-6">

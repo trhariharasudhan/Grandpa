@@ -8,7 +8,7 @@ const columns = [
     links: [
       { href: "/product/", label: "What it does" },
       { href: "/models/", label: "Odin models" },
-      { href: "/try/", label: "Try in your browser" },
+      { href: "/chat/", label: "Grandpa on the web" },
       { href: "/download/", label: "Download" },
       { href: "/releases/", label: "Release notes" },
     ],

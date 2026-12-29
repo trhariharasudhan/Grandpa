@@ -66,14 +66,14 @@ export default function Home() {
           <div className="mt-9 flex flex-wrap items-center gap-3">
             <DownloadButton />
             <Link
-              href="/try/"
+              href="/chat/"
               className="inline-flex items-center gap-2 rounded-full border border-border-strong bg-card text-ink transition-colors hover:border-primary hover:text-primary px-5 py-3 font-medium"
             >
-              Try it in your browser <ArrowRight className="size-4" aria-hidden />
+              Use it in your browser <ArrowRight className="size-4" aria-hidden />
             </Link>
           </div>
           <p className="mt-4 text-sm text-muted-foreground">
-            The browser version runs Odin Mini on your own device. Nothing you type leaves it.
+            Sign in and chat in your browser. The model runs on your own device; your messages are not sent to a server.
           </p>
         </div>
         <HeroTranscript />

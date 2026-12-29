@@ -28,12 +28,13 @@ for (const file of htmlFiles(OUT)) {
     if (/type="application\/(ld\+)?json"/.test(attrs)) continue; // data, never run
     hashes.add(`'sha256-${createHash("sha256").update(m[2], "utf8").digest("base64")}'`);
   }
-  // Only the Try page runs a model: it may compile WebAssembly and fetch the
-  // model files from Hugging Face and the engine library from GitHub.
-  const tryPage = /[\\/]try[\\/]index\.html$/.test(file);
+  // Only the web app runs a model: it may compile WebAssembly, fetch the
+  // model files from Hugging Face and the engine library from GitHub, and
+  // talk to the account service (Supabase).
+  const tryPage = /[\\/]chat[\\/]index\.html$/.test(file);
   const wasm = tryPage ? " 'wasm-unsafe-eval'" : "";
   const modelHosts = tryPage
-    ? " https://huggingface.co https://*.huggingface.co https://*.hf.co https://raw.githubusercontent.com"
+    ? " https://huggingface.co https://*.huggingface.co https://*.hf.co https://raw.githubusercontent.com https://hprrwjmkusbxpyqjxxti.supabase.co"
     : "";
   const policy = [
     "default-src 'self'",

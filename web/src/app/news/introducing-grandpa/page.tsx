@@ -24,7 +24,7 @@ export default function Intro() {
       </p>
       <div className="mt-8 flex flex-wrap gap-3">
         <DownloadButton />
-        <Link href="/try/" className="rounded-full border border-border-strong bg-card text-ink transition-colors hover:border-primary hover:text-primary px-5 py-3 font-medium">Try it in your browser</Link>
+        <Link href="/chat/" className="rounded-full border border-border-strong bg-card text-ink transition-colors hover:border-primary hover:text-primary px-5 py-3 font-medium">Use it in your browser</Link>
       </div>
       <Prose className="mt-14">
         <h2>Why we built it</h2>

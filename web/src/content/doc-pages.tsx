@@ -36,8 +36,8 @@ export const docPages: Record<DocSlug, Page> = {
         </ol>
         <h2>Not ready to install?</h2>
         <p>
-          <Link href="/try/">Try Grandpa in your browser</Link>. It runs Odin Mini on your own device, with nothing sent
-          to a server.
+          <Link href="/chat/">Use Grandpa in your browser</Link>. Sign in, and Odin Mini or Odin Fast runs on your own
+          device; your messages are not sent to a server.
         </p>
       </>
     ),

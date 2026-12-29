@@ -1,24 +1,20 @@
 import type { Metadata } from "next";
-import { PageHead } from "@/components/page-head";
-import { StatusPill } from "@/components/status-pill";
-import { Playground } from "./playground";
+import Link from "next/link";
 
+// The old Try page moved into the web app at /chat/.
 export const metadata: Metadata = {
-  title: "Try Grandpa in your browser",
-  description: "Chat with Odin Mini in your web browser. The model runs on your own device; nothing you type is sent to a server.",
-  alternates: { canonical: "/try/" },
+  title: "Grandpa on the web",
+  robots: { index: false },
+  alternates: { canonical: "/chat/" },
 };
 
 export default function TryPage() {
   return (
-    <>
-      <PageHead
-        title="Try Grandpa in your browser"
-        lead="Odin Mini, the smallest Odin model, running on your own device. No account, no server: what you type stays in this tab."
-      >
-        <div className="mt-5"><StatusPill status="beta" /></div>
-      </PageHead>
-      <Playground />
-    </>
+    <div className="mx-auto max-w-3xl px-5 py-24">
+      <meta httpEquiv="refresh" content="0;url=/Grandpa/chat/" />
+      <p>
+        Grandpa on the web has moved: <Link href="/chat/" className="text-primary underline">open it here</Link>.
+      </p>
+    </div>
   );
 }

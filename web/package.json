@@ -15,6 +15,7 @@
     "@fontsource-variable/space-grotesk": "^6.0.0",
     "@fontsource/noto-sans-tamil": "^6.0.0",
     "@mlc-ai/web-llm": "^0.2.89",
+    "@supabase/supabase-js": "^2.121.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "cn": "^0.5.2",
