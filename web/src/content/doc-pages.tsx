@@ -156,36 +156,82 @@ export const docPages: Record<DocSlug, Page> = {
     ),
   },
   commands: {
-    lead: "Everything in the terminal starts with a slash. Type / to see the list.",
+    lead: "You can just talk to Grandpa in plain words. Commands are shortcuts: they start with a slash, work instantly, and do not need the model to think. Type / to see the list.",
     body: (
       <>
-        <h2>Everyday</h2>
+        <p>
+          A command runs straight away and gives the same answer every time, so use one when you want a fixed result
+          (a list, a setting, a check). For anything else, just ask in English, Tamil or Thanglish. Words in{" "}
+          <code>&lt;angle brackets&gt;</code> are yours to fill in, for example <code>/memory search phone</code>.
+        </p>
+        <h2>Chat and models</h2>
         <table>
+          <thead>
+            <tr><th>Command</th><th>What it is for</th><th>Use it when</th></tr>
+          </thead>
           <tbody>
-            <tr><td><code>/help</code></td><td>The command center</td></tr>
-            <tr><td><code>/model</code></td><td>See and switch the Odin model (<code>/model fast</code>)</td></tr>
-            <tr><td><code>/memory</code></td><td><code>list</code>, <code>search &lt;words&gt;</code>, <code>forget &lt;words or id&gt;</code></td></tr>
-            <tr><td><code>/reminders</code></td><td><code>list</code>, <code>all</code>, <code>cancel &lt;id&gt;</code></td></tr>
-            <tr><td><code>/notes</code></td><td><code>list</code>, <code>search</code>, <code>open</code>, <code>create</code>, <code>append</code>, <code>rename</code>, <code>delete</code>, <code>pin</code></td></tr>
-            <tr><td><code>/search</code></td><td><code>web</code>, <code>news</code>, <code>recent</code>, <code>official</code> followed by your question</td></tr>
-            <tr><td><code>/files</code></td><td>Search and look inside local files (read-only)</td></tr>
-            <tr><td><code>/voice</code></td><td>Voice status</td></tr>
-            <tr><td><code>/history</code></td><td>This session&apos;s conversation</td></tr>
-            <tr><td><code>/clear</code></td><td>Clear the screen</td></tr>
-            <tr><td><code>/exit</code></td><td>Leave Grandpa</td></tr>
+            <tr><td><code>/help</code></td><td>Opens the command center: every command, grouped</td><td>You forgot a command</td></tr>
+            <tr><td><code>/model</code></td><td>Shows the Odin model in use; <code>/model mini</code>, <code>/model fast</code>, <code>/model brain</code> switch</td><td>Replies are slow (go smaller) or too simple (go bigger)</td></tr>
+            <tr><td><code>/history</code></td><td>Shows what was said in this session</td><td>You want to scroll back to an earlier answer</td></tr>
+            <tr><td><code>/compact</code></td><td>Keeps only the last 8 messages in mind and drops older ones, so a long chat stays fast</td><td>A long chat gets slow or starts to drift</td></tr>
+            <tr><td><code>/clear</code></td><td>Clears the screen and starts a fresh conversation</td><td>You change topic completely</td></tr>
+            <tr><td><code>/exit</code>, <code>/quit</code></td><td>Leaves Grandpa</td><td>You are done</td></tr>
           </tbody>
         </table>
-        <h2>Checking things</h2>
+        <h2>Memory, reminders and notes</h2>
         <table>
+          <thead>
+            <tr><th>Command</th><th>What it is for</th><th>Use it when</th></tr>
+          </thead>
           <tbody>
-            <tr><td><code>/status</code></td><td>Model, engine and session at a glance</td></tr>
-            <tr><td><code>/engine</code></td><td>Is the Odin Engine running?</td></tr>
-            <tr><td><code>/doctor</code></td><td>A full readiness check</td></tr>
-            <tr><td><code>/settings</code>, <code>/config</code></td><td>Settings</td></tr>
-            <tr><td><code>/profile</code>, <code>/whoami</code></td><td>Your name and title</td></tr>
-            <tr><td><code>/permissions</code></td><td>What Grandpa is allowed to do</td></tr>
+            <tr><td><code>/memory list</code></td><td>The latest things Grandpa remembers about you</td><td>You want to see what it knows</td></tr>
+            <tr><td><code>/memory all</code></td><td>Everything it remembers</td><td>You are cleaning up</td></tr>
+            <tr><td><code>/memory search &lt;words&gt;</code></td><td>Finds memories with those words</td><td>You want to check one fact</td></tr>
+            <tr><td><code>/memory forget &lt;words or id&gt;</code></td><td>Deletes a memory from your PC (asks first)</td><td>Something is wrong or private</td></tr>
+            <tr><td><code>/reminders list</code></td><td>Reminders still to come; <code>all</code> includes finished ones</td><td>You set a reminder by asking (&ldquo;remind me at 6 to call amma&rdquo;) and want to check it</td></tr>
+            <tr><td><code>/reminders cancel &lt;id&gt;</code></td><td>Cancels one reminder; the id is in the list</td><td>Plans changed</td></tr>
+            <tr><td><code>/notes list</code>, <code>recent</code></td><td>Your notes, or the latest ones</td><td>You want to see what you saved</td></tr>
+            <tr><td><code>/notes create &lt;name&gt;</code>, <code>append &lt;name&gt; &lt;text&gt;</code></td><td>Starts a note, or adds a line to one</td><td>Quick shopping list, ideas, to-dos</td></tr>
+            <tr><td><code>/notes search &lt;words&gt;</code>, <code>open &lt;name&gt;</code></td><td>Finds a note, or shows it in full</td><td>You need something you wrote earlier</td></tr>
+            <tr><td><code>/notes rename &lt;old&gt; to &lt;new&gt;</code></td><td>Renames a note</td><td>The name no longer fits</td></tr>
+            <tr><td><code>/notes pin</code>, <code>unpin</code>, <code>archive</code>, <code>restore</code>, <code>delete &lt;name&gt;</code></td><td>Keeps a note on top, hides it, brings it back, or deletes it (delete asks first)</td><td>Tidying up</td></tr>
           </tbody>
         </table>
+        <h2>Search and files</h2>
+        <table>
+          <thead>
+            <tr><th>Command</th><th>What it is for</th><th>Use it when</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>/search web &lt;question&gt;</code></td><td>Searches the internet and answers with sources</td><td>The answer depends on today (prices, news, versions)</td></tr>
+            <tr><td><code>/search news</code>, <code>recent</code>, <code>official &lt;question&gt;</code></td><td>Only news, only recent pages, or only official sites</td><td>You want a narrower search</td></tr>
+            <tr><td><code>/search sources</code></td><td>Shows the links behind the last answer</td><td>You want to check where an answer came from</td></tr>
+            <tr><td><code>/search clear-cache</code></td><td>Forgets saved search results</td><td>Results look out of date</td></tr>
+            <tr><td><code>/files search &lt;words&gt;</code>, <code>/files recent</code></td><td>Finds files on your PC and shows what is inside; read-only, nothing is changed</td><td>You can&apos;t remember where a file is</td></tr>
+          </tbody>
+        </table>
+        <h2>Checking and settings</h2>
+        <table>
+          <thead>
+            <tr><th>Command</th><th>What it is for</th><th>Use it when</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>/status</code></td><td>Model, engine and session at a glance</td><td>Quick check that all is well</td></tr>
+            <tr><td><code>/doctor</code></td><td>A full readiness check with a fix for each problem</td><td>Something does not work: run this first</td></tr>
+            <tr><td><code>/engine</code></td><td>Is the Odin Engine (the part that runs the models) up?</td><td>Grandpa says it cannot reach the model</td></tr>
+            <tr><td><code>/voice status</code></td><td>Is the voice ready, and which voice</td><td>The app does not read replies aloud</td></tr>
+            <tr><td><code>/settings</code>, <code>/config</code></td><td>Settings and where they are saved</td><td>You want to change how Grandpa behaves</td></tr>
+            <tr><td><code>/permissions</code></td><td>What Grandpa is and is not allowed to do</td><td>You want to see the safety rules</td></tr>
+            <tr><td><code>/profile</code>, <code>/profile edit</code>, <code>/profile reset</code></td><td>The name and details Grandpa uses for you</td><td>It calls you the wrong name</td></tr>
+            <tr><td><code>/whoami</code></td><td>Your local identity and the mode Grandpa is in</td><td>Checking which profile is active</td></tr>
+          </tbody>
+        </table>
+        <h2>Not in the terminal yet</h2>
+        <p>
+          <code>/gmail</code> and <code>/calendar</code> need your own Google sign-in set up first, so they are not in
+          the menu. Commands that work your PC (opening apps, the browser, your downloads folder) belong to Grandpa
+          Spider, which is still being tested, so the terminal and the app tell you so instead of running them.
+        </p>
         <h2>From any terminal</h2>
         <pre>
           <code>{`grandpa            chat

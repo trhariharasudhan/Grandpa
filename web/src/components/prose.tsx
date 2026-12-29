@@ -13,7 +13,7 @@ export function Prose({ children, className }: { children: React.ReactNode; clas
         "[&_a]:text-primary [&_a]:underline [&_a]:underline-offset-2",
         "[&_code]:rounded [&_code]:bg-muted [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:font-mono [&_code]:text-[0.88em]",
         "[&_pre]:my-5 [&_pre]:overflow-x-auto [&_pre]:rounded-lg [&_pre]:bg-terminal [&_pre]:p-4 [&_pre]:text-[#e5e7eb] [&_pre_code]:bg-transparent [&_pre_code]:p-0",
-        "[&_table]:my-6 [&_table]:w-full [&_table]:text-sm [&_th]:border-b [&_th]:py-2 [&_th]:pr-4 [&_th]:text-left [&_th]:font-semibold [&_td]:border-b [&_td]:py-2 [&_td]:pr-4 [&_td]:align-top",
+        "[&_table]:my-6 [&_table]:block [&_table]:overflow-x-auto md:[&_table]:table [&_table]:w-full [&_table]:text-sm [&_th]:border-b [&_th]:py-2 [&_th]:pr-4 [&_th]:text-left [&_th]:font-semibold [&_td]:border-b [&_td]:py-2 [&_td]:pr-4 [&_td]:align-top",
         "[&_strong]:font-semibold [&_strong]:text-foreground",
         className,
       )}
