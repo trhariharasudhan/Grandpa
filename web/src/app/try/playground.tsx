@@ -149,7 +149,7 @@ export function Playground() {
                 <li className="flex gap-2"><ShieldCheck className="mt-0.5 size-4 shrink-0 text-success" aria-hidden /> It downloads once (a few hundred MB) and stays in your browser for next time.</li>
                 <li className="flex gap-2"><ShieldCheck className="mt-0.5 size-4 shrink-0 text-success" aria-hidden /> Only chat here: no memory, voice, files or reminders. Those are in the Windows app.</li>
               </ul>
-              <button type="button" onClick={load} className="rounded-lg bg-gold px-5 py-3 font-medium text-gold-ink hover:opacity-90">
+              <button type="button" onClick={load} className="rounded-full bg-btn text-btn-ink transition-[background,color,box-shadow] hover:bg-violet hover:text-white hover:shadow-[0_16px_40px_-14px_rgba(98,68,197,0.8)] px-5 py-3 font-medium ">
                 Start Odin Mini
               </button>
             </div>
@@ -217,7 +217,7 @@ export function Playground() {
               <Square className="size-4" />
             </button>
           ) : (
-            <button type="submit" aria-label="Send" disabled={phase !== "ready" || !input.trim()} className="inline-flex size-11 items-center justify-center rounded-lg bg-gold text-gold-ink disabled:opacity-40">
+            <button type="submit" aria-label="Send" disabled={phase !== "ready" || !input.trim()} className="inline-flex size-11 items-center justify-center rounded-full bg-btn text-btn-ink transition-[background,color,box-shadow] hover:bg-violet hover:text-white hover:shadow-[0_16px_40px_-14px_rgba(98,68,197,0.8)]   disabled:opacity-40">
               <ArrowUp className="size-4" />
             </button>
           )}

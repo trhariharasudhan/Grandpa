@@ -34,7 +34,7 @@ export function MobileNav() {
                 <Link
                   href="/download/"
                   onClick={() => setOpen(false)}
-                  className="mt-3 block rounded-md bg-gold px-3 py-2.5 text-center font-medium text-gold-ink"
+                  className="mt-3 block rounded-full bg-btn text-btn-ink transition-[background,color,box-shadow] hover:bg-violet hover:text-white hover:shadow-[0_16px_40px_-14px_rgba(98,68,197,0.8)] px-3 py-2.5 text-center font-medium "
                 >
                   Download for Windows
                 </Link>

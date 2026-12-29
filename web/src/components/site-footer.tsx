@@ -56,7 +56,7 @@ export function SiteFooter() {
         </div>
         {columns.map((col) => (
           <nav key={col.title} aria-label={col.title}>
-            <h2 className="mb-3 font-sans text-sm font-semibold tracking-normal">{col.title}</h2>
+            <h2 className="mb-3 font-sans text-sm font-semibold tracking-normal text-ink">{col.title}</h2>
             <ul className="space-y-2 text-sm text-muted-foreground">
               {col.links.map((l) => (
                 <li key={l.href}>
@@ -75,6 +75,7 @@ export function SiteFooter() {
           </nav>
         ))}
       </div>
+      <p aria-hidden className="foot-word mx-auto max-w-6xl overflow-hidden px-5 pb-[0.12em]">Grandpa</p>
       <div className="border-t">
         <p className="mx-auto max-w-6xl px-5 py-6 text-xs text-muted-foreground">
           Grandpa is a Trident product, made by{" "}

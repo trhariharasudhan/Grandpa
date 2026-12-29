@@ -47,13 +47,16 @@ const privacy = [
 export default function Home() {
   return (
     <>
-      <section className="mx-auto grid max-w-6xl items-center gap-12 px-5 pb-20 pt-14 md:pt-20 lg:grid-cols-[1.05fr_1fr]">
+      <section className="relative isolate overflow-hidden">
+        <div aria-hidden className="hero-grid absolute inset-0 -z-10" />
+        <div aria-hidden className="hero-glow absolute inset-0 -z-10" />
+        <div className="mx-auto grid min-h-[86vh] max-w-6xl items-center gap-12 px-5 pb-20 pt-14 md:pt-20 lg:grid-cols-[0.95fr_1.05fr]">
         <div>
           <p className="mb-5 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
             <StatusPill status={release.published ? "available" : "planned"} />
             {release.published ? "For Windows 10 and 11" : `First public release ${release.plannedDate}, for Windows 10 and 11`}
           </p>
-          <h1 className="text-5xl font-medium leading-[1.02] md:text-6xl">
+          <h1 className="text-5xl font-semibold leading-[1.02] tracking-[-0.045em] md:text-[4.4rem]">
             An AI assistant that lives on your&nbsp;PC.
           </h1>
           <p className="mt-6 max-w-xl text-lg text-muted-foreground">
@@ -64,7 +67,7 @@ export default function Home() {
             <DownloadButton />
             <Link
               href="/try/"
-              className="inline-flex items-center gap-2 rounded-lg border px-5 py-3 font-medium transition-colors hover:bg-accent"
+              className="inline-flex items-center gap-2 rounded-full border border-border-strong bg-card text-ink transition-colors hover:border-primary hover:text-primary px-5 py-3 font-medium"
             >
               Try it in your browser <ArrowRight className="size-4" aria-hidden />
             </Link>
@@ -74,6 +77,7 @@ export default function Home() {
           </p>
         </div>
         <HeroTranscript />
+        </div>
       </section>
 
       <section className="border-y bg-card/40">
@@ -158,7 +162,7 @@ export default function Home() {
             <Link
               key={m.id}
               href={`/models/${m.id}/`}
-              className="group flex flex-col rounded-xl border p-6 transition-colors hover:border-primary/60"
+              className="group card-lift flex flex-col rounded-xl border bg-card p-6"
             >
               <span className="text-sm text-muted-foreground">{m.role}</span>
               <span className="mt-1 font-display text-2xl">{m.name}</span>
@@ -216,7 +220,7 @@ export default function Home() {
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             <DownloadButton />
-            <Link href="/releases/" className="inline-flex items-center gap-2 rounded-lg border px-5 py-3 hover:bg-accent">
+            <Link href="/releases/" className="inline-flex items-center gap-2 rounded-full border border-border-strong bg-card text-ink transition-colors hover:border-primary hover:text-primary px-5 py-3">
               Release notes
             </Link>
           </div>

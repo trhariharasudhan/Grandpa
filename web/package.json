@@ -10,8 +10,9 @@
   },
   "dependencies": {
     "@base-ui/react": "^1.10.0",
-    "@fontsource-variable/fraunces": "^6.0.0",
-    "@fontsource-variable/inter-tight": "^6.0.0",
+    "@fontsource-variable/jetbrains-mono": "^6.0.0",
+    "@fontsource-variable/plus-jakarta-sans": "^6.0.0",
+    "@fontsource-variable/space-grotesk": "^6.0.0",
     "@fontsource/noto-sans-tamil": "^6.0.0",
     "@mlc-ai/web-llm": "^0.2.89",
     "class-variance-authority": "^0.7.1",

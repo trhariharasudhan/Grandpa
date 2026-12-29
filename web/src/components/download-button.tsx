@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 export function DownloadButton({ className }: { className?: string }) {
   const href = release.published ? `${site.releases}/latest/download/${release.installerName}` : "/download/";
   const cls = cn(
-    "inline-flex items-center gap-2 rounded-lg bg-gold px-5 py-3 font-medium text-gold-ink transition-opacity hover:opacity-90",
+    "inline-flex items-center gap-2 rounded-full bg-btn text-btn-ink transition-[background,color,box-shadow] hover:bg-violet hover:text-white hover:shadow-[0_16px_40px_-14px_rgba(98,68,197,0.8)] px-5 py-3 font-medium ",
     className,
   );
   const label = (

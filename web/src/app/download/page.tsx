@@ -40,7 +40,7 @@ export default function DownloadPage() {
       <PageHead title="Get Grandpa for Windows" lead="One installer sets up the terminal, the desktop app, Grandpa's voices, the Odin Engine and the model that fits your PC.">
         <div className="mt-8 flex flex-wrap items-center gap-3">
           <DownloadButton />
-          <Link href="/try/" className="rounded-lg border px-5 py-3 font-medium hover:bg-accent">Try it in your browser</Link>
+          <Link href="/try/" className="rounded-full border border-border-strong bg-card text-ink transition-colors hover:border-primary hover:text-primary px-5 py-3 font-medium">Try it in your browser</Link>
         </div>
         {!release.published && (
           <p className="mt-4 text-muted-foreground">

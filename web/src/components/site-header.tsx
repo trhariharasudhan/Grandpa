@@ -6,16 +6,16 @@ import { mainNav } from "./nav";
 
 export function SiteHeader() {
   return (
-    <header className="sticky top-0 z-40 border-b bg-background/85 backdrop-blur supports-[backdrop-filter]:bg-background/70">
-      <div className="relative mx-auto flex h-16 max-w-6xl items-center gap-6 px-5">
+    <header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur">
+      <div className="relative mx-auto flex h-[70px] max-w-6xl items-center gap-6 px-5">
         <Logo />
-        <nav aria-label="Main" className="hidden flex-1 lg:block">
-          <ul className="flex items-center gap-1">
+        <nav aria-label="Main" className="mx-auto hidden lg:block">
+          <ul className="flex items-center gap-0.5 rounded-full border border-border bg-background/85 p-1">
             {mainNav.map((item) => (
               <li key={item.href}>
                 <Link
                   href={item.href}
-                  className="rounded-md px-3 py-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
+                  className="block rounded-full px-3.5 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-ink"
                 >
                   {item.label}
                 </Link>
@@ -23,11 +23,11 @@ export function SiteHeader() {
             ))}
           </ul>
         </nav>
-        <div className="ml-auto flex items-center gap-2">
+        <div className="ml-auto flex items-center gap-2 lg:ml-0">
           <ThemeToggle />
           <Link
             href="/download/"
-            className="hidden rounded-md bg-gold px-3.5 py-2 text-sm font-medium text-gold-ink transition-opacity hover:opacity-90 sm:inline-block"
+            className="hidden rounded-full bg-btn text-btn-ink transition-[background,color,box-shadow] hover:bg-violet hover:text-white hover:shadow-[0_16px_40px_-14px_rgba(98,68,197,0.8)] px-4 py-2 text-sm font-semibold  sm:inline-block"
           >
             Download
           </Link>

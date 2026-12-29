@@ -6,15 +6,21 @@ import { site, asset } from "@/lib/site";
 import "./globals.css";
 
 const display = localFont({
-  src: "../fonts/fraunces-latin-opsz-normal.woff2",
+  src: "../fonts/space-grotesk-latin-wght-normal.woff2",
   variable: "--font-display-face",
   weight: "300 700",
   display: "swap",
 });
 const body = localFont({
-  src: "../fonts/inter-tight-latin-wght-normal.woff2",
+  src: "../fonts/plus-jakarta-sans-latin-wght-normal.woff2",
   variable: "--font-body",
-  weight: "300 700",
+  weight: "200 800",
+  display: "swap",
+});
+const mono = localFont({
+  src: "../fonts/jetbrains-mono-latin-wght-normal.woff2",
+  variable: "--font-mono-face",
+  weight: "100 800",
   display: "swap",
 });
 const tamil = localFont({
@@ -46,8 +52,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: dark)", color: "#0d111c" },
-    { media: "(prefers-color-scheme: light)", color: "#f6f7fb" },
+    { media: "(prefers-color-scheme: dark)", color: "#0a0b10" },
+    { media: "(prefers-color-scheme: light)", color: "#f4f5f7" },
   ],
 };
 
@@ -60,7 +66,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${display.variable} ${body.variable} ${tamil.variable} antialiased`}
+      className={`${display.variable} ${body.variable} ${mono.variable} ${tamil.variable} antialiased`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
