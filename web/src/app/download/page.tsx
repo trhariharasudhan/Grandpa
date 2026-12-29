@@ -2,10 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHead } from "@/components/page-head";
 import { DownloadButton } from "@/components/download-button";
-import { CopyCommand } from "@/components/copy-command";
 import { StatusPill } from "@/components/status-pill";
 import { models } from "@/content/models";
-import { release, site } from "@/lib/site";
+import { release } from "@/lib/site";
 import type { Status } from "@/content/status";
 
 export const metadata: Metadata = {
@@ -44,7 +43,8 @@ export default function DownloadPage() {
         </div>
         {!release.published && (
           <p className="mt-4 text-muted-foreground">
-            The first public release is being finished. The download appears here on {release.plannedDate}.
+            The first public release is being finished and comes out on {release.plannedDate}. Sign in now and tick
+            &ldquo;Email me&rdquo; to get a mail the day it is ready.
           </p>
         )}
       </PageHead>
@@ -59,12 +59,13 @@ export default function DownloadPage() {
               </div>
             ))}
           </dl>
-          <h2 className="mt-12 text-2xl font-medium">Or install from PowerShell</h2>
+          <h2 className="mt-12 text-2xl font-medium">Why sign in to download</h2>
           <p className="mt-3 text-muted-foreground">
-            Open PowerShell, paste this line, press Enter. It downloads the installer, checks its checksum and runs it.
+            You sign in once with your email (we send a link to confirm it is yours), Google or GitHub. That lets us tell
+            you about new versions and security fixes if you want, and count how many people use Grandpa. Your chats and
+            files never go to your account: Grandpa runs on your PC. The PowerShell install line is in the same place,
+            after you sign in.
           </p>
-          <div className="mt-4"><CopyCommand command={site.installCommand} /></div>
-          <p className="mt-3 text-sm text-muted-foreground">Works from the first public release.</p>
 
           <h2 className="mt-12 text-2xl font-medium">&ldquo;Windows protected your PC&rdquo;</h2>
           <p className="mt-3 text-muted-foreground">

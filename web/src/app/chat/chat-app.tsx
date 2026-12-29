@@ -24,6 +24,7 @@ import { asset } from "@/lib/site";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { AuthCard } from "./auth-card";
 import { StatsPanel, loadStats } from "./stats-panel";
+import { DownloadPanel } from "./download-panel";
 import { MODELS, EXAMPLES, modelByKey, systemPrompt, type OdinModel } from "./models";
 import { loadChats, saveChats, newChat, titleFrom, pref, setPref, type Chat, type Msg } from "./store";
 
@@ -77,6 +78,9 @@ function Workspace({ session }: { session: Session }) {
   const [error, setError] = useState("");
   const [isAdmin, setIsAdmin] = useState(false);
   const [showStats, setShowStats] = useState(false);
+  // ?download=1 (from the site's Download buttons) opens the download panel.
+  const [showDownload, setShowDownload] = useState(() => new URLSearchParams(window.location.search).has("download"));
+  const [signingOut, setSigningOut] = useState(false);
   const engine = useRef<WebWorkerMLCEngine | null>(null);
   const feed = useRef<HTMLDivElement>(null);
   const box = useRef<HTMLTextAreaElement>(null);
@@ -173,6 +177,16 @@ function Workspace({ session }: { session: Session }) {
     setModelKey(key);
     setPref("model", key);
     if (engineState === "ready" || engineState === "error") start(modelByKey(key));
+  }
+
+  // Sign out of this browser even when the sign-in service cannot be
+  // reached: the server-side sign-out is tried first, then the local one.
+  async function signOut() {
+    setSigningOut(true);
+    const auth = supabase().auth;
+    const { error } = await auth.signOut();
+    if (error) await auth.signOut({ scope: "local" });
+    setSigningOut(false);
   }
 
   function startNewChat() {
@@ -294,9 +308,9 @@ function Workspace({ session }: { session: Session }) {
               <BarChart3 className="size-4 text-primary" aria-hidden /> Usage
             </button>
           )}
-          <Link href="/download/" className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm text-foreground hover:bg-accent/60">
+          <button type="button" onClick={() => setShowDownload(true)} className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-sm text-foreground hover:bg-accent/60">
             <Download className="size-4 text-primary" aria-hidden /> Get Grandpa for Windows
-          </Link>
+          </button>
           <div className="flex items-center gap-2 rounded-xl px-3 py-2">
             <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-violet text-sm font-semibold text-white" aria-hidden>
               {(displayName[0] ?? "?").toUpperCase()}
@@ -305,13 +319,22 @@ function Workspace({ session }: { session: Session }) {
               <span className="block truncate text-sm text-ink">{displayName}</span>
               <span className="block truncate text-xs text-muted-foreground">{session.user.email}</span>
             </span>
-            <button type="button" onClick={() => supabase().auth.signOut()} className="rounded-lg p-2 text-muted-foreground hover:text-ink" aria-label="Sign out" title="Sign out">
-              <LogOut className="size-4" />
+            <button type="button" onClick={signOut} disabled={signingOut} className="rounded-lg p-2 text-muted-foreground hover:text-ink disabled:opacity-50" aria-label="Sign out" title="Sign out">
+              {signingOut ? <LoaderCircle className="size-4 animate-spin" /> : <LogOut className="size-4" />}
             </button>
           </div>
         </div>
       </aside>
       {showStats && <StatsPanel onClose={() => setShowStats(false)} />}
+      {showDownload && (
+        <DownloadPanel
+          email={session.user.email ?? ""}
+          onClose={() => {
+            setShowDownload(false);
+            if (window.location.search) window.history.replaceState(null, "", window.location.pathname);
+          }}
+        />
+      )}
       {sidebar && <button type="button" aria-label="Close chats" className="fixed inset-0 z-10 bg-black/40 md:hidden" onClick={() => setSidebar(false)} />}
 
       {/* Main */}

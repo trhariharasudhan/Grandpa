@@ -49,8 +49,8 @@ export const docPages: Record<DocSlug, Page> = {
         <h2>With the installer</h2>
         <ol>
           <li>
-            Download <code>{release.installerName}</code> (about {release.installerSizeMB} MB) from the{" "}
-            <Link href="/download/">download page</Link>.
+            Sign in on the <Link href="/download/">download page</Link> and download{" "}
+            <code>{release.installerName}</code> (about {release.installerSizeMB} MB).
           </li>
           <li>
             Open it. Grandpa is not code-signed yet, so Windows may say <strong>Windows protected your PC</strong>.
@@ -64,13 +64,10 @@ export const docPages: Record<DocSlug, Page> = {
           <li>Setup then picks and downloads the Odin model for your PC.</li>
         </ol>
         <h2>From PowerShell</h2>
-        <p>Open PowerShell, paste this line and press Enter:</p>
-        <pre>
-          <code>{site.installCommand}</code>
-        </pre>
         <p>
-          It downloads the same installer, checks its SHA-256 checksum, and runs it. It works from the first public
-          release ({release.plannedDate}).
+          After you sign in on <Link href="/chat/?download=1">Grandpa on the web</Link>, the download panel also shows
+          a one-line PowerShell command. It downloads the same installer, checks its SHA-256 checksum, and runs it.
+          It works from the first public release ({release.plannedDate}).
         </p>
         <h2>Where things go</h2>
         <table>

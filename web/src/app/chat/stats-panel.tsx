@@ -11,8 +11,11 @@ type Stats = {
   active_1d: number;
   active_7d: number;
   active_30d: number;
+  downloads: number;
+  downloaders: number;
+  update_emails: number;
   by_provider: Record<string, number>;
-  recent: { name: string; email: string; created_at: string; last_seen_at: string | null }[];
+  recent: { name: string; email: string; created_at: string; last_seen_at: string | null; updates: boolean; downloads: number }[];
 };
 
 // Only for accounts marked admin in the database: admin_stats() returns
@@ -48,7 +51,7 @@ export function StatsPanel({ onClose }: { onClose: () => void }) {
   const when = (iso: string | null) => (iso ? new Date(iso).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }) : "never");
 
   return (
-    <div className="fixed inset-0 z-40 flex items-start justify-center overflow-y-auto bg-black/50 p-4 md:p-10" role="dialog" aria-modal="true" aria-label="Grandpa usage">
+    <div className="fixed inset-0 z-40 flex items-start justify-center overflow-y-auto bg-black/50 p-4 md:p-10" role="dialog" aria-modal="true" aria-label="Grandpa usage" onClick={(e) => e.target === e.currentTarget && onClose()} onKeyDown={(e) => e.key === "Escape" && onClose()} tabIndex={-1}>
       <div className="w-full max-w-3xl rounded-[24px] border border-border bg-card-solid p-6 shadow-2xl md:p-8">
         <div className="flex items-center justify-between">
           <h2 className="font-display text-2xl font-semibold text-ink">Grandpa usage</h2>
@@ -68,10 +71,13 @@ export function StatsPanel({ onClose }: { onClose: () => void }) {
               <Tile label="Active this week" value={stats.active_7d} sub={`${stats.active_30d} this month`} />
               <Tile
                 label="Windows downloads"
-                value={downloads ?? "–"}
-                sub={release.published ? "from GitHub releases" : "counts start at release"}
+                value={stats.downloads}
+                sub={`by ${stats.downloaders} accounts; GitHub counts ${downloads ?? "–"}${release.published ? "" : " (from release day)"}`}
               />
             </div>
+            <p className="mt-3 text-sm text-muted-foreground">
+              {stats.update_emails} {stats.update_emails === 1 ? "account wants" : "accounts want"} an email when a new version is out.
+            </p>
             <p className="mt-4 text-sm text-muted-foreground">
               Sign-in methods:{" "}
               {Object.entries(stats.by_provider)
@@ -87,7 +93,9 @@ export function StatsPanel({ onClose }: { onClose: () => void }) {
                     <th className="border-b border-border py-2 pr-4 font-medium">Name</th>
                     <th className="border-b border-border py-2 pr-4 font-medium">Email</th>
                     <th className="border-b border-border py-2 pr-4 font-medium">Joined</th>
-                    <th className="border-b border-border py-2 font-medium">Last seen</th>
+                    <th className="border-b border-border py-2 pr-4 font-medium">Last seen</th>
+                    <th className="border-b border-border py-2 pr-4 font-medium">Downloads</th>
+                    <th className="border-b border-border py-2 font-medium">Update emails</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -96,7 +104,9 @@ export function StatsPanel({ onClose }: { onClose: () => void }) {
                       <td className="border-b border-border py-2 pr-4 text-ink">{u.name}</td>
                       <td className="border-b border-border py-2 pr-4">{u.email}</td>
                       <td className="border-b border-border py-2 pr-4">{when(u.created_at)}</td>
-                      <td className="border-b border-border py-2">{when(u.last_seen_at)}</td>
+                      <td className="border-b border-border py-2 pr-4">{when(u.last_seen_at)}</td>
+                      <td className="border-b border-border py-2 pr-4">{u.downloads}</td>
+                      <td className="border-b border-border py-2">{u.updates ? "yes" : "no"}</td>
                     </tr>
                   ))}
                 </tbody>
