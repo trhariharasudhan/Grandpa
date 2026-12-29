@@ -17,11 +17,13 @@ import {
   LoaderCircle,
   Cpu,
   Copy,
+  BarChart3,
 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { asset } from "@/lib/site";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { AuthCard } from "./auth-card";
+import { StatsPanel, loadStats } from "./stats-panel";
 import { MODELS, EXAMPLES, modelByKey, systemPrompt, type OdinModel } from "./models";
 import { loadChats, saveChats, newChat, titleFrom, pref, setPref, type Chat, type Msg } from "./store";
 
@@ -73,6 +75,8 @@ function Workspace({ session }: { session: Session }) {
   const [loadedKey, setLoadedKey] = useState<string>("");
   const [progress, setProgress] = useState({ pct: 0, text: "" });
   const [error, setError] = useState("");
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [showStats, setShowStats] = useState(false);
   const engine = useRef<WebWorkerMLCEngine | null>(null);
   const feed = useRef<HTMLDivElement>(null);
   const box = useRef<HTMLTextAreaElement>(null);
@@ -136,6 +140,15 @@ function Workspace({ session }: { session: Session }) {
     },
     [],
   );
+
+  // The Usage button appears only for admin accounts (the database decides).
+  useEffect(() => {
+    let alive = true;
+    loadStats().then((st) => alive && setIsAdmin(st !== null));
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   // Start straight away when the model is already downloaded in this browser.
   useEffect(() => {
@@ -276,6 +289,11 @@ function Workspace({ session }: { session: Session }) {
           )}
         </nav>
         <div className="space-y-1 border-t border-border p-3">
+          {isAdmin && (
+            <button type="button" onClick={() => setShowStats(true)} className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-sm text-foreground hover:bg-accent/60">
+              <BarChart3 className="size-4 text-primary" aria-hidden /> Usage
+            </button>
+          )}
           <Link href="/download/" className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm text-foreground hover:bg-accent/60">
             <Download className="size-4 text-primary" aria-hidden /> Get Grandpa for Windows
           </Link>
@@ -293,6 +311,7 @@ function Workspace({ session }: { session: Session }) {
           </div>
         </div>
       </aside>
+      {showStats && <StatsPanel onClose={() => setShowStats(false)} />}
       {sidebar && <button type="button" aria-label="Close chats" className="fixed inset-0 z-10 bg-black/40 md:hidden" onClick={() => setSidebar(false)} />}
 
       {/* Main */}

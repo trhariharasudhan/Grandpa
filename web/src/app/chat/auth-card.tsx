@@ -21,8 +21,9 @@ function plain(message: string): string {
   if (/already registered/i.test(message)) return "There is already an account with this email. Sign in instead.";
   if (/rate limit/i.test(message)) return "Too many tries. Wait a minute and try again.";
   if (/password/i.test(message) && /6|short|weak/i.test(message)) return "Use a password of at least 8 characters.";
-  if (/fetch|network/i.test(message)) return "Could not reach the sign-in service. Check the internet connection.";
-  return message;
+  if (/failed to fetch|networkerror|load failed/i.test(message))
+    return "Could not reach the sign-in service. Check the internet connection, turn off any ad or privacy blocker for this page, and try again.";
+  return message || "Something went wrong. Try again.";
 }
 
 export function AuthCard() {
@@ -59,7 +60,9 @@ export function AuthCard() {
         setNotice(`If ${email} has an account, a reset link is on its way.`);
       }
     } catch (err) {
-      setError(plain(err instanceof Error ? err.message : String(err)));
+      const raw = err instanceof Error ? err.message : String(err);
+      console.error("Grandpa sign-in:", err);
+      setError(plain(raw));
     } finally {
       setBusy(false);
     }

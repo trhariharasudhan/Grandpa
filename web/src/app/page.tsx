@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowRight, Cpu, Eye, HardDrive, Lock, MessageSquareText, Mic, Terminal, AppWindow, BrainCircuit } from "lucide-react";
-import { HeroTranscript } from "@/components/hero-transcript";
+import { HeroStage } from "@/components/hero-stage";
 import { DownloadButton } from "@/components/download-button";
 import { StatusPill } from "@/components/status-pill";
 import { models, testLaptop } from "@/content/models";
@@ -76,7 +76,7 @@ export default function Home() {
             Sign in and chat in your browser. The model runs on your own device; your messages are not sent to a server.
           </p>
         </div>
-        <HeroTranscript />
+        <HeroStage />
         </div>
       </section>
 

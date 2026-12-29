@@ -34,7 +34,7 @@ for (const file of htmlFiles(OUT)) {
   const tryPage = /[\\/]chat[\\/]index\.html$/.test(file);
   const wasm = tryPage ? " 'wasm-unsafe-eval'" : "";
   const modelHosts = tryPage
-    ? " https://huggingface.co https://*.huggingface.co https://*.hf.co https://raw.githubusercontent.com https://hprrwjmkusbxpyqjxxti.supabase.co"
+    ? " https://huggingface.co https://*.huggingface.co https://*.hf.co https://raw.githubusercontent.com https://hprrwjmkusbxpyqjxxti.supabase.co https://api.github.com"
     : "";
   const policy = [
     "default-src 'self'",
