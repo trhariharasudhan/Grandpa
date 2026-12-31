@@ -22,12 +22,12 @@ export const site = {
 export const release = {
   version: "1.0.1",
   plannedDate: "1 January 2027",
-  published: false,
+  published: true,
   installerName: "Grandpa-Setup.exe",
   installerSizeMB: 186,
   os: "Windows 10 or 11, 64-bit",
   signed: false,
-  sha256: "" as string, // filled from the published release, never guessed
+  sha256: "edd096b8432ad05b5a51ac301df7514e4afd0b97a3956ea3ba7966881dfbc01f" as string, // filled from the published release, never guessed
 };
 
 // Account mail (confirm-your-email and reset-password links) goes out through
