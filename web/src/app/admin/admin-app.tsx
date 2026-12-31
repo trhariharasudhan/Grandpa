@@ -152,6 +152,9 @@ function Board({ email }: { email: string }) {
         <div>
           <h1 className="font-display text-3xl font-semibold text-ink">Grandpa admin</h1>
           <p className="mt-1 text-sm text-muted-foreground">Signed in as {email}. Numbers from {when(data.generated_at)}.</p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Counting starts at launch, 12:00 AM on 1 January 2027 (India time). Admin accounts are not counted.
+          </p>
         </div>
         <div className="flex gap-2">
           <button type="button" onClick={() => { setData(undefined); load(); }} className="inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 text-sm text-ink">
