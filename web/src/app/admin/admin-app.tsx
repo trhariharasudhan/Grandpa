@@ -109,20 +109,23 @@ function Board({ email }: { email: string }) {
   const [query, setQuery] = useState("");
   const [provider, setProvider] = useState("all");
 
-  const load = useCallback(async () => {
-    const { data, error } = await supabase().rpc("admin_dashboard");
-    setData(error ? null : ((data as Dashboard | null) ?? null));
+  const load = useCallback(() => {
+    fetchDashboard().then(setData);
   }, []);
 
   useEffect(() => {
-    void load();
+    let alive = true;
+    fetchDashboard().then((d) => alive && setData(d));
     fetch("https://api.github.com/repos/trhariharasudhan/Grandpa/releases")
       .then((r) => (r.ok ? r.json() : []))
       .then((list: { draft: boolean; assets: { download_count: number }[] }[]) =>
-        setGithubDownloads(list.filter((r) => !r.draft).flatMap((r) => r.assets).reduce((n, a) => n + a.download_count, 0)),
+        alive && setGithubDownloads(list.filter((r) => !r.draft).flatMap((r) => r.assets).reduce((n, a) => n + a.download_count, 0)),
       )
-      .catch(() => setGithubDownloads(null));
-  }, [load]);
+      .catch(() => alive && setGithubDownloads(null));
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   const rows = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -151,7 +154,7 @@ function Board({ email }: { email: string }) {
           <p className="mt-1 text-sm text-muted-foreground">Signed in as {email}. Numbers from {when(data.generated_at)}.</p>
         </div>
         <div className="flex gap-2">
-          <button type="button" onClick={() => { setData(undefined); void load(); }} className="inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 text-sm text-ink">
+          <button type="button" onClick={() => { setData(undefined); load(); }} className="inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 text-sm text-ink">
             <RefreshCw className="size-4" aria-hidden /> Refresh
           </button>
           <button type="button" onClick={signOut} className="inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 text-sm text-ink">
@@ -266,6 +269,11 @@ function Board({ email }: { email: string }) {
       </Section>
     </main>
   );
+}
+
+async function fetchDashboard(): Promise<Dashboard | null> {
+  const { data, error } = await supabase().rpc("admin_dashboard");
+  return error ? null : ((data as Dashboard | null) ?? null);
 }
 
 function exportCsv(rows: Account[]) {
