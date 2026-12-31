@@ -20,6 +20,16 @@
 
 ---
 
+## See it work
+
+<p align="center">
+  <a href="https://trhariharasudhan.github.io/Grandpa/#demo">
+    <img src="web/public/media/grandpa-demo-poster.jpg" alt="Grandpa demo video: download, install, chat in the terminal and the desktop app" width="820">
+  </a>
+  <br>
+  <a href="https://trhariharasudhan.github.io/Grandpa/#demo"><b>Watch the demo</b></a>: download, install, then chat in the terminal and the desktop app.
+</p>
+
 ## What Grandpa is
 
 Grandpa runs its AI models on your own computer instead of a company's

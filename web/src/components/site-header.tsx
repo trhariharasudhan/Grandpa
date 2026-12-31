@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { GitBranch } from "lucide-react";
+import { site } from "@/lib/site";
 import { Logo } from "./logo";
 import { MobileNav } from "./mobile-nav";
 import { ThemeToggle } from "./theme-toggle";
@@ -24,6 +26,13 @@ export function SiteHeader() {
           </ul>
         </nav>
         <div className="ml-auto flex items-center gap-2 lg:ml-0">
+          <a
+            href={site.repo}
+            rel="noopener"
+            className="hidden items-center gap-1.5 rounded-full px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-ink md:inline-flex"
+          >
+            <GitBranch className="size-4" aria-hidden /> GitHub
+          </a>
           <ThemeToggle />
           <Link
             href="/download/"

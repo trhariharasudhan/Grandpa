@@ -4,7 +4,7 @@ import { HeroStage } from "@/components/hero-stage";
 import { DownloadButton } from "@/components/download-button";
 import { StatusPill } from "@/components/status-pill";
 import { models, testLaptop } from "@/content/models";
-import { release, site } from "@/lib/site";
+import { asset, release, site } from "@/lib/site";
 import type { Status } from "@/content/status";
 
 const waysIn: { icon: typeof Terminal; title: string; status: Status; body: string }[] = [
@@ -78,6 +78,24 @@ export default function Home() {
         </div>
         <HeroStage />
         </div>
+      </section>
+
+      <section id="demo" className="mx-auto max-w-6xl px-5 py-20">
+        <h2 className="max-w-2xl text-3xl font-medium md:text-4xl">See it work, start to finish</h2>
+        <p className="mt-4 max-w-2xl text-muted-foreground">
+          Download, install, then chat in the terminal and the desktop app. Recorded on a laptop with no
+          graphics card; slow waits are sped up and marked.
+        </p>
+        <video
+          className="mt-10 aspect-video w-full rounded-xl border bg-card shadow-sm"
+          src={asset("/media/grandpa-demo.mp4")}
+          poster={asset("/media/grandpa-demo-poster.jpg")}
+          controls
+          preload="none"
+          playsInline
+        >
+          <a href={asset("/media/grandpa-demo.mp4")}>Watch the Grandpa demo video</a>
+        </video>
       </section>
 
       <section className="border-y bg-card/40">
