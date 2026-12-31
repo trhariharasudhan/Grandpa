@@ -35,7 +35,7 @@ for (const file of htmlFiles(OUT)) {
   const wasm = tryPage ? " 'wasm-unsafe-eval'" : "";
   const modelHosts = tryPage
     ? " https://huggingface.co https://*.huggingface.co https://*.hf.co https://raw.githubusercontent.com https://hprrwjmkusbxpyqjxxti.supabase.co https://api.github.com"
-    : "";
+    : " https://hprrwjmkusbxpyqjxxti.supabase.co"; // every page: the visit count
   const policy = [
     "default-src 'self'",
     `script-src 'self'${wasm} ${[...hashes].join(" ")}`.trim(),

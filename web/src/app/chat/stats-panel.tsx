@@ -14,6 +14,12 @@ type Stats = {
   downloads: number;
   downloaders: number;
   update_emails: number;
+  welcome_sent?: number;
+  visitors_1d?: number;
+  visitors_7d?: number;
+  visitors_total?: number;
+  views_7d?: number;
+  top_pages?: { path: string; views: number }[];
   by_provider: Record<string, number>;
   recent: { name: string; email: string; created_at: string; last_seen_at: string | null; updates: boolean; downloads: number }[];
 };
@@ -75,6 +81,17 @@ export function StatsPanel({ onClose }: { onClose: () => void }) {
                 sub={`by ${stats.downloaders} accounts; GitHub counts ${downloads ?? "–"}${release.published ? "" : " (from release day)"}`}
               />
             </div>
+            <div className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-4">
+              <Tile label="Site visitors today" value={stats.visitors_1d ?? 0} />
+              <Tile label="Visitors this week" value={stats.visitors_7d ?? 0} sub={`${stats.views_7d ?? 0} page views`} />
+              <Tile label="Visitors in all" value={stats.visitors_total ?? 0} sub="one per browser" />
+              <Tile label="Welcome mails sent" value={stats.welcome_sent ?? 0} />
+            </div>
+            {stats.top_pages && stats.top_pages.length > 0 && (
+              <p className="mt-3 text-sm text-muted-foreground">
+                Most visited this week: {stats.top_pages.map((t) => `${t.path} (${t.views})`).join(", ")}
+              </p>
+            )}
             <p className="mt-3 text-sm text-muted-foreground">
               {stats.update_emails} {stats.update_emails === 1 ? "account wants" : "accounts want"} an email when a new version is out.
             </p>
@@ -83,7 +100,7 @@ export function StatsPanel({ onClose }: { onClose: () => void }) {
               {Object.entries(stats.by_provider)
                 .map(([k, v]) => `${k} ${v}`)
                 .join(", ") || "none yet"}
-              . Active means signed in to Grandpa on the web in that time.
+              . Active means signed in to Grandpa (the web, the app or the terminal) in that time.
             </p>
             <h3 className="mt-8 font-display text-lg font-semibold text-ink">Newest accounts</h3>
             <div className="mt-3 overflow-x-auto">

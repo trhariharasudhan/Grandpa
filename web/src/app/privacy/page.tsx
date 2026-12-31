@@ -15,7 +15,7 @@ export default function PrivacyPage() {
       <PageHead title="Privacy" lead="Grandpa is built so your conversations stay on your own computer. This page says exactly what stays and the few things that go online, and when." />
       <div className="mx-auto max-w-6xl px-5">
         <Prose>
-          <p className="text-sm text-muted-foreground">Last updated 26 December 2026.</p>
+          <p className="text-sm text-muted-foreground">Last updated 31 December 2026.</p>
           <h2>What stays on your PC</h2>
           <ul>
             <li>Your chats, projects, files you add, and everything Grandpa remembers about you. They are stored in your Windows user folder (<code>%USERPROFILE%\.grandpa</code>) and are never sent to us.</li>
@@ -28,12 +28,14 @@ export default function PrivacyPage() {
             <li><strong>Installing and setup.</strong> Grandpa, the Odin Engine, the models and the voices are downloaded from GitHub and Hugging Face. Those sites see your IP address, as with any download.</li>
             <li><strong>Web search, only when you ask.</strong> The search words are sent to web search engines. Ordinary chats are never searched.</li>
             <li><strong>Checking for a new version.</strong> The app reads a small version file from this website.</li>
-            <li><strong>Your Grandpa account.</strong> Grandpa on the web and the Windows desktop app need an account (sign in once; the app then works offline). The account stores your email address, your name, your plan and when you last signed in, with our account provider (Supabase). If you sign in with Google or GitHub, they tell us your email and name. Your chats are not stored there. Each Windows download you make is recorded with the version and date, and if you tick &ldquo;Email me when a new version is out&rdquo; we send release news to that email (untick it in the download panel to stop).</li>
+            <li><strong>Your Grandpa account.</strong> Grandpa on the web, the Windows desktop app and the terminal need an account (sign in once on each PC; Grandpa then works offline). The account stores your email address, your name, your plan and when you last used Grandpa while it was online, with our account provider (Supabase). When you create an account we send you one welcome email. If you sign in with Google or GitHub, they tell us your email and name. Your chats are not stored there. Each Windows download you make is recorded with the version and date, and if you tick &ldquo;Email me when a new version is out&rdquo; we send release news to that email (untick it in the download panel to stop).</li>
             <li><strong>Optional online services.</strong> Cloud AI models and other online services work only if you turn them on with your own key or sign-in. What you send to them goes to that service under its own terms.</li>
           </ul>
           <h2>This website</h2>
           <p>
-            No analytics and no trackers. The light or dark choice is kept in your browser. In Grandpa on the web your
+            No third-party analytics, no ads and no trackers. We count visits ourselves: each visit stores the page, a
+            random number your browser keeps for this site, and the site that linked you here. No cookie and no IP
+            address. With &ldquo;Do Not Track&rdquo; on in your browser, visits are not counted. The light or dark choice is kept in your browser. In Grandpa on the web your
             browser keeps your sign-in and your saved chats in its own storage, downloads the Odin model from Hugging
             Face and runs it locally; your messages are not sent anywhere.
             The site is hosted on GitHub Pages, which keeps its own server logs.
