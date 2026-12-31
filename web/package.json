@@ -6,7 +6,7 @@
     "dev": "next dev",
     "build": "next build && node scripts/csp.mjs",
     "lint": "eslint",
-    "check": "node scripts/check-links.mjs"
+    "check": "node scripts/check-links.mjs && node scripts/check-version.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.10.0",
