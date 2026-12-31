@@ -151,8 +151,6 @@ function Workspace({ session }: { session: Session }) {
     loadStats().then((st) => {
       if (!alive) return;
       setIsAdmin(st !== null);
-      // /admin/ sends admins here with #usage: open the panel straight away
-      if (st !== null && window.location.hash === "#usage") setShowStats(true);
     });
     return () => {
       alive = false;

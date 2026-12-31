@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
-import { AdminRedirect } from "./redirect";
+import { AdminApp } from "./admin-app";
 
 export const metadata: Metadata = {
-  title: "Grandpa usage",
+  title: "Grandpa admin",
   robots: { index: false, follow: false },
   alternates: { canonical: "/admin/" },
 };
 
-// The usage panel lives in the web app, for admin accounts only. This address
-// is easy to remember; it signs in there and opens the panel.
+// Admin dashboard. Anyone can open the address; the numbers come only from
+// admin_dashboard() in the database, which answers nothing unless the signed-in
+// account is marked admin there.
 export default function AdminPage() {
-  return <AdminRedirect />;
+  return <AdminApp />;
 }
