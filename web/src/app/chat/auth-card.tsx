@@ -53,11 +53,11 @@ export function AuthCard() {
           options: { emailRedirectTo: chatUrl(), data: { full_name: name.trim() } },
         });
         if (error) throw error;
-        if (!data.session) setNotice(`We sent a link to ${email}. Open it to finish creating your account.`);
+        if (!data.session) setNotice(`We sent a link to ${email}. Open it to finish creating your account. Not in your inbox? Look in Spam.`);
       } else {
         const { error } = await auth.resetPasswordForEmail(email, { redirectTo: chatUrl() });
         if (error) throw error;
-        setNotice(`If ${email} has an account, a reset link is on its way.`);
+        setNotice(`If ${email} has an account, a reset link is on its way. Look in Spam too.`);
       }
     } catch (err) {
       const raw = err instanceof Error ? err.message : String(err);
