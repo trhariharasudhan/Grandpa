@@ -163,7 +163,7 @@ function Board({ email }: { email: string }) {
         </div>
       </div>
 
-      <Section title="People">
+      <Section title="People (all time)">
         <Tiles>
           <Tile label="Accounts" value={data.users} sub={`${data.confirmed} with a confirmed email or Google/GitHub`} />
           <Tile label="Active today" value={data.active_1d} sub="signed in to the web, app or terminal" />
@@ -179,7 +179,7 @@ function Board({ email }: { email: string }) {
         </div>
       </Section>
 
-      <Section title="Website and downloads">
+      <Section title="Website and downloads (all time)">
         <Tiles>
           <Tile label="Visitors today" value={data.visitors_1d} />
           <Tile label="Visitors this week" value={data.visitors_7d} />
@@ -188,21 +188,7 @@ function Board({ email }: { email: string }) {
         </Tiles>
       </Section>
 
-      <Section title="Last 14 days">
-        <div className="grid gap-4 md:grid-cols-2">
-          <Trend label="New accounts" days={data.daily} pick={(d) => d.signups} />
-          <Trend label="Active accounts" days={data.daily} pick={(d) => d.active} />
-          <Trend label="Site visitors" days={data.daily} pick={(d) => d.visitors} />
-          <Trend label="Downloads" days={data.daily} pick={(d) => d.downloads} />
-        </div>
-      </Section>
-
-      <Section title="Where visitors go and come from (30 days)">
-        <div className="grid gap-4 md:grid-cols-2">
-          <List rows={data.top_pages.map((p) => [p.path, `${p.views} views`])} empty="No visits yet." />
-          <List rows={data.top_referrers.map((r) => [r.ref, `${r.visitors} visitors`])} empty="No outside links yet." />
-        </div>
-      </Section>
+      <RangeView />
 
       <Section title={`Accounts (${rows.length} shown)`}>
         <div className="flex flex-wrap items-center gap-3">
@@ -276,6 +262,153 @@ async function fetchDashboard(): Promise<Dashboard | null> {
   return error ? null : ((data as Dashboard | null) ?? null);
 }
 
+type Named = { name: string; visitors: number };
+type Range = {
+  from: string;
+  to: string;
+  range: {
+    signups: number;
+    signups_by_provider: Record<string, number>;
+    active_accounts: number;
+    active_days_total: number;
+    visitors: number;
+    views: number;
+    downloads: number;
+    downloaders: number;
+    feedback: number;
+  };
+  daily: (Day & { views: number })[];
+  hours: { hour: number; views: number }[];
+  pages: { path: string; views: number; visitors: number }[];
+  referrers: { ref: string; visitors: number }[];
+  browsers: Named[];
+  systems: Named[];
+  devices: Named[];
+  languages: Named[];
+  download_versions: Named[];
+  download_methods: Named[];
+};
+
+const LAUNCH = "2027-01-01";
+
+function istToday(): string {
+  return new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
+}
+function daysAgo(n: number): string {
+  return new Date(Date.now() + 5.5 * 3600e3 - n * 86400e3).toISOString().slice(0, 10);
+}
+
+const PRESETS: { label: string; from: () => string }[] = [
+  { label: "Today", from: () => istToday() },
+  { label: "7 days", from: () => daysAgo(6) },
+  { label: "30 days", from: () => daysAgo(29) },
+  { label: "90 days", from: () => daysAgo(89) },
+  { label: "1 year", from: () => daysAgo(364) },
+  { label: "Since launch", from: () => (istToday() < LAUNCH ? daysAgo(29) : LAUNCH) },
+];
+
+function RangeView() {
+  const [from, setFrom] = useState(() => daysAgo(29));
+  const [to, setTo] = useState(() => istToday());
+  const [data, setData] = useState<Range | null | undefined>(undefined);
+
+  useEffect(() => {
+    let alive = true;
+    supabase()
+      .rpc("admin_dashboard_range", { p_from: from, p_to: to })
+      .then(({ data, error }) => alive && setData(error ? null : ((data as Range | null) ?? null)));
+    return () => {
+      alive = false;
+    };
+  }, [from, to]);
+
+  return (
+    <Section title="Pick the days to look at">
+      <div className="flex flex-wrap items-end gap-3">
+        {PRESETS.map((p) => (
+          <button
+            key={p.label}
+            type="button"
+            onClick={() => {
+              setData(undefined);
+              setFrom(p.from());
+              setTo(istToday());
+            }}
+            className="rounded-full border border-border px-4 py-2 text-sm text-ink hover:bg-card-solid"
+          >
+            {p.label}
+          </button>
+        ))}
+        <label className="text-xs text-muted-foreground">
+          From
+          <input type="date" value={from} max={to} onChange={(e) => e.target.value && setFrom(e.target.value)} className="mt-1 block rounded-full border border-border bg-background px-4 py-2 text-sm text-ink" />
+        </label>
+        <label className="text-xs text-muted-foreground">
+          To
+          <input type="date" value={to} min={from} onChange={(e) => e.target.value && setTo(e.target.value)} className="mt-1 block rounded-full border border-border bg-background px-4 py-2 text-sm text-ink" />
+        </label>
+      </div>
+      <p className="mt-2 text-xs text-muted-foreground">Days are India time. Up to 400 days at once.</p>
+
+      {data === undefined ? (
+        <LoaderCircle className="mt-6 size-6 animate-spin text-primary" aria-label="Loading" />
+      ) : data === null ? (
+        <p className="mt-6 text-sm text-muted-foreground">Could not load these days. Refresh the page and try again.</p>
+      ) : (
+        <>
+          <div className="mt-5">
+            <Tiles>
+              <Tile label="New accounts" value={data.range.signups} sub={Object.entries(data.range.signups_by_provider).map(([k, v]) => `${PROVIDER_NAMES[k] ?? k} ${v}`).join(", ") || "none"} />
+              <Tile label="Accounts that used Grandpa" value={data.range.active_accounts} sub={`${data.range.active_days_total} account-days in all`} />
+              <Tile label="Site visitors" value={data.range.visitors} sub={`${data.range.views} page views`} />
+              <Tile label="Downloads" value={data.range.downloads} sub={`by ${data.range.downloaders} accounts; ${data.range.feedback} feedback`} />
+            </Tiles>
+          </div>
+          <div className="mt-4 grid gap-4 md:grid-cols-2">
+            <Trend label="New accounts" days={data.daily} pick={(d) => d.signups} />
+            <Trend label="Accounts that used Grandpa" days={data.daily} pick={(d) => d.active} />
+            <Trend label="Site visitors" days={data.daily} pick={(d) => d.visitors} />
+            <Trend label="Downloads" days={data.daily} pick={(d) => d.downloads} />
+          </div>
+          <div className="mt-4">
+            <Trend label="Page views by hour of day (India time)" days={data.hours.map((h) => ({ day: `${String(h.hour).padStart(2, "0")}:00`, signups: 0, active: 0, visitors: h.views, downloads: 0 }))} pick={(d) => d.visitors} hours />
+          </div>
+          <div className="mt-4 grid gap-4 md:grid-cols-2">
+            <Box title="Pages">
+              <List rows={data.pages.map((p) => [p.path, `${p.views} views, ${p.visitors} visitors`])} empty="No visits in these days." />
+            </Box>
+            <Box title="Sites that sent visitors">
+              <List rows={data.referrers.map((r) => [r.ref, `${r.visitors} visitors`])} empty="No outside links in these days." />
+            </Box>
+            <Box title="Browsers"><List rows={named(data.browsers)} empty="No data yet." /></Box>
+            <Box title="Systems"><List rows={named(data.systems)} empty="No data yet." /></Box>
+            <Box title="Devices"><List rows={named(data.devices)} empty="No data yet." /></Box>
+            <Box title="Languages"><List rows={named(data.languages)} empty="No data yet." /></Box>
+            <Box title="Downloads by version"><List rows={named(data.download_versions, "downloads")} empty="No downloads in these days." /></Box>
+            <Box title="Downloads by how"><List rows={named(data.download_methods, "downloads")} empty="No downloads in these days." /></Box>
+          </div>
+          <p className="mt-3 text-xs text-muted-foreground">
+            Browser, system, device and language are counted from now on; older visits show as unknown.
+          </p>
+        </>
+      )}
+    </Section>
+  );
+}
+
+function named(rows: Named[], unit = "visitors") {
+  return rows.map((r) => [r.name, `${r.visitors} ${unit}`]);
+}
+
+function Box({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <div>
+      <p className="mb-2 text-sm font-medium text-ink">{title}</p>
+      {children}
+    </div>
+  );
+}
+
 function exportCsv(rows: Account[]) {
   const cell = (v: unknown) => `"${String(v ?? "").replace(/"/g, '""')}"`;
   const head = ["name", "email", "sign_in", "confirmed", "joined", "last_seen", "days_active", "downloads", "update_emails"];
@@ -319,19 +452,19 @@ function Bar({ label, value, total }: { label: string; value: number; total: num
   );
 }
 
-function Trend({ label, days, pick }: { label: string; days: Day[]; pick: (d: Day) => number }) {
+function Trend({ label, days, pick, hours }: { label: string; days: Day[]; pick: (d: Day) => number; hours?: boolean }) {
   const values = days.map(pick);
   const max = Math.max(1, ...values);
   const total = values.reduce((a, b) => a + b, 0);
   return (
     <div className="rounded-[18px] border border-border bg-card-solid p-4">
-      <div className="flex justify-between text-sm"><span className="text-ink">{label}</span><span className="text-muted-foreground">{total} in 14 days</span></div>
-      <div className="mt-3 flex h-24 items-end gap-1" role="img" aria-label={`${label} per day: ${values.join(", ")}`}>
+      <div className="flex justify-between text-sm"><span className="text-ink">{label}</span><span className="text-muted-foreground">{total} in all</span></div>
+      <div className={`mt-3 flex h-24 items-end ${days.length > 60 ? "gap-0" : "gap-1"}`} role="img" aria-label={`${label} per day: ${values.join(", ")}`}>
         {days.map((d, i) => (
-          <div key={d.day} className="flex-1 rounded-t bg-primary/80" style={{ height: `${(values[i] / max) * 100}%`, minHeight: values[i] ? 3 : 1 }} title={`${d.day}: ${values[i]}`} />
+          <div key={d.day} className="min-w-px flex-1 rounded-t bg-primary/80" style={{ height: `${(values[i] / max) * 100}%`, minHeight: values[i] ? 3 : 1 }} title={`${d.day}: ${values[i]}`} />
         ))}
       </div>
-      <div className="mt-1 flex justify-between text-[11px] text-muted-foreground"><span>{days[0]?.day.slice(5)}</span><span>today</span></div>
+      <div className="mt-1 flex justify-between text-[11px] text-muted-foreground"><span>{hours ? days[0]?.day : days[0]?.day.slice(5)}</span><span>{hours ? days[days.length - 1]?.day : days[days.length - 1]?.day.slice(5)}</span></div>
     </div>
   );
 }

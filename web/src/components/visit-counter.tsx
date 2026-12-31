@@ -1,8 +1,9 @@
 "use client";
 
 // Counts visits for Grandpa's own usage panel (admin_stats): the page, a
-// random id this browser keeps, and the site that linked here. No cookie, no
-// IP address and nothing else about the visitor is stored. "Do Not Track"
+// random id this browser keeps, the site that linked here, and the browser,
+// system, device kind and language in broad names ("Chrome", "Windows").
+// No cookie, no IP address and nothing else about the visitor is stored. "Do Not Track"
 // turns it off, and the site never waits for it.
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
@@ -35,6 +36,17 @@ function referrer(): string | null {
   }
 }
 
+// Broad names only, never the full user-agent string.
+function client(): { browser: string; os: string; device: string; lang: string } {
+  const ua = navigator.userAgent;
+  const browser = /Edg\//.test(ua) ? "Edge" : /OPR\/|Opera/.test(ua) ? "Opera" : /Firefox\//.test(ua) ? "Firefox"
+    : /SamsungBrowser/.test(ua) ? "Samsung" : /Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "Other";
+  const os = /Windows/.test(ua) ? "Windows" : /Android/.test(ua) ? "Android" : /iPhone|iPad|iPod/.test(ua) ? "iOS"
+    : /Mac OS X/.test(ua) ? "macOS" : /Linux/.test(ua) ? "Linux" : "Other";
+  const device = /iPad|Tablet/.test(ua) ? "tablet" : /Mobi|Android|iPhone/.test(ua) ? "mobile" : "desktop";
+  return { browser, os, device, lang: (navigator.language || "").slice(0, 12) };
+}
+
 export function VisitCounter() {
   const path = usePathname();
   useEffect(() => {
@@ -44,7 +56,7 @@ export function VisitCounter() {
     fetch(`${SUPABASE_URL}/rest/v1/page_views`, {
       method: "POST",
       headers: { apikey: KEY, "Content-Type": "application/json", Prefer: "return=minimal" },
-      body: JSON.stringify({ path: (path || "/").slice(0, 200), visitor, ref: referrer() }),
+      body: JSON.stringify({ path: (path || "/").slice(0, 200), visitor, ref: referrer(), ...client() }),
       keepalive: true,
     }).catch(() => {});
   }, [path]);

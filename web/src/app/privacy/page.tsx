@@ -34,8 +34,9 @@ export default function PrivacyPage() {
           <h2>This website</h2>
           <p>
             No third-party analytics, no ads and no trackers. We count visits ourselves: each visit stores the page, a
-            random number your browser keeps for this site, and the site that linked you here. No cookie and no IP
-            address. With &ldquo;Do Not Track&rdquo; on in your browser, visits are not counted. The light or dark choice is kept in your browser. In Grandpa on the web your
+            random number your browser keeps for this site, the site that linked you here, and broad names for your
+            browser, system, device kind and language (for example &ldquo;Chrome&rdquo;, &ldquo;Windows&rdquo;,
+            &ldquo;desktop&rdquo;). No cookie and no IP address. With &ldquo;Do Not Track&rdquo; on in your browser, visits are not counted. The light or dark choice is kept in your browser. In Grandpa on the web your
             browser keeps your sign-in and your saved chats in its own storage, downloads the Odin model from Hugging
             Face and runs it locally; your messages are not sent anywhere.
             The site is hosted on GitHub Pages, which keeps its own server logs.
