@@ -148,7 +148,12 @@ function Workspace({ session }: { session: Session }) {
   // The Usage button appears only for admin accounts (the database decides).
   useEffect(() => {
     let alive = true;
-    loadStats().then((st) => alive && setIsAdmin(st !== null));
+    loadStats().then((st) => {
+      if (!alive) return;
+      setIsAdmin(st !== null);
+      // /admin/ sends admins here with #usage: open the panel straight away
+      if (st !== null && window.location.hash === "#usage") setShowStats(true);
+    });
     return () => {
       alive = false;
     };
