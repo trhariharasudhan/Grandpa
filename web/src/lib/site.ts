@@ -20,14 +20,14 @@ export const site = {
 // The first public release. `published` flips to true only after the GitHub
 // release with the installer exists; until then download buttons say so.
 export const release = {
-  version: "1.0.1",
+  version: "1.0.2",
   plannedDate: "1 January 2027",
   published: true,
   installerName: "Grandpa-Setup.exe",
   installerSizeMB: 186,
   os: "Windows 10 or 11, 64-bit",
   signed: false,
-  sha256: "edd096b8432ad05b5a51ac301df7514e4afd0b97a3956ea3ba7966881dfbc01f" as string, // filled from the published release, never guessed
+  sha256: "acd835e977c86faf160c532bc0e9d29b567c259bcbee208b9db8a34fb8a8c3cb" as string, // filled from the published release, never guessed
 };
 
 // Account mail (confirm-your-email and reset-password links) goes out through

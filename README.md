@@ -54,8 +54,6 @@ The terminal and the app only chat; they never change anything on your PC.
 
 ## Install
 
-> The first public release is being finished. These steps work from that release.
-
 **Installer:** download `Grandpa-Setup.exe` from the
 [Releases](../../releases) page and run it.
 

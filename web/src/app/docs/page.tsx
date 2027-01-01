@@ -1,3 +1,4 @@
+import { release } from "@/lib/site";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { docsNav } from "@/content/docs";
@@ -14,7 +15,7 @@ export default function DocsHome() {
     <>
       <h1 className="text-4xl font-medium md:text-5xl">Documentation</h1>
       <p className="mt-4 max-w-2xl text-lg text-muted-foreground">
-        Everything for Grandpa {"1.0.1"}: install, everyday use, and fixes for common problems.
+        Everything for Grandpa {release.version}: install, everyday use, and fixes for common problems.
       </p>
       <div className="mt-12 grid gap-10 md:grid-cols-2">
         {docsNav.map((g) => (

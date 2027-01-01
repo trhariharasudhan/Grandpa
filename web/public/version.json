@@ -1,5 +1,5 @@
 {
-  "version": "1.0.1",
-  "notes": "First public release: chat in the terminal and the desktop app, Grandpa's own voice, reminders, notes and memory, web search with sources.",
-  "download": "https://trhariharasudhan.github.io/Grandpa/#download"
+  "version": "1.0.2",
+  "notes": "Reminders now arrive when the app is closed. Please update: your sign-in, chats and settings stay.",
+  "download": "https://trhariharasudhan.github.io/Grandpa/download/"
 }

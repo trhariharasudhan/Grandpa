@@ -29,12 +29,20 @@ export default function ReleasesPage() {
           <header className="flex flex-wrap items-center justify-between gap-4 border-b px-7 py-6">
             <div>
               <p className="text-sm text-muted-foreground">Latest · {release.os}</p>
-              <h2 className="mt-1 text-3xl font-medium">Grandpa {release.version}, the first public release</h2>
+              <h2 className="mt-1 text-3xl font-medium">Grandpa {release.version}</h2>
             </div>
             <StatusPill status={release.published ? "available" : "planned"} />
           </header>
           <div className="grid gap-10 px-7 py-7 lg:grid-cols-[1.3fr_1fr]">
             <div className="space-y-10">
+              <section>
+                <h3 className="font-sans text-lg font-semibold tracking-normal">Fixed since 1.0.1</h3>
+                <ul className="mt-4 list-disc space-y-2 pl-5 text-muted-foreground">
+                  <li>Reminders now arrive when the app is closed. In 1.0.1 they did not.</li>
+                  <li>After an update, Grandpa shows its new version number.</li>
+                  <li>The note under a new reminder gives the command that really works.</li>
+                </ul>
+              </section>
               <section>
                 <h3 className="font-sans text-lg font-semibold tracking-normal">What you get</h3>
                 <ul className="mt-4 space-y-3">
@@ -82,7 +90,7 @@ export default function ReleasesPage() {
                 ))}
               </dl>
               <p className="mt-4 text-sm text-muted-foreground">
-                Downloads and older versions live on <a href={site.releases} className="underline underline-offset-2">GitHub Releases</a>. Older versions: none yet.
+                Downloads and older versions live on <a href={site.releases} className="underline underline-offset-2">GitHub Releases</a>. Older versions: 1.0.1, the first public release.
               </p>
               <p className="mt-2 text-sm text-muted-foreground">
                 Security advisories: none. <Link href="/security/" className="underline underline-offset-2">How to report one</Link>.

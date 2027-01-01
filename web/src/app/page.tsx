@@ -233,8 +233,8 @@ export default function Home() {
           <p className="text-sm text-muted-foreground">Latest release</p>
           <h2 className="mt-2 text-3xl font-medium">Grandpa {release.version}</h2>
           <p className="mt-3 text-muted-foreground">
-            The first public release, planned for {release.plannedDate}: chat in the terminal and the desktop app,
-            Grandpa&apos;s own voice, reminders, notes and memory, web search with sources.
+            Out on {release.plannedDate}. Chat in the terminal and the desktop app, reminders that arrive when the app is closed,
+            Grandpa&apos;s own voice, notes and memory, and web search with sources.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             <DownloadButton />

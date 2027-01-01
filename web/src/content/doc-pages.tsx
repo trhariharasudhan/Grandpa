@@ -67,7 +67,6 @@ export const docPages: Record<DocSlug, Page> = {
         <p>
           After you sign in on <Link href="/chat/?download=1">Grandpa on the web</Link>, the download panel also shows
           a one-line PowerShell command. It downloads the same installer, checks its SHA-256 checksum, and runs it.
-          It works from the first public release ({release.plannedDate}).
         </p>
         <h2>Where things go</h2>
         <table>
