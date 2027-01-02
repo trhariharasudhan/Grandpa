@@ -34,7 +34,7 @@ export default function ReleasesPage() {
             <StatusPill status={release.published ? "available" : "planned"} />
           </header>
           <div className="grid gap-10 px-7 py-7 lg:grid-cols-[1.3fr_1fr]">
-            <div className="space-y-10">
+            <div className="min-w-0 space-y-10">
               <section>
                 <h3 className="font-sans text-lg font-semibold tracking-normal">Fixed since 1.0.1</h3>
                 <ul className="mt-4 list-disc space-y-2 pl-5 text-muted-foreground">
@@ -68,13 +68,17 @@ export default function ReleasesPage() {
                 <h3 className="font-sans text-lg font-semibold tracking-normal">Known issues</h3>
                 <ul className="mt-4 list-disc space-y-2 pl-5 text-muted-foreground">
                   <li>Windows shows &ldquo;Windows protected your PC&rdquo; the first time: More info, then Run anyway.</li>
+                  <li>
+                    Windows 11&apos;s Smart App Control, if it is on, can block Grandpa completely, because Grandpa is not
+                    code-signed yet. <Link href="/download/#windows-warning" className="underline underline-offset-2">What to do</Link>.
+                  </li>
                   <li>On a laptop without a graphics card, Odin Brain answers slowly; Odin Fast is the better pick.</li>
                   <li>Odin Mini&apos;s Tamil answers are basic.</li>
                   <li>Grandpa Spider (PC control by voice) is in testing and off.</li>
                 </ul>
               </section>
             </div>
-            <aside>
+            <aside className="min-w-0">
               <dl className="divide-y rounded-lg border text-sm">
                 {[
                   ["Date", release.published ? release.plannedDate : `Planned for ${release.plannedDate}`],
@@ -85,7 +89,7 @@ export default function ReleasesPage() {
                 ].map(([k, v]) => (
                   <div key={k} className="px-4 py-3">
                     <dt className="text-muted-foreground">{k}</dt>
-                    <dd className="mt-0.5 break-words">{v}</dd>
+                    <dd className="mt-0.5 wrap-anywhere">{v}</dd>
                   </div>
                 ))}
               </dl>

@@ -83,21 +83,21 @@ Grandpa picks the model that fits your computer. You can switch any time.
 | Memory (RAM) | 8 GB | 16 GB | 32 GB, or a graphics card with 8 GB |
 | Processor | 4 cores, 2018 or newer | Ryzen 5 / Core i5, 2020 or newer | Ryzen 7 / Core i7 or better |
 | Free disk space | 4 GB | 8 GB | 15 GB |
-| Model | odin-mini (0.4 GB) | odin-fast (2.5 GB) | odin-brain (5.2 GB) |
+| Model | odin-mini (0.4 GB) | odin-fast (2.3 GB) | odin-brain (4.9 GB) |
 
 Windows 10 or 11, 64-bit. A microphone if you want to talk to Grandpa.
 
 On our everyday test laptop (Ryzen 5 7520U, 16 GB, no graphics card)
 odin-fast replies at about 7 tokens a second, close to reading speed.
-More measurements are on the [website](https://trhariharasudhan.github.io/Grandpa/#models).
+More measurements are on the [website](https://trhariharasudhan.github.io/Grandpa/models/).
 
 ## Privacy
 
 - The AI models, speech recognition and voices run on your PC.
 - Your chats, files and memories are stored on your computer and are not sent to us. There is no telemetry.
-- Grandpa goes online only for things you ask for or turn on: a web search you ask for, an optional sign-in, optional cloud services that need your own key, and a check for new versions.
+- Grandpa goes online for downloads during setup, one sign-in on each PC before the first chat, a web search you ask for, optional cloud services that need your own key, and a check for new versions. The privacy page lists what your account holds.
 
-Full details: [privacy](https://trhariharasudhan.github.io/Grandpa/privacy.html).
+Full details: [privacy](https://trhariharasudhan.github.io/Grandpa/privacy/).
 
 ## Known issues
 

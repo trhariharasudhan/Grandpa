@@ -22,7 +22,8 @@ import {
 import { supabase } from "@/lib/supabase";
 import { asset } from "@/lib/site";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { AuthCard } from "./auth-card";
+import { AuthCard, NewPasswordCard } from "./auth-card";
+import { cleanAddress, linkNote, readAuthLink, type LinkNote } from "./auth-link";
 import { StatsPanel, loadStats } from "./stats-panel";
 import { DownloadPanel } from "./download-panel";
 import { MODELS, EXAMPLES, modelByKey, systemPrompt, type OdinModel } from "./models";
@@ -35,18 +36,45 @@ const NO_MESSAGES: Msg[] = [];
 export function ChatApp() {
   const [session, setSession] = useState<Session | null | undefined>(undefined);
 
+  const [note, setNote] = useState<LinkNote | null>(null);
+  const [newPassword, setNewPassword] = useState(false);
+  const [ready, setReady] = useState(false); // the link that opened the page is dealt with
+
   useEffect(() => {
+    // Read the address before the library uses up the link in it.
+    const link = readAuthLink(window.location.href);
     const auth = supabase().auth;
-    auth.getSession().then(({ data }) => setSession(data.session));
     const { data } = auth.onAuthStateChange((_event, s) => setSession(s));
-    return () => data.subscription.unsubscribe();
+    let alive = true;
+    (async () => {
+      const { error } = await auth.initialize();
+      const { data } = await auth.getSession();
+      if (!alive) return;
+      const codeLeft = link.code && readAuthLink(window.location.href).code;
+      const result = linkNote(link, error?.message ?? null, codeLeft);
+      // Already signed in here: only a failed reset link is worth stopping for.
+      setNote(data.session && !link.reset ? null : result);
+      setNewPassword(link.reset && !result && Boolean(data.session));
+      window.history.replaceState(window.history.state, "", cleanAddress(window.location.href, Boolean(result) || !data.session));
+      setSession(data.session);
+      setReady(true);
+    })();
+    return () => {
+      alive = false;
+      data.subscription.unsubscribe();
+    };
   }, []);
+
+  function passwordDone() {
+    window.history.replaceState(window.history.state, "", cleanAddress(window.location.href, true));
+    setNewPassword(false);
+  }
 
   useEffect(() => {
     if (session) supabase().rpc("touch_last_seen").then(() => {}, () => {});
   }, [session?.user.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (session === undefined) {
+  if (!ready || session === undefined) {
     return (
       <div className="fixed inset-0 z-50 flex items-center justify-center bg-background">
         <LoaderCircle className="size-6 animate-spin text-primary" aria-label="Loading" />
@@ -55,7 +83,16 @@ export function ChatApp() {
   }
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto bg-background">
-      <style>{"body{overflow:hidden}"}</style>      {session ? <Workspace key={session.user.id} session={session} /> : <AuthCard />}
+      <style>{"body{overflow:hidden}"}</style>
+      {!session ? (
+        <AuthCard note={note} />
+      ) : newPassword ? (
+        <NewPasswordCard email={session.user.email ?? "your account"} onDone={passwordDone} />
+      ) : note ? (
+        <AuthCard note={note} onContinue={() => setNote(null)} />
+      ) : (
+        <Workspace key={session.user.id} session={session} />
+      )}
     </div>
   );
 }

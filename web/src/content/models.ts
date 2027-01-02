@@ -51,7 +51,7 @@ export const models: OdinModel[] = [
       "Not good at long documents or code.",
       "Can state wrong facts with confidence. Check anything important.",
     ],
-    pickedWhen: "Setup picks it on PCs with less than 12 GB of memory.",
+    pickedWhen: "Setup picks it on PCs with less than 12 GB of memory, or a graphics card with less than 4 GB.",
     inBrowser: true,
   },
   {
@@ -73,11 +73,11 @@ export const models: OdinModel[] = [
     baseModelNote:
       "An open model, set up for Grandpa with its own instructions, tools and memory.",
     limitations: [
-      "About 7 words a second on a laptop without a graphics card: roughly reading speed.",
+      "About 7 tokens (word pieces) a second on a laptop without a graphics card: roughly reading speed.",
       "Can state wrong facts with confidence. Check anything important.",
     ],
-    pickedWhen: "Setup picks it on PCs with 12 to 24 GB of memory.",
-    inBrowser: false,
+    pickedWhen: "Setup picks it on PCs with 12 to 24 GB of memory, or a graphics card with 4 GB or more.",
+    inBrowser: true,
   },
   {
     id: "odin-brain",
@@ -91,17 +91,17 @@ export const models: OdinModel[] = [
     diskGB: 4.87,
     contextWindow: "8,192 tokens",
     speed: { tokensPerSecond: 4, firstStartSeconds: 18 },
-    hardware: { ram: "32 GB, or a graphics card with 6 GB+", cpu: "Ryzen 7 / Core i7 or better", disk: "15 GB free" },
+    hardware: { ram: "32 GB, or a graphics card with 8 GB+", cpu: "Ryzen 7 / Core i7 or better", disk: "15 GB free" },
     goodFor: "Long answers, coding and documents.",
     languages: ["English", "Thanglish", "Tamil"],
     license: "Apache 2.0 (base model)",
     baseModelNote:
       "An open model, set up for Grandpa with its own instructions, tools and memory.",
     limitations: [
-      "Slow on laptops without a graphics card (about 4 words a second).",
+      "Slow on laptops without a graphics card (about 4 tokens a second).",
       "Needs a lot of memory; close other heavy apps.",
     ],
-    pickedWhen: "Setup picks it on PCs with 24 GB of memory or more, or a graphics card with 6 GB.",
+    pickedWhen: "Setup picks it on PCs with 24 GB of memory or more, or a graphics card with 8 GB or more.",
     inBrowser: false,
   },
 ];

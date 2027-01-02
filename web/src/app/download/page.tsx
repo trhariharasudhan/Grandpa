@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHead } from "@/components/page-head";
+import { CopyButton } from "@/components/copy-command";
 import { DownloadButton } from "@/components/download-button";
 import { StatusPill } from "@/components/status-pill";
 import { models } from "@/content/models";
@@ -41,6 +42,10 @@ export default function DownloadPage() {
           <DownloadButton />
           <Link href="/chat/" className="rounded-full border border-border-strong bg-card text-ink transition-colors hover:border-primary hover:text-primary px-5 py-3 font-medium">Use it in your browser</Link>
         </div>
+        <p className="mt-4 max-w-2xl text-sm text-muted-foreground">
+          Not code-signed yet: Windows warns the first time, and Smart App Control can block Grandpa completely.{" "}
+          <a href="#windows-warning" className="underline underline-offset-2 hover:text-foreground">Check before you download</a>.
+        </p>
         {!release.published && (
           <p className="mt-4 text-muted-foreground">
             The first public release is being finished and comes out on {release.plannedDate}. Sign in now and tick
@@ -55,22 +60,32 @@ export default function DownloadPage() {
             {facts.map(([k, v]) => (
               <div key={k} className="grid gap-1 px-5 py-3.5 sm:grid-cols-[9rem_1fr]">
                 <dt className="text-sm text-muted-foreground">{k}</dt>
-                <dd className="break-words">{v}</dd>
+                <dd className="min-w-0 wrap-anywhere">
+                  {v}
+                  {k === "SHA-256" && release.sha256 && <CopyButton text={release.sha256} label="Copy checksum" className="mt-1 flex text-primary hover:underline" />}
+                </dd>
               </div>
             ))}
           </dl>
           <h2 className="mt-12 text-2xl font-medium">Why sign in to download</h2>
           <p className="mt-3 text-muted-foreground">
-            You sign in once with Google or GitHub (they confirm the email is yours). That lets us tell
+            You sign in once with your email, Google or GitHub. That lets us tell
             you about new versions and security fixes if you want, and count how many people use Grandpa. Your chats and
             files never go to your account: Grandpa runs on your PC. The PowerShell install line is in the same place,
             after you sign in.
           </p>
 
-          <h2 className="mt-12 text-2xl font-medium">&ldquo;Windows protected your PC&rdquo;</h2>
+          <h2 id="windows-warning" className="mt-12 scroll-mt-24 text-2xl font-medium">&ldquo;Windows protected your PC&rdquo;</h2>
           <p className="mt-3 text-muted-foreground">
             Grandpa is not code-signed yet, so Windows warns the first time. Click <strong className="text-foreground">More info</strong>, then{" "}
             <strong className="text-foreground">Run anyway</strong>. The installer checks the Odin Engine&apos;s own signature before it runs it.
+          </p>
+          <h3 className="mt-8 font-sans text-lg font-semibold tracking-normal">If Smart App Control is on</h3>
+          <p className="mt-2 text-muted-foreground">
+            Smart App Control is a Windows 11 protection that can block apps that are not code-signed, with no &ldquo;Run
+            anyway&rdquo; button. If it blocks Grandpa, the Windows app cannot run on that PC for now. To see whether it is
+            on, open Windows Security, App &amp; browser control, Smart App Control settings. We do not ask you to turn
+            it off: <Link href="/chat/" className="underline underline-offset-2 hover:text-foreground">Grandpa on the web</Link> needs no install.
           </p>
         </section>
         <aside className="space-y-6">

@@ -6,8 +6,7 @@ import { supabase } from "@/lib/supabase";
 import Link from "next/link";
 import { Logo } from "@/components/logo";
 import { accounts, asset } from "@/lib/site";
-
-type Mode = "signin" | "signup" | "reset";
+import type { AuthMode, LinkNote } from "./auth-link";
 
 function chatUrl() {
   return `${window.location.origin}${asset("/chat/")}`;
@@ -19,6 +18,8 @@ function plain(message: string): string {
   if (/provider is not enabled|unsupported provider/i.test(message))
     return "This sign-in option is being set up. Use email for now.";
   if (/already registered/i.test(message)) return "There is already an account with this email. Sign in instead.";
+  if (/different from the old/i.test(message)) return "That is your current password. Choose a different one.";
+  if (/session missing|session.*not.*found/i.test(message)) return "This reset link has expired. Ask for a new one.";
   if (/rate limit/i.test(message)) return "Too many tries. Wait a minute and try again.";
   if (/password/i.test(message) && /6|short|weak/i.test(message)) return "Use a password of at least 8 characters.";
   if (/failed to fetch|networkerror|load failed/i.test(message))
@@ -26,14 +27,22 @@ function plain(message: string): string {
   return message || "Something went wrong. Try again.";
 }
 
-export function AuthCard() {
-  const [mode, setMode] = useState<Mode>("signin");
+// `note` says what happened to the link that opened the page. `onContinue` is
+// there when this browser is signed in already, so a dead link is no dead end.
+export function AuthCard({ note, onContinue }: { note?: LinkNote | null; onContinue?: () => void }) {
+  const [mode, setMode] = useState<AuthMode>(note?.mode ?? "signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-  const [notice, setNotice] = useState("");
+  const [error, setError] = useState(note?.kind === "error" ? note.text : "");
+  const [notice, setNotice] = useState(note?.kind === "notice" ? note.text : "");
+
+  function changeMode(next: AuthMode) {
+    setMode(next);
+    setError("");
+    setNotice("");
+  }
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -55,9 +64,9 @@ export function AuthCard() {
         if (error) throw error;
         if (!data.session) setNotice(`We sent a link to ${email}. Open it to finish creating your account. Not in your inbox? Look in Spam.`);
       } else {
-        const { error } = await auth.resetPasswordForEmail(email, { redirectTo: chatUrl() });
+        const { error } = await auth.resetPasswordForEmail(email, { redirectTo: `${chatUrl()}?reset=1` });
         if (error) throw error;
-        setNotice(`If ${email} has an account, a reset link is on its way. Look in Spam too.`);
+        setNotice(`If ${email} has an account, a reset link is on its way. Look in Spam too, and open it in this browser.`);
       }
     } catch (err) {
       const raw = err instanceof Error ? err.message : String(err);
@@ -78,20 +87,22 @@ export function AuthCard() {
   const action = mode === "signin" ? "Sign in" : mode === "signup" ? "Create account" : "Send reset link";
 
   return (
-    <div className="relative flex min-h-dvh items-center justify-center px-5 py-12">
-      <div className="hero-grid pointer-events-none absolute inset-0" aria-hidden />
-      <div className="hero-glow pointer-events-none absolute inset-0" aria-hidden />
-      <div className="relative w-full max-w-sm">
-        <div className="mb-8 flex justify-center">
-          <Logo />
-        </div>
-        <div className="rounded-[20px] border border-border bg-card-solid p-7 shadow-xl">
-          <h1 className="font-display text-2xl font-semibold text-ink">{title}</h1>
+    <Shell
+      title={title}
+      footer={
+        <p className="mt-6 text-center text-xs text-muted-foreground">
+          By continuing you agree to the <Link href="/terms/" className="underline underline-offset-2">terms</Link> and{" "}
+          <Link href="/privacy/" className="underline underline-offset-2">privacy notice</Link>.
+        </p>
+      }
+    >
           <p className="mt-2 text-sm text-muted-foreground">
             {mode === "reset"
               ? "Enter your email and we will send you a link."
               : "Your account keeps your place. Chats stay in this browser; the model runs on your device."}
           </p>
+
+          <Messages error={error} notice={notice} />
 
           {mode !== "reset" && (
             <div className="mt-6 grid gap-2.5">
@@ -124,9 +135,7 @@ export function AuthCard() {
                 minLength={mode === "signup" ? 8 : undefined}
               />
             )}
-            {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-            {notice && <p role="status" className="flex gap-2 text-sm text-ink"><Mail className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />{notice}</p>}
-            <button type="submit" disabled={busy} className="mt-1 flex h-11 items-center justify-center gap-2 rounded-full bg-btn font-medium text-btn-ink transition-colors hover:bg-violet hover:text-white disabled:opacity-60">
+            <button type="submit" disabled={busy} className={SUBMIT}>
               {busy && <LoaderCircle className="size-4 animate-spin" aria-hidden />} {action}
             </button>
           </form>
@@ -136,20 +145,100 @@ export function AuthCard() {
               <p className="text-muted-foreground">New here? Continue with Google or GitHub above.</p>
             ) : mode === "signin" ? (
               <>
-                <button type="button" onClick={() => setMode("signup")} className="text-primary hover:underline">Create an account</button>
-                <button type="button" onClick={() => setMode("reset")} className="text-muted-foreground hover:text-ink">Forgot password?</button>
+                <button type="button" onClick={() => changeMode("signup")} className="text-primary hover:underline">Create an account</button>
+                <button type="button" onClick={() => changeMode("reset")} className="text-muted-foreground hover:text-ink">Forgot password?</button>
               </>
             ) : (
-              <button type="button" onClick={() => setMode("signin")} className="text-primary hover:underline">I already have an account</button>
+              <button type="button" onClick={() => changeMode("signin")} className="text-primary hover:underline">I already have an account</button>
             )}
+            {onContinue && <button type="button" onClick={onContinue} className="text-muted-foreground hover:text-ink">Back to your chats</button>}
           </div>
-        </div>
-        <p className="mt-6 text-center text-xs text-muted-foreground">
-          By continuing you agree to the <Link href="/terms/" className="underline underline-offset-2">terms</Link> and{" "}
-          <Link href="/privacy/" className="underline underline-offset-2">privacy notice</Link>.
+    </Shell>
+  );
+}
+
+// Opened by a reset link: the link has signed this browser in, and the person
+// now chooses the password they will use here and in the Windows app.
+export function NewPasswordCard({ email, onDone }: { email: string; onDone: () => void }) {
+  const [password, setPassword] = useState("");
+  const [again, setAgain] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [saved, setSaved] = useState(false);
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    setError("");
+    if (password.length < 8) return setError("Use a password of at least 8 characters.");
+    if (password !== again) return setError("The two passwords are not the same. Type them again.");
+    setBusy(true);
+    try {
+      const { error } = await supabase().auth.updateUser({ password });
+      if (error) throw error;
+      setSaved(true);
+    } catch (err) {
+      console.error("Grandpa new password:", err);
+      setError(plain(err instanceof Error ? err.message : String(err)));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (saved) {
+    return (
+      <Shell title="Password changed">
+        <p role="status" className="mt-2 text-sm text-muted-foreground">
+          Use your new password from now on, here and in Grandpa for Windows.
         </p>
+        <button type="button" onClick={onDone} className={`w-full ${SUBMIT} mt-6`}>Continue to chat</button>
+      </Shell>
+    );
+  }
+  return (
+    <Shell title="Choose a new password">
+      <p className="mt-2 text-sm wrap-anywhere text-muted-foreground">For {email}. At least 8 characters.</p>
+      <Messages error={error} notice="" />
+      <form onSubmit={submit} className="mt-6 grid gap-3">
+        <input type="email" value={email} autoComplete="username" readOnly hidden />
+        <Field id="auth-new-password" label="New password" type="password" value={password} onChange={setPassword} autoComplete="new-password" required minLength={8} />
+        <Field id="auth-new-password-again" label="New password again" type="password" value={again} onChange={setAgain} autoComplete="new-password" required minLength={8} />
+        <button type="submit" disabled={busy} className={SUBMIT}>
+          {busy && <LoaderCircle className="size-4 animate-spin" aria-hidden />} Save password
+        </button>
+      </form>
+      <button type="button" onClick={onDone} className="mt-5 text-sm text-muted-foreground hover:text-ink">Keep my old password</button>
+    </Shell>
+  );
+}
+
+const SUBMIT =
+  "mt-1 flex h-11 items-center justify-center gap-2 rounded-full bg-btn font-medium text-btn-ink transition-colors hover:bg-violet hover:text-white disabled:opacity-60";
+
+function Shell({ title, footer, children }: { title: string; footer?: React.ReactNode; children: React.ReactNode }) {
+  return (
+    <div className="relative flex min-h-dvh items-center justify-center px-5 py-12">
+      <div className="hero-grid pointer-events-none absolute inset-0" aria-hidden />
+      <div className="hero-glow pointer-events-none absolute inset-0" aria-hidden />
+      <div className="relative w-full max-w-sm">
+        <div className="mb-8 flex justify-center">
+          <Logo />
+        </div>
+        <div className="rounded-[20px] border border-border bg-card-solid p-7 shadow-xl">
+          <h1 className="font-display text-2xl font-semibold text-ink">{title}</h1>
+          {children}
+        </div>
+        {footer}
       </div>
     </div>
+  );
+}
+
+function Messages({ error, notice }: { error: string; notice: string }) {
+  return (
+    <>
+      {error && <p role="alert" className="mt-4 text-sm text-destructive">{error}</p>}
+      {notice && <p role="status" className="mt-4 flex gap-2 text-sm text-ink"><Mail className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />{notice}</p>}
+    </>
   );
 }
 

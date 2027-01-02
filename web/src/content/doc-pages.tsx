@@ -245,8 +245,9 @@ grandpa setup      run first-time setup again`}</code>
       <>
         <p>
           Grandpa has three Odin models. Setup checks your memory and graphics card and picks one: under 12 GB of
-          memory gets Odin Mini, under 24 GB gets Odin Fast, more gets Odin Brain. A graphics card with 6 GB or more
-          gets Odin Brain, 3 GB gets Odin Fast.
+          memory gets Odin Mini, under 24 GB gets Odin Fast, more gets Odin Brain. With a
+          graphics card, its memory decides instead: 8 GB or more gets Odin Brain, 4 GB or more gets Odin Fast, less
+          gets Odin Mini.
         </p>
         <h2>Switch</h2>
         <p>
@@ -310,7 +311,7 @@ grandpa setup      run first-time setup again`}</code>
         <h2>Reminders</h2>
         <p>
           Say &ldquo;remind me at 6 to call amma&rdquo; or &ldquo;remind me in 20 minutes to drink water&rdquo;.
-          Grandpa saves it and tells you when it is due while Grandpa is open. List them with{" "}
+          Grandpa saves it and tells you when it is due, even when the app is closed, as long as the PC is on. List them with{" "}
           <code>/reminders list</code>; cancel one with <code>/reminders cancel &lt;id&gt;</code>.
         </p>
         <h2>Notes</h2>
@@ -342,6 +343,12 @@ grandpa setup      run first-time setup again`}</code>
       <>
         <h3>&ldquo;Windows protected your PC&rdquo;</h3>
         <p>Grandpa is not code-signed yet. Click <strong>More info</strong>, then <strong>Run anyway</strong>.</p>
+        <h3>Smart App Control blocked Grandpa</h3>
+        <p>
+          This Windows 11 protection can block apps that are not code-signed, and it has no &ldquo;Run anyway&rdquo;
+          button. If it blocks Grandpa, the Windows app cannot run on that PC until Grandpa is code-signed. We do not ask
+          you to turn the protection off; <Link href="/chat/">Grandpa on the web</Link> needs no install.
+        </p>
         <h3>&ldquo;Odin Engine is not running&rdquo;</h3>
         <p>
           Run <code>grandpa doctor</code> in a terminal. It says what is wrong and how to fix it.
@@ -350,7 +357,7 @@ grandpa setup      run first-time setup again`}</code>
         <p>Run <code>grandpa setup</code> to pick up where it stopped.</p>
         <h3>Replies are slow</h3>
         <p>
-          On a laptop without a graphics card, Odin Fast writes about 7 words a second and Odin Brain about 4. Switch to a
+          On a laptop without a graphics card, Odin Fast writes about 7 tokens (word pieces) a second and Odin Brain about 4. Switch to a
           smaller model with <code>/model mini</code> or <code>/model fast</code>, and close heavy apps. The first reply
           after starting takes longer while the model loads.
         </p>

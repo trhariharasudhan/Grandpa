@@ -25,7 +25,7 @@ export default function SecurityPage() {
             <li>A web search you ask for: the search words go to the search service.</li>
             <li>Downloads during setup: Grandpa, the Odin Engine, the model and the voices.</li>
             <li>A small version check on this website.</li>
-            <li>On the Try page, your browser downloads Odin Mini once. Your messages stay in the browser.</li>
+            <li>In the web app, your browser downloads the Odin model you pick. Your messages stay in the browser.</li>
           </ul>
           <h2>What we check for you</h2>
           <ul>

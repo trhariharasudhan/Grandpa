@@ -36,7 +36,7 @@ const groups: { title: string; lead: string; items: { name: string; status: Stat
     lead: "Local first.",
     items: [
       { name: "Three Odin models", status: "available", body: "Mini, Fast and Brain, picked for your PC by setup." },
-      { name: "Odin Mini in the browser", status: "beta", body: "Runs on your device with WebGPU. Chat only." },
+      { name: "Odin Mini and Odin Fast in the browser", status: "beta", body: "Runs on your device with WebGPU. Chat only." },
       { name: "Your own cloud keys", status: "beta", body: "Optional: add a key for a cloud model in the app's Models page." },
       { name: "A model trained by us", status: "planned", body: "After the first release." },
     ],

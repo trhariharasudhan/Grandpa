@@ -20,7 +20,7 @@ const rows: { label: string; get: (m: (typeof models)[number]) => string }[] = [
   { label: "Memory (RAM)", get: (m) => m.hardware.ram },
   { label: "Languages", get: (m) => m.languages.join(", ") },
   { label: "Licence", get: (m) => m.license },
-  { label: "In the browser", get: (m) => (m.inBrowser ? "Yes, on the Try page" : "No, Windows app only") },
+  { label: "In the browser", get: (m) => (m.inBrowser ? "Yes, in the web app" : "No, Windows app only") },
 ];
 
 export default function ModelsPage() {
@@ -97,7 +97,7 @@ export default function ModelsPage() {
             <h2 className="text-2xl font-medium">How setup chooses</h2>
             <p className="mt-3 text-muted-foreground">
               Under 12 GB of memory: Odin Mini. 12 to 24 GB: Odin Fast. More: Odin Brain. With a graphics card, its
-              memory decides instead: 6 GB or more gets Odin Brain, 3 GB gets Odin Fast.
+              memory decides instead: 8 GB or more gets Odin Brain, 4 GB or more gets Odin Fast, less gets Odin Mini.
             </p>
           </div>
           <div className="rounded-xl border p-7">
