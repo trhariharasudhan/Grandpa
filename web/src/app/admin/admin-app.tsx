@@ -5,7 +5,7 @@ import type { Session } from "@supabase/supabase-js";
 import { Download, LoaderCircle, LogOut, RefreshCw, Search } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 
-type Day = { day: string; signups: number; active: number; visitors: number; downloads: number };
+type Day = { day: string; signups: number; visitors: number; downloads: number };
 type Account = {
   name: string;
   email: string;
@@ -13,7 +13,6 @@ type Account = {
   confirmed: boolean;
   created_at: string;
   last_seen_at: string | null;
-  days_active: number;
   downloads: number;
   updates: boolean;
   admin: boolean;
@@ -213,7 +212,7 @@ function Board({ email }: { email: string }) {
           <table className="w-full text-left text-sm">
             <thead className="text-muted-foreground">
               <tr>
-                {["Name", "Email", "Sign-in", "Joined", "Last seen", "Days active", "Downloads", "Update emails"].map((h) => (
+                {["Name", "Email", "Sign-in", "Joined", "Last used", "Downloads", "Update emails"].map((h) => (
                   <th key={h} className="border-b border-border py-2 pr-4 font-medium">{h}</th>
                 ))}
               </tr>
@@ -226,7 +225,6 @@ function Board({ email }: { email: string }) {
                   <td className="border-b border-border py-2 pr-4">{PROVIDER_NAMES[a.provider] ?? a.provider}</td>
                   <td className="border-b border-border py-2 pr-4">{when(a.created_at)}</td>
                   <td className="border-b border-border py-2 pr-4">{when(a.last_seen_at)}</td>
-                  <td className="border-b border-border py-2 pr-4">{a.days_active}</td>
                   <td className="border-b border-border py-2 pr-4">{a.downloads}</td>
                   <td className="border-b border-border py-2">{a.updates ? "yes" : "no"}</td>
                 </tr>
@@ -235,8 +233,8 @@ function Board({ email }: { email: string }) {
           </table>
         </div>
         <p className="mt-3 text-xs text-muted-foreground">
-          Days active counts the days an account signed in or opened Grandpa. Grandpa does not record how many minutes
-          anyone spends, or what they chat about: chats stay on their own PC.
+          Last used is the last time an account used Grandpa while online. Which days, how long and what anyone chats
+          about are not recorded: chats stay on their own PC.
         </p>
       </Section>
 
@@ -272,8 +270,6 @@ type Range = {
   range: {
     signups: number;
     signups_by_provider: Record<string, number>;
-    active_accounts: number;
-    active_days_total: number;
     visitors: number;
     views: number;
     downloads: number;
@@ -362,19 +358,17 @@ function RangeView() {
           <div className="mt-5">
             <Tiles>
               <Tile label="New accounts" value={data.range.signups} sub={Object.entries(data.range.signups_by_provider).map(([k, v]) => `${PROVIDER_NAMES[k] ?? k} ${v}`).join(", ") || "none"} />
-              <Tile label="Accounts that used Grandpa" value={data.range.active_accounts} sub={`${data.range.active_days_total} account-days in all`} />
               <Tile label="Site visitors" value={data.range.visitors} sub={`${data.range.views} page views`} />
               <Tile label="Downloads" value={data.range.downloads} sub={`by ${data.range.downloaders} accounts; ${data.range.feedback} feedback`} />
             </Tiles>
           </div>
           <div className="mt-4 grid gap-4 md:grid-cols-2">
             <Trend label="New accounts" days={data.daily} pick={(d) => d.signups} />
-            <Trend label="Accounts that used Grandpa" days={data.daily} pick={(d) => d.active} />
             <Trend label="Site visitors" days={data.daily} pick={(d) => d.visitors} />
             <Trend label="Downloads" days={data.daily} pick={(d) => d.downloads} />
           </div>
           <div className="mt-4">
-            <Trend label="Page views by hour of day (India time)" days={data.hours.map((h) => ({ day: `${String(h.hour).padStart(2, "0")}:00`, signups: 0, active: 0, visitors: h.views, downloads: 0 }))} pick={(d) => d.visitors} hours />
+            <Trend label="Page views by hour of day (India time)" days={data.hours.map((h) => ({ day: `${String(h.hour).padStart(2, "0")}:00`, signups: 0, visitors: h.views, downloads: 0 }))} pick={(d) => d.visitors} hours />
           </div>
           <div className="mt-4 grid gap-4 md:grid-cols-2">
             <Box title="Pages">
@@ -414,8 +408,8 @@ function Box({ title, children }: { title: string; children: React.ReactNode }) 
 
 function exportCsv(rows: Account[]) {
   const cell = (v: unknown) => `"${String(v ?? "").replace(/"/g, '""')}"`;
-  const head = ["name", "email", "sign_in", "confirmed", "joined", "last_seen", "days_active", "downloads", "update_emails"];
-  const body = rows.map((a) => [a.name, a.email, a.provider, a.confirmed, a.created_at, a.last_seen_at, a.days_active, a.downloads, a.updates].map(cell).join(","));
+  const head = ["name", "email", "sign_in", "confirmed", "joined", "last_used", "downloads", "update_emails"];
+  const body = rows.map((a) => [a.name, a.email, a.provider, a.confirmed, a.created_at, a.last_seen_at, a.downloads, a.updates].map(cell).join(","));
   const url = URL.createObjectURL(new Blob([[head.join(","), ...body].join("\n")], { type: "text/csv" }));
   const link = Object.assign(document.createElement("a"), { href: url, download: "grandpa-accounts.csv" });
   link.click();

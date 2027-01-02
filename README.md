@@ -94,7 +94,7 @@ More measurements are on the [website](https://trhariharasudhan.github.io/Grandp
 ## Privacy
 
 - The AI models, speech recognition and voices run on your PC.
-- Your chats, files and memories are stored on your computer and are not sent to us. There is no telemetry.
+- Your chats, files and memories are stored on your computer and are not sent to us.
 - Grandpa goes online for downloads during setup, one sign-in on each PC before the first chat, a web search you ask for, optional cloud services that need your own key, and a check for new versions. The privacy page lists what your account holds.
 
 Full details: [privacy](https://trhariharasudhan.github.io/Grandpa/privacy/).

@@ -54,8 +54,8 @@ export default function Intro() {
         </p>
         <h2>Private by design</h2>
         <p>
-          Chat, speech recognition and the voices run on your PC. Nothing from your chats is sent to us, and there is no
-          telemetry. Grandpa goes online only when you ask it to, for example for a web search. The terminal and the app
+          Chat, speech recognition and the voices run on your PC. Nothing from your chats is sent to us. Grandpa goes
+          online for your one sign-in on each PC, a check for new versions, and what you ask for, such as a web search. The terminal and the app
           only talk: they cannot open, change or delete anything on your computer. <Link href="/privacy/">Privacy details</Link>.
         </p>
         <h2>What comes next</h2>

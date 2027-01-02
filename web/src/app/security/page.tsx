@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { PageHead } from "@/components/page-head";
 import { Prose } from "@/components/prose";
 import { site } from "@/lib/site";
@@ -25,6 +26,7 @@ export default function SecurityPage() {
             <li>A web search you ask for: the search words go to the search service.</li>
             <li>Downloads during setup: Grandpa, the Odin Engine, the model and the voices.</li>
             <li>A small version check on this website.</li>
+            <li>Your account: signing in, when you last used Grandpa online, and your downloads. This website also counts visits. <Link href="/privacy/">The full list</Link>.</li>
             <li>In the web app, your browser downloads the Odin model you pick. Your messages stay in the browser.</li>
           </ul>
           <h2>What we check for you</h2>
@@ -55,7 +57,7 @@ export default function SecurityPage() {
             Please do not post security problems in public. <a href={site.securityReport}>Open a private report on GitHub</a>{" "}
             with what you found and how to reproduce it. We will answer and fix it as fast as we can.
           </p>
-          <p className="text-sm text-muted-foreground">Last updated 26 December 2026.</p>
+          <p className="text-sm text-muted-foreground">Last updated 2 January 2027.</p>
         </Prose>
       </div>
     </>
